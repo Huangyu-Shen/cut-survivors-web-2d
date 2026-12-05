@@ -1,0 +1,94 @@
+- id: w_curtain
+  home: wmagic
+  type: weapon
+  name: 天幕
+  en: Sky Curtain
+  skins:
+    cult: 诛邪天幕
+    fantasy: 圣歌光障
+    modern: 脉冲隔离带
+    scifi: 离子力场帷幕
+    general: 纵贯光幕
+  refs: "VS:Song of Mana,Mannajja"
+  core: 纵贯全屏的柱状光幕，穿透敌人并造成高频持续伤害与减速。
+  lv: "Lv1 降下一道纵向光幕持续 2s，对穿过敌人造成持续伤害并减速 20% → Lv2 伤害+30%，减速增至 35% → Lv3 宽度+40%，持续延长至 3s → Lv4 伤害+40%，20%概率定身敌人 0.8s → Lv5 降下双道天幕，分别覆盖玩家两侧"
+  boss: "BOSS 周期性降下一道纵贯屏幕的红色高能激光帷幕（预警 1.0s），持续 2.5s，硬性分割战场阻断横向走位。"
+  look: "纵向等宽光带，冷白带淡青辉光，半透明扫描线；BOSS 版为橙红高频闪烁光幕。"
+  tags: [projectile, 飞射, 区域, 减速, 魔法]
+  tier: A
+
+- id: w_earth_spike
+  home: fantasy
+  type: weapon
+  name: 地裂
+  en: Earth Spike
+  skins:
+    cult: 破土剑煞
+    wmagic: 大地之怒
+    modern: 地面震爆
+    scifi: 地震发生器
+    general: 地刺突涌
+  refs: "VS:Gaze of Gaea,Embrace of Gaea"
+  core: 在地面裂隙生成岩石突刺，造成重度物理伤害、击退与短时地形阻隔。
+  lv: "Lv1 随机在附近地面生成 2 处地裂突刺，击退小怪 → Lv2 裂隙+1，伤害+25% → Lv3 消散时碎裂溅射 4 块碎岩 → Lv4 击中造成 1s 碎甲（受伤+20%） → Lv5 裂隙+2，地刺留存 1.5s 阻挡普通小怪"
+  boss: "BOSS 跺地在玩家当前立足点生成 3 处地刺预警圈（预警 0.8s），突刺并留下持续 2s 的尖锐障碍物（触碰受伤）。"
+  look: "地面折线裂纹，冷灰尖锐多边形尖刺破土；BOSS 版为深红焦黑多边形岩柱。"
+  tags: [area, 物理, 范围, 击退, 控制]
+  tier: B
+
+- id: w_singularity
+  home: scifi
+  type: weapon
+  name: 奇点
+  en: Singularity
+  skins:
+    cult: 吞天漩涡
+    wmagic: 虚空引力
+    fantasy: 重力法球
+    modern: 聚能重力雷
+    general: 引力塌陷
+  refs: "R:原始立方体,虚空源焰; VS:Bracelet,Bi-Bracelet,Tri-Bracelet"
+  core: 发射缓慢前行的微型黑洞，大范围吸扯附近敌人并持续造成引力研磨。
+  lv: "Lv1 朝移动方向发射慢速引力奇点，持续 2.5s，将敌人吸向中心 → Lv2 吸附半径+25%，研磨频率+20% → Lv3 结束时引发湮灭爆炸造成大额伤害 → Lv4 吸力加强，吸聚中的敌人移速-40% → Lv5 冷却减少 25%，奇点持续延长至 3.5s"
+  boss: "BOSS 发射一颗慢速游弋的暗红引力漩涡（持续 3.5s），玩家必须持续向外反向移动以对抗吸扯力。"
+  look: "同心八边形内向收缩线条，中心为极细实心黑核与冷蓝粒子环；BOSS 版为深红暗紫收缩环。"
+  tags: [projectile, 飞射, 牵引, 持续, 科幻]
+  tier: S
+
+- id: w_prism
+  home: scifi
+  type: weapon
+  name: 棱镜
+  en: Prism Beam
+  skins:
+    cult: 七彩灵虹
+    wmagic: 幻彩神光
+    fantasy: 光辉套索
+    modern: 激光折射器
+    general: 折射光束
+  refs: "VS:Prism Lass,Prism Damsel,Time Warp"
+  core: 折射光束，击中敌人后在其周围多目标之间弹射分裂。
+  lv: "Lv1 发射彩色折射激光，击中首个敌人后折射至周围 2 个目标 → Lv2 折射次数+1，伤害+25% → Lv3 折射范围+30%，被击中目标攻击力降低 15%（持续 2s） → Lv4 折射次数+2，光束穿透首目标 → Lv5 每次折射产生微型光斑爆破"
+  boss: "BOSS 发射 3 道交错的折射激光线（预警线 0.7s），在战场边界反弹 1 次。"
+  look: "细长直射线段，折射处产生微型六边形节点，浅青蓝渐变；BOSS 版为橙红激光线。"
+  tags: [projectile, 光系, 弹跳, 飞射]
+  tier: B
+
+- id: p_comprehension
+  home: cult
+  type: passive
+  name: 悟道
+  en: Comprehension
+  skins:
+    wmagic: 全系精通
+    fantasy: 英雄资质
+    modern: 全能特训
+    scifi: 系统统合优化
+    general: 全面精通
+  refs: "N:入世修道,道法自然,寻访乾坤,天人合一; B:幽魂碎石,幽魂斧,幽魂结杖; R:秃鹫的苏醒,超绝施暴,变化业绩,抗争之学"
+  core: 小幅全面提升所有基础属性（伤害、攻速、生命、移速），兼具杀敌累积成长。
+  lv: "Lv1 伤害+5%，移速+4%，生命+10，冷却-4% → Lv2 伤害+10%，移速+8%，生命+20，冷却-8% → Lv3 伤害+15%，移速+12%，生命+30，冷却-12% → Lv4 伤害+20%，移速+16%，生命+40，冷却-16% → Lv5 全属性提升增至 30%，且每击杀 50 只敌人永久获得微量随机属性加成"
+  boss: "被剪后，BOSS 获得全面均衡强化：移动速度+15%，全攻击伤害+15%，生命上限+15%（受 cut_decay 约束）。"
+  look: "正三角形嵌套正方形与内切圆的双层几何徽记，淡金冷光；BOSS 版为暗金带红晕。"
+  tags: [stat, 属性, 全能, 修仙]
+  tier: A

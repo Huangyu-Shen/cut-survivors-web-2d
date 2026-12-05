@@ -1,0 +1,3493 @@
+[
+ {
+  "id": "w_homing",
+  "home": "cult",
+  "type": "weapon",
+  "name": "追踪剑",
+  "en": "Homing Blade",
+  "skins": {
+   "cult": "寻魂剑",
+   "wmagic": "魔弹",
+   "fantasy": "圣矢",
+   "scifi": "导引弹",
+   "modern": "制导飞弹"
+  },
+  "refs": "N:寻魂剑,寻鸟剑,凤剑,疾神剑,杀神级意剑,你寻了多少鸟剑？; VS:Magic Wand,Holy Wand,Homing Miss,Blade Crossbow,Summon Spirit,Curved Knife,Eagle Gun,Firearm,Luminatio,Umbra; F:飞剑",
+  "core": "发射会拐弯追最近敌人的弹体，命中后有后续（分裂/回环）",
+  "lv": "Lv1 1枚追踪；Lv3 命中后分裂出2枚小追踪；Lv5 每第3次命中回环一圈弹体",
+  "boss": "BOSS 每隔一阵放出1–3枚慢速追踪弹，追你 2 秒后失效；每多剪一次多1枚",
+  "look": "细长菱形加拖尾线；玩家淡青，BOSS 橙红",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 17
+ },
+ {
+  "id": "w_volley",
+  "home": "cult",
+  "type": "weapon",
+  "name": "飞剑连射",
+  "en": "Sword Volley",
+  "skins": {
+   "cult": "飞剑",
+   "fantasy": "飞刀",
+   "wmagic": "魔矢",
+   "scifi": "脉冲束",
+   "modern": "点射"
+  },
+  "refs": "N:飞剑,飞剑高级版,飞剑内部版,飞剑额外版,飞剑绝不外传版,凡人剑术,万剑迷刀剑迷,极神诛仙,暴雨梨花; VS:Knife,Thousand Edge,Flash Arrow,Scarlet Needle,Cardinal Rain; F:连弩",
+  "core": "向前快速射出一束直线弹，等级越高每次越多",
+  "lv": "Lv1 1把；Lv3 3把并排；Lv5 5把并排，每第2次回头补一轮反向",
+  "boss": "BOSS 朝你方向射出一排平行直线弹，间隔留出一条安全缝",
+  "look": "瘦长三角，成排",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "C",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 15
+ },
+ {
+  "id": "w_fan",
+  "home": "cult",
+  "type": "weapon",
+  "name": "扇射",
+  "en": "Fan Shot",
+  "skins": {
+   "cult": "人之剑",
+   "wmagic": "魔弹散射",
+   "scifi": "散射炮",
+   "modern": "霰弹",
+   "fantasy": "羽矢"
+  },
+  "refs": "N:大剑,人之剑,天之剑,倒置剑; VS:Spread Shot,Short Gun",
+  "core": "朝最近敌人散射一把扇形弹，命中处留下一小片持续伤害场",
+  "lv": "Lv1 3枚；Lv3 5枚且命中留下小伤害场；Lv5 7枚，场更大更久",
+  "boss": "BOSS 朝你扇形喷射一把弹，弹幕中间有一个明显的缺口",
+  "look": "扇形排列的小菱形",
+  "tags": [
+   "projectile",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_nway",
+  "home": "cult",
+  "type": "weapon",
+  "name": "多向射击",
+  "en": "Multi-Way Shot",
+  "skins": {
+   "cult": "八向射弹",
+   "wmagic": "符文箭阵",
+   "scifi": "全向炮",
+   "modern": "旋转机枪",
+   "fantasy": "十字矢"
+  },
+  "refs": "N:上下射弹,南北射弹,斜向射弹,六向射弹,八向射弹,左右射弹,东西穿弹,正向穿弹,六方穿弹,八方穿弹; VS:Phiera Der Tuphello,Eight The Sparrow,Phieraggi",
+  "core": "固定朝几个方向同时开火，等级增加方向数，高级可穿透",
+  "lv": "Lv1 上下2向；Lv3 斜四向；Lv5 八向并穿透",
+  "boss": "BOSS 站定时朝固定 4/6/8 个方向打出射线，方向数随被剪次数增加；方向之间的空隙就是安全区",
+  "look": "中心十字或星形，射线笔直",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 13
+ },
+ {
+  "id": "w_scatterknife",
+  "home": "cult",
+  "type": "weapon",
+  "name": "乱刃",
+  "en": "Scatter Blades",
+  "skins": {
+   "cult": "飞刀",
+   "fantasy": "骰刃",
+   "scifi": "碎片雨",
+   "modern": "乱射"
+  },
+  "refs": "N:飞刀,必中飞刀,绝对中的飞刀,飞刀不中跟你姓,我不信这还不中",
+  "core": "随机方向射出大量小刀，数量堆得多就一定能命中，偶尔爆出一大把",
+  "lv": "Lv1 1把；Lv3 4个方向各1把；Lv5 10个方向，每次5%几率发出20把",
+  "boss": "BOSS 往随机方向喷一阵小刀，你靠位移躲，难点在密度不在速度",
+  "look": "小方片，高速",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_piercethrow",
+  "home": "cult",
+  "type": "weapon",
+  "name": "贯穿掷",
+  "en": "Piercing Throw",
+  "skins": {
+   "cult": "砖",
+   "fantasy": "标枪",
+   "scifi": "穿甲弹",
+   "modern": "钢钉枪"
+  },
+  "refs": "N:红砖,实心砖,古青砖,打神砖,尸骸箭,曲影尸骸箭,地剑,地剑黄刀,穿心裂鬼筒,藏砖; VS:Javelin,C-U-Laser,Optical Shot; R:猎人的鱼叉",
+  "core": "慢速投出一件重物，一路穿透所有敌人，暴击时再向四周甩出更小的一圈",
+  "lv": "Lv1 穿透3个；Lv3 穿透全部；Lv5 暴击时四周追加一圈弹体",
+  "boss": "BOSS 投出一根贯穿全场的粗线，先划线预警，之后沿线落下",
+  "look": "粗矩形，带冲击残影",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 14
+ },
+ {
+  "id": "w_boomerang",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "回旋刃",
+  "en": "Boomerang Blade",
+  "skins": {
+   "fantasy": "十字架",
+   "cult": "回旋剑",
+   "scifi": "回旋锯",
+   "wmagic": "回旋魔环"
+  },
+  "refs": "N:风旋剑,回旋剑; VS:Cross,Heaven Sword,Tyrfing,Gros Michel; F:回旋飞刃; R:古拉格的杰作回旋锯",
+  "core": "朝最近敌人飞出，穿透一路再飞回玩家，去程和回程都造成伤害",
+  "lv": "Lv1 1枚；Lv3 去程回程各算一次伤害；Lv5 同时2枚，回程加速",
+  "boss": "BOSS 朝你扔出一个回旋体，飞到顶点后折返，逼你在回程时换位",
+  "look": "V 形双翼，旋转",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "w_bounce",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "反射球",
+  "en": "Ricochet Orb",
+  "skins": {
+   "wmagic": "符文追踪者",
+   "scifi": "弹射核",
+   "cult": "阴阳珠",
+   "fantasy": "铁球"
+  },
+  "refs": "VS:Runetracer,NO FUTURE,Bone,Carréllo,Celestial Dusting,La Robba,Party Popper,Hats,Globus,Chaos Rune,Wicked Ruler,Magi-Stone,Kyra-Stones",
+  "core": "穿透敌人，在屏幕边缘来回反弹，在场持续一段时间",
+  "lv": "Lv1 1球；Lv3 2球；Lv5 3球，每次反弹略加速",
+  "boss": "BOSS 放出 1–2 个在场地边缘反弹的慢球，场地被切成动态的“危险条带”",
+  "look": "大六边形，亮边",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 13
+ },
+ {
+  "id": "w_backhammer",
+  "home": "cult",
+  "type": "weapon",
+  "name": "后向重锤",
+  "en": "Rear Hammer",
+  "skins": {
+   "cult": "锤",
+   "modern": "铁锤",
+   "fantasy": "战锤",
+   "scifi": "重力锤"
+  },
+  "refs": "N:木锤,青石锤,破岩锤,碎钢锤,赤金锤,刀锤之交,流星锤; VS:Gale Force",
+  "core": "只朝身后发射，高伤害、穿透；鼓励边退边打，每级附带少量防御",
+  "lv": "Lv1 穿透1；Lv3 穿透4并加1点防御；Lv5 穿透全部、防御再加",
+  "boss": "BOSS 往自己背后丢重锤，所以你要绕到它前方去，而不是追着它屁股",
+  "look": "厚重长方块拖尾，缓慢",
+  "tags": [
+   "projectile",
+   "shield"
+  ],
+  "tier": "A",
+  "flag": "“朝身后发射”需要确认你的原型里玩家朝向是怎么定义的（自动朝最近敌人还是朝移动方向）",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "w_arcthrow",
+  "home": "cult",
+  "type": "weapon",
+  "name": "抛物投掷",
+  "en": "Arc Throw",
+  "skins": {
+   "cult": "飞斧",
+   "fantasy": "战斧",
+   "modern": "破片雷",
+   "scifi": "抛射炮"
+  },
+  "refs": "N:飞斧,致妖斧,狂战斧,断头斧,抛瓦,抛邻居的大瓦,抛财主的金瓦; VS:Axe,Death Spiral,Flamberge",
+  "core": "朝随机方向抛出一件重物，落地爆炸；伤害随你已损失的生命上升（越残越猛）",
+  "lv": "Lv1 1件；Lv3 3件，伤害+（已损失生命×0.3）；Lv5 落地后留下一圈余震",
+  "boss": "BOSS 越残血抛得越频繁、落点越密；落点有预警圈",
+  "look": "小四边形，抛物线轨迹用虚线显示落点",
+  "tags": [
+   "area",
+   "projectile"
+  ],
+  "tier": "A",
+  "flag": "“损失生命越多越强”会和你的恢复类被动冲突，需要在平衡时重点看",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 10
+ },
+ {
+  "id": "w_grenade",
+  "home": "modern",
+  "type": "weapon",
+  "name": "手雷",
+  "en": "Grenade",
+  "skins": {
+   "modern": "手雷",
+   "cult": "震天雷",
+   "scifi": "等离子弹",
+   "wmagic": "爆裂符",
+   "fantasy": "火罐"
+  },
+  "refs": "VS:Hand Grenade,Cherry Bomb,Hyperion Bazooka,The RPG,Troll Bomb,Super Missile,Wine Glass,Prismatic Missile; B:火箭筒; R:眩晕手雷,黏弹,空对地导弹1号; N:剑制霹雳筒",
+  "core": "抛向目标，引信倒计时后范围爆炸；高级时分裂出小雷",
+  "lv": "Lv1 1枚；Lv3 引信缩短；Lv5 爆炸后分裂4枚小雷",
+  "boss": "BOSS 向你脚下投雷，有 1 秒预警圈，圈外安全",
+  "look": "小六边形，爆炸为放射线",
+  "tags": [
+   "explosion",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 13
+ },
+ {
+  "id": "w_sweep",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "弧斩",
+  "en": "Arc Sweep",
+  "skins": {
+   "fantasy": "鞭",
+   "cult": "挥砍",
+   "scifi": "能量刃",
+   "wmagic": "风刃",
+   "modern": "军刀"
+  },
+  "refs": "N:挥砍,普通的挥砍,连续的普通挥砍,用力的普通连砍,认真的普通挥砍,黄刀,七刃斩,挥砍增幅; VS:Whip,Vampire Killer,Bloody Tear,Sonic Whip,Khukuri,Alchemy Whip,Wind Whip,Platinum Whip,Dragon Water Whip,Jet Black Whip,Vibhuti Whip,Vanitas Whip,Twin Dragon,Splashers,Fleuret,Bullova,Lucky Swipe; B:修枝剪刀",
+  "core": "朝前方扇形劈出一道弧，随后再补一刀；高级时左右交替、伤害吃移动速度",
+  "lv": "Lv1 前方一刀；Lv3 补第二刀（0.3秒后）；Lv5 前后双向，伤害随移动速度加成",
+  "boss": "BOSS 近身扇形横扫，有 0.8 秒预警；被剪越多，后摇越短",
+  "look": "弧形扇面，亮边",
+  "tags": [
+   "melee"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 26
+ },
+ {
+  "id": "w_chop",
+  "home": "cult",
+  "type": "weapon",
+  "name": "劈砍",
+  "en": "Cleave",
+  "skins": {
+   "cult": "斩马刀",
+   "fantasy": "战斧",
+   "modern": "开山刀",
+   "scifi": "链锯"
+  },
+  "refs": "N:砍刀,斩马刀,巨灵刀,弑神刀,干戚舞,萨日朗; F:战镰; VS:Mace,Metal Claw,Sharp Tongue,Confodere; B:木板,树枝,刺棍,铁锤,粉碎者",
+  "core": "劈向最近敌人，有概率追加一道横斩；暴击越高越强",
+  "lv": "Lv1 1次劈；Lv3 15%概率追加横斩；Lv5 横斩必定触发",
+  "boss": "BOSS 劈向你，劈完有一个短暂僵直，是你的输出窗口",
+  "look": "粗弧线+短光带",
+  "tags": [
+   "melee",
+   "crit"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 16
+ },
+ {
+  "id": "w_thrust",
+  "home": "cult",
+  "type": "weapon",
+  "name": "长枪突刺",
+  "en": "Spear Thrust",
+  "skins": {
+   "cult": "长枪",
+   "fantasy": "骑枪",
+   "scifi": "脉冲刺",
+   "modern": "刺刀"
+  },
+  "refs": "N:长枪,回马枪,三连捅,陨神枪,霸王枪; VS:Alucard Spear,Glaive,Town Sword; B:螺丝刀,盗贼匕首",
+  "core": "捅向最近敌人，同时反方向再捅一枪；高级时多枪齐出并带一次横扫",
+  "lv": "Lv1 1枪；Lv3 前后各1枪；Lv5 4枪齐出+横扫",
+  "boss": "BOSS 突刺前冲，直线很长；冲完留一条短暂的“枪痕”区域",
+  "look": "细长三角形，几乎成线",
+  "tags": [
+   "melee"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 10
+ },
+ {
+  "id": "w_fist",
+  "home": "cult",
+  "type": "weapon",
+  "name": "怒拳",
+  "en": "Fury Fist",
+  "skins": {
+   "cult": "匹夫一拳",
+   "modern": "重拳",
+   "fantasy": "铁拳",
+   "scifi": "冲击拳"
+  },
+  "refs": "N:匹夫一拳,老兵一拳,武将一拳,君王一拳,平凡一指,武道指; VS:Punch,Kaiser Knuckle,Triangle Kick,Kick; F:冲击; B:掌,手掌",
+  "core": "近身重击，体型随已损失生命变大；被打时还会额外反击",
+  "lv": "Lv1 小拳；Lv3 损失生命越多范围越大；Lv5 被击时额外打出一圈反击拳",
+  "boss": "BOSS 血越少，拳头越大；它挨你一下，也可能回敬一圈",
+  "look": "大方块，带冲击环",
+  "tags": [
+   "melee",
+   "area"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 13
+ },
+ {
+  "id": "w_frenzy",
+  "home": "cult",
+  "type": "weapon",
+  "name": "乱斩",
+  "en": "Frenzy Slash",
+  "skins": {
+   "cult": "狂斩",
+   "fantasy": "影分身",
+   "scifi": "激光乱舞"
+  },
+  "refs": "N:狂斩,下击六斩,下击十斩",
+  "core": "在身边随机角度连续挥砍，每次还附带少许闪避",
+  "lv": "Lv1 3刀；Lv3 6刀；Lv5 10刀，并给予闪避率",
+  "boss": "BOSS 在周身随机角度连斩，范围小但密，逼你保持距离",
+  "look": "放射状细线",
+  "tags": [
+   "melee"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_orbit",
+  "home": "cult",
+  "type": "weapon",
+  "name": "剑环",
+  "en": "Blade Ring",
+  "skins": {
+   "cult": "剑阵",
+   "fantasy": "圣经",
+   "scifi": "环绕刃",
+   "wmagic": "灵环"
+  },
+  "refs": "N:飞轮,飞轮海,寒钢轮,紫晶轮,千刃伞轮,剑阵,并不会飞的剑阵,剑阵弹射起飞,溜溜球,七七球,霸霸球,九九球; VS:King Bible,Spirit Rings,Discus,Iron Ball,Celestial Booster; R:共鸣圆盘",
+  "core": "若干飞刃绕身旋转，接触伤害；高级时周期性向外射出一轮",
+  "lv": "Lv1 2把；Lv3 4把，转速更快；Lv5 6把，每8秒向外射出一轮",
+  "boss": "BOSS 身边环绕刃片，刃片之间的缝隙是你的通道",
+  "look": "细长菱形，淡青",
+  "tags": [
+   "orbit"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 18
+ },
+ {
+  "id": "w_aura",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "光环",
+  "en": "Aura Field",
+  "skins": {
+   "fantasy": "蒜光",
+   "cult": "护身罡气",
+   "scifi": "力场",
+   "wmagic": "结界"
+  },
+  "refs": "VS:Garlic,Soul Eater,Vicious Hunger,Sonic Dash; F:致命光环",
+  "core": "持续伤害周围敌人并轻微击退，不用瞄准",
+  "lv": "Lv1 小范围；Lv3 范围+击退；Lv5 范围更大并附带吸血",
+  "boss": "BOSS 周身有一圈光环，你靠近就持续掉血，被迫打远程",
+  "look": "同心多边形，脉动",
+  "tags": [
+   "area",
+   "dot"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_gas",
+  "home": "cult",
+  "type": "weapon",
+  "name": "毒雾",
+  "en": "Venom Mist",
+  "skins": {
+   "cult": "五毒瓶",
+   "wmagic": "毒云",
+   "scifi": "腐蚀雾",
+   "modern": "毒气罐",
+   "fantasy": "瘟疫"
+  },
+  "refs": "N:两敌畏,五毒瓶,百草枯,千尸散,万咒鸣",
+  "core": "身边持续冒毒气，间隔留下一滩毒血，踩到的敌人持续掉血；高级时无限持续",
+  "lv": "Lv1 持续5秒；Lv3 持续7秒并留毒血；Lv5 常驻，毒血更久",
+  "boss": "BOSS 一路留下毒血，地面逐渐被封，逼你不断换位",
+  "look": "半透明不规则多边形，缓慢漂移",
+  "tags": [
+   "dot",
+   "area"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_firepool",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "火域",
+  "en": "Fire Pools",
+  "skins": {
+   "wmagic": "火瓶",
+   "fantasy": "圣水",
+   "cult": "焰雨",
+   "scifi": "燃烧弹",
+   "modern": "燃烧瓶"
+  },
+  "refs": "N:烧酒,单火瓶,真火瓶,鲜火瓶,焰雨,焰大暴雨,焰暴雨积水; VS:Santa Water,La Borra,Raging Fire,FireWall; R:燃烧瓶六瓶装,汽油,点火罐,鬼火",
+  "core": "在随机或敌人所在位置落下火域，持续灼烧，火焰会向外蔓延",
+  "lv": "Lv1 3个小域；Lv3 向外蔓延；Lv5 蔓延并留下火海",
+  "boss": "BOSS 把火域丢在你周围，把你圈进一个越来越小的圈",
+  "look": "不规则多边形，橙到红渐变",
+  "tags": [
+   "area",
+   "dot"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 15
+ },
+ {
+  "id": "w_icearray",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "冰阵",
+  "en": "Frost Array",
+  "skins": {
+   "wmagic": "冰封领域",
+   "cult": "冰封阵",
+   "scifi": "冷冻场",
+   "fantasy": "霜之环"
+  },
+  "refs": "N:冰墙,冰阵,冰刺阵,大冰牢,冰封阵; VS:Ice Fang",
+  "core": "在敌人处展开冰阵，持续伤害并大幅减速",
+  "lv": "Lv1 小冰阵；Lv3 冰刺阵，伤害更高；Lv5 冰牢，冻结边缘敌人",
+  "boss": "BOSS 把减速区落在你脚边，被踩中移速降低，要绕开",
+  "look": "六角雪花阵，半透明",
+  "tags": [
+   "area",
+   "control"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_lightbeam",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "光柱",
+  "en": "Light Pillar",
+  "skins": {
+   "fantasy": "圣光柱",
+   "wmagic": "光束",
+   "cult": "金光",
+   "scifi": "轨道炮"
+  },
+  "refs": "N:圣光柱,大圣光柱,圣光柱紫色限定版,圣光柱涤听之光,圣光柱致命瞎眼光; VS:Sanctuary; F:激光枪",
+  "core": "随机地点落下光柱持续灼烧，高级时同时落下多道并向最近敌人加一道主柱",
+  "lv": "Lv1 1道；Lv3 6道随机；Lv5 1道主柱+6道小柱",
+  "boss": "BOSS 落下光柱，先画线预警 1 秒，之后持续 2 秒，可以绕开",
+  "look": "垂直矩形+地面圈",
+  "tags": [
+   "area",
+   "dot"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "w_chain",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "连锁闪电",
+  "en": "Chain Lightning",
+  "skins": {
+   "wmagic": "雷链",
+   "cult": "闪电咒",
+   "scifi": "电弧",
+   "fantasy": "天罚雷",
+   "modern": "电击枪"
+  },
+  "refs": "N:闪电链,闪电三连,闪电咒,八象雷咒,万雷奔; VS:Lightning Ring,Thunder Loop,Fulgur; R:尤克里里",
+  "core": "命中后在多个敌人之间弹跳；高级时同时放多条或附带减速立场",
+  "lv": "Lv1 弹3个；Lv3 3条链；Lv5 带15%减速立场并每秒再放一条",
+  "boss": "BOSS 放一条折线闪电，先显示预警线；弹到你身边的小怪也会再弹向你",
+  "look": "折线加菱形节点",
+  "tags": [
+   "projectile",
+   "control"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 9
+ },
+ {
+  "id": "w_skyfall",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "天降",
+  "en": "Skyfall",
+  "skins": {
+   "wmagic": "陨石",
+   "cult": "落雷",
+   "fantasy": "神罚",
+   "scifi": "轨道打击",
+   "modern": "空袭"
+  },
+  "refs": "N:陨石术,大陨石术,流星雨,陨石，梦回侏罗纪,心藏雷,肺藏雷,支气管藏雷,嗓子眼藏雷,化雷剑,诛仙剑阵; VS:Lightning Ring,Peachone,Ebony Wings,Four Seasons; F:雷击",
+  "core": "从天上砸向随机位置，范围伤害；高级时一次砸多个，人物等级更高时多砸几道",
+  "lv": "Lv1 1枚；Lv3 大小各一；Lv5 多轮连续砸下",
+  "boss": "BOSS 召唤多枚落点，每个落点有倒计时预警；随被剪次数增加数量",
+  "look": "目标圈+垂直光线，落地爆开",
+  "tags": [
+   "area",
+   "explosion"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 15
+ },
+ {
+  "id": "w_fireball",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "火球",
+  "en": "Fireball",
+  "skins": {
+   "wmagic": "火球",
+   "cult": "烛火",
+   "fantasy": "烈焰",
+   "scifi": "等离子球"
+  },
+  "refs": "N:小火球,火球四胞胎,火球全家桶,火球大家族,火球祖宗们; VS:Fire Wand,FireBall,Hellfire",
+  "core": "朝最近敌人打穿一排的火球，高级时大小火球同时出",
+  "lv": "Lv1 1枚；Lv3 4枚；Lv5 1大+9小",
+  "boss": "BOSS 吐出一串穿透的火球，覆盖一整条线，你要横向躲",
+  "look": "正方形+中心亮点，拖尾",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "w_flame",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "喷火",
+  "en": "Flame Cone",
+  "skins": {
+   "wmagic": "火焰喷射",
+   "cult": "喷火",
+   "scifi": "火焰喷射器",
+   "modern": "喷火枪"
+  },
+  "refs": "N:喷火,喷火上下,喷火狂吐不止,喷火需要大补,神运火,脑运火,下丘脑运火,脊柱神经运火,圣佛火山行,雷火加身,风烟火炎焰; F:焰径; VS:Flames of Misspell,Ashes of Muspell",
+  "core": "向前喷出扇形火焰持续一段时间，边移动边在身后留下火焰路径",
+  "lv": "Lv1 喷10秒；Lv3 留下火焰路径；Lv5 扇形加宽、路径更久",
+  "boss": "BOSS 一边旋转一边喷火，扇形缓慢扫过；喷火期间它移速降低",
+  "look": "渐变扇形",
+  "tags": [
+   "area",
+   "dot"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 14
+ },
+ {
+  "id": "w_wave",
+  "home": "cult",
+  "type": "weapon",
+  "name": "浪涌",
+  "en": "Surge",
+  "skins": {
+   "cult": "钱塘春",
+   "wmagic": "水浪",
+   "scifi": "冲击波",
+   "fantasy": "海啸"
+  },
+  "refs": "N:小浪尘,江流奔,钱塘春,千帆落,覆海吞; VS:Sonic Bloom,Aura Blast,Hydro Storm",
+  "core": "朝最近敌人推出一道波浪，高级时重复多轮、范围扩大",
+  "lv": "Lv1 小浪；Lv3 中范围两轮；Lv5 三轮重叠",
+  "boss": "BOSS 推出一道横向的浪，浪后有一个“安全带”；被剪越多，波数越多",
+  "look": "弧形层叠",
+  "tags": [
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "w_icespike",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "冰锥",
+  "en": "Ice Spike",
+  "skins": {
+   "wmagic": "冰锥",
+   "cult": "飞灵",
+   "fantasy": "霜矢",
+   "scifi": "冷冻弹"
+  },
+  "refs": "N:飞灵电,飞灵川花,飞灵砸地,冰凌飞杖,飞灵爆连爆; F:冰刺",
+  "core": "射向最近敌人，命中后向四周炸出小冰锥或绽放冰花",
+  "lv": "Lv1 命中四散8枚；Lv3 命中绽放持续冰花；Lv5 穿透并留下大范围冰花",
+  "boss": "BOSS 打出冰锥，命中地面后向四周炸开，你要把握爆开前的间隙",
+  "look": "窄三角，冰蓝",
+  "tags": [
+   "projectile",
+   "area",
+   "control"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_burst",
+  "home": "cult",
+  "type": "weapon",
+  "name": "暴雨针",
+  "en": "Needle Storm",
+  "skins": {
+   "cult": "暴雨针",
+   "scifi": "全向弹幕",
+   "wmagic": "魔针",
+   "modern": "钢针雷"
+  },
+  "refs": "N:暴雨针,暴雨双灵,暴雨无尽; VS:Rock Riot",
+  "core": "周身一次性发射一圈针，隔 0.3 秒再来一轮；属性越高轮数越多",
+  "lv": "Lv1 24针；Lv3 间隔0.3秒再一轮；Lv5 最多再加2轮",
+  "boss": "BOSS 发出一圈 24 针（沿用你原型的 radial burst），随被剪次数加轮数",
+  "look": "放射小三角",
+  "tags": [
+   "projectile"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "w_nails",
+  "home": "cult",
+  "type": "weapon",
+  "name": "钉雷",
+  "en": "Nail Mines",
+  "skins": {
+   "cult": "梨花钉",
+   "modern": "地雷",
+   "scifi": "磁雷",
+   "wmagic": "符钉",
+   "fantasy": "陷阱"
+  },
+  "refs": "N:梨花钉,墨魂钉,神魄钉; VS:Diver Mines,Troll Bomb",
+  "core": "向随机点撒钉雷，敌人碰到才触发一次伤害，不会暴击但数量大",
+  "lv": "Lv1 4个；Lv3 6个且存在更久；Lv5 8个，间隔更短",
+  "boss": "BOSS 在场上撒下一批雷，你一旦踩到就触发（沿用你原型的 mine）；雷有微弱发光提示",
+  "look": "小十字，静止不动，亮点闪烁",
+  "tags": [
+   "explosion",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_drone",
+  "home": "scifi",
+  "type": "summon",
+  "name": "无人机",
+  "en": "Combat Drone",
+  "skins": {
+   "scifi": "无人机",
+   "wmagic": "灵体",
+   "cult": "剑灵",
+   "fantasy": "守护灵",
+   "modern": "战术无人机"
+  },
+  "refs": "R:治疗无人机,枪手机枪塔,焚烧无人机; VS:Mini Crewmate,Mini Engineer,Mini Ghost",
+  "core": "跟随你的小机体，自动射击或治疗，数量随等级增加",
+  "lv": "Lv1 1架射击；Lv3 2架，其中1架治疗；Lv5 3架，带燃烧",
+  "boss": "BOSS 放出 2–4 架卫星机围着它转并射击，可被打掉，打掉后要冷却才再生",
+  "look": "小三角形，带尾迹",
+  "tags": [
+   "summon",
+   "projectile"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_turret",
+  "home": "modern",
+  "type": "summon",
+  "name": "炮台",
+  "en": "Turret",
+  "skins": {
+   "modern": "炮台",
+   "cult": "箭塔",
+   "scifi": "机枪塔",
+   "fantasy": "弩塔",
+   "wmagic": "魔法塔"
+  },
+  "refs": "N:箭塔,箭塔双立,散射箭塔,我不叫尿分叉箭塔,鸟火塔,四喷鸟火塔,鸟火无休; R:枪手机枪塔; B:扳手,工程学",
+  "core": "在你脚下放置炮台，存在一段时间并自动射击；高级时多发或旋转喷火",
+  "lv": "Lv1 1座单发；Lv3 2座；Lv5 4座三连发或旋转喷火",
+  "boss": "BOSS 在场上放炮台，炮台可被摧毁；你必须分出输出去拆，被剪越多炮台越多（有上限）",
+  "look": "小方块加三角炮管",
+  "tags": [
+   "summon",
+   "projectile"
+  ],
+  "tier": "A",
+  "batch": "batch-01-weapons.yaml",
+  "refcount": 10
+ },
+ {
+  "id": "p_might",
+  "home": "general",
+  "type": "passive",
+  "name": "力量",
+  "en": "Might",
+  "skins": {
+   "cult": "力道",
+   "wmagic": "魔力增幅",
+   "fantasy": "战意",
+   "scifi": "功率过载",
+   "modern": "火力强化"
+  },
+  "refs": "VS:Spinach,Torrona's Box,力量; B:伤害百分比; R:穿甲弹,撬棍,易碎手表,灵神水晶",
+  "core": "所有武器伤害按百分比提高",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +45%",
+  "boss": "BOSS 每次出招前有一段“充能”，身体从暖橙渐变到红；充能越满，这一招伤害越高，被你打断可取消",
+  "look": "向上的粗箭头叠三层；玩家淡青，BOSS 红橙",
+  "tags": [
+   "stat",
+   "offense"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "p_haste",
+  "home": "general",
+  "type": "passive",
+  "name": "迅捷",
+  "en": "Haste",
+  "skins": {
+   "cult": "快剑诀",
+   "wmagic": "咏唱加速",
+   "fantasy": "疾风",
+   "scifi": "超频",
+   "modern": "速射"
+  },
+  "refs": "VS:Empty Tome,冷却时间; B:攻击速度百分比; R:士兵的注射器,捕食本能,外星脑袋,燃料电池",
+  "core": "所有武器冷却缩短",
+  "lv": "Lv1 -8%；Lv3 -20%；Lv5 -35%",
+  "boss": "BOSS 出招间隔缩短，但每一轮连招后有一段长硬直，是你输出的窗口",
+  "look": "并排两个向右的三角；BOSS 版三角边缘带拖影",
+  "tags": [
+   "stat",
+   "offense"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "p_resonance",
+  "home": "cult",
+  "type": "passive",
+  "name": "共鸣",
+  "en": "Resonance",
+  "skins": {
+   "cult": "刷新",
+   "wmagic": "魔力潮汐",
+   "fantasy": "战吼",
+   "scifi": "同步脉冲",
+   "modern": "齐射指令"
+  },
+  "refs": "N:刷新,速刷新,唯快不破,回声剑",
+  "core": "每隔一段时间，所有武器同时触发一次",
+  "lv": "Lv1 每 35 秒；Lv3 每 28 秒；Lv5 每 20 秒",
+  "boss": "BOSS 每隔一阵，把它所有已吸收的攻击同时放一次大招，预警 1.5 秒，被剪的攻击越多越壮观",
+  "look": "中心一个菱形，外圈同心线收缩后爆开",
+  "tags": [
+   "trigger",
+   "offense"
+  ],
+  "tier": "A",
+  "flag": "大招同时触发所有攻击可能过难，需要上限和“只放最近吸收的 3 种”之类的限制",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_area",
+  "home": "general",
+  "type": "passive",
+  "name": "范围",
+  "en": "Area",
+  "skins": {
+   "cult": "灵域扩张",
+   "wmagic": "法阵放大",
+   "fantasy": "威压",
+   "scifi": "扩散模块",
+   "modern": "爆破范围"
+  },
+  "refs": "VS:Candelabrador,攻击范围; B:范围",
+  "core": "所有武器的攻击范围变大",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +40%",
+  "boss": "BOSS 的所有攻击范围变大，预警圈同步变大，但安全缝宽度不变，要靠站位而不是侥幸",
+  "look": "两个同心六边形，外圈虚线",
+  "tags": [
+   "stat",
+   "area"
+  ],
+  "tier": "C",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_projspeed",
+  "home": "general",
+  "type": "passive",
+  "name": "弹速",
+  "en": "Projectile Speed",
+  "skins": {
+   "cult": "御剑加速",
+   "wmagic": "魔弹加速",
+   "scifi": "磁轨加速",
+   "modern": "膛压"
+  },
+  "refs": "VS:Bracer,飞射速度",
+  "core": "弹体飞得更快，更容易命中远处和移动的敌人",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +40%",
+  "boss": "BOSS 弹体速度变快，但出手前会画出一条预判线，指出弹体将落在你的哪里",
+  "look": "一个细三角带三条加速线",
+  "tags": [
+   "stat",
+   "projectile"
+  ],
+  "tier": "C",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "p_duration",
+  "home": "general",
+  "type": "passive",
+  "name": "持续",
+  "en": "Duration",
+  "skins": {
+   "cult": "结界长存",
+   "wmagic": "咒文延展",
+   "fantasy": "余烬",
+   "scifi": "力场稳定",
+   "modern": "持续火力"
+  },
+  "refs": "VS:Spellbinder,持续时间,Silver Ring",
+  "core": "场、光环、召唤物等持续型效果存在更久",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +40%",
+  "boss": "BOSS 留下的危险区在场上存在更久，战场逐渐被占满，逼你主动换位",
+  "look": "沙漏式的两个对顶三角",
+  "tags": [
+   "stat",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_amount",
+  "home": "general",
+  "type": "passive",
+  "name": "复数",
+  "en": "Amount",
+  "skins": {
+   "cult": "分身诀",
+   "wmagic": "复数咒",
+   "fantasy": "回响",
+   "scifi": "多重弹头",
+   "modern": "加装弹匣"
+  },
+  "refs": "VS:Duplicator,发射数量; R:子弹袋,备用弹夹",
+  "core": "所有武器每次多发射一个弹体",
+  "lv": "Lv1 +1；Lv3 +2；Lv5 +3",
+  "boss": "BOSS 每一次弹幕多一个弹体，空隙相应收窄，但始终保留一条可通过的缝",
+  "look": "并排的相同三个小方块",
+  "tags": [
+   "stat",
+   "projectile"
+  ],
+  "tier": "A",
+  "flag": "对所有武器都有加成，容易成为必拿；需要看是否把 Lv5 加成降到 +2",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_crit",
+  "home": "general",
+  "type": "passive",
+  "name": "暴击",
+  "en": "Critical",
+  "skins": {
+   "cult": "会心",
+   "wmagic": "弱点洞察",
+   "fantasy": "致命一击",
+   "scifi": "精准校准",
+   "modern": "爆头"
+  },
+  "refs": "B:暴击率百分比; N:血煞魔魂; R:透镜制作者的眼镜,失落先知的透镜,眼部平视显示; VS:Velvet Dodecahedron",
+  "core": "攻击有几率暴击，造成额外伤害",
+  "lv": "Lv1 暴击率 +8%；Lv3 +20%；Lv5 +35%，暴击倍率提高",
+  "boss": "BOSS 偶尔蓄力打出一记“暴击”，身体泛白闪烁 1 秒预警，这一击伤害是普通招式的 2 倍",
+  "look": "四角星形加一圈放射线",
+  "tags": [
+   "stat",
+   "offense"
+  ],
+  "tier": "B",
+  "flag": "通神榜里的“会心”在本游戏中确认为暴击率（见 design/gdd/attributes-combat.md），本卡取暴击率语义",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "p_luck",
+  "home": "general",
+  "type": "passive",
+  "name": "幸运",
+  "en": "Luck",
+  "skins": {
+   "cult": "机缘",
+   "wmagic": "命运骰",
+   "fantasy": "四叶草",
+   "scifi": "概率校正",
+   "modern": "好运气"
+  },
+  "refs": "VS:Clover,运气; B:幸运; N:天相无常,天道赐福",
+  "core": "好事发生的概率提高，升级时更容易看到高档卡",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +40%",
+  "boss": "BOSS 的下一招会随机变化，招式前有一枚骰子图案预告，随机范围随被剪次数变大",
+  "look": "一个菱形骰面加几个点",
+  "tags": [
+   "stat",
+   "luck"
+  ],
+  "tier": "B",
+  "flag": "幸运对玩家的具体加成（卡牌档位、掉落）要等卡池整体设计后定",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "p_curse",
+  "home": "general",
+  "type": "passive",
+  "name": "增压",
+  "en": "Pressure",
+  "skins": {
+   "cult": "劫数",
+   "wmagic": "诅咒",
+   "fantasy": "魔化",
+   "scifi": "过载风险",
+   "modern": "高压模式"
+  },
+  "refs": "VS:Skull O'Maniac,Karoma's Mana,Metaglio Right,Gold Ring,诅咒; R:塑形玻璃,泯灭标记,时通量肩甲,悲伤雕像",
+  "core": "敌人更多、更强，换取更丰厚的回报",
+  "lv": "Lv1 敌人 +10%；Lv3 +25%；Lv5 +40%，同时回报按同比例提高",
+  "boss": "BOSS 战场里同时有一批小杂兵跟随，数量随被剪次数增加，杂兵血量低，用来分散你的注意力",
+  "look": "一个小三角后面跟着几个更小的三角",
+  "tags": [
+   "risk",
+   "enemy"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 9
+ },
+ {
+  "id": "p_growth",
+  "home": "general",
+  "type": "passive",
+  "name": "成长",
+  "en": "Growth",
+  "skins": {
+   "cult": "悟性",
+   "wmagic": "学识",
+   "fantasy": "历练",
+   "scifi": "学习模块",
+   "modern": "经验加成"
+  },
+  "refs": "VS:Crown,成长,Academy Badge; B:等级,收获; N:返璞归真,知识就着饭吃了",
+  "core": "获得更多经验，升级更快",
+  "lv": "Lv1 +8%；Lv3 +20%；Lv5 +35%",
+  "boss": "BOSS 战斗中会“升级”：每过一个阶段（血量 75%、50%、25%）获得一个新属性，阶段切换时有 2 秒无敌过渡",
+  "look": "一座向上的三级阶梯",
+  "tags": [
+   "stat",
+   "growth"
+  ],
+  "tier": "A",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "p_magnet",
+  "home": "general",
+  "type": "passive",
+  "name": "吸引",
+  "en": "Magnet",
+  "skins": {
+   "cult": "摄灵",
+   "wmagic": "磁引术",
+   "fantasy": "引力",
+   "scifi": "引力井",
+   "modern": "吸尘器"
+  },
+  "refs": "VS:Attractorb,念力",
+  "core": "吸取经验、拾取物的范围更大",
+  "lv": "Lv1 +25%；Lv3 +60%；Lv5 +100%",
+  "boss": "BOSS 周期性张开一个引力场，把你往身边拉，有 1 秒预警，场内没有攻击，但你要用位移挣脱",
+  "look": "一个中心点加向内的箭头",
+  "tags": [
+   "stat",
+   "utility"
+  ],
+  "tier": "C",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "p_speed",
+  "home": "general",
+  "type": "passive",
+  "name": "迅步",
+  "en": "Speed",
+  "skins": {
+   "cult": "轻功",
+   "wmagic": "疾行咒",
+   "fantasy": "风靴",
+   "scifi": "推进器",
+   "modern": "跑鞋"
+  },
+  "refs": "VS:Wings,移动速度; B:速度百分比; R:保罗的山羊蹄,能量饮料,红鞭子,霍普羽毛,强光补燃器,蜡鹌鹑",
+  "core": "移动速度提高",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +40%",
+  "boss": "BOSS 移动更快，并偶尔向你冲刺一次，冲刺前有 0.8 秒蓄力，路径上画出红线",
+  "look": "向前的双层箭头",
+  "tags": [
+   "stat",
+   "mobility"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 9
+ },
+ {
+  "id": "p_vitality",
+  "home": "general",
+  "type": "passive",
+  "name": "体魄",
+  "en": "Vitality",
+  "skins": {
+   "cult": "气血",
+   "wmagic": "生命魔力",
+   "fantasy": "铁壁",
+   "scifi": "强化外壳",
+   "modern": "防弹衣"
+  },
+  "refs": "VS:Hollow Heart,生命上限; B:最大生命值; R:巨型隆起",
+  "core": "最大生命值提高",
+  "lv": "Lv1 +20%；Lv3 +50%；Lv5 +90%",
+  "boss": "BOSS 多出一层几何外壳（每剪一次多一层），外壳碎裂后才打到本体，碎裂时有明显的碎片特效",
+  "look": "一个六边形，里面再套一个六边形",
+  "tags": [
+   "stat",
+   "defense"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_regen",
+  "home": "general",
+  "type": "passive",
+  "name": "再生",
+  "en": "Recovery",
+  "skins": {
+   "cult": "回春",
+   "wmagic": "治愈",
+   "fantasy": "自然祝福",
+   "scifi": "纳米修复",
+   "modern": "急救包"
+  },
+  "refs": "VS:Pummarola,恢复,Pearl magatama; B:生命再生; R:怪物牙齿,野牛肉排,医疗包,爆裂真菌,强力万能药,仅剩的甜鱼,外来水果,身形扭曲的木灵,哭泣真菌; N:健康排出,羊肉卷",
+  "core": "每秒回复少量生命",
+  "lv": "Lv1 0.2/秒；Lv3 0.6/秒；Lv5 1.2/秒",
+  "boss": "BOSS 在 4 秒内没有受到伤害就开始回血，逼你持续输出而不是躲着打",
+  "look": "一个十字，周围一圈浅色环",
+  "tags": [
+   "stat",
+   "recovery"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 15
+ },
+ {
+  "id": "p_armor",
+  "home": "general",
+  "type": "passive",
+  "name": "护甲",
+  "en": "Armor",
+  "skins": {
+   "cult": "皮厚",
+   "wmagic": "防御结界",
+   "fantasy": "板甲",
+   "scifi": "复合装甲",
+   "modern": "凯夫拉"
+  },
+  "refs": "VS:Armor,防御; N:皮厚,肌肉身,铁身躯,荒兽体,御火炼甲; B:护甲; R:推斥护甲板,玫瑰圆盾,奇形怪状的蛋白石",
+  "core": "受到的每一次伤害减少固定数值",
+  "lv": "Lv1 -1；Lv3 -3；Lv5 -5，高等级受伤时概率回血",
+  "boss": "BOSS 身上有几块装甲板，朝向你的一面大幅减伤，你需要绕到侧面或背面输出；每剪一次多一块",
+  "look": "一排叠起来的矩形板",
+  "tags": [
+   "stat",
+   "defense"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 11
+ },
+ {
+  "id": "p_retaliate",
+  "home": "cult",
+  "type": "passive",
+  "name": "反震",
+  "en": "Retaliate",
+  "skins": {
+   "cult": "天子一怒",
+   "wmagic": "魔力反噬",
+   "fantasy": "荆棘",
+   "scifi": "反应装甲",
+   "modern": "反击炸弹"
+  },
+  "refs": "VS:Armor; N:天子一怒,天子再怒,天子好生气,天子气死了; R:创世之环,剃刀尖网",
+  "core": "被击中时，以自身为中心放出一圈冲击；损失的生命越多，冲击越强，有冷却",
+  "lv": "Lv1 冷却 10 秒；Lv3 冷却 6 秒，范围更大；Lv5 冷却 4 秒，每损失血量加成伤害",
+  "boss": "BOSS 每被你累计打满一定伤害，就放一圈带预警的冲击波，预警圈内可以靠冲刺穿出去",
+  "look": "中心一个小菱形，外圈碎裂的圆弧（不用单个圆，用多段弧线）",
+  "tags": [
+   "defense",
+   "area",
+   "trigger"
+  ],
+  "tier": "B",
+  "flag": "通神榜是“被击时触发”，BOSS 版改成“累计受伤触发”，这样才能预警",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "p_shield",
+  "home": "cult",
+  "type": "passive",
+  "name": "护盾",
+  "en": "Shield",
+  "skins": {
+   "cult": "叠皮肤甲",
+   "wmagic": "魔力护盾",
+   "fantasy": "圣光壁",
+   "scifi": "能量盾",
+   "modern": "防护力场"
+  },
+  "refs": "N:叠皮肤甲,叠经脉甲,叠横骨甲,叠瓦脏甲,叠仙气甲,防御科技,御火盾; R:个人护盾生成器,黄金胸针,庇护,本的雨衣; VS:Alucard Shield",
+  "core": "获得一层先于生命被消耗的护盾，脱战后会回复",
+  "lv": "Lv1 护盾上限 +25；Lv3 +60，被击时概率加盾上限；Lv5 +120",
+  "boss": "BOSS 带一层护盾，被打破后 5 秒内无法回复，是你最好的爆发窗口；每剪一次护盾更厚",
+  "look": "一层半透明的六边形外轮廓",
+  "tags": [
+   "defense",
+   "shield"
+  ],
+  "tier": "A",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 12
+ },
+ {
+  "id": "p_shieldbreak",
+  "home": "cult",
+  "type": "passive",
+  "name": "破盾反击",
+  "en": "Shield Burst",
+  "skins": {
+   "cult": "护盾崩坏",
+   "wmagic": "魔盾爆炸",
+   "fantasy": "圣盾爆裂",
+   "scifi": "过载爆炸",
+   "modern": "反应盾"
+  },
+  "refs": "N:护盾裂缝,护盾破碎,护盾崩坏,护盾反击,龟壳,日炎龟壳",
+  "core": "护盾破碎时对周围造成范围伤害，高级时留下一块短暂的保护区",
+  "lv": "Lv1 小范围；Lv3 大范围；Lv5 大范围加保护区，持续 3 秒",
+  "boss": "BOSS 的护盾被打破时，会爆出一圈冲击并留下一块持续区域，你可以借区域边缘躲，也可以顺势输出",
+  "look": "中心裂开的六边形，碎片向外飞",
+  "tags": [
+   "defense",
+   "shield",
+   "trigger"
+  ],
+  "tier": "B",
+  "flag": "依赖护盾卡，单拿没有效果；需要决定是否让它自带少量护盾",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "p_bloodshield",
+  "home": "cult",
+  "type": "passive",
+  "name": "以血换盾",
+  "en": "Blood Shield",
+  "skins": {
+   "cult": "七伤盾",
+   "wmagic": "血祭护盾",
+   "fantasy": "盟约之盾",
+   "scifi": "应急护盾",
+   "modern": "献血"
+  },
+  "refs": "N:七伤盾,八伤盾,九伤盾,无发盾,无瞳盾,无言盾,无头盾",
+  "core": "周期性扣一部分生命，立刻补满护盾；或按损失的生命填充护盾",
+  "lv": "Lv1 每 25 秒扣 10% 补盾；Lv3 每 20 秒；Lv5 每 15 秒且按损失生命额外填盾",
+  "boss": "BOSS 血量每降到一个阈值就用一次“血换盾”：血量少一截，但立刻有一层新盾，给你一个“打还是等”的取舍",
+  "look": "一个下滴的菱形旁一层盾线",
+  "tags": [
+   "defense",
+   "shield",
+   "risk"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "p_revive",
+  "home": "general",
+  "type": "passive",
+  "name": "复活",
+  "en": "Revival",
+  "skins": {
+   "cult": "救命丹药",
+   "wmagic": "重生符文",
+   "fantasy": "凤凰之羽",
+   "scifi": "备份意识",
+   "modern": "除颤器"
+  },
+  "refs": "VS:Tirajisú,Weapon Power-Up,复活机会; N:救命丹药,蟠桃拼盘,太上金丹",
+  "core": "死亡时以一部分生命复活一次",
+  "lv": "Lv1 50% 生命复活一次；Lv3 70%；Lv5 80%，复活时清场",
+  "boss": "BOSS 第一次倒下后会碎成几块，在场上缓慢重聚，你可以用攻击打断重聚；成功则 BOSS 只回很少血量",
+  "look": "一个破裂的多边形，碎片向中心收拢",
+  "tags": [
+   "defense",
+   "recovery"
+  ],
+  "tier": "A",
+  "flag": "复活只允许生效一次（剪多张也不叠），否则 BOSS 太难；BOSS 版同样只算一次",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "p_lifesteal",
+  "home": "cult",
+  "type": "passive",
+  "name": "吸血",
+  "en": "Lifesteal",
+  "skins": {
+   "cult": "嗜血",
+   "wmagic": "灵魂汲取",
+   "fantasy": "血月",
+   "scifi": "能量窃取",
+   "modern": "吸血鬼"
+  },
+  "refs": "N:嗜血,因果,血染因果,血煞魔魂,饕餮之躯; B:生命窃取百分比,医疗枪; R:吸血种子,超巨型水蛭",
+  "core": "击杀敌人或造成伤害时回复生命",
+  "lv": "Lv1 每击杀 1 个回复 1；Lv3 每击杀回复 2；Lv5 额外按造成伤害的 3% 回复",
+  "boss": "BOSS 击中你的时候回复生命，被它打一下它回一点，逼你躲而不是硬抗",
+  "look": "一个尖朝下的水滴形，里面有一道线",
+  "tags": [
+   "recovery",
+   "offense"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 9
+ },
+ {
+  "id": "p_invuln",
+  "home": "general",
+  "type": "passive",
+  "name": "无敌帧",
+  "en": "Grace",
+  "skins": {
+   "cult": "金钟罩",
+   "wmagic": "护体咒",
+   "fantasy": "圣光庇护",
+   "scifi": "护盾充能",
+   "modern": "防弹玻璃"
+  },
+  "refs": "VS:Parm Aegis,Metaglio Left; R:更安全的空间",
+  "core": "受击后的无敌时间更长，有一个保护你的“缓冲期”",
+  "lv": "Lv1 +50ms；Lv3 +150ms；Lv5 +300ms",
+  "boss": "BOSS 被你打中后有一段“霸体”，接下来短时间内不受击退，也不会被你的连击打断",
+  "look": "一个盾形加一圈虚线",
+  "tags": [
+   "stat",
+   "defense"
+  ],
+  "tier": "C",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_evasion",
+  "home": "cult",
+  "type": "passive",
+  "name": "灵巧",
+  "en": "Evasion",
+  "skins": {
+   "cult": "缩身",
+   "wmagic": "幻影",
+   "fantasy": "精灵步",
+   "scifi": "光学迷彩",
+   "modern": "轻装"
+  },
+  "refs": "N:变小,缩身,一可人; B:闪避百分比; R:更艰难的时光",
+  "core": "体型变小，闪避率和移速提高，但护盾和生命略少",
+  "lv": "Lv1 闪避 +10%，移速 +30%；Lv3 +20%，+50%；Lv5 +30%，+70%",
+  "boss": "BOSS 每被你打掉一部分血，体型就缩小一圈、速度加快一档；越小越难打，判定也越小，你可以靠范围弥补",
+  "look": "同一个菱形，大小递减的三层叠影",
+  "tags": [
+   "defense",
+   "mobility"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "p_slowaura",
+  "home": "cult",
+  "type": "passive",
+  "name": "减速场",
+  "en": "Slow Aura",
+  "skins": {
+   "cult": "后庭花",
+   "wmagic": "冰霜领域",
+   "fantasy": "迷雾",
+   "scifi": "重力场",
+   "modern": "减速带"
+  },
+  "refs": "N:后庭花,离声乱,楚歌悲,按下曲",
+  "core": "周围一定范围内的敌人被减速，高级时附带少量伤害",
+  "lv": "Lv1 减速 50%；Lv3 减速 70% 加伤害；Lv5 减速 90% 加更高伤害",
+  "boss": "BOSS 周身有一圈减速场，进入后你会被拖慢，所以要保持距离，或者用冲刺穿过它",
+  "look": "同心的三段弧线，不闭合",
+  "tags": [
+   "area",
+   "control"
+  ],
+  "tier": "B",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_soulcharge",
+  "home": "cult",
+  "type": "passive",
+  "name": "累积",
+  "en": "Accumulation",
+  "skins": {
+   "cult": "法魂",
+   "wmagic": "魔力积累",
+   "fantasy": "修炼",
+   "scifi": "数据积累",
+   "modern": "熟练度"
+  },
+  "refs": "N:法魂,真魂,道魂,一招一练,召唤全解,五年召唤，三年刺猬",
+  "core": "每累计释放若干次攻击，永久提高一点属性",
+  "lv": "Lv1 每 10 次攻击 +1；Lv3 每 8 次攻击 +2；Lv5 每 6 次攻击 +3",
+  "boss": "BOSS 的每个攻击使用过若干次后会进化：弹更多、范围更大，战斗越拖越难；你需要速战速决",
+  "look": "一排越来越高的小柱子",
+  "tags": [
+   "growth",
+   "trigger"
+  ],
+  "tier": "B",
+  "flag": "通神榜原型里加的是灵觉/阴魂/阳魄；本游戏属性系统已定（见 design/gdd/attributes-combat.md），灵觉映射到力量，阴魂/阳魄无对应。本卡不绑定属性，泛化为“按次数永久加成”",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "p_empower",
+  "home": "general",
+  "type": "passive",
+  "name": "强化令",
+  "en": "Empower",
+  "skins": {
+   "cult": "突破丹",
+   "wmagic": "附魔卷轴",
+   "fantasy": "锻造",
+   "scifi": "升级芯片",
+   "modern": "补给箱"
+  },
+  "refs": "VS:Weapon Power-Up; R:战旗,战争号角",
+  "core": "立刻让一把随机已装备的武器升一级，不占用被动槽",
+  "lv": "只有 Lv1：立刻生效",
+  "boss": "BOSS 已吸收的某一个攻击立刻升一级，升级时全场有明显的闪光，下次出招你会看到这个攻击变强了",
+  "look": "一个向上的箭头从方块里钻出",
+  "tags": [
+   "utility",
+   "offense"
+  ],
+  "tier": "A",
+  "flag": "与重复拿武器卡升级的关系需要确认：这张是否可以升到满级",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_focus",
+  "home": "general",
+  "type": "passive",
+  "name": "专精",
+  "en": "Focus",
+  "skins": {
+   "cult": "专修",
+   "wmagic": "学派",
+   "fantasy": "流派",
+   "scifi": "专项",
+   "modern": "专长"
+  },
+  "refs": "B:近战伤害,远程伤害,元素伤害",
+  "core": "选定一类攻击（近战 / 远程 / 元素），这一类的武器伤害额外提高",
+  "lv": "Lv1 +10%；Lv3 +25%；Lv5 +45%（选定一类）",
+  "boss": "BOSS 更偏爱你剪掉最多的那类攻击：你剪的近战最多，它更常用近战招；剪的元素最多，它更常用元素招",
+  "look": "一个标记类型的小符号，叠在力量的箭头上",
+  "tags": [
+   "stat",
+   "offense"
+  ],
+  "tier": "B",
+  "flag": "土豆兄弟的这三项只有名字，机制按名字推断：按攻击类型分档的伤害加成，需要确认",
+  "batch": "batch-02-passives.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_wall",
+  "home": "general",
+  "type": "summon",
+  "name": "城墙",
+  "en": "Rampart",
+  "skins": {
+   "cult": "八向墙",
+   "wmagic": "奥术屏障",
+   "fantasy": "盾墙",
+   "scifi": "力场墙",
+   "modern": "路障"
+  },
+  "refs": "N:八向墙,12面围城,关门打狗",
+  "core": "在你周围竖起一圈墙，存在一段时间，挡住近身敌人",
+  "lv": "Lv1 8 堵墙 10 秒；Lv3 12 堵；Lv5 32 堵围成大圈，12 秒",
+  "boss": "BOSS 在场上竖起一圈墙把你圈在里面，墙有血量，缺口总留一处；你必须打碎一堵墙才能逃出，BOSS 同时释放范围招",
+  "look": "一圈短粗的矩形块，首尾相接；玩家淡青，BOSS 橙红",
+  "tags": [
+   "summon",
+   "defense",
+   "control"
+  ],
+  "tier": "B",
+  "flag": "玩家版把敌人挡在外面，BOSS 版把玩家关在里面，方向相反，需要确认这是否算“效果转移”",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_hedgehog",
+  "home": "general",
+  "type": "summon",
+  "name": "刺猬",
+  "en": "Hedgehog",
+  "skins": {
+   "cult": "青石刺猬",
+   "wmagic": "荆棘体",
+   "fantasy": "刺甲兽",
+   "scifi": "钉刺机",
+   "modern": "铁蒺藜"
+  },
+  "refs": "N:刺猬,青石刺猬,铁刺猬,魔化刺猬,刺猬大魔王",
+  "core": "召唤会伤害靠近敌人的刺猬，数量和血量随等级增长，高级会向四周射钢刺",
+  "lv": "Lv1 1 只；Lv3 3 只；Lv5 6 只，周期性射钢刺",
+  "boss": "BOSS 在周围放出 3–5 只刺猬，靠近它的你会被刺伤；刺猬会定时射出一圈钢刺，射前有收缩预警，打掉刺猬 BOSS 近身才安全",
+  "look": "三角形扇形叠成一朵放射状刺球",
+  "tags": [
+   "summon",
+   "melee",
+   "thorns"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "s_bull",
+  "home": "general",
+  "type": "summon",
+  "name": "冲锋牛",
+  "en": "Charging Bull",
+  "skins": {
+   "cult": "小牛犊",
+   "wmagic": "魔化牛",
+   "fantasy": "战牛",
+   "scifi": "冲撞机",
+   "modern": "越野车"
+  },
+  "refs": "N:小牛犊,少年牛犊,成年猛牛,愤怒猛牛,魔化紫牛",
+  "core": "召唤朝最近敌人冲锋的牛，高级时出场和冲锋结束都会造成范围伤害",
+  "lv": "Lv1 1 头；Lv3 3 头；Lv5 5 头，出场与落点有范围伤害",
+  "boss": "BOSS 朝你冲锋，冲前蹄子刨地 0.8 秒并在地上画出直线预警；冲到墙会晕一下，是你输出窗口",
+  "look": "前尖后宽的五边形，带两个向前的短角",
+  "tags": [
+   "summon",
+   "melee",
+   "dash"
+  ],
+  "tier": "A",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "s_rat",
+  "home": "cult",
+  "type": "economy",
+  "name": "拾金鼠",
+  "en": "Coin Rat",
+  "skins": {
+   "cult": "捡钱鼠",
+   "wmagic": "贪婪精灵",
+   "fantasy": "地精",
+   "scifi": "拾荒机",
+   "modern": "回收犬"
+  },
+  "refs": "N:捡钱鼠,挣钱鼠,淘金鼠,爆破鼠王,机械神鼠,鼠鼠啊最喜欢钱了",
+  "core": "召唤自动拾取金币的小兽，高级时每拾一枚就在原地放一个陷阱或地雷",
+  "lv": "Lv1 自动拾金；Lv3 拾金时放捕兽夹；Lv5 拾金时放地雷（金色地雷伤害更高）",
+  "boss": "BOSS 召唤拾金鼠去捡场上的金币，每拾一枚就在路上放一颗地雷；你抢先拾走金币，BOSS 就放不出雷。被剪的次数决定它扛着多少赏金",
+  "look": "一个细长菱形加两个小三角耳，身后拖一条折线",
+  "tags": [
+   "summon",
+   "economy",
+   "trap"
+  ],
+  "tier": "B",
+  "flag": "玩家版和 BOSS 版都靠金币，金币系统没定前数值全是假设；BOSS 战期间普通敌人仍掉金币（见 gold-system 3.7），场上金币很多，“你抢金币让它放不出雷”可能抢不完，需要把 BOSS 版改成只捡 BOSS 自己丢出的金币",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "s_dung",
+  "home": "general",
+  "type": "summon",
+  "name": "遗金",
+  "en": "Gilded Drop",
+  "skins": {
+   "cult": "粑粑",
+   "wmagic": "炼金废料",
+   "fantasy": "地精堆肥",
+   "scifi": "废料块",
+   "modern": "沥青包"
+  },
+  "refs": "N:粑粑,更大的屎,工整的屎,帝王圣屎,机械金屎",
+  "core": "脚下不断留下碰到敌人会爆的小物体，有概率变成金色并留下金币",
+  "lv": "Lv1 单个，30% 变金；Lv3 3 个，范围伤害；Lv5 4–5 个，有 2% 概率额外出大金块",
+  "boss": "BOSS 一边走一边在地上留下延迟爆炸的暗斑，暗斑有半透明预警圈，踩中才炸；移动越快留得越密",
+  "look": "一个小六边形叠一个更小的六边形，金色版带细线边",
+  "tags": [
+   "summon",
+   "trap",
+   "economy"
+  ],
+  "tier": "C",
+  "flag": "原条目是粪便梗，卡名已改成中性的“遗金”，皮肤“粑粑”保留给修仙派，是否保留这个梗由你定",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "s_bunny",
+  "home": "general",
+  "type": "summon",
+  "name": "突击兔",
+  "en": "Suicide Bunny",
+  "skins": {
+   "cult": "小兔叽",
+   "wmagic": "灵兔",
+   "fantasy": "狂暴兔",
+   "scifi": "自爆机兔",
+   "modern": "无人机雷"
+  },
+  "refs": "N:小兔叽,狂躁小兔叽,逃离兔,逃离兔群,兔子繁殖冠军",
+  "core": "召唤只有 1 点血、冲向最近敌人的小兔；高级时由母兔持续繁殖，受击后短暂无敌",
+  "lv": "Lv1 单只冲锋；Lv3 逃离兔每 1.5 秒生小兔；Lv5 3 只母兔每秒生 2 只，小兔爆炸",
+  "boss": "BOSS 放出母兔，母兔每隔几秒生一批慢速小兔追你，母兔本体不动；打掉母兔后小兔立刻消失，逼你在“清兔”和“找母兔”之间选",
+  "look": "两个小三角并排，后面带一道虚线轨迹",
+  "tags": [
+   "summon",
+   "swarm",
+   "dash"
+  ],
+  "tier": "A",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "s_duck",
+  "home": "modern",
+  "type": "summon",
+  "name": "战地鸭",
+  "en": "Field Duck",
+  "skins": {
+   "modern": "战地医疗兵",
+   "cult": "医疗鸭",
+   "wmagic": "疗愈灵",
+   "fantasy": "随军牧师",
+   "scifi": "医疗机"
+  },
+  "refs": "N:医疗鸭,工程鸭,武装鸭,鸭鸭卷王",
+  "core": "召唤带治疗领域的帮手，你在领域里每 5 秒回一次血；高级会自动开火",
+  "lv": "Lv1 治疗领域；Lv3 加机关枪；Lv5 2 只，换散弹枪",
+  "boss": "BOSS 召唤一个治疗领域，它站进去会回血并受伤害减免；领域有血量，打掉就消失；BOSS 离开领域则不再回血",
+  "look": "一个扁六边形，四周一圈虚线画出领域",
+  "tags": [
+   "summon",
+   "heal",
+   "zone"
+  ],
+  "tier": "A",
+  "flag": "回血与玩家版重合，需要和“吸血”“护盾”类被动一起检查回血上限",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "s_frog",
+  "home": "cult",
+  "type": "summon",
+  "name": "烛蛙",
+  "en": "Candle Toad",
+  "skins": {
+   "cult": "烛蛙",
+   "wmagic": "火蟾",
+   "fantasy": "火焰蛙",
+   "scifi": "喷火机",
+   "modern": "煤气罐"
+  },
+  "refs": "N:烛蛙,青年烛蛙,失眠的中年烛蛙,困意定的老年烛蛙,烛火猛然",
+  "core": "召唤范围伤害的蛙，存在十几秒；高级会喷火，死亡时自爆",
+  "lv": "Lv1 1 只 10 秒；Lv3 喷火；Lv5 2 只 20 秒，每秒喷火，死亡自爆",
+  "boss": "BOSS 放出烛蛙在场上，烛蛙定时向最近的你喷一道火；它死亡时自爆，要留意自爆预警圈",
+  "look": "一个梯形身体加一根竖直短线，顶端火苗用三角堆叠",
+  "tags": [
+   "summon",
+   "fire",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "s_hen",
+  "home": "cult",
+  "type": "economy",
+  "name": "金蛋鸡",
+  "en": "Golden Hen",
+  "skins": {
+   "cult": "金蛋鸡",
+   "wmagic": "炼金禽",
+   "fantasy": "生金鹅",
+   "scifi": "储能鸡",
+   "modern": "存钱罐"
+  },
+  "refs": "N:金蛋鸡,金蛋乌鸡,尊贵的星空鸡,夜店中最靓的鸡",
+  "core": "召唤不会攻击的鸡，存活期间不断存金币，死亡时一次性爆出；你要保护它",
+  "lv": "Lv1 每 5 秒存 2 枚；Lv3 每 5 秒存 4 枚；Lv5 3 只，死亡时出龙卷风并吸金币",
+  "boss": "BOSS 的鸡不会攻击，每 5 秒存一份金币，BOSS 被击败时这些金币计入赏金，存得越久越多；杀它得先打鸡，BOSS 会护着它",
+  "look": "一个椭圆被打成三层的叠色多边形，顶部一小片三角冠",
+  "tags": [
+   "summon",
+   "economy",
+   "defense"
+  ],
+  "tier": "B",
+  "flag": "玩家版“要保护的存钱罐”很有意思，BOSS 版“护鸡”需要金币系统，目前只是接口假设",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "s_firefly",
+  "home": "cult",
+  "type": "summon",
+  "name": "分裂萤",
+  "en": "Splitting Firefly",
+  "skins": {
+   "cult": "落尘萤",
+   "wmagic": "幽灵光",
+   "fantasy": "精灵",
+   "scifi": "纳米虫",
+   "modern": "蜂群"
+  },
+  "refs": "N:落尘萤,落尘红萤,翅行者,翅行琉璃萤",
+  "core": "召唤持续伤害周围的飞虫，存活一阵后分裂一次，高级时分裂与死亡会爆炸",
+  "lv": "Lv1 单只；Lv3 3 只，10 秒分裂成 3；Lv5 6 只，分裂与死亡有爆炸",
+  "boss": "BOSS 放出几只萤，围着它转并向外扩张，存活 10 秒后各自分裂；分裂前会闪烁，趁闪烁时打掉最划算",
+  "look": "两个菱形交叉成星，闪烁时外圈加一圈细虚线",
+  "tags": [
+   "summon",
+   "swarm",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "s_mistletoe",
+  "home": "wmagic",
+  "type": "summon",
+  "name": "灵植",
+  "en": "Rooted Bloom",
+  "skins": {
+   "wmagic": "槲寄生",
+   "cult": "灵木",
+   "fantasy": "树人",
+   "scifi": "孢子塔",
+   "modern": "绿植炮"
+  },
+  "refs": "N:槲寄生,槲寄生情侣,孤独的巨大寄生树,槲寄生：兄贵更衣室",
+  "core": "在场上种下不能移动的植物，持续范围伤害；高级时长出果实，拾取后回血",
+  "lv": "Lv1 1 株小范围；Lv3 2 株；Lv5 3 株，每 25 秒结一个果",
+  "boss": "BOSS 在场上种下 2–3 株，根系伤害范围画在地上；它们会长出果子，BOSS 吃果子才回血，你抢先吃掉就断了它的回血",
+  "look": "一根竖线上叠三层菱形叶，根部放射线",
+  "tags": [
+   "summon",
+   "area",
+   "heal"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "s_imp",
+  "home": "cult",
+  "type": "summon",
+  "name": "小鬼",
+  "en": "Imp Swarm",
+  "skins": {
+   "cult": "小鬼",
+   "wmagic": "亡魂",
+   "fantasy": "骷髅兵",
+   "scifi": "自爆无人机",
+   "modern": "炸弹客"
+  },
+  "refs": "N:小鬼,小鬼众,魑魅群,阴兵行军,召唤小尘,草头天子,飞僵,一寸法师; R:欢乐面具",
+  "core": "召唤遇敌就爆的小鬼，数量随你的某项属性阶梯增加",
+  "lv": "Lv1 1 只；Lv3 4 只；Lv5 4 只，属性每过一个档位额外多 2 只",
+  "boss": "BOSS 召唤一批小鬼冲向你，到你身边爆炸；只有 1 点血，扫一下就没，但数量会堆；数量上限随被剪次数提高",
+  "look": "小三角，尖朝前，爆炸时一圈细线闪开",
+  "tags": [
+   "summon",
+   "swarm",
+   "explode"
+  ],
+  "tier": "A",
+  "flag": "“属性阶梯”需按 design/gdd/attributes-combat.md 的属性词汇对齐，Lv5 数值仍是占位",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 9
+ },
+ {
+  "id": "s_hopper",
+  "home": "cult",
+  "type": "summon",
+  "name": "跳跃兔",
+  "en": "Leaping Hare",
+  "skins": {
+   "cult": "扑朔兔",
+   "wmagic": "月兔",
+   "fantasy": "疾风兔",
+   "scifi": "弹跳机",
+   "modern": "跳板车"
+  },
+  "refs": "N:扑朔兔,扑朔兔王,扑朔大帝; VS:Anura",
+  "core": "召唤跳跃落地造成范围伤害的兔，高级时落地同时散射飞弹",
+  "lv": "Lv1 1 只；Lv3 3 只，出场散射飞弹；Lv5 5 只，落地 25% 概率再散射一次",
+  "boss": "BOSS 跳向你，起跳时在落点画出红圈 0.8 秒；落地冲击波向外一圈，你可以翻过去，落地后是 BOSS 的硬直",
+  "look": "一个菱形加一根下压的短线，落地时一圈同心圆线",
+  "tags": [
+   "summon",
+   "area",
+   "jump"
+  ],
+  "tier": "A",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "s_portal",
+  "home": "general",
+  "type": "summon",
+  "name": "召唤门",
+  "en": "Summoning Gate",
+  "skins": {
+   "cult": "阴曹召唤门",
+   "wmagic": "传送门",
+   "fantasy": "裂隙",
+   "scifi": "空间门",
+   "modern": "空投"
+  },
+  "refs": "N:传送门,阴曹召唤门,万界空间门",
+  "core": "常驻跟着你，每隔一段时间放出一个精英，击杀精英有额外收益（只出精英，不会召出本层BOSS）",
+  "lv": "Lv1 每 60 秒；Lv3 每 47 秒；Lv5 每 35 秒",
+  "boss": "BOSS 周期性开一扇门，从里面放出一个小首领；小首领有血条和一个独立招式，门开着时无法伤害 BOSS 本体，需要先打掉小首领",
+  "look": "一个窄长矩形，里面套两层渐小的矩形，像一扇门",
+  "tags": [
+   "summon",
+   "spawner",
+   "risk"
+  ],
+  "tier": "S",
+  "flag": "每层 BOSS 由地图上的传送门召唤（见 game-brief 的 Boss portal），所以这张卡玩家版只出精英，不冲突；BOSS 版“门开着时本体无敌”可能让战斗节奏太拖",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_sheep",
+  "home": "fantasy",
+  "type": "summon",
+  "name": "羊豆",
+  "en": "Pellet Sheep",
+  "skins": {
+   "cult": "贪吃羊",
+   "wmagic": "魔化羊",
+   "fantasy": "灰毛羊",
+   "scifi": "地雷机",
+   "modern": "布雷车"
+  },
+  "refs": "N:贪吃羊,灰毛羊,恶魔羊",
+  "core": "召唤会定时拉下地雷般的弹丸的羊，弹丸存在一段时间，触敌爆炸；被击时喷出更多",
+  "lv": "Lv1 1 只；Lv3 2 只，被击喷 3 颗；Lv5 4 只，被击喷 5 颗",
+  "boss": "BOSS 召唤羊群满场乱跑，边跑边拉出弹丸，弹丸 15 秒后消失；你要边躲边清，羊被打中时还会喷出一圈",
+  "look": "一个六边形身体加两个小三角角，身后拖一串小菱形",
+  "tags": [
+   "summon",
+   "trap",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_cornucopia",
+  "home": "cult",
+  "type": "economy",
+  "name": "聚宝盆",
+  "en": "Cornucopia",
+  "skins": {
+   "cult": "聚宝盆",
+   "wmagic": "炼金釜",
+   "fantasy": "丰饶之角",
+   "scifi": "回收站",
+   "modern": "提款机"
+  },
+  "refs": "N:聚宝盆,白洞聚宝盆,福禄聚宝盆",
+  "core": "召唤时吸取屏幕内的金币，高级时定期再吸，吸金时回血或护盾，存在够久还会召出一个帮手",
+  "lv": "Lv1 召唤时吸一次；Lv3 每 20 秒吸一次并造成伤害；Lv5 每 10 秒吸一次，吸金时回血和护盾",
+  "boss": "BOSS 召唤聚宝盆，每隔一阵把场上的金币全吸走，吸走越多 BOSS 回血越多；你要么抢先拾金币，要么打掉聚宝盆",
+  "look": "一个倒梯形，口沿一圈细线，内部三条向上的短线",
+  "tags": [
+   "summon",
+   "economy",
+   "magnet"
+  ],
+  "tier": "A",
+  "flag": "BOSS 版与“拾金鼠”和“金蛋鸡”都和金币掉落量相关，三者要放一起平衡",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_zombie",
+  "home": "cult",
+  "type": "summon",
+  "name": "毒血尸",
+  "en": "Venom Husk",
+  "skins": {
+   "cult": "长毛粽子",
+   "wmagic": "腐尸",
+   "fantasy": "僵尸",
+   "scifi": "感染体",
+   "modern": "化工桶"
+  },
+  "refs": "N:长毛粽子,包裹老粽子,圆润粽子王",
+  "core": "召唤不会移动的尸，被攻击时向周围随机位置喷毒血；高级时周期性额外攻击",
+  "lv": "Lv1 被击喷毒；Lv3 每 6 秒额外攻击；Lv5 每 8 秒额外攻击且伤害更高",
+  "boss": "BOSS 放出毒血尸，尸被你打到会向四周随机位置喷毒血；你打一下喷一次，要决定是否值得打",
+  "look": "一个高矮不一的叠矩形，顶部三角冒起",
+  "tags": [
+   "summon",
+   "area",
+   "reflect"
+  ],
+  "tier": "C",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "s_boar",
+  "home": "fantasy",
+  "type": "summon",
+  "name": "寒冰猪",
+  "en": "Frost Boar",
+  "skins": {
+   "cult": "冻原猪",
+   "wmagic": "冰霜兽",
+   "fantasy": "霜原猪",
+   "scifi": "制冷机",
+   "modern": "冷冻车"
+  },
+  "refs": "N:冻原猪,高原冻猪",
+  "core": "召唤自带寒冰领域的猪，领域内的敌人受伤并减速",
+  "lv": "Lv1 1 只；Lv3 领域扩大；Lv5 血量翻倍，领域伤害受力量加成",
+  "boss": "BOSS 召唤寒冰猪，领域里的你被减速并受伤；领域有血量和边界，走出去就安全，但猪会慢慢移动",
+  "look": "一个多边形身体，周围一圈六角冰晶形虚线",
+  "tags": [
+   "summon",
+   "zone",
+   "slow"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_serpent",
+  "home": "cult",
+  "type": "summon",
+  "name": "冲击蛇",
+  "en": "Shockwave Serpent",
+  "skins": {
+   "cult": "青瓷蛇",
+   "wmagic": "雷鳞蛇",
+   "fantasy": "岩蛇",
+   "scifi": "声波机",
+   "modern": "扬声器"
+  },
+  "refs": "N:青瓷蛇,红陶蛇",
+  "core": "召唤定期向外喷冲击波的蛇，属性够高时一次喷三道",
+  "lv": "Lv1 每 5 秒一道；Lv3 每 3.5 秒；Lv5 三道并有概率额外喷出 5 道",
+  "boss": "BOSS 召唤蛇，蛇在场边向场中喷冲击波，波间留有缝隙；缝隙大小固定，你可以走位不靠运气",
+  "look": "一条折线蛇身，头部三角，口前扇形线",
+  "tags": [
+   "summon",
+   "projectile",
+   "wave"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_monkey",
+  "home": "cult",
+  "type": "summon",
+  "name": "扇火猴",
+  "en": "Fan Monkey",
+  "skins": {
+   "cult": "舞扇猴",
+   "wmagic": "炎术士",
+   "fantasy": "火焰精灵",
+   "scifi": "喷射机",
+   "modern": "火焰喷射器"
+  },
+  "refs": "N:舞扇猴,金丝扇猴",
+  "core": "召唤会扇出大片火焰的猴，高级时同时放出小火球",
+  "lv": "Lv1 扇火；Lv3 扇火加小火球；Lv5 伤害受力量加成",
+  "boss": "BOSS 召唤猴，猴每隔几秒向你扇出一片扇形火焰，扇出前有预警；火焰扇形角度固定，侧移即可躲",
+  "look": "一把折扇（三个并排的细长扇形）加一个小菱形头",
+  "tags": [
+   "summon",
+   "fire",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_cleaver",
+  "home": "cult",
+  "type": "summon",
+  "name": "菜刀娃",
+  "en": "Cleaver Kid",
+  "skins": {
+   "cult": "菜刀牛娃",
+   "wmagic": "飞刃使",
+   "fantasy": "投刀手",
+   "scifi": "切割机",
+   "modern": "厨师"
+  },
+  "refs": "N:菜刀牛娃,疯癫的牛娃砍王",
+  "core": "召唤快速投掷菜刀的帮手，存在 15 秒；高级时有概率丢出旋转菜刀",
+  "lv": "Lv1 快速投刀；Lv3 25% 旋转菜刀；Lv5 血量与伤害受损失血量加成",
+  "boss": "BOSS 召唤菜刀娃，对你连续投刀；每把刀有明显轨迹，刀落地后留在地上一小会儿，是移动障碍",
+  "look": "一个小菱形加一个细长三角刀刃",
+  "tags": [
+   "summon",
+   "projectile",
+   "rapid"
+  ],
+  "tier": "A",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_banner",
+  "home": "cult",
+  "type": "summon",
+  "name": "镇魂幡",
+  "en": "Soul Banner",
+  "skins": {
+   "cult": "镇魂幡",
+   "wmagic": "禁锢法阵",
+   "fantasy": "战旗",
+   "scifi": "减速场发生器",
+   "modern": "减速带"
+  },
+  "refs": "N:镇魂幡,阎罗旗",
+  "core": "放下不可移动的旗，范围内敌人减速，旗消失时在范围内引出刺造成伤害",
+  "lv": "Lv1 减速与消失刺；Lv3 旗存在时周期性放出一轮刺",
+  "boss": "BOSS 立一面旗，范围内的你被减速，旗消失时脚下冒出一圈刺；旗有血量，打掉就没有这一轮刺",
+  "look": "一根竖线加两个层叠三角旗面，脚下一圈虚线",
+  "tags": [
+   "summon",
+   "zone",
+   "slow"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_hero",
+  "home": "cult",
+  "type": "summon",
+  "name": "英灵",
+  "en": "Champion Spirit",
+  "skins": {
+   "cult": "龙太子",
+   "wmagic": "炎之女王",
+   "fantasy": "骑士英灵",
+   "scifi": "战斗人格",
+   "modern": "特种兵"
+  },
+  "refs": "N:龙太子,凤凰女",
+  "core": "召唤强力的单体帮手，每隔几秒向最近敌人放一道攻击，每隔更久放一次大招",
+  "lv": "Lv1 每 0.5 秒一道攻击；Lv3 大招每 10 秒；Lv5 大招可重复触发",
+  "boss": "BOSS 召唤一个分身英灵，英灵一次放两种招式；血量低但攻击多，被你打掉后 BOSS 才能再召唤；冷却长",
+  "look": "一个竖直的钻石形加四个小三角翼",
+  "tags": [
+   "summon",
+   "elite",
+   "projectile"
+  ],
+  "tier": "S",
+  "flag": "英灵是“召唤中的 S 级卡”，BOSS 版可能整体偏强，需要重点调冷却和血量",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_blunder",
+  "home": "modern",
+  "type": "summon",
+  "name": "双管火铳",
+  "en": "Double-Barrel",
+  "skins": {
+   "modern": "双管霰弹枪",
+   "cult": "双管火铳",
+   "wmagic": "魔导炮",
+   "fantasy": "鸟铳",
+   "scifi": "脉冲炮"
+  },
+  "refs": "N:双管火铳",
+  "core": "召唤扇形攻击的炮，每隔几秒连开两枪，第二枪更重",
+  "lv": "Lv1 每 3 秒两连发；Lv3 第二枪伤害增加；Lv5 第二枪带弹射",
+  "boss": "BOSS 召唤炮，炮每隔几秒开两枪，两枪间隔 0.8 秒；第二枪更重，你要选择躲第一枪还是第二枪",
+  "look": "两个并排细长矩形，前方扇形线",
+  "tags": [
+   "summon",
+   "projectile",
+   "cone"
+  ],
+  "tier": "C",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 1
+ },
+ {
+  "id": "s_tortoise",
+  "home": "cult",
+  "type": "summon",
+  "name": "守护龟",
+  "en": "Guardian Tortoise",
+  "skins": {
+   "cult": "负印龙龟",
+   "wmagic": "岩甲龟",
+   "fantasy": "神龟",
+   "scifi": "装甲平台",
+   "modern": "防爆盾车"
+  },
+  "refs": "N:负印龙龟; VS:Sacred Turtle",
+  "core": "召唤移动缓慢、不会攻击的龟，被击时随机生成龟壳、反击护盾或回血领域",
+  "lv": "Lv1 被击生成其一；Lv3 三选一并可叠加；Lv5 反击与回血同时生成",
+  "boss": "BOSS 召唤守护龟，龟被击时给 BOSS 套护盾或回血；它不攻击，但打 BOSS 前需要先拆龟，否则输出被抵消",
+  "look": "一个扁六边形，背上三层梯形叠成龟壳",
+  "tags": [
+   "summon",
+   "defense",
+   "support"
+  ],
+  "tier": "B",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "s_familiar",
+  "home": "general",
+  "type": "summon",
+  "name": "使魔",
+  "en": "Familiar",
+  "skins": {
+   "cult": "灵宠",
+   "wmagic": "使魔",
+   "fantasy": "随从",
+   "scifi": "伴随机",
+   "modern": "宠物"
+  },
+  "refs": "VS:Ukoback,Bitterfly,Imp,Alleged Ghost,Wood Rod,Faerie,Pumpkin,Sacred Cardinal,Sacred Dragon,Sacred Tiger,Gatti Amari,Shadow Servant,Greatest Jubilee,Summon Spirit Tornado",
+  "core": "跟在你身边或敌人身边的小帮手，各有一个小行为（冲向敌人、分散注意、拖尾伤害）",
+  "lv": "Lv1 1 只；Lv3 2 只，各有不同行为；Lv5 3 只",
+  "boss": "BOSS 带着 2–3 只使魔，使魔在场上游走吸引你的注意，同时给 BOSS 一点点辅助（减伤、加速）；打掉使魔 BOSS 的辅助就消失",
+  "look": "一个小菱形加一道细弧线，围绕主体转",
+  "tags": [
+   "summon",
+   "support",
+   "swarm"
+  ],
+  "tier": "C",
+  "batch": "batch-03-summons.yaml",
+  "refcount": 14
+ },
+ {
+  "id": "w_darkorb",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "暗球",
+  "en": "Dark Orb",
+  "skins": {
+   "cult": "黑暗球",
+   "wmagic": "虚空弹",
+   "fantasy": "暗影弹",
+   "scifi": "暗物质炮",
+   "modern": "烟雾弹"
+  },
+  "refs": "N:小黑球,黑暗球,多重黑暗球,大黑暗,黑暗乱飞",
+  "core": "向最近敌人发射暗球，数量随等级增加，高级时向四周发射缓慢移动的大暗球",
+  "lv": "Lv1 随机位置持续伤害的小球；Lv3 向敌人发 4 枚；Lv5 6 枚大球，再向四周放缓慢游走的 6 枚",
+  "boss": "BOSS 周期性向你发射几枚缓慢的暗球，球会停在场上并持续一小会儿，场地被越堆越满；被剪越多球越多，但每个球都有预警圈",
+  "look": "一个实心八边形叠一个同心的空心八边形，暗紫色",
+  "tags": [
+   "projectile",
+   "area",
+   "zone"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_darkmatter",
+  "home": "scifi",
+  "type": "weapon",
+  "name": "暗物质",
+  "en": "Dark Matter",
+  "skins": {
+   "scifi": "暗物质",
+   "cult": "阴魂球",
+   "wmagic": "虚空球",
+   "fantasy": "暗影母体",
+   "modern": "母弹"
+  },
+  "refs": "N:暗物质,多重暗物质",
+  "core": "发射一个大弹体，飞行途中不断释放小弹体，伤害随等级成长",
+  "lv": "Lv1 1 个母体；Lv3 3 个，每秒释放小弹；Lv5 3 个，小弹更密",
+  "boss": "BOSS 发射一个母弹，沿途不断掉落小弹，小弹有半秒延迟才炸；母弹的轨迹是直线，不会拐弯",
+  "look": "一个大菱形，后面拖着三个渐小的菱形",
+  "tags": [
+   "projectile",
+   "trail"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "p_spiritshield",
+  "home": "cult",
+  "type": "passive",
+  "name": "灵盾",
+  "en": "Spirit Shield",
+  "skins": {
+   "cult": "灵气护身",
+   "wmagic": "魔力护盾",
+   "fantasy": "圣光庇护",
+   "scifi": "能量盾",
+   "modern": "防弹衣"
+  },
+  "refs": "N:灵气护身,很厚的灵气盾,梆硬的灵气盾,人形球状灵气铠甲; VS:Laurel,Guardian's Targe",
+  "core": "每隔一段时间给你一层临时护盾，护盾上限随等级增加",
+  "lv": "Lv1 22 秒一次；Lv3 18 秒一次；Lv5 15 秒一次，量翻倍",
+  "boss": "BOSS 定期披上一层护盾，护盾有独立血条；打破前它受伤减半，打破后有一段硬直，给你输出窗口",
+  "look": "一个六边形外加一圈同心的虚线六边形",
+  "tags": [
+   "shield",
+   "defense",
+   "timer"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_storm",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "风暴",
+  "en": "Storm Cells",
+  "skins": {
+   "wmagic": "风暴",
+   "cult": "自然之息",
+   "fantasy": "暴风",
+   "scifi": "气旋",
+   "modern": "风暴雨"
+  },
+  "refs": "N:自然之息,自然之大喘气,自然之咳嗽",
+  "core": "在一定范围内随机出现多个风暴，数量随等级和属性增加",
+  "lv": "Lv1 10 个；Lv3 10 个，属性达标额外 +5；Lv5 15 个，更多额外",
+  "boss": "BOSS 在场上随机刷出一批风暴，每个都先画出预警圈 0.8 秒，之后持续一会；数量上限固定，缝隙总是够你走位",
+  "look": "螺旋形折线，三层嵌套",
+  "tags": [
+   "area",
+   "random",
+   "zone"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_quake",
+  "home": "cult",
+  "type": "weapon",
+  "name": "四向击",
+  "en": "Quad Strike",
+  "skins": {
+   "cult": "烟土之击",
+   "wmagic": "奥术冲击",
+   "fantasy": "战锤震地",
+   "scifi": "脉冲环",
+   "modern": "震荡弹"
+  },
+  "refs": "N:烟土之击,烟土之用力击,烟土之一屁股坐下去",
+  "core": "在你周围固定几个方向同时发起攻击，方向数和伤害随等级增加",
+  "lv": "Lv1 4 方向；Lv3 6 方向；Lv5 6 方向，伤害翻几倍",
+  "boss": "BOSS 在自己周围固定方向同时打出一次攻击，预警是 4–6 条放射线；线与线之间留有安全扇区",
+  "look": "4–6 条从中心放射的短粗线，端点是三角",
+  "tags": [
+   "area",
+   "ring",
+   "melee"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_holyorb",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "圣光球",
+  "en": "Holy Orb",
+  "skins": {
+   "fantasy": "圣光球",
+   "cult": "金光符",
+   "wmagic": "光明弹",
+   "scifi": "光子炮",
+   "modern": "照明弹"
+  },
+  "refs": "N:圣光球,圣没伤害光球,圣光需要黑暗球",
+  "core": "向正四个方向释放圣光球，每放几次升级方向数，每放 5 次提升一项属性",
+  "lv": "Lv1 4 方向；Lv3 每 4 次放 6 方向；Lv5 每 3 次放 8 方向",
+  "boss": "BOSS 向四个方向放圣光球，每放几次一个方向加一道；每次都会让下一轮更快一点，是个越拖越难的节奏",
+  "look": "一个菱形加四根短射线，射线端是小三角",
+  "tags": [
+   "projectile",
+   "ring",
+   "scaling"
+  ],
+  "tier": "B",
+  "flag": "“每放 5 次提升属性”的具体属性/幅度待定（属性词汇见 design/gdd/attributes-combat.md）；BOSS 版“越拖越难”要和狂暴计时对齐，避免叠两层压力",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_bloodzone",
+  "home": "cult",
+  "type": "weapon",
+  "name": "血祭域",
+  "en": "Blood Rite",
+  "skins": {
+   "cult": "散魂抄",
+   "wmagic": "血祭法阵",
+   "fantasy": "献祭",
+   "scifi": "过载",
+   "modern": "自残式爆破"
+  },
+  "refs": "N:散魂抄,阎罗贴,生死路; VS:Dominus Anger,Dominus Hatred,Dominus Agony",
+  "core": "释放时损失一部分当前血量，在你脚下展开一个持续数秒的大范围领域，期间无法暴击；伤害随经验和暴击伤害成长",
+  "lv": "Lv1 3 秒；Lv3 4 秒；Lv5 5 秒，暴击伤害达标时范围额外 +50%",
+  "boss": "BOSS 放领域前自损 10% 当前血量并留下预警圈；领域里造成持续伤害，领域结束后 BOSS 进入硬直，是你的窗口",
+  "look": "一个大六边形，内部有同心的收缩的小六边形",
+  "tags": [
+   "area",
+   "risk",
+   "zone"
+  ],
+  "tier": "A",
+  "flag": "自损机制与“恢复类被动”有冲突点，需要和 p_breath 一起看",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_corpsecurse",
+  "home": "cult",
+  "type": "weapon",
+  "name": "尸咒",
+  "en": "Corpse Hex",
+  "skins": {
+   "cult": "炼尸术",
+   "wmagic": "死灵咒",
+   "fantasy": "亡者领域",
+   "scifi": "污染区",
+   "modern": "毒气罐"
+  },
+  "refs": "N:隐尸方,炼尸术,尸仙咒",
+  "core": "在你脚下展开持续伤害区，伤害随你已损失的血量增加",
+  "lv": "Lv1 损失 1% 血量 +1% 伤害；Lv3 +2%；Lv5 +3%",
+  "boss": "BOSS 脚下持续出现伤害圈，BOSS 越残血，圈越大，圈内持续伤害越高；你要在它残血前把站位定好",
+  "look": "一圈缺口的六边形虚线，内部三条短弧",
+  "tags": [
+   "area",
+   "risk",
+   "scaling"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_tornado",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "龙卷环",
+  "en": "Twister Ring",
+  "skins": {
+   "wmagic": "龙卷风",
+   "cult": "风雷绝响",
+   "fantasy": "风暴环绕",
+   "scifi": "气旋阵",
+   "modern": "旋风"
+  },
+  "refs": "N:风雷绝响,八级大狂风,狂风卷云诀",
+  "core": "召唤数道龙卷风环绕你，被击时触发一次风雷；高级时随机方向发射更多龙卷风",
+  "lv": "Lv1 3 道；Lv3 3 道，被击触发；Lv5 8 道，伤害随防御",
+  "boss": "BOSS 周围旋转 3–8 道龙卷，BOSS 被你打中时向外弹出一圈；龙卷有半秒预警",
+  "look": "螺旋形折线围成一圈，向外有小三角箭头",
+  "tags": [
+   "orbit",
+   "reactive",
+   "area"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_blizzard",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "暴风雪",
+  "en": "Blizzard",
+  "skins": {
+   "wmagic": "暴风雪",
+   "cult": "起雪断章",
+   "fantasy": "冰原",
+   "scifi": "冷却场",
+   "modern": "寒潮"
+  },
+  "refs": "N:起雪断章,下雪,冰山崩",
+  "core": "展开持续伤害并减速的暴风雪，被击时释放更大的暴雪；高级时落地成冰晶",
+  "lv": "Lv1 暴风雪；Lv3 被击时大暴雪（间隔 6 秒）；Lv5 常驻暴风雪、间隔 4 秒，并落冰晶 10 秒",
+  "boss": "BOSS 展开一片暴风雪，雪内的你被减速；BOSS 被你打中时在雪内再起一次暴雪；雪域边界画得很清楚",
+  "look": "一圈六角形雪花形虚线，中心一个小六边形",
+  "tags": [
+   "zone",
+   "slow",
+   "reactive"
+  ],
+  "tier": "A",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_poisonfire",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "毒火",
+  "en": "Venom Flame",
+  "skins": {
+   "wmagic": "毒火",
+   "cult": "毒火星星",
+   "fantasy": "腐蚀弹",
+   "scifi": "酸液弹",
+   "modern": "毒气喷射"
+  },
+  "refs": "N:毒火爆发,毒火星星",
+  "core": "向 16 个方向发射毒火，伤害随护盾上限，少量伤害转化为护盾",
+  "lv": "Lv1 16 向；Lv3 8 向大毒火加 8 向小毒火；Lv5 吸盾率提高",
+  "boss": "BOSS 向 16 个方向放毒火，毒火落地留一小块毒地；方向固定，缝隙是 16 向间的夹角",
+  "look": "一个菱形加 16 根短射线，端点是小菱形",
+  "tags": [
+   "projectile",
+   "ring",
+   "shield"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "w_possess",
+  "home": "cult",
+  "type": "weapon",
+  "name": "夺舍",
+  "en": "Possession",
+  "skins": {
+   "cult": "鬼神附身",
+   "wmagic": "灵魂汲取",
+   "fantasy": "吸魂",
+   "scifi": "数据窃取",
+   "modern": "吸血鬼式攻击"
+  },
+  "refs": "N:鬼神附身,鬼神小嘬一口阳气",
+  "core": "造成范围伤害，伤害的一部分转化为你的护盾，每次使用把一项属性换成另一项",
+  "lv": "Lv1 20 秒；Lv3 15 秒；Lv5 吸盾率提高",
+  "boss": "BOSS 放一次范围攻击，命中你就给自己加盾；盾量与你被打中的伤害成正比，所以你躲开它就拿不到盾",
+  "look": "一个中空的八边形，边上四个小钩状三角",
+  "tags": [
+   "area",
+   "shield",
+   "trade-off"
+  ],
+  "tier": "B",
+  "flag": "“每次使用换属性”：属性词汇已定（design/gdd/attributes-combat.md），具体换哪些属性与幅度待定",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "w_firework",
+  "home": "modern",
+  "type": "weapon",
+  "name": "烟花葬",
+  "en": "Fireworks",
+  "skins": {
+   "modern": "烟花",
+   "cult": "烟花葬",
+   "wmagic": "彩焰",
+   "fantasy": "庆典焰火",
+   "scifi": "信号弹"
+  },
+  "refs": "N:烟花葬; R:一捆烟花",
+  "core": "向八个方向喷射烟花，持续几秒，伤害随暴击伤害成长",
+  "lv": "Lv1 3.5 秒；Lv3 烟花更密；Lv5 更久",
+  "boss": "BOSS 向八向喷射烟花，烟花分段爆炸，每一段爆点有明显的小圈预警",
+  "look": "八条放射线，端点开成小三角爆花",
+  "tags": [
+   "projectile",
+   "ring",
+   "area"
+  ],
+  "tier": "C",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "w_reap",
+  "home": "cult",
+  "type": "weapon",
+  "name": "收割圈",
+  "en": "Harvest Ring",
+  "skins": {
+   "cult": "杀鸡取卵",
+   "wmagic": "金币吸引",
+   "fantasy": "收税",
+   "scifi": "磁吸脉冲",
+   "modern": "强制回收"
+  },
+  "refs": "N:杀鸡取卵,杀鸡捏碎卵,杀鸡用力捏碎卵,杀鸡已经没卵了",
+  "core": "造成大范围伤害，同时把范围内的金币收到你身上；收取时放出一圈金币射弹",
+  "lv": "Lv1 冷却 4 秒；Lv3 收取放 8 向射弹；Lv5 放 20 向射弹，范围更大",
+  "boss": "BOSS 周期性放一圈冲击，把场上的金币吸到自己身边；它吸走的越多，下一轮射弹越密，你要抢先拾取",
+  "look": "一个大圆环用八边形代替，边缘小三角向中心收缩",
+  "tags": [
+   "area",
+   "economy",
+   "magnet"
+  ],
+  "tier": "B",
+  "flag": "依赖金币系统；BOSS 版吸金币的节奏要和 s_cornucopia 放在一起平衡",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_breath",
+  "home": "cult",
+  "type": "passive",
+  "name": "吐纳",
+  "en": "Deep Breath",
+  "skins": {
+   "cult": "深呼吸",
+   "wmagic": "冥想",
+   "fantasy": "休整",
+   "scifi": "自修复",
+   "modern": "急救包"
+  },
+  "refs": "N:深呼吸,用力深呼吸,给，你来给我吸一吸; VS:Lifesign Scan",
+  "core": "每隔一段时间恢复一定量血量；高级时造成范围伤害并把一部分转化为回血",
+  "lv": "Lv1 恢复 15；Lv3 恢复更多；Lv5 范围伤害并回收 20% 为血量",
+  "boss": "BOSS 定期进入吐纳姿态 2 秒，期间回血但不移动；你打断它就取消回血并硬直一下",
+  "look": "两个箭头上下相对，中间一个小菱形",
+  "tags": [
+   "heal",
+   "timer"
+  ],
+  "tier": "B",
+  "flag": "回血类要统一检查总量，避免玩家版和 BOSS 版都过强",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "w_pillar",
+  "home": "cult",
+  "type": "weapon",
+  "name": "铸甲柱",
+  "en": "Forge Pillar",
+  "skins": {
+   "cult": "铸甲柱",
+   "wmagic": "光柱降临",
+   "fantasy": "巨像之拳",
+   "scifi": "轨道打击",
+   "modern": "空袭"
+  },
+  "refs": "N:铸甲柱",
+  "core": "在你头顶 1.2 秒后砸下一根柱，造成范围伤害；你在范围内时获得临时护盾",
+  "lv": "Lv1 小范围；Lv3 范围更大；Lv5 护盾量更高",
+  "boss": "BOSS 在你头顶画出落点，1.2 秒后落柱；如果 BOSS 自己也在范围内，它会获得护盾，所以你要把它引开",
+  "look": "一根粗矩形竖柱，落点是一个同心八边形",
+  "tags": [
+   "area",
+   "shield",
+   "strike"
+  ],
+  "tier": "B",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 1
+ },
+ {
+  "id": "p_dodge",
+  "home": "cult",
+  "type": "passive",
+  "name": "穿花步",
+  "en": "Flowing Step",
+  "skins": {
+   "cult": "穿花步",
+   "wmagic": "幻影步",
+   "fantasy": "疾影",
+   "scifi": "相位偏移",
+   "modern": "闪避"
+  },
+  "refs": "N:穿花步",
+  "core": "一段时间内闪避率大幅提高；若达到阈值，再随机使用一个你已有的冷却型技能",
+  "lv": "Lv1 7 秒闪避 60%；Lv3 更长；Lv5 缩短冷却",
+  "boss": "BOSS 进入闪避相位，期间半透明，你的攻击多半打空；相位结束时它从你已被剪的招式里随机放一招",
+  "look": "一个双层菱形，外圈半透明",
+  "tags": [
+   "evade",
+   "trigger",
+   "random"
+  ],
+  "tier": "A",
+  "flag": "“随机放一个已被剪的招式”会让 BOSS 行为不可预测，需要限制成只在已吸收的招里随机，并且放之前有预警",
+  "batch": "batch-04-spells.yaml",
+  "refcount": 1
+ },
+ {
+  "id": "p_greed",
+  "home": "general",
+  "type": "passive",
+  "name": "贪婪",
+  "en": "Greed",
+  "skins": {
+   "cult": "金银窟",
+   "wmagic": "点金术",
+   "fantasy": "财宝直觉",
+   "scifi": "资源回收",
+   "modern": "提成"
+  },
+  "refs": "N:贪婪,金银窟; R:成卷的零钱",
+  "core": "敌人掉落更多金币",
+  "lv": "Lv1 +10%；Lv3 +20%；Lv5 +35%",
+  "boss": "BOSS 每次被你打中会吐出一枚金币，金币 5 秒后被它吸回并回一点血；你要么捡走，要么承受它回血",
+  "look": "一个向下的三角叠一个向上的三角，金色",
+  "tags": [
+   "economy",
+   "drop",
+   "stat"
+  ],
+  "tier": "C",
+  "flag": "BOSS 战期间金币计入局内金币（见 gold-system 3.7），所以吐出的金币对玩家有真实价值；吸回回血的压力要和“捡走赚钱”对冲，吸回时间 5 秒要看原型",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "e_gamble",
+  "home": "general",
+  "type": "economy",
+  "name": "赌运",
+  "en": "Gambler's Luck",
+  "skins": {
+   "cult": "一时运",
+   "wmagic": "命运硬币",
+   "fantasy": "赌徒之手",
+   "scifi": "概率偏转",
+   "modern": "彩票"
+  },
+  "refs": "N:一时运,买命财,贪婪的末路",
+  "core": "拾取金币时有概率翻倍甚至更多倍，但会损失血量或防御，效果定时回退",
+  "lv": "Lv1 10% 翻倍；Lv3 拾金损 10% 血、10% 翻 3 倍；Lv5 损 20% 血、10% 翻 4 倍",
+  "boss": "BOSS 把每一次出招押注：出招前头顶亮一个 1–3 的数字，数字越大伤害越高但出招后硬直越长；数字出现在出招前 1 秒",
+  "look": "两个相对的三角（一红一金）叠在一起",
+  "tags": [
+   "economy",
+   "risk",
+   "gamble"
+  ],
+  "tier": "A",
+  "flag": "玩家版损血和 BOSS 版“押注”机制不同，只共用“风险与回报”的主题；回退时间（40 秒）也要和狂暴计时对齐",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "e_idle",
+  "home": "general",
+  "type": "economy",
+  "name": "驻足生财",
+  "en": "Stand Still, Earn",
+  "skins": {
+   "cult": "站著把小钱挣了",
+   "wmagic": "静修",
+   "fantasy": "守株待兔",
+   "scifi": "待机充能",
+   "modern": "摸鱼"
+  },
+  "refs": "N:站著把小钱挣了,站著把大钱挣了,钱生钱！,利滚利！,财富喷泉",
+  "core": "每站定几秒就得到金币，站得越稳、金币越多；高级时站定会喷出金币泉并造成伤害",
+  "lv": "Lv1 每 5 秒 1 枚；Lv3 每 5 秒 2 枚；Lv5 每 5 秒按存量 2% 利滚利（单次最多 8 枚），并喷出财富喷泉",
+  "boss": "BOSS 每站定 5 秒就给自己叠一层护盾，叠满后释放一次范围攻击；你必须一直逼它动起来，不让它站着",
+  "look": "一个稳稳坐着的菱形，底部一条横线，周围一圈同心虚线",
+  "tags": [
+   "economy",
+   "stationary",
+   "scaling"
+  ],
+  "tier": "A",
+  "flag": "与“奔走生财”是一对相反的卡（站着赚 vs 走着赚），可以做成同一池里的天然取舍；原条目“利滚利”单次上限 200 是通神榜的量级，一局总收入只有约 700，已压到 8；Lv5 一局 10 分钟最多结算 120 次，理论上限约 960，但实际站定的时间占比有限，要看原型",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "e_roam",
+  "home": "general",
+  "type": "economy",
+  "name": "奔走生财",
+  "en": "Run and Earn",
+  "skins": {
+   "cult": "走着把钱赚了",
+   "wmagic": "流金",
+   "fantasy": "商队",
+   "scifi": "位移采集",
+   "modern": "外卖"
+  },
+  "refs": "N:走着把钱赚了,跑着把钱赚了,顺手牵羊,边跑边算,财宝领域",
+  "core": "每移动几秒得到金币，移动得越久越多；高级时在你周围产生持续伤害的财富领域，并持续消耗金币",
+  "lv": "Lv1 每 5 秒 1 枚；Lv3 每 5 秒 2 枚，拾金时再有概率多得 1 枚；Lv5 财宝领域，每秒消耗 1 枚金币",
+  "boss": "BOSS 边走边在身后丢金币，金币是诱饵；拾取给你一点奖励，但会在 1 秒后在原地爆一次小范围伤害，让你的路线更难读",
+  "look": "一个向右的菱形加三条拖尾，拖尾上有小金点",
+  "tags": [
+   "economy",
+   "movement",
+   "scaling"
+  ],
+  "tier": "A",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "e_loan",
+  "home": "general",
+  "type": "economy",
+  "name": "贷款",
+  "en": "Loan",
+  "skins": {
+   "cult": "贷款",
+   "wmagic": "契约",
+   "fantasy": "抵押",
+   "scifi": "预支算力",
+   "modern": "花呗"
+  },
+  "refs": "N:贷款,再贷一点,还能贷一点,再也不贷了",
+  "core": "立刻得到一笔金币，同时背上一笔更大的债务；之后拾取的金币优先还债，更换技能不清除债务",
+  "lv": "Lv1 +100 金币、债 120；Lv3 +200 金币、债 260；Lv5 +300 金币、债 450",
+  "boss": "BOSS 背着一条“债务条”，债务越高伤害越高；你的每次输出会先还债再扣血，所以早期输出看起来是白打，其实是在压它的伤害",
+  "look": "一个向下的箭头，旁边一个向上的小箭头，被一条横线锁住",
+  "tags": [
+   "economy",
+   "debt",
+   "risk"
+  ],
+  "tier": "S",
+  "flag": "全局最有特色的经济卡，但“你的输出先还债再扣血”会明显拖长战斗，需要上限；贷款类卡（债刃、钞雨、欠款甲、银行家）都依赖这一张，是一整条套路；原条目 +500/债 1000 相对一局约 700 收入太大，已压到 Lv5 +300/债 450；债务只在拾金时还、局末从存款扣（存款最低 0），惩罚偏轻，要看原型再决定是否加利息",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "e_debtblade",
+  "home": "general",
+  "type": "economy",
+  "name": "债刃",
+  "en": "Debt Blade",
+  "skins": {
+   "cult": "白条斩",
+   "wmagic": "契约之刃",
+   "fantasy": "收债斩",
+   "scifi": "清算脉冲",
+   "modern": "催收"
+  },
+  "refs": "N:白条斩,花倍斩,贷款斩,阴钞斩",
+  "core": "对你周围造成范围伤害，伤害随当前债务和金币数增加",
+  "lv": "Lv1 伤害加成按债务 30%；Lv3 加成债务 50%；Lv5 再加金币数 50%",
+  "boss": "BOSS 绕身挥出一圈斩，伤害随它的债务；斩前身体变暗 0.6 秒，斩后有一小段硬直",
+  "look": "一圈短粗的弧线，弧端是小三角",
+  "tags": [
+   "economy",
+   "melee",
+   "debt"
+  ],
+  "tier": "B",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "e_banknote",
+  "home": "cult",
+  "type": "economy",
+  "name": "钞雨",
+  "en": "Banknote Rain",
+  "skins": {
+   "cult": "冥钞雨",
+   "wmagic": "金币暴雨",
+   "fantasy": "天降财宝",
+   "scifi": "数据雨",
+   "modern": "钞票雨"
+  },
+  "refs": "N:冥钞雨,天地雨",
+  "core": "召唤持续数秒的钞票雨，伤害随债务和金币数",
+  "lv": "Lv1 5 秒；Lv3 7 秒；Lv5 范围更大",
+  "boss": "BOSS 召唤一场钞雨，每片钞票落点先画预警圈；雨的总范围有限，缺口总在场内",
+  "look": "数条下落的短竖线，端点是小三角",
+  "tags": [
+   "economy",
+   "area",
+   "debt"
+  ],
+  "tier": "B",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "e_debtarmor",
+  "home": "general",
+  "type": "economy",
+  "name": "欠款甲",
+  "en": "Debt Armor",
+  "skins": {
+   "cult": "欠款甲",
+   "wmagic": "契约之盾",
+   "fantasy": "债铠",
+   "scifi": "预支护盾",
+   "modern": "信用额度"
+  },
+  "refs": "N:欠款甲,白条甲,高利贷身上穿",
+  "core": "借一笔债务，换来一层临时护盾，债务和护盾量随金币收益增加",
+  "lv": "Lv1 1 倍；Lv3 2 倍；Lv5 3 倍",
+  "boss": "BOSS 借债披上护盾，护盾量与它的债务成正比；护盾被打破时 BOSS 受到与盾量成正比的反噬伤害，所以打破它是赚的",
+  "look": "一个六边形盾，边上一圈小三角锁扣",
+  "tags": [
+   "economy",
+   "shield",
+   "debt"
+  ],
+  "tier": "A",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "e_banker",
+  "home": "cult",
+  "type": "economy",
+  "name": "清债",
+  "en": "Repayment",
+  "skins": {
+   "cult": "银行家算法",
+   "wmagic": "契约清算",
+   "fantasy": "偿还",
+   "scifi": "资源回收",
+   "modern": "还款"
+  },
+  "refs": "N:银行家算法,倚门扶捋",
+  "core": "每次释放偿还一部分债务，并换得若干随机属性提升",
+  "lv": "Lv1 还 8%；Lv3 还 10%；Lv5 还更多，属性更高",
+  "boss": "BOSS 周期性进入清债姿态 2 秒，期间不移动；完成后它获得一项强化（攻速、范围、移速三选一）持续 8 秒；你打断它就取消强化",
+  "look": "两个箭头首尾相接成环，中心一个小菱形",
+  "tags": [
+   "economy",
+   "debt",
+   "buff"
+  ],
+  "tier": "B",
+  "flag": "“随机属性”按 design/gdd/attributes-combat.md 的属性词汇抽取，具体范围待定",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "e_dice",
+  "home": "general",
+  "type": "economy",
+  "name": "骰子",
+  "en": "Dice",
+  "skins": {
+   "cult": "骰子",
+   "wmagic": "命运之骰",
+   "fantasy": "龙骰",
+   "scifi": "随机数生成器",
+   "modern": "骰盅"
+  },
+  "refs": "N:骰子,铁骰,魔骰,金骰",
+  "core": "定时投掷一次，得到金币或随机属性；高级的骰子代价是血量或防御，收益更大",
+  "lv": "Lv1 得金币；Lv3 损血或防御换属性；Lv5 更高代价、更高收益",
+  "boss": "BOSS 开战前先掷一次骰子，结果以头顶数字展示：每个数字对应本阶段一项强化（速度、范围、护盾、弹幕数）；你开战就知道它的构筑",
+  "look": "一个等距的菱形立方体，面上有小点",
+  "tags": [
+   "economy",
+   "gamble",
+   "random"
+  ],
+  "tier": "B",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "p_leftover",
+  "home": "general",
+  "type": "passive",
+  "name": "剩饭",
+  "en": "Leftovers",
+  "skins": {
+   "cult": "剩饭",
+   "wmagic": "灵药残渣",
+   "fantasy": "炖菜",
+   "scifi": "维修包",
+   "modern": "外卖"
+  },
+  "refs": "N:剩饭,剩菜,剩汤",
+  "core": "持续回复你身边召唤物的生命值，高级时随属性加成",
+  "lv": "Lv1 每秒 30；Lv3 每秒 50；Lv5 每 11 秒再爆发一次",
+  "boss": "BOSS 的召唤物每秒回血；召唤物一旦被你清掉，BOSS 的这个增益就消失，所以优先打召唤物更划算",
+  "look": "一个小碗形（梯形），上面三个小三角升起的热气",
+  "tags": [
+   "heal",
+   "summon",
+   "support"
+  ],
+  "tier": "C",
+  "flag": "只对召唤物有用，没有召唤卡的构筑拿它是白拿，需要在出卡时判断",
+  "batch": "batch-05-economy.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_chest",
+  "home": "general",
+  "type": "passive",
+  "name": "补给箱",
+  "en": "Supply Chest",
+  "skins": {
+   "cult": "储物袋",
+   "wmagic": "魔法书",
+   "fantasy": "宝箱",
+   "scifi": "补给舱",
+   "modern": "空投箱"
+  },
+  "refs": "VS:Candybox,Arma Dio,Morning Star,Coat of Arms,Belnades' Spellbook,Spectral Sword,Ebony Diabologue,Intuition,Familiar Forge,Penshin Fatcha",
+  "core": "拿到后可以从一类武器里再选一张卡，相当于一次额外选卡",
+  "lv": "Lv1 从 3 张里选 1；Lv3 从 4 张里选 1；Lv5 选 2 张",
+  "boss": "BOSS 周期性从你已被剪的武器里随机抽 1 种放一招；放之前头顶出现这招的图标 1 秒，让你知道要来什么",
+  "look": "一个梯形箱体加一个半开的盖，盖上一个小菱形",
+  "tags": [
+   "meta",
+   "choice",
+   "pool"
+  ],
+  "tier": "A",
+  "flag": "玩家版是“额外选卡”，BOSS 版是“随机放一招”，两边方向不同；与穿花步的 BOSS 版有重叠，需要统一“BOSS 随机放被剪招”的上限和预警规则",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 10
+ },
+ {
+  "id": "w_tuna",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "渔获",
+  "en": "Catch of the Day",
+  "skins": {
+   "fantasy": "金枪鱼",
+   "cult": "灵鱼",
+   "wmagic": "海灵",
+   "scifi": "鱼雷",
+   "modern": "钓竿"
+  },
+  "refs": "VS:Tonno Subito,Tonnado,Tonn'omoto,Tonn'oddeeo,Tonne,Unsurpassed",
+  "core": "一把武器，升级时从速度、持续、冷却、数量、范围、伤害里偏向其中一项，成长方式由你选",
+  "lv": "Lv1 基础；Lv3 选一项偏向；Lv5 偏向翻倍",
+  "boss": "BOSS 每次放这一招前头顶亮一个属性图标（比如“快”“大”“多”），本次招式就偏向该项，让你提前预判",
+  "look": "一个纺锤形加一个小三角尾，身后一道弧线",
+  "tags": [
+   "projectile",
+   "customizable",
+   "stat"
+  ],
+  "tier": "B",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_clock",
+  "home": "scifi",
+  "type": "weapon",
+  "name": "发条",
+  "en": "Clockwork",
+  "skins": {
+   "scifi": "发条机构",
+   "cult": "阵法转轮",
+   "wmagic": "时之轮",
+   "fantasy": "齿轮魔像",
+   "modern": "机械钟"
+  },
+  "refs": "VS:Endo Gears,Peri Pendulum,Myo Lift,Epi Head,Clock Lancet,Glass Fandango",
+  "core": "一组发条武器，其中一件触发时会同时触发其他发条武器；有概率冻结敌人",
+  "lv": "Lv1 单件；Lv3 联动 2 件；Lv5 联动 4 件，冻结概率提高",
+  "boss": "BOSS 身边有 3 个发条，同时按节拍触发；节拍可视（有一圈指针转动），你可以按节拍走位",
+  "look": "一个齿轮（八边形加内圈）带一根指针",
+  "tags": [
+   "trigger",
+   "synergy",
+   "freeze"
+  ],
+  "tier": "A",
+  "flag": "联动类卡对“卡池里已有的发条件数”敏感；要保证玩家有可能凑齐，也避免未凑齐时单件太弱",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "s_cerberus",
+  "home": "fantasy",
+  "type": "summon",
+  "name": "三首犬",
+  "en": "Cerberus",
+  "skins": {
+   "fantasy": "地狱三头犬",
+   "cult": "守门犬",
+   "wmagic": "契约犬",
+   "scifi": "三头机兽",
+   "modern": "警犬"
+  },
+  "refs": "VS:Dextro Custos,Sinestro Custos,Centralis Custos",
+  "core": "在你面朝方向召唤犬首，分火、冰、复仇三种，各有效果",
+  "lv": "Lv1 一颗火首；Lv3 火、冰两颗；Lv5 火冰加复仇首，复仇首增加防御、回复与冷却",
+  "boss": "BOSS 召唤三颗犬首，各自向一个方向攻击，每颗有独立血条；打掉一颗，对应那一路攻击就消失",
+  "look": "三个相邻的三角形，居中的稍大",
+  "tags": [
+   "summon",
+   "projectile",
+   "multi"
+  ],
+  "tier": "A",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_zone",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "领域",
+  "en": "Field",
+  "skins": {
+   "wmagic": "魔法领域",
+   "cult": "阵域",
+   "fantasy": "神圣领地",
+   "scifi": "力场",
+   "modern": "警戒区"
+  },
+  "refs": "VS:LunarMight,LunarSight,LunarBight,Summon Night,Dark Rift,Phas3r,Hex,Refectio,Keremet Bubbles,SpellStream,Science Rocks,Clear Debris,Svarog Statue,Shadow Pinion",
+  "core": "在场上生成各类持续伤害区：固定的、跟随你的、你移动时留下的、触碰才爆的",
+  "lv": "Lv1 固定区；Lv3 跟随你；Lv5 你移动时留下轨迹区，并附带减速或回血",
+  "boss": "BOSS 在场上随机放几种区：有的固定，有的缓慢漂移，每种有颜色区分；总面积有限，你不会被封死",
+  "look": "多个同心六边形，外圈虚线、内圈实线",
+  "tags": [
+   "zone",
+   "area",
+   "field"
+  ],
+  "tier": "B",
+  "flag": "这张卡并了 14 条，变体很多；后续可能要拆成“固定域”和“行迹域”两张",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 14
+ },
+ {
+  "id": "w_frontgun",
+  "home": "modern",
+  "type": "weapon",
+  "name": "前射",
+  "en": "Forward Fire",
+  "skins": {
+   "modern": "机枪",
+   "cult": "飞镖",
+   "wmagic": "魔弹",
+   "fantasy": "弩",
+   "scifi": "脉冲枪"
+  },
+  "refs": "VS:Long Gun,Shuriken,Pocket Knife,Valmanway,Ammo Appalate,Saber Machine Gun,Silver Revolver; B:手枪,左轮手枪,冲锋枪,加特林机枪,激光枪; R:手里剑",
+  "core": "朝你面朝的方向持续射击，移动时射速更快；高级时有储备弹药或连发",
+  "lv": "Lv1 单发；Lv3 连发；Lv5 储备弹药，一次射出多发",
+  "boss": "BOSS 朝面朝方向连发，射前身体转向你并停 0.6 秒，你可以侧移躲开",
+  "look": "一个细长三角加后拖的虚线",
+  "tags": [
+   "projectile",
+   "direction",
+   "rapid"
+  ],
+  "tier": "B",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 13
+ },
+ {
+  "id": "w_retaliate",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "反击",
+  "en": "Retaliation",
+  "skins": {
+   "fantasy": "反击",
+   "cult": "以牙还牙",
+   "wmagic": "荆棘咒",
+   "scifi": "反应装甲",
+   "modern": "防卫反击"
+  },
+  "refs": "VS:Victory Sword,Pako Battiliar,Night Sword,Screams from the Void,Eskizzibur,Iron Shield,Sword Brothers",
+  "core": "你受伤时自动反击；有的反击还给一瞬间无敌或发射滞留弹",
+  "lv": "Lv1 受伤反击；Lv3 反击附带范围冲击；Lv5 反击时短暂无敌",
+  "boss": "BOSS 被你打中会在受击点反击一圈；有 5 秒冷却，所以你要选对时机打满一轮",
+  "look": "一面盾（六边形）加一道向外射出的小三角",
+  "tags": [
+   "reactive",
+   "defense",
+   "trigger"
+  ],
+  "tier": "A",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 7
+ },
+ {
+  "id": "w_erase",
+  "home": "cult",
+  "type": "weapon",
+  "name": "抹除",
+  "en": "Erase",
+  "skins": {
+   "cult": "无量业火",
+   "wmagic": "湮灭",
+   "fantasy": "神罚",
+   "scifi": "清场脉冲",
+   "modern": "地毯式轰炸"
+  },
+  "refs": "VS:Pentagram,Incineration,Blacken Firmament,Just Vent,Emerald Rapture,Soul Steal,Grand Cross,Report!",
+  "core": "清除视野内的敌人或把它们直接送走，有概率变成宝石或回血",
+  "lv": "Lv1 少量敌人；Lv3 视野内所有普通敌人；Lv5 附带爆出宝石",
+  "boss": "BOSS 周期性清掉场上你的召唤物和地面效果；预警是屏幕边缘亮一圈 1 秒，你可以用来提前决定要不要放召唤物",
+  "look": "一个五角星外圈，内部同心菱形被一条斜线划掉",
+  "tags": [
+   "clear",
+   "nuke",
+   "trigger"
+  ],
+  "tier": "S",
+  "flag": "玩家版是清场大招，BOSS 版“清你的召唤物”和玩家版是两码事，只共用“清除”的主题；S 级，需要把冷却压得足够长",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 8
+ },
+ {
+  "id": "w_linger",
+  "home": "general",
+  "type": "weapon",
+  "name": "滞留弹",
+  "en": "Lingering Shot",
+  "skins": {
+   "general": "滞留弹",
+   "cult": "雪球阵",
+   "wmagic": "寒霜球",
+   "fantasy": "冰刺",
+   "scifi": "地雷阵"
+  },
+  "refs": "VS:Mille Bolle Blu,Icebrand,Star Flail,Mirage Robe",
+  "core": "发射滞留在场上的弹体，慢慢移动或原地停留，随后爆炸或冻结",
+  "lv": "Lv1 3 颗；Lv3 6 颗；Lv5 爆炸范围加大，冻结概率提高",
+  "boss": "BOSS 发射几颗滞留弹，在场上停留 5 秒后爆炸；弹有预警圈，圈内有清晰的倒计时指针",
+  "look": "一个小六边形带一圈外圈，圈上一个小三角指针",
+  "tags": [
+   "projectile",
+   "linger",
+   "freeze"
+  ],
+  "tier": "B",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 4
+ },
+ {
+  "id": "w_critshot",
+  "home": "general",
+  "type": "weapon",
+  "name": "暴击弹",
+  "en": "Crit Volley",
+  "skins": {
+   "general": "暴击弹",
+   "cult": "会心一击",
+   "wmagic": "弱点咒",
+   "fantasy": "精准射击",
+   "scifi": "瞄准模块"
+  },
+  "refs": "VS:Arrow of Goth,Ashella,Santa Javelin,Unearthly Bolt,Vento Sacro",
+  "core": "暴击时发射更多弹体，或在暴击点生成伤害区",
+  "lv": "Lv1 暴击额外 1 发；Lv3 暴击点生成小区；Lv5 暴击时弹数拉满",
+  "boss": "BOSS 的弹幕里有一发“暴击弹”，颜色不同；命中你会额外生成一个伤害区；你可以优先躲那一发",
+  "look": "一支带小菱形箭头的箭，暴击版箭头更大",
+  "tags": [
+   "projectile",
+   "crit",
+   "scaling"
+  ],
+  "tier": "B",
+  "flag": "暴击率已定义为独立乘区（design/gdd/attributes-combat.md 3.4）；本卡具体数值待平衡",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_strike",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "点杀",
+  "en": "Pinpoint Strike",
+  "skins": {
+   "wmagic": "点杀",
+   "cult": "飞剑点杀",
+   "fantasy": "神罚",
+   "scifi": "精确打击",
+   "modern": "狙击"
+  },
+  "refs": "VS:FireFall,SpellString,SpellStrike,Alucart Sworb,Sanguine Star,Trident",
+  "core": "直接命中最近、最远或固定位置的敌人，伤害随速度或力量乘算",
+  "lv": "Lv1 命中最近的敌人；Lv3 命中最远的；Lv5 命中固定位置一圈",
+  "boss": "BOSS 点杀你当前位置，落点标记在你脚下 0.8 秒；标记会随你移动略微延后，需要连续走位",
+  "look": "一个十字准星加一个小菱形",
+  "tags": [
+   "strike",
+   "single",
+   "precision"
+  ],
+  "tier": "B",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 6
+ },
+ {
+  "id": "w_curse",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "诅咒",
+  "en": "Curse",
+  "skins": {
+   "wmagic": "诅咒",
+   "cult": "业障",
+   "fantasy": "厄运",
+   "scifi": "病毒",
+   "modern": "负面状态"
+  },
+  "refs": "VS:Descent Into Misery,108 Bocce,108 Responsive Prayers",
+  "core": "一种代价型武器：伤害随你与敌人的“诅咒值差”而增长，暴击或改变方向会额外触发效果",
+  "lv": "Lv1 小伤害；Lv3 随诅咒值差增长；Lv5 暴击时额外触发一轮",
+  "boss": "BOSS 周身有一圈暗色光环，光环内的你每秒受到轻微伤害；暗光随它的血量降低而缩小",
+  "look": "一个中空的八边形，内部三条向外的短线",
+  "tags": [
+   "risk",
+   "zone",
+   "scaling"
+  ],
+  "tier": "C",
+  "flag": "依赖“诅咒值”这套属性，目前没有；先放着，属性系统定了再重写",
+  "batch": "batch-06-vs-weapons.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "w_curtain",
+  "home": "wmagic",
+  "type": "weapon",
+  "name": "天幕",
+  "en": "Sky Curtain",
+  "skins": {
+   "cult": "诛邪天幕",
+   "fantasy": "圣歌光障",
+   "modern": "脉冲隔离带",
+   "scifi": "离子力场帷幕",
+   "general": "纵贯光幕"
+  },
+  "refs": "VS:Song of Mana,Mannajja",
+  "core": "纵贯全屏的柱状光幕，穿透敌人并造成高频持续伤害与减速。",
+  "lv": "Lv1 降下一道纵向光幕持续 2s，对穿过敌人造成持续伤害并减速 20% → Lv2 伤害+30%，减速增至 35% → Lv3 宽度+40%，持续延长至 3s → Lv4 伤害+40%，20%概率定身敌人 0.8s → Lv5 降下双道天幕，分别覆盖玩家两侧",
+  "boss": "BOSS 周期性降下一道纵贯屏幕的红色高能激光帷幕（预警 1.0s），持续 2.5s，硬性分割战场阻断横向走位。",
+  "look": "纵向等宽光带，冷白带淡青辉光，半透明扫描线；BOSS 版为橙红高频闪烁光幕。",
+  "tags": [
+   "projectile",
+   "飞射",
+   "区域",
+   "减速",
+   "魔法"
+  ],
+  "tier": "A",
+  "batch": "batch-07-new-mechanics.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "w_earth_spike",
+  "home": "fantasy",
+  "type": "weapon",
+  "name": "地裂",
+  "en": "Earth Spike",
+  "skins": {
+   "cult": "破土剑煞",
+   "wmagic": "大地之怒",
+   "modern": "地面震爆",
+   "scifi": "地震发生器",
+   "general": "地刺突涌"
+  },
+  "refs": "VS:Gaze of Gaea,Embrace of Gaea",
+  "core": "在地面裂隙生成岩石突刺，造成重度物理伤害、击退与短时地形阻隔。",
+  "lv": "Lv1 随机在附近地面生成 2 处地裂突刺，击退小怪 → Lv2 裂隙+1，伤害+25% → Lv3 消散时碎裂溅射 4 块碎岩 → Lv4 击中造成 1s 碎甲（受伤+20%） → Lv5 裂隙+2，地刺留存 1.5s 阻挡普通小怪",
+  "boss": "BOSS 跺地在玩家当前立足点生成 3 处地刺预警圈（预警 0.8s），突刺并留下持续 2s 的尖锐障碍物（触碰受伤）。",
+  "look": "地面折线裂纹，冷灰尖锐多边形尖刺破土；BOSS 版为深红焦黑多边形岩柱。",
+  "tags": [
+   "area",
+   "物理",
+   "范围",
+   "击退",
+   "控制"
+  ],
+  "tier": "B",
+  "batch": "batch-07-new-mechanics.yaml",
+  "refcount": 2
+ },
+ {
+  "id": "w_singularity",
+  "home": "scifi",
+  "type": "weapon",
+  "name": "奇点",
+  "en": "Singularity",
+  "skins": {
+   "cult": "吞天漩涡",
+   "wmagic": "虚空引力",
+   "fantasy": "重力法球",
+   "modern": "聚能重力雷",
+   "general": "引力塌陷"
+  },
+  "refs": "R:原始立方体,虚空源焰; VS:Bracelet,Bi-Bracelet,Tri-Bracelet",
+  "core": "发射缓慢前行的微型黑洞，大范围吸扯附近敌人并持续造成引力研磨。",
+  "lv": "Lv1 朝移动方向发射慢速引力奇点，持续 2.5s，将敌人吸向中心 → Lv2 吸附半径+25%，研磨频率+20% → Lv3 结束时引发湮灭爆炸造成大额伤害 → Lv4 吸力加强，吸聚中的敌人移速-40% → Lv5 冷却减少 25%，奇点持续延长至 3.5s",
+  "boss": "BOSS 发射一颗慢速游弋的暗红引力漩涡（持续 3.5s），玩家必须持续向外反向移动以对抗吸扯力。",
+  "look": "同心八边形内向收缩线条，中心为极细实心黑核与冷蓝粒子环；BOSS 版为深红暗紫收缩环。",
+  "tags": [
+   "projectile",
+   "飞射",
+   "牵引",
+   "持续",
+   "科幻"
+  ],
+  "tier": "S",
+  "batch": "batch-07-new-mechanics.yaml",
+  "refcount": 5
+ },
+ {
+  "id": "w_prism",
+  "home": "scifi",
+  "type": "weapon",
+  "name": "棱镜",
+  "en": "Prism Beam",
+  "skins": {
+   "cult": "七彩灵虹",
+   "wmagic": "幻彩神光",
+   "fantasy": "光辉套索",
+   "modern": "激光折射器",
+   "general": "折射光束"
+  },
+  "refs": "VS:Prism Lass,Prism Damsel,Time Warp",
+  "core": "折射光束，击中敌人后在其周围多目标之间弹射分裂。",
+  "lv": "Lv1 发射彩色折射激光，击中首个敌人后折射至周围 2 个目标 → Lv2 折射次数+1，伤害+25% → Lv3 折射范围+30%，被击中目标攻击力降低 15%（持续 2s） → Lv4 折射次数+2，光束穿透首目标 → Lv5 每次折射产生微型光斑爆破",
+  "boss": "BOSS 发射 3 道交错的折射激光线（预警线 0.7s），在战场边界反弹 1 次。",
+  "look": "细长直射线段，折射处产生微型六边形节点，浅青蓝渐变；BOSS 版为橙红激光线。",
+  "tags": [
+   "projectile",
+   "光系",
+   "弹跳",
+   "飞射"
+  ],
+  "tier": "B",
+  "batch": "batch-07-new-mechanics.yaml",
+  "refcount": 3
+ },
+ {
+  "id": "p_comprehension",
+  "home": "cult",
+  "type": "passive",
+  "name": "悟道",
+  "en": "Comprehension",
+  "skins": {
+   "wmagic": "全系精通",
+   "fantasy": "英雄资质",
+   "modern": "全能特训",
+   "scifi": "系统统合优化",
+   "general": "全面精通"
+  },
+  "refs": "N:入世修道,道法自然,寻访乾坤,天人合一; B:幽魂碎石,幽魂斧,幽魂结杖; R:秃鹫的苏醒,超绝施暴,变化业绩,抗争之学",
+  "core": "小幅全面提升所有基础属性（伤害、攻速、生命、移速），兼具杀敌累积成长。",
+  "lv": "Lv1 伤害+5%，移速+4%，生命+10，冷却-4% → Lv2 伤害+10%，移速+8%，生命+20，冷却-8% → Lv3 伤害+15%，移速+12%，生命+30，冷却-12% → Lv4 伤害+20%，移速+16%，生命+40，冷却-16% → Lv5 全属性提升增至 30%，且每击杀 50 只敌人永久获得微量随机属性加成",
+  "boss": "被剪后，BOSS 获得全面均衡强化：移动速度+15%，全攻击伤害+15%，生命上限+15%（受 cut_decay 约束）。",
+  "look": "正三角形嵌套正方形与内切圆的双层几何徽记，淡金冷光；BOSS 版为暗金带红晕。",
+  "tags": [
+   "stat",
+   "属性",
+   "全能",
+   "修仙"
+  ],
+  "tier": "A",
+  "batch": "batch-07-new-mechanics.yaml",
+  "refcount": 11
+ }
+]

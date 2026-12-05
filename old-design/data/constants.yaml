@@ -1,0 +1,57 @@
+# Runtime gameplay constants (single source of truth for Layer 1 demo)
+layer_count: 1
+fixed_hz: 60
+min_card_cooldown: 0.15
+min_boss_warning_sec: 0.6
+max_boss_sub_per_attack: 5
+boss_sub_total_max: 20
+cut_decay: 0.8
+elite_scale: 0.3
+elite_max_versions: 2
+
+player_speed: 200.0
+player_max_hp: 100
+player_hit_radius: 11.0
+player_visual_radius: 15.0
+player_post_hit_invuln_sec: 0.6
+area_tick_interval_sec: 0.5
+mouse_deadzone_px: 20.0
+hold_mouse_move_default: true
+
+pickup_radius_px: 90.0
+pickup_fly_speed_px: 520.0
+pickup_collect_px: 14.0
+item_pickup_radius_px: 34.0
+xp_orb_pool_cap: 600
+
+camera_width_px: 1600
+camera_height_px: 900
+enemy_reposition_dist_px: 1100.0
+offscreen_spawn_margin_px: 60.0
+
+layer1_cut_charges: 3
+reroll_base_cost: 20
+reroll_cost_step: 10
+drop_rate_base: 1.0
+
+portal_min_dist_px: 3000.0
+portal_max_dist_px: 6000.0
+portal_summon_anim_sec: 2.5
+portal_damage_during_summon: true
+early_bounty_max_mult: 2.0
+early_bounty_min_mult: 1.0
+frenzy_start_sec: 420.0
+frenzy_warning_sec: 10.0
+
+boss_base_hp: 1800
+boss_base_dmg: 20
+boss_speed: 75.0
+boss_cast_gap_layer1_sec: 1.5
+boss_adds_rate: 0.5
+nuke_respawn_pause_sec: 3.0
+
+item_drop_rates:
+  nuke: 0.003
+  magnet: 0.004
+  heal: 0.010
+heal_item_amount: 30

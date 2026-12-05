@@ -1,0 +1,168 @@
+# 第 6 批：12 张 VS 武器卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+# 另有约 60 条 VS 基础武器并入已有卡（只加 refs）：鞭系→弧斩，重击类→劈砍，直刺类→长枪突刺，弹跳类→反射球，
+# 回旋类→回旋刃，穿透类→贯穿掷，追踪类→追踪剑，爆炸投射→手雷，天降轰炸→天降，火焰区→火域，
+# Dominus 三件→血祭域，防御环绕→剑环，护盾→灵盾，后向射击→后向重锤，雨射→暴雨针，近身光环→光环，
+# 浪类→浪涌，蛙→跳跃兔，使魔类→使魔，回血→吐纳，抛掷剑→抛物投掷。
+# VS 进化/联合武器不单独做卡：基础武器被吸收后，总表按“进化后的高阶形态”计入覆盖。
+- id: p_chest
+  home: general
+  type: passive
+  name: 补给箱
+  en: Supply Chest
+  skins: {cult: 储物袋, wmagic: 魔法书, fantasy: 宝箱, scifi: 补给舱, modern: 空投箱}
+  refs: "VS:Candybox,Arma Dio,Morning Star,Coat of Arms,Belnades' Spellbook,Spectral Sword,Ebony Diabologue,Intuition,Familiar Forge,Penshin Fatcha"
+  core: 拿到后可以从一类武器里再选一张卡，相当于一次额外选卡
+  lv: "Lv1 从 3 张里选 1；Lv3 从 4 张里选 1；Lv5 选 2 张"
+  boss: BOSS 周期性从你已被剪的武器里随机抽 1 种放一招；放之前头顶出现这招的图标 1 秒，让你知道要来什么
+  look: 一个梯形箱体加一个半开的盖，盖上一个小菱形
+  tags: [meta, choice, pool]
+  tier: A
+  flag: 玩家版是“额外选卡”，BOSS 版是“随机放一招”，两边方向不同；与穿花步的 BOSS 版有重叠，需要统一“BOSS 随机放被剪招”的上限和预警规则
+- id: w_tuna
+  home: fantasy
+  type: weapon
+  name: 渔获
+  en: Catch of the Day
+  skins: {fantasy: 金枪鱼, cult: 灵鱼, wmagic: 海灵, scifi: 鱼雷, modern: 钓竿}
+  refs: "VS:Tonno Subito,Tonnado,Tonn'omoto,Tonn'oddeeo,Tonne,Unsurpassed"
+  core: 一把武器，升级时从速度、持续、冷却、数量、范围、伤害里偏向其中一项，成长方式由你选
+  lv: "Lv1 基础；Lv3 选一项偏向；Lv5 偏向翻倍"
+  boss: BOSS 每次放这一招前头顶亮一个属性图标（比如“快”“大”“多”），本次招式就偏向该项，让你提前预判
+  look: 一个纺锤形加一个小三角尾，身后一道弧线
+  tags: [projectile, customizable, stat]
+  tier: B
+- id: w_clock
+  home: scifi
+  type: weapon
+  name: 发条
+  en: Clockwork
+  skins: {scifi: 发条机构, cult: 阵法转轮, wmagic: 时之轮, fantasy: 齿轮魔像, modern: 机械钟}
+  refs: "VS:Endo Gears,Peri Pendulum,Myo Lift,Epi Head,Clock Lancet,Glass Fandango"
+  core: 一组发条武器，其中一件触发时会同时触发其他发条武器；有概率冻结敌人
+  lv: "Lv1 单件；Lv3 联动 2 件；Lv5 联动 4 件，冻结概率提高"
+  boss: BOSS 身边有 3 个发条，同时按节拍触发；节拍可视（有一圈指针转动），你可以按节拍走位
+  look: 一个齿轮（八边形加内圈）带一根指针
+  tags: [trigger, synergy, freeze]
+  tier: A
+  flag: 联动类卡对“卡池里已有的发条件数”敏感；要保证玩家有可能凑齐，也避免未凑齐时单件太弱
+- id: s_cerberus
+  home: fantasy
+  type: summon
+  name: 三首犬
+  en: Cerberus
+  skins: {fantasy: 地狱三头犬, cult: 守门犬, wmagic: 契约犬, scifi: 三头机兽, modern: 警犬}
+  refs: "VS:Dextro Custos,Sinestro Custos,Centralis Custos"
+  core: 在你面朝方向召唤犬首，分火、冰、复仇三种，各有效果
+  lv: "Lv1 一颗火首；Lv3 火、冰两颗；Lv5 火冰加复仇首，复仇首增加防御、回复与冷却"
+  boss: BOSS 召唤三颗犬首，各自向一个方向攻击，每颗有独立血条；打掉一颗，对应那一路攻击就消失
+  look: 三个相邻的三角形，居中的稍大
+  tags: [summon, projectile, multi]
+  tier: A
+- id: w_zone
+  home: wmagic
+  type: weapon
+  name: 领域
+  en: Field
+  skins: {wmagic: 魔法领域, cult: 阵域, fantasy: 神圣领地, scifi: 力场, modern: 警戒区}
+  refs: "VS:LunarMight,LunarSight,LunarBight,Summon Night,Dark Rift,Phas3r,Hex,Refectio,Keremet Bubbles,SpellStream,Science Rocks,Clear Debris,Svarog Statue,Shadow Pinion"
+  core: 在场上生成各类持续伤害区：固定的、跟随你的、你移动时留下的、触碰才爆的
+  lv: "Lv1 固定区；Lv3 跟随你；Lv5 你移动时留下轨迹区，并附带减速或回血"
+  boss: BOSS 在场上随机放几种区：有的固定，有的缓慢漂移，每种有颜色区分；总面积有限，你不会被封死
+  look: 多个同心六边形，外圈虚线、内圈实线
+  tags: [zone, area, field]
+  tier: B
+  flag: 这张卡并了 14 条，变体很多；后续可能要拆成“固定域”和“行迹域”两张
+- id: w_frontgun
+  home: modern
+  type: weapon
+  name: 前射
+  en: Forward Fire
+  skins: {modern: 机枪, cult: 飞镖, wmagic: 魔弹, fantasy: 弩, scifi: 脉冲枪}
+  refs: "VS:Long Gun,Shuriken,Pocket Knife,Valmanway,Ammo Appalate,Saber Machine Gun,Silver Revolver; B:手枪,左轮手枪,冲锋枪,加特林机枪,激光枪; R:手里剑"
+  core: 朝你面朝的方向持续射击，移动时射速更快；高级时有储备弹药或连发
+  lv: "Lv1 单发；Lv3 连发；Lv5 储备弹药，一次射出多发"
+  boss: BOSS 朝面朝方向连发，射前身体转向你并停 0.6 秒，你可以侧移躲开
+  look: 一个细长三角加后拖的虚线
+  tags: [projectile, direction, rapid]
+  tier: B
+- id: w_retaliate
+  home: fantasy
+  type: weapon
+  name: 反击
+  en: Retaliation
+  skins: {fantasy: 反击, cult: 以牙还牙, wmagic: 荆棘咒, scifi: 反应装甲, modern: 防卫反击}
+  refs: "VS:Victory Sword,Pako Battiliar,Night Sword,Screams from the Void,Eskizzibur,Iron Shield,Sword Brothers"
+  core: 你受伤时自动反击；有的反击还给一瞬间无敌或发射滞留弹
+  lv: "Lv1 受伤反击；Lv3 反击附带范围冲击；Lv5 反击时短暂无敌"
+  boss: BOSS 被你打中会在受击点反击一圈；有 5 秒冷却，所以你要选对时机打满一轮
+  look: 一面盾（六边形）加一道向外射出的小三角
+  tags: [reactive, defense, trigger]
+  tier: A
+- id: w_erase
+  home: cult
+  type: weapon
+  name: 抹除
+  en: Erase
+  skins: {cult: 无量业火, wmagic: 湮灭, fantasy: 神罚, scifi: 清场脉冲, modern: 地毯式轰炸}
+  refs: "VS:Pentagram,Incineration,Blacken Firmament,Just Vent,Emerald Rapture,Soul Steal,Grand Cross,Report!"
+  core: 清除视野内的敌人或把它们直接送走，有概率变成宝石或回血
+  lv: "Lv1 少量敌人；Lv3 视野内所有普通敌人；Lv5 附带爆出宝石"
+  boss: BOSS 周期性清掉场上你的召唤物和地面效果；预警是屏幕边缘亮一圈 1 秒，你可以用来提前决定要不要放召唤物
+  look: 一个五角星外圈，内部同心菱形被一条斜线划掉
+  tags: [clear, nuke, trigger]
+  tier: S
+  flag: 玩家版是清场大招，BOSS 版“清你的召唤物”和玩家版是两码事，只共用“清除”的主题；S 级，需要把冷却压得足够长
+- id: w_linger
+  home: general
+  type: weapon
+  name: 滞留弹
+  en: Lingering Shot
+  skins: {general: 滞留弹, cult: 雪球阵, wmagic: 寒霜球, fantasy: 冰刺, scifi: 地雷阵}
+  refs: "VS:Mille Bolle Blu,Icebrand,Star Flail,Mirage Robe"
+  core: 发射滞留在场上的弹体，慢慢移动或原地停留，随后爆炸或冻结
+  lv: "Lv1 3 颗；Lv3 6 颗；Lv5 爆炸范围加大，冻结概率提高"
+  boss: BOSS 发射几颗滞留弹，在场上停留 5 秒后爆炸；弹有预警圈，圈内有清晰的倒计时指针
+  look: 一个小六边形带一圈外圈，圈上一个小三角指针
+  tags: [projectile, linger, freeze]
+  tier: B
+- id: w_critshot
+  home: general
+  type: weapon
+  name: 暴击弹
+  en: Crit Volley
+  skins: {general: 暴击弹, cult: 会心一击, wmagic: 弱点咒, fantasy: 精准射击, scifi: 瞄准模块}
+  refs: "VS:Arrow of Goth,Ashella,Santa Javelin,Unearthly Bolt,Vento Sacro"
+  core: 暴击时发射更多弹体，或在暴击点生成伤害区
+  lv: "Lv1 暴击额外 1 发；Lv3 暴击点生成小区；Lv5 暴击时弹数拉满"
+  boss: BOSS 的弹幕里有一发“暴击弹”，颜色不同；命中你会额外生成一个伤害区；你可以优先躲那一发
+  look: 一支带小菱形箭头的箭，暴击版箭头更大
+  tags: [projectile, crit, scaling]
+  tier: B
+  flag: 暴击率已定义为独立乘区（design/gdd/attributes-combat.md 3.4）；本卡具体数值待平衡
+- id: w_strike
+  home: wmagic
+  type: weapon
+  name: 点杀
+  en: Pinpoint Strike
+  skins: {wmagic: 点杀, cult: 飞剑点杀, fantasy: 神罚, scifi: 精确打击, modern: 狙击}
+  refs: "VS:FireFall,SpellString,SpellStrike,Alucart Sworb,Sanguine Star,Trident"
+  core: 直接命中最近、最远或固定位置的敌人，伤害随速度或力量乘算
+  lv: "Lv1 命中最近的敌人；Lv3 命中最远的；Lv5 命中固定位置一圈"
+  boss: BOSS 点杀你当前位置，落点标记在你脚下 0.8 秒；标记会随你移动略微延后，需要连续走位
+  look: 一个十字准星加一个小菱形
+  tags: [strike, single, precision]
+  tier: B
+- id: w_curse
+  home: wmagic
+  type: weapon
+  name: 诅咒
+  en: Curse
+  skins: {wmagic: 诅咒, cult: 业障, fantasy: 厄运, scifi: 病毒, modern: 负面状态}
+  refs: "VS:Descent Into Misery,108 Bocce,108 Responsive Prayers"
+  core: 一种代价型武器：伤害随你与敌人的“诅咒值差”而增长，暴击或改变方向会额外触发效果
+  lv: "Lv1 小伤害；Lv3 随诅咒值差增长；Lv5 暴击时额外触发一轮"
+  boss: BOSS 周身有一圈暗色光环，光环内的你每秒受到轻微伤害；暗光随它的血量降低而缩小
+  look: 一个中空的八边形，内部三条向外的短线
+  tags: [risk, zone, scaling]
+  tier: C
+  flag: 依赖“诅咒值”这套属性，目前没有；先放着，属性系统定了再重写

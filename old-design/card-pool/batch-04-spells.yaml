@@ -1,0 +1,231 @@
+# 第 4 批：17 张法术/物理卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+# 另有 6 条并入第 1 批已有卡（只加 refs，不新开卡）：w_flame += 运火系，w_skyfall += 化雷剑/诛仙剑阵，w_orbit += 溜溜球系，
+# w_sweep += 黄刀，w_piercethrow += 尸骸箭/地剑，w_homing += 你寻了多少鸟剑？
+# 属性系统已定，以 design/gdd/attributes-combat.md 为准：灵觉映射到力量，会心等于暴击率，阴魂/阳魄不作为独立属性。本批卡里只写效果，不写系数。
+- id: w_darkorb
+  home: wmagic
+  type: weapon
+  name: 暗球
+  en: Dark Orb
+  skins: {cult: 黑暗球, wmagic: 虚空弹, fantasy: 暗影弹, scifi: 暗物质炮, modern: 烟雾弹}
+  refs: "N:小黑球,黑暗球,多重黑暗球,大黑暗,黑暗乱飞"
+  core: 向最近敌人发射暗球，数量随等级增加，高级时向四周发射缓慢移动的大暗球
+  lv: "Lv1 随机位置持续伤害的小球；Lv3 向敌人发 4 枚；Lv5 6 枚大球，再向四周放缓慢游走的 6 枚"
+  boss: BOSS 周期性向你发射几枚缓慢的暗球，球会停在场上并持续一小会儿，场地被越堆越满；被剪越多球越多，但每个球都有预警圈
+  look: 一个实心八边形叠一个同心的空心八边形，暗紫色
+  tags: [projectile, area, zone]
+  tier: B
+- id: w_darkmatter
+  home: scifi
+  type: weapon
+  name: 暗物质
+  en: Dark Matter
+  skins: {scifi: 暗物质, cult: 阴魂球, wmagic: 虚空球, fantasy: 暗影母体, modern: 母弹}
+  refs: "N:暗物质,多重暗物质"
+  core: 发射一个大弹体，飞行途中不断释放小弹体，伤害随等级成长
+  lv: "Lv1 1 个母体；Lv3 3 个，每秒释放小弹；Lv5 3 个，小弹更密"
+  boss: BOSS 发射一个母弹，沿途不断掉落小弹，小弹有半秒延迟才炸；母弹的轨迹是直线，不会拐弯
+  look: 一个大菱形，后面拖着三个渐小的菱形
+  tags: [projectile, trail]
+  tier: B
+- id: p_spiritshield
+  home: cult
+  type: passive
+  name: 灵盾
+  en: Spirit Shield
+  skins: {cult: 灵气护身, wmagic: 魔力护盾, fantasy: 圣光庇护, scifi: 能量盾, modern: 防弹衣}
+  refs: "N:灵气护身,很厚的灵气盾,梆硬的灵气盾,人形球状灵气铠甲; VS:Laurel,Guardian's Targe"
+  core: 每隔一段时间给你一层临时护盾，护盾上限随等级增加
+  lv: "Lv1 22 秒一次；Lv3 18 秒一次；Lv5 15 秒一次，量翻倍"
+  boss: BOSS 定期披上一层护盾，护盾有独立血条；打破前它受伤减半，打破后有一段硬直，给你输出窗口
+  look: 一个六边形外加一圈同心的虚线六边形
+  tags: [shield, defense, timer]
+  tier: B
+- id: w_storm
+  home: wmagic
+  type: weapon
+  name: 风暴
+  en: Storm Cells
+  skins: {wmagic: 风暴, cult: 自然之息, fantasy: 暴风, scifi: 气旋, modern: 风暴雨}
+  refs: "N:自然之息,自然之大喘气,自然之咳嗽"
+  core: 在一定范围内随机出现多个风暴，数量随等级和属性增加
+  lv: "Lv1 10 个；Lv3 10 个，属性达标额外 +5；Lv5 15 个，更多额外"
+  boss: BOSS 在场上随机刷出一批风暴，每个都先画出预警圈 0.8 秒，之后持续一会；数量上限固定，缝隙总是够你走位
+  look: 螺旋形折线，三层嵌套
+  tags: [area, random, zone]
+  tier: B
+- id: w_quake
+  home: cult
+  type: weapon
+  name: 四向击
+  en: Quad Strike
+  skins: {cult: 烟土之击, wmagic: 奥术冲击, fantasy: 战锤震地, scifi: 脉冲环, modern: 震荡弹}
+  refs: "N:烟土之击,烟土之用力击,烟土之一屁股坐下去"
+  core: 在你周围固定几个方向同时发起攻击，方向数和伤害随等级增加
+  lv: "Lv1 4 方向；Lv3 6 方向；Lv5 6 方向，伤害翻几倍"
+  boss: BOSS 在自己周围固定方向同时打出一次攻击，预警是 4–6 条放射线；线与线之间留有安全扇区
+  look: 4–6 条从中心放射的短粗线，端点是三角
+  tags: [area, ring, melee]
+  tier: B
+- id: w_holyorb
+  home: fantasy
+  type: weapon
+  name: 圣光球
+  en: Holy Orb
+  skins: {fantasy: 圣光球, cult: 金光符, wmagic: 光明弹, scifi: 光子炮, modern: 照明弹}
+  refs: "N:圣光球,圣没伤害光球,圣光需要黑暗球"
+  core: 向正四个方向释放圣光球，每放几次升级方向数，每放 5 次提升一项属性
+  lv: "Lv1 4 方向；Lv3 每 4 次放 6 方向；Lv5 每 3 次放 8 方向"
+  boss: BOSS 向四个方向放圣光球，每放几次一个方向加一道；每次都会让下一轮更快一点，是个越拖越难的节奏
+  look: 一个菱形加四根短射线，射线端是小三角
+  tags: [projectile, ring, scaling]
+  tier: B
+  flag: “每放 5 次提升属性”的具体属性/幅度待定（属性词汇见 design/gdd/attributes-combat.md）；BOSS 版“越拖越难”要和狂暴计时对齐，避免叠两层压力
+- id: w_bloodzone
+  home: cult
+  type: weapon
+  name: 血祭域
+  en: Blood Rite
+  skins: {cult: 散魂抄, wmagic: 血祭法阵, fantasy: 献祭, scifi: 过载, modern: 自残式爆破}
+  refs: "N:散魂抄,阎罗贴,生死路; VS:Dominus Anger,Dominus Hatred,Dominus Agony"
+  core: 释放时损失一部分当前血量，在你脚下展开一个持续数秒的大范围领域，期间无法暴击；伤害随经验和暴击伤害成长
+  lv: "Lv1 3 秒；Lv3 4 秒；Lv5 5 秒，暴击伤害达标时范围额外 +50%"
+  boss: BOSS 放领域前自损 10% 当前血量并留下预警圈；领域里造成持续伤害，领域结束后 BOSS 进入硬直，是你的窗口
+  look: 一个大六边形，内部有同心的收缩的小六边形
+  tags: [area, risk, zone]
+  tier: A
+  flag: 自损机制与“恢复类被动”有冲突点，需要和 p_breath 一起看
+- id: w_corpsecurse
+  home: cult
+  type: weapon
+  name: 尸咒
+  en: Corpse Hex
+  skins: {cult: 炼尸术, wmagic: 死灵咒, fantasy: 亡者领域, scifi: 污染区, modern: 毒气罐}
+  refs: "N:隐尸方,炼尸术,尸仙咒"
+  core: 在你脚下展开持续伤害区，伤害随你已损失的血量增加
+  lv: "Lv1 损失 1% 血量 +1% 伤害；Lv3 +2%；Lv5 +3%"
+  boss: BOSS 脚下持续出现伤害圈，BOSS 越残血，圈越大，圈内持续伤害越高；你要在它残血前把站位定好
+  look: 一圈缺口的六边形虚线，内部三条短弧
+  tags: [area, risk, scaling]
+  tier: B
+- id: w_tornado
+  home: wmagic
+  type: weapon
+  name: 龙卷环
+  en: Twister Ring
+  skins: {wmagic: 龙卷风, cult: 风雷绝响, fantasy: 风暴环绕, scifi: 气旋阵, modern: 旋风}
+  refs: "N:风雷绝响,八级大狂风,狂风卷云诀"
+  core: 召唤数道龙卷风环绕你，被击时触发一次风雷；高级时随机方向发射更多龙卷风
+  lv: "Lv1 3 道；Lv3 3 道，被击触发；Lv5 8 道，伤害随防御"
+  boss: BOSS 周围旋转 3–8 道龙卷，BOSS 被你打中时向外弹出一圈；龙卷有半秒预警
+  look: 螺旋形折线围成一圈，向外有小三角箭头
+  tags: [orbit, reactive, area]
+  tier: B
+- id: w_blizzard
+  home: wmagic
+  type: weapon
+  name: 暴风雪
+  en: Blizzard
+  skins: {wmagic: 暴风雪, cult: 起雪断章, fantasy: 冰原, scifi: 冷却场, modern: 寒潮}
+  refs: "N:起雪断章,下雪,冰山崩"
+  core: 展开持续伤害并减速的暴风雪，被击时释放更大的暴雪；高级时落地成冰晶
+  lv: "Lv1 暴风雪；Lv3 被击时大暴雪（间隔 6 秒）；Lv5 常驻暴风雪、间隔 4 秒，并落冰晶 10 秒"
+  boss: BOSS 展开一片暴风雪，雪内的你被减速；BOSS 被你打中时在雪内再起一次暴雪；雪域边界画得很清楚
+  look: 一圈六角形雪花形虚线，中心一个小六边形
+  tags: [zone, slow, reactive]
+  tier: A
+- id: w_poisonfire
+  home: wmagic
+  type: weapon
+  name: 毒火
+  en: Venom Flame
+  skins: {wmagic: 毒火, cult: 毒火星星, fantasy: 腐蚀弹, scifi: 酸液弹, modern: 毒气喷射}
+  refs: "N:毒火爆发,毒火星星"
+  core: 向 16 个方向发射毒火，伤害随护盾上限，少量伤害转化为护盾
+  lv: "Lv1 16 向；Lv3 8 向大毒火加 8 向小毒火；Lv5 吸盾率提高"
+  boss: BOSS 向 16 个方向放毒火，毒火落地留一小块毒地；方向固定，缝隙是 16 向间的夹角
+  look: 一个菱形加 16 根短射线，端点是小菱形
+  tags: [projectile, ring, shield]
+  tier: B
+- id: w_possess
+  home: cult
+  type: weapon
+  name: 夺舍
+  en: Possession
+  skins: {cult: 鬼神附身, wmagic: 灵魂汲取, fantasy: 吸魂, scifi: 数据窃取, modern: 吸血鬼式攻击}
+  refs: "N:鬼神附身,鬼神小嘬一口阳气"
+  core: 造成范围伤害，伤害的一部分转化为你的护盾，每次使用把一项属性换成另一项
+  lv: "Lv1 20 秒；Lv3 15 秒；Lv5 吸盾率提高"
+  boss: BOSS 放一次范围攻击，命中你就给自己加盾；盾量与你被打中的伤害成正比，所以你躲开它就拿不到盾
+  look: 一个中空的八边形，边上四个小钩状三角
+  tags: [area, shield, trade-off]
+  tier: B
+  flag: “每次使用换属性”：属性词汇已定（design/gdd/attributes-combat.md），具体换哪些属性与幅度待定
+- id: w_firework
+  home: modern
+  type: weapon
+  name: 烟花葬
+  en: Fireworks
+  skins: {modern: 烟花, cult: 烟花葬, wmagic: 彩焰, fantasy: 庆典焰火, scifi: 信号弹}
+  refs: "N:烟花葬; R:一捆烟花"
+  core: 向八个方向喷射烟花，持续几秒，伤害随暴击伤害成长
+  lv: "Lv1 3.5 秒；Lv3 烟花更密；Lv5 更久"
+  boss: BOSS 向八向喷射烟花，烟花分段爆炸，每一段爆点有明显的小圈预警
+  look: 八条放射线，端点开成小三角爆花
+  tags: [projectile, ring, area]
+  tier: C
+- id: w_reap
+  home: cult
+  type: weapon
+  name: 收割圈
+  en: Harvest Ring
+  skins: {cult: 杀鸡取卵, wmagic: 金币吸引, fantasy: 收税, scifi: 磁吸脉冲, modern: 强制回收}
+  refs: "N:杀鸡取卵,杀鸡捏碎卵,杀鸡用力捏碎卵,杀鸡已经没卵了"
+  core: 造成大范围伤害，同时把范围内的金币收到你身上；收取时放出一圈金币射弹
+  lv: "Lv1 冷却 4 秒；Lv3 收取放 8 向射弹；Lv5 放 20 向射弹，范围更大"
+  boss: BOSS 周期性放一圈冲击，把场上的金币吸到自己身边；它吸走的越多，下一轮射弹越密，你要抢先拾取
+  look: 一个大圆环用八边形代替，边缘小三角向中心收缩
+  tags: [area, economy, magnet]
+  tier: B
+  flag: 依赖金币系统；BOSS 版吸金币的节奏要和 s_cornucopia 放在一起平衡
+- id: p_breath
+  home: cult
+  type: passive
+  name: 吐纳
+  en: Deep Breath
+  skins: {cult: 深呼吸, wmagic: 冥想, fantasy: 休整, scifi: 自修复, modern: 急救包}
+  refs: "N:深呼吸,用力深呼吸,给，你来给我吸一吸; VS:Lifesign Scan"
+  core: 每隔一段时间恢复一定量血量；高级时造成范围伤害并把一部分转化为回血
+  lv: "Lv1 恢复 15；Lv3 恢复更多；Lv5 范围伤害并回收 20% 为血量"
+  boss: BOSS 定期进入吐纳姿态 2 秒，期间回血但不移动；你打断它就取消回血并硬直一下
+  look: 两个箭头上下相对，中间一个小菱形
+  tags: [heal, timer]
+  tier: B
+  flag: 回血类要统一检查总量，避免玩家版和 BOSS 版都过强
+- id: w_pillar
+  home: cult
+  type: weapon
+  name: 铸甲柱
+  en: Forge Pillar
+  skins: {cult: 铸甲柱, wmagic: 光柱降临, fantasy: 巨像之拳, scifi: 轨道打击, modern: 空袭}
+  refs: "N:铸甲柱"
+  core: 在你头顶 1.2 秒后砸下一根柱，造成范围伤害；你在范围内时获得临时护盾
+  lv: "Lv1 小范围；Lv3 范围更大；Lv5 护盾量更高"
+  boss: BOSS 在你头顶画出落点，1.2 秒后落柱；如果 BOSS 自己也在范围内，它会获得护盾，所以你要把它引开
+  look: 一根粗矩形竖柱，落点是一个同心八边形
+  tags: [area, shield, strike]
+  tier: B
+- id: p_dodge
+  home: cult
+  type: passive
+  name: 穿花步
+  en: Flowing Step
+  skins: {cult: 穿花步, wmagic: 幻影步, fantasy: 疾影, scifi: 相位偏移, modern: 闪避}
+  refs: "N:穿花步"
+  core: 一段时间内闪避率大幅提高；若达到阈值，再随机使用一个你已有的冷却型技能
+  lv: "Lv1 7 秒闪避 60%；Lv3 更长；Lv5 缩短冷却"
+  boss: BOSS 进入闪避相位，期间半透明，你的攻击多半打空；相位结束时它从你已被剪的招式里随机放一招
+  look: 一个双层菱形，外圈半透明
+  tags: [evade, trigger, random]
+  tier: A
+  flag: “随机放一个已被剪的招式”会让 BOSS 行为不可预测，需要限制成只在已吸收的招里随机，并且放之前有预警

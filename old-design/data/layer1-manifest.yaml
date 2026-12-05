@@ -1,0 +1,20 @@
+# Layer 1 playable demo card manifest (filtered by tools/export_data.py)
+starting_weapon_id: w_homing
+min_weapon_count: 7
+card_ids:
+  # Weapons (8)
+  - w_homing
+  - w_volley
+  - w_fan
+  - w_nway
+  - w_boomerang
+  - w_sweep
+  - w_orbit
+  - w_aura
+  # Passives (6)
+  - p_might
+  - p_haste
+  - p_area
+  - p_projspeed
+  - p_duration
+  - p_resonance

@@ -1,0 +1,32 @@
+# Layer definitions (Layer 1 playable demo uses layer 1)
+layers:
+  - layer_index: 1
+    name_zh: 第一层
+    name_en: Layer 1
+    hp_mult: 1.0
+    dmg_mult: 1.0
+    boss_hp_mult: 1.0
+    boss_dmg_mult: 1.0
+    boss_cast_gap_sec: 1.5
+    base_spawn_count: 8
+    growth_rate_per_sec: 0.05
+    max_normal_target: 80
+    frenzy_hard_cap: 120
+    spawn_burst_max: 3
+    cut_charges_granted: 3
+    timeline:
+      wave1_sec: 120.0
+      elite1_sec: 180.0
+      wave2_sec: 240.0
+      elite2_sec: 300.0
+      frenzy_sec: 420.0
+      telegraph_sec: 5.0
+    spawn_weights:
+      - start_sec: 0.0
+        weights: { enemy_normal: 70, enemy_fast: 30, enemy_ranged: 0, enemy_heavy: 0 }
+      - start_sec: 120.0
+        weights: { enemy_normal: 55, enemy_fast: 25, enemy_ranged: 20, enemy_heavy: 0 }
+      - start_sec: 240.0
+        weights: { enemy_normal: 40, enemy_fast: 25, enemy_ranged: 25, enemy_heavy: 10 }
+      - start_sec: 420.0
+        weights: { enemy_normal: 25, enemy_fast: 25, enemy_ranged: 30, enemy_heavy: 20 }

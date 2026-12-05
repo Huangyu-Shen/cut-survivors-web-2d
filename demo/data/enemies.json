@@ -1,0 +1,317 @@
+{
+  "normalEnemies": [
+    {
+      "id": "enemy_normal",
+      "nameZh": "普通怪",
+      "minLayer": 1,
+      "minTimeSec": 0,
+      "hp": 30,
+      "speed": 60,
+      "damage": 10,
+      "armor": 0,
+      "radius": 13,
+      "xp": 8,
+      "gold": 3,
+      "behavior": "chase",
+      "shape": "triangle",
+      "colorRole": "enemyNormal"
+    },
+    {
+      "id": "enemy_fast",
+      "nameZh": "疾行怪",
+      "minLayer": 1,
+      "minTimeSec": 0,
+      "hp": 15,
+      "speed": 110,
+      "damage": 6,
+      "armor": 0,
+      "radius": 11,
+      "xp": 6,
+      "gold": 2,
+      "behavior": "chase",
+      "shape": "dart",
+      "colorRole": "enemyNormal"
+    },
+    {
+      "id": "enemy_ranged",
+      "nameZh": "远程怪",
+      "minLayer": 1,
+      "minTimeSec": 120,
+      "hp": 20,
+      "speed": 40,
+      "damage": 8,
+      "armor": 0,
+      "radius": 13,
+      "xp": 10,
+      "gold": 4,
+      "behavior": "ranged",
+      "fireRangePx": 360,
+      "stopRangePx": 300,
+      "projSpeed": 200,
+      "projFlightSec": 2.0,
+      "cooldownSec": 1.5,
+      "shape": "rhombus",
+      "colorRole": "enemyRanged"
+    },
+    {
+      "id": "enemy_heavy",
+      "nameZh": "重装怪",
+      "minLayer": 1,
+      "minTimeSec": 240,
+      "hp": 80,
+      "speed": 30,
+      "damage": 15,
+      "armor": 3,
+      "radius": 18,
+      "xp": 15,
+      "gold": 6,
+      "behavior": "chase",
+      "shape": "layered_hexagon",
+      "colorRole": "enemyHeavy"
+    },
+    {
+      "id": "enemy_splitter",
+      "nameZh": "分裂怪",
+      "minLayer": 2,
+      "minTimeSec": 0,
+      "hp": 46,
+      "speed": 58,
+      "damage": 11,
+      "armor": 0,
+      "radius": 15,
+      "xp": 12,
+      "gold": 4,
+      "behavior": "split_on_death",
+      "splitCount": 2,
+      "splitChild": {
+        "nameZh": "分裂碎影",
+        "hp": 14,
+        "speed": 96,
+        "damage": 6,
+        "armor": 0,
+        "radius": 9,
+        "xp": 3,
+        "gold": 2,
+        "shape": "shard_triangle"
+      },
+      "shape": "split_trapezoid",
+      "colorRole": "enemyNormal"
+    },
+    {
+      "id": "enemy_charger",
+      "nameZh": "冲锋怪",
+      "minLayer": 2,
+      "minTimeSec": 90,
+      "hp": 54,
+      "speed": 52,
+      "damage": 14,
+      "armor": 1,
+      "radius": 14,
+      "xp": 14,
+      "gold": 5,
+      "behavior": "telegraph_dash",
+      "triggerRangePx": 260,
+      "windupSec": 0.7,
+      "dashSec": 0.55,
+      "dashSpeed": 270,
+      "cooldownSec": 3.2,
+      "shape": "charge_arrow",
+      "colorRole": "enemyRanged"
+    },
+    {
+      "id": "enemy_guardian",
+      "nameZh": "护卫怪",
+      "minLayer": 3,
+      "minTimeSec": 0,
+      "hp": 96,
+      "speed": 38,
+      "damage": 12,
+      "armor": 2,
+      "radius": 19,
+      "xp": 16,
+      "gold": 5,
+      "behavior": "mitigation_aura",
+      "auraRadiusPx": 160,
+      "auraDamageReduction": 0.25,
+      "shape": "aura_pentagon",
+      "colorRole": "enemyHeavy"
+    },
+    {
+      "id": "enemy_bomber",
+      "nameZh": "自爆怪",
+      "minLayer": 3,
+      "minTimeSec": 90,
+      "hp": 28,
+      "speed": 92,
+      "damage": 20,
+      "armor": 0,
+      "radius": 13,
+      "xp": 11,
+      "gold": 4,
+      "behavior": "volatile_detonate",
+      "armRangePx": 52,
+      "fuseSec": 0.65,
+      "blastRadiusPx": 82,
+      "shape": "volatile_star",
+      "colorRole": "enemyNormal"
+    }
+  ],
+  "elite": {
+    "id": "enemy_elite",
+    "nameZh": "精英怪",
+    "hp": 300,
+    "speed": 72,
+    "damage": 18,
+    "armor": 1,
+    "radius": 22,
+    "xp": 20,
+    "gold": 9,
+    "shape": "notched_octagon",
+    "colorRole": "enemyHeavy",
+    "cutCooldownSec": 3.2,
+    "cutProjSpeed": 200,
+    "cutProjRadius": 8,
+    "cutProjLifetimeSec": 2.2
+  },
+  "bosses": [
+    {
+      "layerIndex": 1,
+      "id": "boss_layer1",
+      "nameZh": "断律巡狩者",
+      "shape": "crowned_heptagon",
+      "radius": 90,
+      "signatureMoves": [
+        {
+          "id": "boss1_cross_lance",
+          "nameZh": "十字锋线",
+          "prototype": "projectile",
+          "params": {
+            "pattern": "aimed_fan",
+            "count": 4,
+            "warning": 0.75,
+            "cooldown": 2.4,
+            "damage_mult": 1.0,
+            "sub_per_attack": 4,
+            "speed": 260,
+            "range": 620,
+            "radius": 10,
+            "spread_deg": 90
+          }
+        },
+        {
+          "id": "boss1_blade_ring",
+          "nameZh": "巡狩剑环",
+          "prototype": "aoe",
+          "params": {
+            "pattern": "ring_expand",
+            "count": 1,
+            "warning": 0.85,
+            "cooldown": 3.4,
+            "damage_mult": 0.95,
+            "sub_per_attack": 5,
+            "radius": 160,
+            "duration": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "layerIndex": 2,
+      "id": "boss_layer2",
+      "nameZh": "裂阵构筑体",
+      "shape": "split_prism_oct",
+      "radius": 100,
+      "signatureMoves": [
+        {
+          "id": "boss2_prism_cross",
+          "nameZh": "棱镜交叉阵",
+          "prototype": "projectile",
+          "params": {
+            "pattern": "nway_fixed",
+            "count": 4,
+            "warning": 0.75,
+            "cooldown": 2.2,
+            "damage_mult": 1.05,
+            "sub_per_attack": 4,
+            "speed": 300,
+            "range": 700,
+            "radius": 11,
+            "spread_deg": 90
+          }
+        },
+        {
+          "id": "boss2_kinetic_ram",
+          "nameZh": "折返撞角",
+          "prototype": "dash",
+          "params": {
+            "pattern": "aimed_charge",
+            "count": 1,
+            "warning": 0.8,
+            "cooldown": 3.0,
+            "damage_mult": 1.2,
+            "sub_per_attack": 3,
+            "dashSpeed": 340,
+            "dashSec": 0.55
+          }
+        }
+      ]
+    },
+    {
+      "layerIndex": 3,
+      "id": "boss_layer3",
+      "nameZh": "终律裁决者",
+      "shape": "imperial_star_core",
+      "radius": 110,
+      "signatureMoves": [
+        {
+          "id": "boss3_verdict_grid",
+          "nameZh": "经纬裁决网",
+          "prototype": "zone",
+          "params": {
+            "pattern": "staggered_zones",
+            "count": 3,
+            "warning": 0.9,
+            "cooldown": 3.2,
+            "damage_mult": 1.0,
+            "sub_per_attack": 3,
+            "radius": 72,
+            "duration": 3.2,
+            "tick_interval": 0.5
+          }
+        },
+        {
+          "id": "boss3_spiral_judgment",
+          "nameZh": "双螺旋判刃",
+          "prototype": "projectile",
+          "params": {
+            "pattern": "spiral_burst",
+            "count": 5,
+            "warning": 0.85,
+            "cooldown": 2.4,
+            "damage_mult": 1.1,
+            "sub_per_attack": 5,
+            "speed": 250,
+            "range": 680,
+            "radius": 10,
+            "spread_deg": 72
+          }
+        },
+        {
+          "id": "boss3_gravity_collapse",
+          "nameZh": "引律塌缩阵",
+          "prototype": "aoe",
+          "params": {
+            "pattern": "pull_burst",
+            "count": 1,
+            "warning": 1.0,
+            "cooldown": 4.2,
+            "damage_mult": 1.25,
+            "sub_per_attack": 4,
+            "radius": 180,
+            "duration": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

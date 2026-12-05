@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut Survivor 美术方向动效样张</title>
+<style>
+  html,body{margin:0;height:100%;background:#d9d7d1;color:#17140f;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px}
+  button{font:700 16px "Noto Sans SC","Microsoft YaHei",sans-serif;padding:10px 20px;border:2px solid #17140f;background:transparent;color:inherit;cursor:pointer}
+  button[aria-pressed="true"]{background:#17140f;color:#f6f3ea}
+  button:focus-visible{outline:3px solid #1740ff;outline-offset:2px}
+  .sep{width:18px}
+  canvas{display:block;box-shadow:0 10px 40px rgba(0,0,0,.22)}
+  p{margin:0;font-size:14px;min-height:20px;text-align:center;padding:0 12px}
+</style>
+</head>
+<body>
+<nav>
+  <button data-s="b">B 裁纸台（推荐）</button>
+  <button data-s="a">A 白场</button>
+  <button data-s="c">C 套色版画</button>
+  <span class="sep"></span>
+  <button id="auto" aria-pressed="true">自动轮播</button>
+  <button id="tocut">看剪卡</button>
+  <button id="pause" aria-pressed="false">暂停</button>
+</nav>
+<canvas id="c"></canvas>
+<p id="note"></p>
+<script>
+// 三套美术方向的动效样张。一轮 = 战斗 → 剪卡 → 碎片飞到 BOSS 身上 → 战斗。
+// ?s=a|b|c 指定方案；?t=秒 定格在一轮中的某一刻（截图用）。
+const Q = new URLSearchParams(location.search);
+const cv = document.getElementById('c');
+let g = cv.getContext('2d');
+const W = 1600, H = 900, TAU = Math.PI * 2;
+const B1 = 6, CUT = 6.2, B2 = 6.5, LOOP = B1 + CUT + B2;
+
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const rr = (a, b) => a + rnd() * (b - a);
+// 固定哈希：同一个下标永远得到同一个值，纸边和纸屑才不会每帧抖动
+const hs = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = k => 1 - Math.pow(1 - k, 3);
+const eIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eBack = k => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+
+/* ---------- 形状与基础绘制 ---------- */
+const reg = (n, r, a0 = -Math.PI / 2) => Array.from({ length: n }, (_, i) => [Math.cos(a0 + TAU * i / n) * r, Math.sin(a0 + TAU * i / n) * r]);
+const star = (n, R, r, a0 = -Math.PI / 2) => Array.from({ length: n * 2 }, (_, i) => { const q = i % 2 ? r : R, a = a0 + Math.PI * i / n; return [Math.cos(a) * q, Math.sin(a) * q]; });
+const SH = {
+  tri: r => [[r * 1.35, 0], [-r * .75, -r * .95], [-r * .75, r * .95]],
+  dart: r => [[r * 1.6, 0], [-r * .9, -r * .95], [-r * .25, 0], [-r * .9, r * .95]],
+  diamond: r => [[r * 1.55, 0], [0, -r * .75], [-r * 1.55, 0], [0, r * .75]],
+  hex: r => reg(6, r * 1.1, 0),
+  player: r => [[r * 1.35, -r * .35], [r * .45, 0], [r * 1.35, r * .35], [r * .35, r * 1.2], [-r, r * .85], [-r * 1.15, 0], [-r, -r * .85], [r * .35, -r * 1.2]],
+  boss: r => star(7, r * 1.12, r * .76),
+  shardStar: r => star(4, r * 1.35, r * .5, 0),
+  shardPlus: r => { const a = r * .38; return [[-a, -r], [a, -r], [a, -a], [r, -a], [r, a], [a, a], [a, r], [-a, r], [-a, a], [-r, a], [-r, -a], [-a, -a]]; },
+  shardArrow: r => [[r * 1.2, 0], [0, -r], [0, -r * .4], [-r, -r * .4], [-r, r * .4], [0, r * .4], [0, r]],
+  shardPent: r => reg(5, r * 1.1),
+};
+const xf = (pts, x, y, a = 0, s = 1) => { const c = Math.cos(a) * s, n = Math.sin(a) * s; return pts.map(([px, py]) => [x + px * c - py * n, y + px * n + py * c]); };
+const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+function path(pts) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }
+function fill(pts, c) { path(pts); g.fillStyle = c; g.fill(); }
+function stroke(pts, c, w, dash, off = 0) { path(pts); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.lineDashOffset = off; g.stroke(); g.setLineDash([]); }
+function line(x1, y1, x2, y2, c, w, dash) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+function alpha(a, fn) { g.save(); g.globalAlpha *= clamp(a); fn(); g.restore(); }
+function at(cx, cy, dx, dy, rot, sc, fn) { g.save(); g.translate(cx + dx, cy + dy); g.rotate(rot); g.scale(sc, sc); g.translate(-cx, -cy); fn(); g.restore(); }
+const FAM = { sans: '"Noto Sans SC","Microsoft YaHei",sans-serif', serif: '"Noto Serif SC","SimSun",serif', num: 'Bahnschrift,"Noto Sans SC",sans-serif', black: 'Impact,"Noto Sans SC",sans-serif' };
+function text(t, x, y, size, c, { font = 'sans', weight = 400, align = 'left', spacing = 0 } = {}) {
+  g.font = `${weight} ${size}px ${FAM[font]}`; g.fillStyle = c; g.textAlign = align; g.textBaseline = 'alphabetic';
+  g.letterSpacing = spacing + 'px'; g.fillText(t, x, y); g.letterSpacing = '0px';
+}
+// 静态底图只画一次，之后每帧贴图
+let K = 1;
+const layers = new Map();
+function cached(key, fn) {
+  let c = layers.get(key);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = Math.round(W * K); c.height = Math.round(H * K);
+    const keep = g, ks = seed; g = c.getContext('2d'); g.scale(K, K); seed = 11; fn(); g = keep; seed = ks; layers.set(key, c);
+  }
+  g.drawImage(c, 0, 0, W, H);
+}
+
+const CARDS = [
+  { key: '1', name: '追踪剑', type: '武器 · B 档', lv: 'Lv.2 → Lv.3', core: '发射会拐弯追最近敌人的弹体', up: 'Lv3 命中后分裂出 2 枚小追踪', boss: '定时放出慢速追踪弹，追你 2 秒', icon: 'shardArrow' },
+  { key: '2', name: '反射球', type: '武器 · B 档', lv: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', up: 'Lv1 1 球；Lv3 2 球；Lv5 3 球', boss: '放出沿场地边缘反弹的慢球', icon: 'shardStar' },
+  { key: '3', name: '吐纳', type: '被动 · B 档', lv: '新卡 Lv.1', core: '每隔一段时间恢复一定量血量', up: 'Lv1 恢复 15；Lv3 恢复更多', boss: '定期吐纳 2 秒回血，可打断', icon: 'shardPlus' },
+];
+const SLOTS = [['shardPlus', 1.35, .18], ['shardArrow', 2.85, -.12], ['shardPent', 4.4, .24], ['shardStar', -.3, -.2]];
+
+/* ---------- 战斗模拟（三套共用） ---------- */
+const ER = { tri: 14, dart: 12, hex: 21, diamond: 13 };
+const SPD = { tri: 46, dart: 82, hex: 27, diamond: 34 };
+let sim;
+function mkEnemy(type, x, y) { return { type, x, y, a: 0, hp: type === 'hex' ? 4 : 1, flash: 0, born: sim.t, id: sim.n++ }; }
+function spawnEdge() {
+  const u = rnd(), type = u < .48 ? 'tri' : u < .76 ? 'dart' : u < .88 ? 'diamond' : 'hex';
+  const side = Math.floor(rnd() * 4);
+  const x = side === 0 ? -30 : side === 1 ? W + 30 : rr(0, W), y = side === 2 ? -30 : side === 3 ? H + 30 : rr(0, H);
+  return mkEnemy(type, x, y);
+}
+function reset() {
+  seed = 7;
+  sim = { t: 0, n: 0, p: { x: 720, y: 500, a: -.35, hurt: 0 }, boss: { x: 1180, y: 390, r: 96, hp: .72 }, enemies: [], shots: [], bolts: [], xp: [], gold: [], frags: [], zone: null, nz: 1.2, ns: 0, nb: .6, xpBar: .52, lv: 9, money: 146, shake: 0, shards: 3, slap: -9 };
+  for (let k = 0; sim.enemies.length < 92 && k < 3000; k++) {
+    const e = spawnEdge(); e.x = rr(40, W - 40); e.y = rr(110, H - 40);
+    if (Math.hypot(e.x - 720, e.y - 500) < 190 || Math.hypot(e.x - 1180, e.y - 390) < 150) continue;
+    e.born = -9; sim.enemies.push(e);
+  }
+  for (let i = 0; i < 24; i++) sim.xp.push({ x: 720 + rr(-330, 330), y: 500 + rr(-260, 260), a: rr(-.5, .5), v: 0 });
+  for (let i = 0; i < 7; i++) sim.gold.push({ x: rr(150, 1450), y: rr(180, 820), a: rr(0, 1), v: 0 });
+  for (let i = 0; i < 60; i++) step(1 / 60);
+  sim.t = 0; sim.enemies.forEach(e => e.born = -9); sim.frags = [];
+}
+function kill(e) {
+  e.dead = true;
+  for (let i = 0; i < 5; i++) { const a = rr(0, TAU), v = rr(70, 250); sim.frags.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: rr(0, TAU), w: rr(-9, 9), s: rr(4, 10), life: rr(.4, .75), age: 0, type: e.type }); }
+  if (sim.xp.length < 70) sim.xp.push({ x: e.x, y: e.y, a: rr(-.5, .5), v: 0 });
+  if (rnd() < .07 && sim.gold.length < 16) sim.gold.push({ x: e.x + 12, y: e.y, a: rr(0, 1), v: 0 });
+}
+function step(dt) {
+  const s = sim, p = s.p, b = s.boss; s.t += dt; const t = s.t;
+  const px = p.x, py = p.y;
+  p.x = 720 + Math.sin(t * .62) * 190; p.y = 500 + Math.sin(t * .93) * 120;
+  const want = Math.atan2(p.y - py, p.x - px); p.a += Math.atan2(Math.sin(want - p.a), Math.cos(want - p.a)) * Math.min(1, dt * 7);
+  b.x = 1180 + Math.sin(t * .45) * 70; b.y = 400 + Math.cos(t * .66) * 45;
+  s.shake = Math.max(0, s.shake - dt * 30); p.hurt = Math.max(0, p.hurt - dt);
+  const es = s.enemies;
+  for (const e of es) {
+    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+    e.a = Math.atan2(dy, dx); e.flash = Math.max(0, e.flash - dt);
+    const dir = e.type === 'diamond' && d < 330 ? -.4 : 1;
+    e.x += dx / d * SPD[e.type] * dir * dt; e.y += dy / d * SPD[e.type] * dir * dt;
+    if (d < 38) { kill(e); p.hurt = .18; }
+    const bd = Math.hypot(e.x - b.x, e.y - b.y);
+    if (bd < 135) { e.x = b.x + (e.x - b.x) / (bd || 1) * 135; e.y = b.y + (e.y - b.y) / (bd || 1) * 135; }
+  }
+  for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
+    const u = es[i], v = es[j], dx = v.x - u.x, dy = v.y - u.y, d2 = dx * dx + dy * dy;
+    if (d2 < 900 && d2 > .01) { const d = Math.sqrt(d2), k = (30 - d) / d * .5; u.x -= dx * k; u.y -= dy * k; v.x += dx * k; v.y += dy * k; }
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = t * 3.1 + i * TAU / 3, ox = p.x + Math.cos(a) * 96, oy = p.y + Math.sin(a) * 96;
+    for (const e of es) if (!e.dead && Math.hypot(e.x - ox, e.y - oy) < ER[e.type] + 11) kill(e);
+  }
+  if ((s.ns -= dt) <= 0) {
+    s.ns = .13;
+    const near = es.filter(e => !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 520).sort((u, v) => Math.hypot(u.x - p.x, u.y - p.y) - Math.hypot(v.x - p.x, v.y - p.y));
+    const e = near[s.n++ % Math.max(1, Math.min(5, near.length))];
+    if (e) { const a = Math.atan2(e.y - p.y, e.x - p.x); s.shots.push({ x: p.x + Math.cos(a) * 36, y: p.y + Math.sin(a) * 36, a, age: 0 }); }
+  }
+  for (const q of s.shots) {
+    q.x += Math.cos(q.a) * 780 * dt; q.y += Math.sin(q.a) * 780 * dt; q.age += dt;
+    for (const e of es) if (!e.dead && Math.hypot(e.x - q.x, e.y - q.y) < ER[e.type] + 12) { q.dead = true; if (--e.hp <= 0) kill(e); else e.flash = .09; break; }
+  }
+  s.shots = s.shots.filter(q => !q.dead && q.age < .9);
+  if ((s.nb -= dt) <= 0) { s.nb = 1.25; const a = Math.atan2(p.y - b.y, p.x - b.x); for (const d of [-.32, 0, .32]) s.bolts.push({ x: b.x + Math.cos(a + d) * 105, y: b.y + Math.sin(a + d) * 105, a: a + d, age: 0 }); }
+  for (const q of s.bolts) { q.x += Math.cos(q.a) * 270 * dt; q.y += Math.sin(q.a) * 270 * dt; q.age += dt; if (Math.hypot(q.x - p.x, q.y - p.y) < 22) { q.dead = true; p.hurt = .18; } }
+  s.bolts = s.bolts.filter(q => !q.dead && q.age < 3);
+  if (!s.zone && (s.nz -= dt) <= 0) s.zone = { x: p.x + rr(80, 230) * (rnd() < .5 ? -1 : 1), y: p.y + rr(-60, 150), r: 150, age: 0, hit: false };
+  if (s.zone) {
+    const z = s.zone; z.age += dt;
+    if (!z.hit && z.age > 1.7) { z.hit = true; s.shake = 9; for (const e of es) if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) < z.r) kill(e); }
+    if (z.age > 2.15) { s.zone = null; s.nz = 1.6; }
+  }
+  s.enemies = es.filter(e => !e.dead);
+  for (let n = 0; n < 3 && s.enemies.length < 100 && rnd() < dt * 16; n++) s.enemies.push(spawnEdge());
+  for (const list of [s.xp, s.gold]) for (const o of list) {
+    const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1;
+    if (d < 175 || o.v > 0) { o.v += 1100 * dt; const m = Math.min(d, o.v * dt); o.x += dx / d * m; o.y += dy / d * m; o.a += dt * 8; }
+    if (d < 22) { o.dead = true; if (list === s.xp) { s.xpBar += .006; if (s.xpBar > 1) { s.xpBar = 0; s.lv++; } } else s.money += 3; }
+  }
+  s.xp = s.xp.filter(o => !o.dead); s.gold = s.gold.filter(o => !o.dead);
+  for (const f of s.frags) { f.age += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .93; f.vy *= .93; f.a += f.w * dt; }
+  s.frags = s.frags.filter(f => f.age < f.life);
+}
+const clockText = () => { const n = 192 + Math.floor(sim.t); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+const shardPos = (i, rad) => { const [, a] = SLOTS[i], w = a + Math.sin(sim.t * .6) * .08; return [sim.boss.x + Math.cos(w) * rad, sim.boss.y + Math.sin(w) * rad]; };
+const born = e => eBack(span(sim.t, e.born, e.born + .35));
+const slapScale = i => i === 3 ? 1 + 1.1 * (1 - eOut(span(sim.t, sim.slap, sim.slap + .35))) : 1;
+const breathe = () => 1 + Math.sin(sim.t * 3.2) * .025 + .09 * (1 - span(sim.t, sim.slap, sim.slap + .5)) * (sim.t >= sim.slap ? 1 : 0);
+
+/* ---------- 剪卡过程（三套共用时间轴） ---------- */
+// ct：剪卡画面开始后的秒数。0 入场，1.2 选中第 2 张，2.0 剪刀进场，2.6–3.4 剪开，之后分开、图标飞向 BOSS
+const cutState = ct => ({ ct, lift: eOut(span(ct, 1.15, 1.5)), approach: eOut(span(ct, 1.9, 2.55)), prog: eIO(span(ct, 2.6, 3.4)), split: eOut(span(ct, 3.4, 4.0)), drop: eIO(span(ct, 4.3, 5.6)), fly: ct >= 4.7 });
+const cutsLeft = ct => ct < 3.4 ? 3 : 2;
+// geo: {x,y,w,h,l,r} l/r 是切线在卡左右两侧的高度
+function cutCard(s, geo, i, draw, slit) {
+  const { x, y, w, h, l, r } = geo, cx = x + w / 2, cy = y + h / 2;
+  const en = eBack(span(s.ct, .12 + i * .13, .65 + i * .13));
+  const inY = (1 - en) * 760, hover = Math.sin(s.ct * 2 + i * 2) * 4;
+  if (i !== 1) return at(cx, cy, 0, inY + hover + s.drop * 900, (i ? .014 : -.016) + s.drop * (i ? .2 : -.2), 1, draw);
+  const up = -s.lift * 18;
+  if (s.split <= 0) {
+    at(cx, cy, 0, inY + up + hover * (1 - s.lift), 0, 1 + s.lift * .035, () => {
+      draw();
+      if (s.prog > 0) slit(x + w + 30, y + r, lerp(x + w + 30, x - 30, s.prog), lerp(y + r, y + l, s.prog));
+    });
+    return;
+  }
+  const top = [[x - 50, y - 50], [x + w + 50, y - 50], [x + w + 50, y + r - 8], [x - 50, y + l + 8]];
+  const bot = [[x + w + 50, y + r - 8], [x + w + 50, y + h + 50], [x - 50, y + h + 50], [x - 50, y + l + 8]];
+  [[top, 6, -34, -.045], [bot, -16, 30, .06]].forEach(([poly, dx, dy, rot], k) => {
+    at(cx, cy, dx * s.split + (k ? -1 : 1) * s.drop * 60, up + dy * s.split + s.drop * (k ? 940 : 760), rot * s.split + s.drop * (k ? .5 : -.35), 1.035, () => { path(poly); g.clip(); draw(); });
+  });
+}
+function burst(s, geo, colors, drawBit) {
+  const t = s.ct - 2.6; if (t < 0) return;
+  for (let k = 0; k < 40; k++) {
+    const born = hs(k) * .8, a = t - born; if (a < 0 || a > 1.8) continue;
+    const q = 1 - born / .8, ox = lerp(geo.x, geo.x + geo.w, q), oy = lerp(geo.y + geo.l, geo.y + geo.r, q) - 20;
+    const x = ox + (hs(k + 50) - .5) * 360 * a, y = oy + (-260 + hs(k + 90) * 180) * a + 520 * a * a;
+    alpha(1 - a / 1.8, () => drawBit(x, y, a * (hs(k + 7) - .5) * 14, 5 + hs(k + 13) * 12, colors[k % colors.length]));
+  }
+}
+
+/* =================================================================
+   A · 白场
+   ================================================================= */
+const A = { bg: '#F4F4F1', grid: '#DEDED8', ink: '#111111', mid: '#8A8A84', red: '#F0321E', blue: '#1740FF', gold: '#F5A800' };
+const themeA = {
+  note: 'A 白场：黑白灰打底，敌人纯红、经验纯蓝、金币纯黄。剪卡是一道红线干脆切开。',
+  iconColor: A.blue,
+  battle() {
+    const s = sim, p = s.p, b = s.boss, t = s.t;
+    cached('a', () => { rect(0, 0, W, H, A.bg); for (let x = 40; x < W; x += 80) for (let y = 40; y < H; y += 80) { line(x - 5, y, x + 5, y, A.grid, 1.5); line(x, y - 5, x, y + 5, A.grid, 1.5); } });
+    if (s.zone) { const z = s.zone, k = span(z.age, 0, 1.7), pts = xf(reg(8, z.r, Math.PI / 8), z.x, z.y);
+      if (!z.hit) { fill(pts, 'rgba(240,50,30,.05)'); fill(xf(reg(8, z.r * k, Math.PI / 8), z.x, z.y), 'rgba(240,50,30,.14)'); stroke(pts, A.red, 2, [10, 8], -t * 30); }
+      else alpha(.45 * (1 - span(z.age, 1.7, 2.15)), () => { fill(pts, A.red); }); }
+    s.xp.forEach(o => fill(xf([[0, -9], [3.5, 0], [0, 9], [-3.5, 0]], o.x, o.y, o.a), A.blue));
+    s.gold.forEach(o => fill(xf(box(-7, -5, 14, 10), o.x, o.y, o.a), A.gold));
+    s.enemies.forEach(e => { const k = born(e); fill(xf(SH[e.type](ER[e.type]), e.x, e.y, e.a, k), e.flash ? A.ink : A.red); if (e.type === 'hex') fill(xf(SH.hex(8), e.x, e.y, e.a, k), A.bg); });
+    s.frags.forEach(f => alpha(1 - f.age / f.life, () => fill(xf(SH.tri(f.s * .7), f.x, f.y, f.a), A.red)));
+    fill(xf(SH.boss(b.r), b.x, b.y, t * .18, breathe()), A.red);
+    fill(xf(reg(7, 60), b.x, b.y, -t * .25, breathe()), A.ink);
+    for (let i = 0; i < s.shards; i++) { const [x, y] = shardPos(i, 36), sc = slapScale(i), a = SLOTS[i][1]; fill(xf(SH[SLOTS[i][0]](19), x, y, a, sc), A.bg); fill(xf(SH[SLOTS[i][0]](12), x, y, a, sc), A.blue); }
+    s.bolts.forEach(q => fill(xf([[17, 0], [-6, -9], [-13, 0], [-6, 9]], q.x, q.y, q.a), A.red));
+    s.shots.forEach(q => fill(xf([[24, 0], [-20, -3], [-20, 3]], q.x, q.y, q.a), A.ink));
+    for (let i = 0; i < 3; i++) { const a = t * 3.1 + i * TAU / 3; for (let k = 3; k >= 0; k--) { const v = a - k * .13; alpha(1 - k * .27, () => fill(xf(SH.dart(9), p.x + Math.cos(v) * 96, p.y + Math.sin(v) * 96, v + Math.PI / 2), A.ink)); } }
+    fill(xf(SH.player(23), p.x, p.y, p.a), p.hurt ? A.red : A.ink); fill(xf(box(-6, -6, 12, 12), p.x, p.y, t * 2), A.bg);
+    rect(p.x - 28, p.y + 40, 56, 5, A.grid); rect(p.x - 28, p.y + 40, 39, 5, A.ink);
+  },
+  hud() {
+    const s = sim, b = s.boss;
+    rect(0, 0, W, 10, A.grid); rect(0, 0, W * s.xpBar, 10, A.blue);
+    for (const q of [[36, 32, 212, 100], [736, 20, 128, 44], [1362, 28, 208, 50], [b.x - 144, b.y - 166, 288, 52]]) rect(...q, 'rgba(244,244,241,.94)');
+    text(clockText(), 48, 92, 62, A.ink, { font: 'num', weight: 700 });
+    text('第一层 · 寒渊外廓', 50, 122, 16, A.mid, { spacing: 3 });
+    text('LV ' + s.lv, 800, 52, 30, A.ink, { font: 'num', weight: 700, align: 'center' });
+    fill(box(1380, 46, 18, 13), A.gold); text(s.money, 1408, 61, 30, A.ink, { font: 'num', weight: 700 });
+    text('剪', 1500, 64, 22, A.ink, { weight: 900 }); for (let i = 0; i < 3; i++) fill(box(1536 + i * 14, 38, 7, 30), i < (s.shards > 3 || s.cutDone ? 2 : 3) ? A.ink : A.grid);
+    text('断律巡狩者', b.x, b.y - 143, 18, A.ink, { weight: 700, align: 'center', spacing: 4 });
+    rect(b.x - 130, b.y - 131, 260, 8, A.grid); rect(b.x - 130, b.y - 131, 260 * b.hp, 8, A.red);
+  },
+  geo: { x: 575, y: 230, w: 450, h: 560, l: 266, r: 110 }, iconAt: [800, 412], iconR: 62,
+  cut(st) {
+    rect(0, 0, W, H, A.bg);
+    const k = eOut(span(st.ct, 0, .45));
+    text('升级', 90 - (1 - k) * 400, 150, 96, A.ink, { weight: 900 });
+    text('选一张变强，或者剪掉一张', 330, 112, 24, A.ink, { weight: 700 });
+    text('剪掉的卡离开卡池，长到 BOSS 身上', 330, 146, 20, A.mid);
+    text('剩余剪卡  ' + cutsLeft(st.ct), 1510, 146, 30, st.ct > 3.4 && st.ct < 3.9 ? A.red : A.ink, { weight: 900, align: 'right' });
+    rect(90, 186, 1420 * k, 4, A.ink);
+    for (const i of [0, 2, 1]) {
+      const c = CARDS[i], x = 90 + i * 485, y = 230, w = 450, h = 560;
+      const draw = () => {
+        rect(x, y, w, h, '#FFFFFF'); rect(x, y, w, 8, i === 1 && st.lift > 0 ? A.red : A.ink);
+        text(c.key, x + 30, y + 72, 52, A.ink, { font: 'num', weight: 700 });
+        text(c.type, x + w - 30, y + 44, 16, A.mid, { align: 'right' }); text(c.lv, x + w - 30, y + 74, 20, A.ink, { weight: 700, align: 'right' });
+        if (!(i === 1 && st.fly)) fill(xf(SH[c.icon](62), x + w / 2, y + 182), A.blue);
+        text(c.name, x + 30, y + 320, 46, A.ink, { weight: 900 });
+        text(c.core, x + 30, y + 362, 19, A.ink); text(c.up, x + 30, y + 400, 17, A.mid);
+        rect(x + 30, y + 438, 390, 2, A.grid);
+        text('若剪掉，BOSS 会', x + 30, y + 474, 16, A.red, { weight: 900, spacing: 2 });
+        text(c.boss, x + 30, y + 508, 19, A.ink, { weight: 700 });
+      };
+      cutCard(st, this.geo, i, draw, (x1, y1, x2, y2) => line(x1, y1, x2, y2, A.bg, 9));
+    }
+    const q = this.geo;
+    if (st.approach > 0 && st.ct < 4.2) alpha(1 - span(st.ct, 3.5, 4.2), () => {
+      const hx = lerp(q.x + q.w + 90, q.x - 90, st.prog) + (1 - st.approach) * 600, hy = lerp(q.y + q.r - 36, q.y + q.l + 36, st.prog) - 18;
+      line(q.x + q.w + 700, q.y + q.r - 245, hx, hy, A.red, 5);
+    });
+    burst(st, q, [A.red, A.blue, A.ink], (x, y, a, r, c) => fill(xf(box(-r / 2, -r / 4, r, r / 2), x, y, a), c));
+    text('[1] [2] [3] 选卡      [X] 剪卡      [R] 刷新 20 金', 90, 856, 20, A.ink, { weight: 700 });
+  },
+  wipe(k, scene) { g.save(); g.beginPath(); g.rect(0, 0, W * k, H); g.clip(); scene(); g.restore(); if (k < 1) rect(W * k - 5, 0, 10, H, A.red); },
+  flyer(x, y, a, r) { fill(xf(SH.shardStar(r * 1.35), x, y, a), A.bg); fill(xf(SH.shardStar(r), x, y, a), A.blue); },
+};
+
+/* =================================================================
+   B · 裁纸台
+   ================================================================= */
+const B = { paper: '#EDE6D6', ink: '#201B17', mid: '#7D7264', red: '#D8381F', wine: '#8F2230', orange: '#EF7D16', blue: '#2447A6', gold: '#E3A81B', card: '#FBF7EC', tape: 'rgba(214,190,130,.75)' };
+let grainTile;
+const grains = new WeakMap();
+function grain() {
+  if (!grainTile) {
+    const ks = seed; seed = 23;
+    grainTile = document.createElement('canvas'); grainTile.width = grainTile.height = 300; const c = grainTile.getContext('2d');
+    for (let i = 0; i < 5200; i++) { c.fillStyle = rnd() < .5 ? `rgba(90,70,45,${rr(.03, .11)})` : `rgba(255,255,255,${rr(.2, .6)})`; c.fillRect(rr(0, 300), rr(0, 300), rr(.6, 2.2), rr(.6, 1.2)); }
+    for (let i = 0; i < 90; i++) { c.strokeStyle = 'rgba(110,90,60,.09)'; c.beginPath(); const x = rr(0, 280), y = rr(0, 280); c.moveTo(x, y); c.quadraticCurveTo(x + rr(-14, 14), y + rr(-14, 14), x + rr(-18, 18), y + rr(-18, 18)); c.stroke(); }
+    seed = ks;
+  }
+  let p = grains.get(g); if (!p) grains.set(g, p = g.createPattern(grainTile, 'repeat'));
+  return p;
+}
+// 手剪边：抖动量只取决于边长和下标，纸片移动、旋转时边缘保持不变
+function rough(pts, j = 1.4) {
+  const out = [];
+  pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; const L = Math.hypot(q[0] - p[0], q[1] - p[1]); const n = Math.max(1, Math.round(L / 22 + .01)); for (let k = 0; k < n; k++) { const t = k / n, h = i * 31 + k * 7 + Math.round(L / 3) * 13; out.push([p[0] + (q[0] - p[0]) * t + (hs(h) - .5) * 2 * j, p[1] + (q[1] - p[1]) * t + (hs(h + 1) - .5) * 2 * j]); } });
+  return out;
+}
+function paper(pts, color, lift = 5, j = 1.2) {
+  const p = rough(pts, j);
+  fill(p.map(([x, y]) => [x + lift * .75, y + lift]), 'rgba(55,38,18,.20)');
+  if (lift > 4) fill(p.map(([x, y]) => [x + lift * .5, y + lift * .68]), 'rgba(55,38,18,.11)');
+  fill(p, color);
+  if (Math.abs(pts[0][0] - pts[1][0]) + Math.abs(pts[0][1] - pts[1][1]) > 40) { g.save(); path(p); g.clip(); g.globalAlpha *= .55; g.fillStyle = grain(); g.fill(); g.restore(); }
+}
+function fold(shape, x, y, a, color, lift, sc) {
+  paper(xf(shape, x, y, a, sc), color, lift, .8);
+  fill(xf([shape[0], ...shape.filter(q => q[1] > 0), [shape[Math.floor(shape.length / 2)][0] * .4, 0]], x, y, a, sc), 'rgba(40,8,0,.22)');
+}
+function tape(x, y, w, a) { fill(rough(xf(box(-w / 2, -9, w, 18), x, y, a), 1.6), B.tape); }
+function scissors(x, y, a, s, open = .2) {
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  for (const k of [-1, 1]) {
+    g.save(); g.rotate(k * open);
+    paper([[0, -5 * k], [150, 2 * k], [154, 6 * k], [0, 11 * k]], '#C4C1B8', 7, .1);
+    line(0, 4 * k, -36, -24 * k, B.ink, 11);
+    stroke(xf(reg(8, 27), -57, -39 * k, .3), B.ink, 12);
+    g.restore();
+  }
+  fill(xf(reg(6, 7), 0, 0), B.ink); g.restore();
+}
+function mat() {
+  for (let x = 0; x <= W; x += 20) { const m = x % 100 === 0; line(x, H, x, H - (m ? 18 : 8), 'rgba(80,64,40,.45)', 1); }
+  for (let y = 0; y <= H; y += 20) { const m = y % 100 === 0; line(0, y, m ? 18 : 8, y, 'rgba(80,64,40,.45)', 1); }
+}
+const themeB = {
+  note: 'B 裁纸台：整个世界是纸。怪物是剪下来的红纸片，剪卡是真的一剪刀，剪掉的卡用胶带贴到 BOSS 身上。',
+  iconColor: B.blue,
+  battle() {
+    const s = sim, p = s.p, b = s.boss, t = s.t;
+    cached('b', () => {
+      rect(0, 0, W, H, B.paper); g.fillStyle = grain(); g.fillRect(0, 0, W, H); mat();
+      for (let x = 160; x < W; x += 320) line(x, 0, x, H, 'rgba(90,72,48,.10)', 1, [3, 9]);
+      for (let y = 130; y < H; y += 320) line(0, y, W, y, 'rgba(90,72,48,.10)', 1, [3, 9]);
+      for (let i = 0; i < 60; i++) fill(xf([[rr(5, 12), 0], [-4, rr(-5, -2)], [-3, rr(2, 5)]], rr(40, 1560), rr(120, 860), rr(0, 6)), 'rgba(120,96,64,.20)');
+    });
+    if (s.zone) { const z = s.zone, k = span(z.age, 0, 1.7), pts = xf(reg(8, z.r, Math.PI / 8), z.x, z.y);
+      if (!z.hit) { fill(pts, 'rgba(216,56,31,.07)'); fill(xf(reg(8, z.r * k, Math.PI / 8), z.x, z.y), 'rgba(216,56,31,.15)'); stroke(pts, B.red, 2.5, [14, 9], -t * 34); }
+      else { const q = span(z.age, 1.7, 2.15); alpha(1 - q, () => paper(xf(star(10, z.r * (1 + q * .15), z.r * .72), z.x, z.y, .2), B.red, 12, 3)); } }
+    s.xp.forEach(o => paper(xf([[-4, -10], [4, -8], [3, 10], [-4, 8]], o.x, o.y, o.a + Math.sin(t * 3 + o.x) * .15), B.blue, 3, .5));
+    s.gold.forEach(o => { paper(xf(box(-8, -8, 16, 16), o.x, o.y, o.a), B.gold, 3, .5); fill(xf(box(-2.5, -2.5, 5, 5), o.x, o.y, o.a), B.paper); });
+    s.enemies.forEach(e => {
+      const col = e.flash ? B.card : { tri: B.red, dart: B.red, hex: B.wine, diamond: B.orange }[e.type];
+      const sc = born(e), wob = Math.sin(t * 9 + e.id) * .09;
+      fold(SH[e.type](ER[e.type]), e.x, e.y, e.a + wob, col, 5, sc);
+      if (e.type === 'hex') fill(xf(reg(3, 8, 0), e.x, e.y, e.a - t * 1.4, sc), B.paper);
+      if (e.type === 'diamond') fill(xf(box(-3, -3, 6, 6), e.x, e.y, e.a, sc), B.paper);
+    });
+    s.frags.forEach(f => alpha(1.4 * (1 - f.age / f.life), () => paper(xf([[f.s, 0], [-f.s * .6, -f.s * .6], [-f.s * .4, f.s * .5]], f.x, f.y, f.a), { tri: B.red, dart: B.red, hex: B.wine, diamond: B.orange }[f.type], 5, .6)));
+    const br = breathe();
+    paper(xf(SH.boss(b.r * 1.08), b.x, b.y, t * .2, br), B.wine, 14, 2);
+    paper(xf(SH.boss(b.r * .86), b.x, b.y, -t * .28, br), B.red, 7, 1.6);
+    paper(xf(reg(7, 62), b.x, b.y, t * .12, br), B.ink, 5, 2);
+    for (let i = 0; i < s.shards; i++) {
+      const [x, y] = shardPos(i, 58), tl = SLOTS[i][2] + Math.sin(t * 4 + i) * .035, sc = slapScale(i);
+      paper(xf(box(-23, -29, 46, 58), x, y, tl, sc), B.card, 6, 1.4); fill(xf(SH[SLOTS[i][0]](14), x, y, tl, sc), B.blue);
+      if (sc < 1.15) tape(x + Math.sin(tl) * 28, y - 29, 34, tl + (hs(i) - .5) * .5);
+    }
+    s.bolts.forEach(q => paper(xf([[18, 0], [-6, -10], [-13, -3], [-7, 0], [-13, 3], [-6, 10]], q.x, q.y, q.a), B.red, 8, .5));
+    s.shots.forEach(q => paper(xf([[27, 0], [-22, -4], [-18, 1], [-22, 4]], q.x, q.y, q.a), B.ink, 6, .3));
+    for (let i = 0; i < 3; i++) { const a = t * 3.1 + i * TAU / 3; for (let k = 3; k >= 1; k--) { const v = a - k * .15; fill(xf(SH.dart(8), p.x + Math.cos(v) * 96, p.y + Math.sin(v) * 96, v + Math.PI / 2), `rgba(32,27,23,${.2 - k * .05})`); } paper(xf(SH.dart(11), p.x + Math.cos(a) * 96, p.y + Math.sin(a) * 96, a + Math.PI / 2), B.ink, 9, .4); }
+    paper(xf(SH.player(27), p.x, p.y, p.a), p.hurt ? B.red : B.card, 11, .6); paper(xf(SH.player(21), p.x, p.y, p.a), B.ink, 2, .5); paper(xf(box(-6, -6, 12, 12), p.x, p.y, t * 2), B.card, 1, .3);
+    paper(box(p.x - 30, p.y + 42, 60, 7), B.card, 3, .4); rect(p.x - 28, p.y + 44, 40, 3.5, B.ink);
+  },
+  hud() {
+    const s = sim, b = s.boss, w = Math.max(8, W * s.xpBar);
+    rect(0, 0, W, 12, 'rgba(90,72,48,.18)'); paper([[0, 0], [w, 0], [w + 6, 6], [w - 2, 12], [0, 12]], B.blue, 3, .8);
+    paper(box(40, 38, 236, 108), B.card, 7, 2); tape(158, 40, 84, -.04);
+    text(clockText(), 62, 101, 58, B.ink, { font: 'num', weight: 700 }); text('第一层 · 寒渊外廓', 64, 130, 16, B.mid, { font: 'serif', weight: 700, spacing: 2 });
+    paper(box(752, 30, 96, 44), B.ink, 5, 1.6); text('LV ' + s.lv, 800, 62, 28, B.card, { font: 'num', weight: 700, align: 'center' });
+    paper(box(1262, 38, 296, 62), B.card, 7, 2); paper(box(1282, 59, 20, 20), B.gold, 2, .4); text(s.money, 1314, 81, 32, B.ink, { font: 'num', weight: 700 });
+    scissors(1432, 69, 0, .3, .12 + Math.abs(Math.sin(s.t * 1.6)) * .1); text('×' + (s.shards > 3 || s.cutDone ? 2 : 3), 1500, 81, 32, B.ink, { font: 'num', weight: 700 });
+    paper(box(b.x - 140, b.y - 183, 280, 58), B.card, 5, 1.8); text('断律巡狩者', b.x, b.y - 155, 20, B.ink, { font: 'serif', weight: 900, align: 'center', spacing: 5 });
+    rect(b.x - 122, b.y - 143, 244, 9, '#DDD3BC'); paper(box(b.x - 122, b.y - 143, 244 * b.hp, 9), B.red, 1, .8);
+  },
+  geo: { x: 605, y: 240, w: 390, h: 560, l: 282, r: 130 }, iconAt: [800, 410], iconR: 52,
+  cut(st) {
+    cached('bt', () => { rect(0, 0, W, H, '#2B241E'); g.fillStyle = grain(); g.fillRect(0, 0, W, H); alpha(.25, mat); });
+    const k = eBack(span(st.ct, .05, .6));
+    at(800, 123, 0, -(1 - k) * 280, 0, 1, () => {
+      paper(box(70, 56, 1460, 134), B.card, 10, 2); tape(120, 58, 120, -.35); tape(1486, 60, 120, .32);
+      text('剪，还是留？', 112, 143, 64, B.ink, { font: 'serif', weight: 900 });
+      text('选一张让自己变强；', 600, 112, 21, B.ink, { font: 'serif', weight: 700 });
+      text('剪掉一张，它会贴到每一层 BOSS 身上。', 600, 150, 21, B.red, { font: 'serif', weight: 900 });
+      text('剪刀', 1320, 134, 20, B.mid, { font: 'serif', weight: 700 });
+      const hit = st.ct > 3.4 ? 1 + .7 * (1 - eOut(span(st.ct, 3.4, 3.9))) : 1;
+      at(1410, 124, 0, 0, 0, hit, () => text('×' + cutsLeft(st.ct), 1410, 142, 52, hit > 1.05 ? B.red : B.ink, { font: 'num', weight: 700, align: 'center' }));
+    });
+    for (const i of [0, 2, 1]) {
+      const c = CARDS[i], x = [120, 605, 1090][i], y = 240, w = 390, h = 560;
+      const draw = () => {
+        paper(box(x, y, w, h), B.card, i === 1 ? 12 + st.lift * 16 : 12, 2);
+        stroke(box(x + 14, y + 14, w - 28, h - 28), i === 1 && st.lift > 0 ? B.red : 'rgba(32,27,23,.38)', 1.5, [9, 7], i === 1 ? -st.ct * 30 * st.lift : 0);
+        text(c.key, x + 34, y + 76, 50, B.ink, { font: 'num', weight: 700 });
+        text(c.type, x + w - 34, y + 50, 16, B.mid, { font: 'serif', weight: 700, align: 'right' }); text(c.lv, x + w - 34, y + 78, 19, B.ink, { weight: 700, align: 'right' });
+        paper(xf(box(-78, -78, 156, 156), x + w / 2, y + 170, [-.05, .04, -.03][i]), [B.gold, B.orange, '#9DB59A'][i], 4, 2);
+        if (!(i === 1 && st.fly)) paper(xf(SH[c.icon](52), x + w / 2, y + 170, [-.1, .12, 0][i] + Math.sin(st.ct * 2.4 + i) * .06), B.blue, 8, 1);
+        text(c.name, x + w / 2, y + 328, 46, B.ink, { font: 'serif', weight: 900, align: 'center' });
+        text(c.core, x + w / 2, y + 366, 18, B.ink, { align: 'center' }); text(c.up, x + w / 2, y + 396, 16, B.mid, { align: 'center' });
+        paper(box(x + 28, y + 430, w - 56, 108), B.ink, 3, 2.4);
+        text('若剪掉 · BOSS 会', x + 48, y + 466, 17, '#FF8A6E', { font: 'serif', weight: 900, spacing: 1 });
+        text(c.boss, x + 48, y + 505, 18, B.card, { weight: 700 });
+      };
+      cutCard(st, this.geo, i, draw, (x1, y1, x2, y2) => { line(x1, y1, x2, y2, '#2B241E', 7); line(x1, y1 + 5, x2, y2 + 5, 'rgba(32,27,23,.25)', 2); });
+    }
+    const q = this.geo;
+    if (st.approach > 0 && st.ct < 4.3) {
+      const out = eIO(span(st.ct, 3.45, 4.3)), ang = Math.atan2(q.l - q.r, -(q.w + 60));
+      const bx = lerp(q.x + q.w + 30, q.x - 30, st.prog), by = lerp(q.y + q.r, q.y + q.l, st.prog) - 20;
+      const snap = st.prog > 0 && st.prog < 1 ? .05 + Math.abs(Math.sin(st.prog * Math.PI * 4.5)) * .33 : st.prog >= 1 ? .05 : .38;
+      alpha(1 - out * 1.6, () => scissors(bx - Math.cos(ang) * 52 + (1 - st.approach) * 780 - out * 240, by - Math.sin(ang) * 52 - (1 - st.approach) * 120 + out * 90, ang, 1.25, snap));
+    }
+    burst(st, q, [B.card, B.orange, B.card, B.blue], (x, y, a, r, c) => paper(xf([[r, 0], [-r * .5, -r * .6], [-r * .4, r * .5]], x, y, a), c, 5, .6));
+    text('[1] [2] [3] 选卡　　[X] 拿起剪刀　　[R] 刷新 20 金', 800, 866, 20, '#E9DFC9', { font: 'serif', weight: 700, align: 'center', spacing: 2 });
+  },
+  wipe(k, scene) {
+    const y = (1 - k) * (H + 60);
+    rect(0, y - 26, W, 26, 'rgba(40,26,10,.22)');
+    g.save(); g.translate(0, y); path(rough([[0, 0], [W, 0], [W, H + 4], [0, H + 4]], k < 1 ? 5 : 0)); g.clip(); scene(); g.restore();
+  },
+  flyer(x, y, a, r, landing) {
+    paper(xf(box(-r * 1.65, -r * 2.05, r * 3.3, r * 4.1), x, y, a), B.card, 8 + landing * 22, 1.4);
+    paper(xf(SH.shardStar(r), x, y, a), B.blue, 3, .8);
+  },
+};
+
+/* =================================================================
+   C · 套色版画
+   ================================================================= */
+const C = { paper: '#F1E8D5', blue: '#1E34B8', coral: '#FF4A32', yellow: '#FFC21A', soft: '#C9C0AC' };
+function hatch(pts, c, gap = 7, w = 2.4, a = .78, shift = 0) {
+  g.save(); path(pts); g.clip(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), R = Math.hypot(x1 - x0, y1 - y0);
+  g.translate((x0 + x1) / 2, (y0 + y1) / 2); g.rotate(a);
+  g.beginPath(); for (let y = -R + (shift % gap); y < R; y += gap) { g.moveTo(-R, y); g.lineTo(R, y); } g.strokeStyle = c; g.lineWidth = w; g.stroke(); g.restore();
+}
+function mul(fn) { g.save(); g.globalCompositeOperation = 'multiply'; fn(); g.restore(); }
+function ink(pts, c, off = [4, -3], ghost = C.blue) { mul(() => { if (ghost) stroke(pts.map(([x, y]) => [x + off[0], y + off[1]]), ghost, 1.8); fill(pts, c); }); }
+const themeC = {
+  note: 'C 套色版画：群青、珊瑚红、黄三色叠印，错版和斜纹一直在动，像一张活的海报。',
+  iconColor: C.blue,
+  battle() {
+    const s = sim, p = s.p, b = s.boss, t = s.t;
+    cached('c', () => { rect(0, 0, W, H, C.paper); mul(() => { hatch([[0, 620], [520, 900], [0, 900]], C.yellow, 11, 4); hatch([[1090, 0], [1600, 0], [1600, 330]], C.yellow, 11, 4); g.globalAlpha = .09; text('剪', 120, 800, 820, C.blue, { font: 'serif', weight: 900 }); }); });
+    const jit = [4 + Math.sin(t * 7) * 1.5, -3 + Math.cos(t * 9) * 1.5];
+    if (s.zone) { const z = s.zone, k = span(z.age, 0, 1.7), pts = xf(reg(8, z.r, Math.PI / 8), z.x, z.y);
+      if (!z.hit) { mul(() => hatch(xf(reg(8, z.r * k, Math.PI / 8), z.x, z.y), C.coral, 12, 4, -.78, t * 30)); stroke(pts, C.coral, 4, [18, 7], -t * 30); }
+      else alpha(.55 * (1 - span(z.age, 1.7, 2.15)), () => { ink(pts, C.coral, [16, -12]); }); }
+    s.xp.forEach(o => mul(() => fill(xf([[0, -10], [4, 0], [0, 10], [-4, 0]], o.x, o.y, o.a), C.blue)));
+    s.gold.forEach(o => ink(xf(box(-9, -9, 18, 18), o.x, o.y, o.a), C.yellow));
+    s.enemies.forEach(e => {
+      const sc = born(e), pts = xf(SH[e.type](ER[e.type]), e.x, e.y, e.a, sc);
+      if (e.type === 'diamond') { ink(pts, C.yellow, jit, C.coral); stroke(pts, C.coral, 3.5); } else ink(pts, e.flash ? C.yellow : C.coral, jit);
+      if (e.type === 'hex') mul(() => fill(xf(SH.hex(10), e.x, e.y, e.a, sc), C.blue));
+    });
+    s.frags.forEach(f => alpha(1 - f.age / f.life, () => ink(xf(SH.tri(f.s * .8), f.x, f.y, f.a), f.type === 'diamond' ? C.yellow : C.coral, [3, -2])));
+    const br = breathe(), bp = xf(SH.boss(b.r * 1.1), b.x, b.y, t * .18, br);
+    ink(bp, C.coral, [10 + Math.sin(t * 5) * 4, -8]);
+    mul(() => hatch(xf(SH.boss(b.r * 1.1), b.x - 14, b.y + 12, -t * .22, br), C.blue, 8, 2.4, .78, t * 14));
+    fill(xf(reg(7, 62), b.x, b.y, t * .12, br), C.paper);
+    for (let i = 0; i < s.shards; i++) { const [x, y] = shardPos(i, 34), a = SLOTS[i][1]; ink(xf(SH[SLOTS[i][0]](18), x, y, a, slapScale(i)), C.blue, [3, -3], C.coral); }
+    s.bolts.forEach(q => ink(xf([[19, 0], [-6, -11], [-13, 0], [-6, 11]], q.x, q.y, q.a), C.coral, [7, -5]));
+    s.shots.forEach(q => mul(() => fill(xf([[30, 0], [-26, -4.5], [-26, 4.5]], q.x, q.y, q.a), C.blue)));
+    for (let i = 0; i < 3; i++) { const a = t * 3.1 + i * TAU / 3; for (let k = 2; k >= 0; k--) { const v = a - k * .17; mul(() => fill(xf(SH.dart(10), p.x + Math.cos(v) * 96, p.y + Math.sin(v) * 96, v + Math.PI / 2), [C.blue, C.coral, C.yellow][k])); } }
+    ink(xf(SH.player(27), p.x, p.y, p.a), p.hurt ? C.coral : C.blue, [6, -5], C.coral); fill(xf(box(-7, -7, 14, 14), p.x, p.y, t * 2), C.yellow);
+    rect(p.x - 30, p.y + 43, 60, 7, C.soft); rect(p.x - 30, p.y + 43, 42, 7, C.blue);
+  },
+  hud() {
+    const s = sim, b = s.boss;
+    rect(0, 0, W, 16, C.soft); rect(0, 0, W * s.xpBar, 16, C.blue);
+    rect(28, 28, 264, 126, C.paper); rect(724, 24, 152, 58, C.paper);
+    mul(() => { text(clockText(), 44, 112, 92, C.coral, { font: 'black' }); text(clockText(), 40, 108, 92, C.blue, { font: 'black' }); });
+    text('第一层 · 寒渊外廓', 44, 144, 18, C.blue, { weight: 900, spacing: 3 });
+    text('LV ' + s.lv, 800, 70, 42, C.blue, { font: 'black', align: 'center' });
+    rect(1272, 34, 300, 56, C.paper); ink(box(1290, 46, 26, 26), C.yellow); text(s.money, 1328, 76, 40, C.blue, { font: 'black' });
+    text('剪 ×' + (s.shards > 3 || s.cutDone ? 2 : 3), 1556, 76, 36, C.coral, { weight: 900, align: 'right' });
+    rect(b.x - 140, b.y - 175, 280, 52, C.blue); text('断律巡狩者', b.x, b.y - 148, 20, C.paper, { weight: 900, align: 'center', spacing: 6 });
+    rect(b.x - 124, b.y - 139, 248, 8, '#5567C9'); rect(b.x - 124, b.y - 139, 248 * b.hp, 8, C.coral);
+  },
+  geo: { x: 575, y: 224, w: 450, h: 576, l: 292, r: 130 }, iconAt: [800, 414], iconR: 72,
+  cut(st) {
+    rect(0, 0, W, H, C.blue);
+    alpha(.16, () => hatch(box(0, 0, W, H), C.paper, 14, 2, -.5, st.ct * 18));
+    const k = eBack(span(st.ct, .05, .6));
+    text('剪掉它', 84 - (1 - k) * 600, 158, 112, C.paper, { font: 'serif', weight: 900 });
+    text('它就变成 BOSS', 478 + (1 - k) * 1300, 158, 54, C.yellow, { font: 'serif', weight: 900 });
+    text('剩余 ×' + cutsLeft(st.ct), 1516, 150, 42, C.coral, { weight: 900, align: 'right' });
+    for (const i of [0, 2, 1]) {
+      const c = CARDS[i], x = 90 + i * 485, y = 224, w = 450, h = 576, ix = x + w / 2, iy = y + 190;
+      const draw = () => {
+        rect(x, y, w, h, C.paper);
+        mul(() => hatch(box(x, y + 96, w, 190), [C.yellow, C.coral, C.yellow][i], 9, 4, .78, st.ct * (i === 1 ? 10 + 30 * st.lift : 10)));
+        text(c.key, x + 26, y + 74, 62, C.coral, { font: 'black' });
+        text(c.type, x + w - 26, y + 42, 16, C.blue, { weight: 700, align: 'right' }); text(c.lv, x + w - 26, y + 74, 21, C.blue, { weight: 900, align: 'right' });
+        if (!(i === 1 && st.fly)) { const o = 8 + Math.sin(st.ct * 4 + i) * 4; fill(xf(SH[c.icon](72), ix - o, iy + o), C.coral); fill(xf(SH[c.icon](72), ix, iy), C.blue); }
+        text(c.name, x + 28, y + 358, 58, C.blue, { font: 'serif', weight: 900 });
+        text(c.core, x + 28, y + 398, 19, C.blue, { weight: 700 }); text(c.up, x + 28, y + 428, 17, C.blue);
+        rect(x, y + 456, w, 120, C.coral);
+        text('若剪掉 · BOSS 会', x + 28, y + 496, 18, C.paper, { weight: 900, spacing: 2 });
+        text(c.boss, x + 28, y + 540, 21, '#1B0A55', { weight: 900 });
+      };
+      cutCard(st, this.geo, i, draw, (x1, y1, x2, y2) => line(x1, y1, x2, y2, C.blue, 9));
+    }
+    const q = this.geo;
+    if (st.approach > 0 && st.ct < 4.2) alpha(1 - span(st.ct, 3.5, 4.2), () => {
+      const hx = lerp(q.x + q.w + 90, q.x - 90, st.prog) + (1 - st.approach) * 700, hy = lerp(q.y + q.r - 32, q.y + q.l + 32, st.prog) - 18;
+      fill([[hx, hy], [hx + 900, hy - 330], [hx + 906, hy - 308]], C.yellow);
+    });
+    burst(st, q, [C.yellow, C.coral, C.paper], (x, y, a, r, c) => fill(xf(SH.tri(r * .8), x, y, a), c));
+    text('[1] [2] [3] 选卡　　[X] 剪卡　　[R] 刷新 20 金', 90, 860, 21, C.paper, { weight: 900, spacing: 2 });
+  },
+  wipe(k, scene) {
+    const e = -420 + k * (W + 420);
+    fill([[0, 0], [e + 480, 0], [e + 80, H], [0, H]], C.coral);
+    g.save(); path([[0, 0], [e + 420, 0], [e + 20, H], [0, H]]); g.clip(); scene(); g.restore();
+  },
+  flyer(x, y, a, r, landing) { fill(xf(SH.shardStar(r * (1 + landing * .2)), x - 9, y + 9, a), C.coral); fill(xf(SH.shardStar(r), x, y, a), C.blue); },
+};
+
+/* ---------- 主循环 ---------- */
+const THEMES = { b: themeB, a: themeA, c: themeC }, ORDER = ['b', 'a', 'c'];
+let style = THEMES[Q.get('s')] ? Q.get('s') : 'b', auto = !Q.get('s'), paused = false, clock = 0, simAt = 0;
+
+function restart() { clock = 0; simAt = 0; reset(); }
+// 把模拟推进到当前时刻；剪卡期间战场定住
+function advance(dt) {
+  clock += dt;
+  if (clock >= LOOP) { if (auto) setStyle(ORDER[(ORDER.indexOf(style) + 1) % 3]); else restart(); return; }
+  const target = clock < B1 ? clock : clock < B1 + CUT ? B1 : clock - CUT;
+  while (simAt < target - 1e-9) { const d = Math.min(1 / 60, target - simAt); step(d); simAt += d; }
+  const ct = clock - B1;
+  sim.cutDone = ct > 3.4;
+  const landed = clock >= B1 + CUT + LAND;
+  if (landed && sim.shards === 3) { sim.shards = 4; sim.slap = sim.t - (clock - B1 - CUT - LAND); sim.shake = 12; }
+}
+const LAND = 1.25, FLY0 = 4.7;
+function render() {
+  const T = THEMES[style], ct = clock - B1;
+  g.setTransform(K, 0, 0, K, 0, 0);
+  const field = () => {
+    g.save();
+    if (sim.shake > 0) g.translate(Math.sin(clock * 71) * sim.shake * .6, Math.cos(clock * 87) * sim.shake * .6);
+    T.battle(); g.restore(); T.hud();
+  };
+  const cutScene = () => T.cut(cutState(ct));
+  if (ct < 0) field();
+  else if (ct < .45) { field(); T.wipe(eOut(ct / .45), cutScene); }
+  else if (ct < CUT - .5) cutScene();
+  else if (ct < CUT) { field(); T.wipe(1 - eIO(span(ct, CUT - .5, CUT)), cutScene); }
+  else field();
+  // 被剪的图形从卡上飞到 BOSS 身上
+  if (ct >= FLY0 && ct < CUT + LAND) {
+    const k = span(ct, FLY0, CUT + LAND), e = eIO(k), [tx, ty] = shardPos(3, style === 'b' ? 58 : style === 'a' ? 36 : 34);
+    const end = style === 'b' ? 14 : style === 'a' ? 12 : 18;
+    const pos = v => [lerp(T.iconAt[0], tx, v), lerp(T.iconAt[1] - 18, ty, v) - Math.sin(v * Math.PI) * 210];
+    for (let i = 7; i >= 1; i--) { const [x, y] = pos(eIO(clamp(k - i * .028))); alpha(.34 - i * .04, () => fill(xf(SH.shardStar(lerp(T.iconR, end, e) * .8), x, y, e * TAU * 2), T.iconColor)); }
+    const [x, y] = pos(e), up = Math.sin(k * Math.PI);
+    T.flyer(x, y, lerp(0, SLOTS[3][style === 'b' ? 2 : 1], e) + eIO(k) * TAU * 2, lerp(T.iconR, end, e) * (1 + up * .35), up);
+  }
+  // 落到 BOSS 身上时点名
+  const since = clock - (B1 + CUT + LAND);
+  if (since > 0 && since < 2.4) alpha(Math.min(1, since * 6, (2.4 - since) * 3), () => {
+    const b = sim.boss, y = b.y + 150 + (1 - eOut(clamp(since * 4))) * 24, msg = 'BOSS 学会了「反射球」';
+    if (style === 'b') { paper(box(b.x - 165, y, 330, 52), B.ink, 7, 2); text(msg, b.x, y + 35, 22, B.card, { font: 'serif', weight: 900, align: 'center' }); }
+    else { rect(b.x - 165, y, 330, 52, style === 'a' ? A.ink : C.blue); text(msg, b.x, y + 35, 22, style === 'a' ? '#fff' : C.yellow, { weight: 900, align: 'center' }); }
+  });
+}
+function fit() {
+  const w = Math.max(320, Math.min(innerWidth - 24, (innerHeight - 130) * 16 / 9, 1600)), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.style.width = w + 'px'; cv.style.height = w * 9 / 16 + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); K = cv.width / W; layers.clear();
+}
+function setStyle(s) {
+  style = s; restart(); document.getElementById('note').textContent = THEMES[s].note;
+  document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+}
+const autoBtn = document.getElementById('auto'), pauseBtn = document.getElementById('pause');
+const setAuto = v => { auto = v; autoBtn.setAttribute('aria-pressed', v); };
+const setPause = v => { paused = v; pauseBtn.setAttribute('aria-pressed', v); };
+function jumpCut() { restart(); advance(B1 - .6); setPause(false); }
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { setAuto(false); setPause(false); setStyle(b.dataset.s); });
+autoBtn.onclick = () => setAuto(!auto);
+pauseBtn.onclick = () => setPause(!paused);
+document.getElementById('tocut').onclick = jumpCut;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (THEMES[k]) { setAuto(false); setStyle(k); } else if (k === 'x') jumpCut(); else if (k === ' ') { e.preventDefault(); document.activeElement.blur(); setPause(!paused); }
+});
+addEventListener('resize', () => { fit(); render(); });
+
+document.fonts.load('900 40px "Noto Sans SC"').finally(() => document.fonts.ready.then(() => {
+  fit(); setStyle(style); setAuto(auto);
+  const freeze = parseFloat(Q.get('t'));
+  if (!Number.isNaN(freeze)) { for (let i = 0; i < Math.round(freeze * 60); i++) advance(1 / 60); render(); document.title = 'frozen'; return; }
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!paused) advance(dt);
+    const t0 = performance.now(); render(); window.__ms = (window.__ms || 8) * .95 + (performance.now() - t0) * .05;
+    requestAnimationFrame(frame);
+  });
+}));
+</script>
+</body>
+</html>

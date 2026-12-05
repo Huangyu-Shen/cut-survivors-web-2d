@@ -1,0 +1,72 @@
+# Enemy definitions (Layer 1 enemies + Elite base stats)
+enemies:
+  - id: enemy_normal
+    name_zh: 普通怪
+    name_en: Normal
+    hp: 30
+    speed: 60.0
+    damage: 10
+    armor: 0
+    radius: 13.0
+    xp: 8
+    gold: 3
+    min_time_sec: 0.0
+    attack_kind: melee
+    shape: triangle
+  - id: enemy_fast
+    name_zh: 疾行怪
+    name_en: Fast
+    hp: 15
+    speed: 110.0
+    damage: 6
+    armor: 0
+    radius: 11.0
+    xp: 6
+    gold: 2
+    min_time_sec: 0.0
+    attack_kind: melee
+    shape: diamond
+  - id: enemy_ranged
+    name_zh: 远程怪
+    name_en: Ranged
+    hp: 20
+    speed: 40.0
+    damage: 8
+    armor: 0
+    radius: 13.0
+    xp: 10
+    gold: 4
+    min_time_sec: 120.0
+    attack_kind: ranged
+    fire_range_px: 360.0
+    stop_range_px: 300.0
+    proj_speed: 200.0
+    proj_flight_sec: 2.0
+    cooldown_sec: 1.5
+    shape: rhombus
+  - id: enemy_heavy
+    name_zh: 重装怪
+    name_en: Heavy
+    hp: 80
+    speed: 30.0
+    damage: 15
+    armor: 3
+    radius: 18.0
+    xp: 15
+    gold: 6
+    min_time_sec: 240.0
+    attack_kind: melee
+    shape: hexagon
+  - id: enemy_elite
+    name_zh: 精英怪
+    name_en: Elite
+    hp: 320
+    speed: 65.0
+    damage: 20
+    armor: 2
+    radius: 24.0
+    xp: 45
+    gold: 9
+    min_time_sec: 180.0
+    attack_kind: melee
+    shape: octagon

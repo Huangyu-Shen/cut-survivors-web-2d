@@ -1,0 +1,154 @@
+# 第 5 批：11 张经济/增益卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+# 全部依赖金币系统，规则与量级以 design/gdd/gold-system.md 为准（一局总收入目标约 700，商店卡价 40–140）；
+# 本批数值已按该量级核对过一次（2026-11-19），仍需原型验证。
+# 经济卡的 BOSS 版原则：BOSS 被剪的卡扛着“赏金”，同时行为要和这张卡的玩法呼应，并且玩家看得出来、能应对。
+# 未做：入世修道/道法自然/寻访乾坤/天人合一（属性包，属性词汇见 design/gdd/attributes-combat.md，具体包内容待定）。
+- id: p_greed
+  home: general
+  type: passive
+  name: 贪婪
+  en: Greed
+  skins: {cult: 金银窟, wmagic: 点金术, fantasy: 财宝直觉, scifi: 资源回收, modern: 提成}
+  refs: "N:贪婪,金银窟; R:成卷的零钱"
+  core: 敌人掉落更多金币
+  lv: "Lv1 +10%；Lv3 +20%；Lv5 +35%"
+  boss: BOSS 每次被你打中会吐出一枚金币，金币 5 秒后被它吸回并回一点血；你要么捡走，要么承受它回血
+  look: 一个向下的三角叠一个向上的三角，金色
+  tags: [economy, drop, stat]
+  tier: C
+  flag: BOSS 战期间金币计入局内金币（见 gold-system 3.7），所以吐出的金币对玩家有真实价值；吸回回血的压力要和“捡走赚钱”对冲，吸回时间 5 秒要看原型
+- id: e_gamble
+  home: general
+  type: economy
+  name: 赌运
+  en: Gambler's Luck
+  skins: {cult: 一时运, wmagic: 命运硬币, fantasy: 赌徒之手, scifi: 概率偏转, modern: 彩票}
+  refs: "N:一时运,买命财,贪婪的末路"
+  core: 拾取金币时有概率翻倍甚至更多倍，但会损失血量或防御，效果定时回退
+  lv: "Lv1 10% 翻倍；Lv3 拾金损 10% 血、10% 翻 3 倍；Lv5 损 20% 血、10% 翻 4 倍"
+  boss: BOSS 把每一次出招押注：出招前头顶亮一个 1–3 的数字，数字越大伤害越高但出招后硬直越长；数字出现在出招前 1 秒
+  look: 两个相对的三角（一红一金）叠在一起
+  tags: [economy, risk, gamble]
+  tier: A
+  flag: 玩家版损血和 BOSS 版“押注”机制不同，只共用“风险与回报”的主题；回退时间（40 秒）也要和狂暴计时对齐
+- id: e_idle
+  home: general
+  type: economy
+  name: 驻足生财
+  en: Stand Still, Earn
+  skins: {cult: 站著把小钱挣了, wmagic: 静修, fantasy: 守株待兔, scifi: 待机充能, modern: 摸鱼}
+  refs: "N:站著把小钱挣了,站著把大钱挣了,钱生钱！,利滚利！,财富喷泉"
+  core: 每站定几秒就得到金币，站得越稳、金币越多；高级时站定会喷出金币泉并造成伤害
+  lv: "Lv1 每 5 秒 1 枚；Lv3 每 5 秒 2 枚；Lv5 每 5 秒按存量 2% 利滚利（单次最多 8 枚），并喷出财富喷泉"
+  boss: BOSS 每站定 5 秒就给自己叠一层护盾，叠满后释放一次范围攻击；你必须一直逼它动起来，不让它站着
+  look: 一个稳稳坐着的菱形，底部一条横线，周围一圈同心虚线
+  tags: [economy, stationary, scaling]
+  tier: A
+  flag: 与“奔走生财”是一对相反的卡（站着赚 vs 走着赚），可以做成同一池里的天然取舍；原条目“利滚利”单次上限 200 是通神榜的量级，一局总收入只有约 700，已压到 8；Lv5 一局 10 分钟最多结算 120 次，理论上限约 960，但实际站定的时间占比有限，要看原型
+- id: e_roam
+  home: general
+  type: economy
+  name: 奔走生财
+  en: Run and Earn
+  skins: {cult: 走着把钱赚了, wmagic: 流金, fantasy: 商队, scifi: 位移采集, modern: 外卖}
+  refs: "N:走着把钱赚了,跑着把钱赚了,顺手牵羊,边跑边算,财宝领域"
+  core: 每移动几秒得到金币，移动得越久越多；高级时在你周围产生持续伤害的财富领域，并持续消耗金币
+  lv: "Lv1 每 5 秒 1 枚；Lv3 每 5 秒 2 枚，拾金时再有概率多得 1 枚；Lv5 财宝领域，每秒消耗 1 枚金币"
+  boss: BOSS 边走边在身后丢金币，金币是诱饵；拾取给你一点奖励，但会在 1 秒后在原地爆一次小范围伤害，让你的路线更难读
+  look: 一个向右的菱形加三条拖尾，拖尾上有小金点
+  tags: [economy, movement, scaling]
+  tier: A
+- id: e_loan
+  home: general
+  type: economy
+  name: 贷款
+  en: Loan
+  skins: {cult: 贷款, wmagic: 契约, fantasy: 抵押, scifi: 预支算力, modern: 花呗}
+  refs: "N:贷款,再贷一点,还能贷一点,再也不贷了"
+  core: 立刻得到一笔金币，同时背上一笔更大的债务；之后拾取的金币优先还债，更换技能不清除债务
+  lv: "Lv1 +100 金币、债 120；Lv3 +200 金币、债 260；Lv5 +300 金币、债 450"
+  boss: BOSS 背着一条“债务条”，债务越高伤害越高；你的每次输出会先还债再扣血，所以早期输出看起来是白打，其实是在压它的伤害
+  look: 一个向下的箭头，旁边一个向上的小箭头，被一条横线锁住
+  tags: [economy, debt, risk]
+  tier: S
+  flag: 全局最有特色的经济卡，但“你的输出先还债再扣血”会明显拖长战斗，需要上限；贷款类卡（债刃、钞雨、欠款甲、银行家）都依赖这一张，是一整条套路；原条目 +500/债 1000 相对一局约 700 收入太大，已压到 Lv5 +300/债 450；债务只在拾金时还、局末从存款扣（存款最低 0），惩罚偏轻，要看原型再决定是否加利息
+- id: e_debtblade
+  home: general
+  type: economy
+  name: 债刃
+  en: Debt Blade
+  skins: {cult: 白条斩, wmagic: 契约之刃, fantasy: 收债斩, scifi: 清算脉冲, modern: 催收}
+  refs: "N:白条斩,花倍斩,贷款斩,阴钞斩"
+  core: 对你周围造成范围伤害，伤害随当前债务和金币数增加
+  lv: "Lv1 伤害加成按债务 30%；Lv3 加成债务 50%；Lv5 再加金币数 50%"
+  boss: BOSS 绕身挥出一圈斩，伤害随它的债务；斩前身体变暗 0.6 秒，斩后有一小段硬直
+  look: 一圈短粗的弧线，弧端是小三角
+  tags: [economy, melee, debt]
+  tier: B
+- id: e_banknote
+  home: cult
+  type: economy
+  name: 钞雨
+  en: Banknote Rain
+  skins: {cult: 冥钞雨, wmagic: 金币暴雨, fantasy: 天降财宝, scifi: 数据雨, modern: 钞票雨}
+  refs: "N:冥钞雨,天地雨"
+  core: 召唤持续数秒的钞票雨，伤害随债务和金币数
+  lv: "Lv1 5 秒；Lv3 7 秒；Lv5 范围更大"
+  boss: BOSS 召唤一场钞雨，每片钞票落点先画预警圈；雨的总范围有限，缺口总在场内
+  look: 数条下落的短竖线，端点是小三角
+  tags: [economy, area, debt]
+  tier: B
+- id: e_debtarmor
+  home: general
+  type: economy
+  name: 欠款甲
+  en: Debt Armor
+  skins: {cult: 欠款甲, wmagic: 契约之盾, fantasy: 债铠, scifi: 预支护盾, modern: 信用额度}
+  refs: "N:欠款甲,白条甲,高利贷身上穿"
+  core: 借一笔债务，换来一层临时护盾，债务和护盾量随金币收益增加
+  lv: "Lv1 1 倍；Lv3 2 倍；Lv5 3 倍"
+  boss: BOSS 借债披上护盾，护盾量与它的债务成正比；护盾被打破时 BOSS 受到与盾量成正比的反噬伤害，所以打破它是赚的
+  look: 一个六边形盾，边上一圈小三角锁扣
+  tags: [economy, shield, debt]
+  tier: A
+- id: e_banker
+  home: cult
+  type: economy
+  name: 清债
+  en: Repayment
+  skins: {cult: 银行家算法, wmagic: 契约清算, fantasy: 偿还, scifi: 资源回收, modern: 还款}
+  refs: "N:银行家算法,倚门扶捋"
+  core: 每次释放偿还一部分债务，并换得若干随机属性提升
+  lv: "Lv1 还 8%；Lv3 还 10%；Lv5 还更多，属性更高"
+  boss: BOSS 周期性进入清债姿态 2 秒，期间不移动；完成后它获得一项强化（攻速、范围、移速三选一）持续 8 秒；你打断它就取消强化
+  look: 两个箭头首尾相接成环，中心一个小菱形
+  tags: [economy, debt, buff]
+  tier: B
+  flag: “随机属性”按 design/gdd/attributes-combat.md 的属性词汇抽取，具体范围待定
+- id: e_dice
+  home: general
+  type: economy
+  name: 骰子
+  en: Dice
+  skins: {cult: 骰子, wmagic: 命运之骰, fantasy: 龙骰, scifi: 随机数生成器, modern: 骰盅}
+  refs: "N:骰子,铁骰,魔骰,金骰"
+  core: 定时投掷一次，得到金币或随机属性；高级的骰子代价是血量或防御，收益更大
+  lv: "Lv1 得金币；Lv3 损血或防御换属性；Lv5 更高代价、更高收益"
+  boss: BOSS 开战前先掷一次骰子，结果以头顶数字展示：每个数字对应本阶段一项强化（速度、范围、护盾、弹幕数）；你开战就知道它的构筑
+  look: 一个等距的菱形立方体，面上有小点
+  tags: [economy, gamble, random]
+  tier: B
+- id: p_leftover
+  home: general
+  type: passive
+  name: 剩饭
+  en: Leftovers
+  skins: {cult: 剩饭, wmagic: 灵药残渣, fantasy: 炖菜, scifi: 维修包, modern: 外卖}
+  refs: "N:剩饭,剩菜,剩汤"
+  core: 持续回复你身边召唤物的生命值，高级时随属性加成
+  lv: "Lv1 每秒 30；Lv3 每秒 50；Lv5 每 11 秒再爆发一次"
+  boss: BOSS 的召唤物每秒回血；召唤物一旦被你清掉，BOSS 的这个增益就消失，所以优先打召唤物更划算
+  look: 一个小碗形（梯形），上面三个小三角升起的热气
+  tags: [heal, summon, support]
+  tier: C
+  flag: 只对召唤物有用，没有召唤卡的构筑拿它是白拿，需要在出卡时判断

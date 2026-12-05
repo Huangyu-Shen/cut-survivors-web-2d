@@ -1,0 +1,350 @@
+# 第 3 批：26 张召唤卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+# 召唤卡的 BOSS 版原则：BOSS 的召唤物必须“可被摧毁”且有数量上限，打掉要冷却才再生；出场有 ≥0.6 秒预警。
+# 经济类召唤（拾金鼠、金蛋鸡、聚宝盆）依赖金币系统，规则以 design/gdd/gold-system.md 为准；BOSS 版走“赏金”和“BOSS 战期间金币”两条规则。
+- id: s_wall
+  home: general
+  type: summon
+  name: 城墙
+  en: Rampart
+  skins: {cult: 八向墙, wmagic: 奥术屏障, fantasy: 盾墙, scifi: 力场墙, modern: 路障}
+  refs: "N:八向墙,12面围城,关门打狗"
+  core: 在你周围竖起一圈墙，存在一段时间，挡住近身敌人
+  lv: "Lv1 8 堵墙 10 秒；Lv3 12 堵；Lv5 32 堵围成大圈，12 秒"
+  boss: BOSS 在场上竖起一圈墙把你圈在里面，墙有血量，缺口总留一处；你必须打碎一堵墙才能逃出，BOSS 同时释放范围招
+  look: 一圈短粗的矩形块，首尾相接；玩家淡青，BOSS 橙红
+  tags: [summon, defense, control]
+  tier: B
+  flag: 玩家版把敌人挡在外面，BOSS 版把玩家关在里面，方向相反，需要确认这是否算“效果转移”
+- id: s_hedgehog
+  home: general
+  type: summon
+  name: 刺猬
+  en: Hedgehog
+  skins: {cult: 青石刺猬, wmagic: 荆棘体, fantasy: 刺甲兽, scifi: 钉刺机, modern: 铁蒺藜}
+  refs: "N:刺猬,青石刺猬,铁刺猬,魔化刺猬,刺猬大魔王"
+  core: 召唤会伤害靠近敌人的刺猬，数量和血量随等级增长，高级会向四周射钢刺
+  lv: "Lv1 1 只；Lv3 3 只；Lv5 6 只，周期性射钢刺"
+  boss: BOSS 在周围放出 3–5 只刺猬，靠近它的你会被刺伤；刺猬会定时射出一圈钢刺，射前有收缩预警，打掉刺猬 BOSS 近身才安全
+  look: 三角形扇形叠成一朵放射状刺球
+  tags: [summon, melee, thorns]
+  tier: B
+- id: s_bull
+  home: general
+  type: summon
+  name: 冲锋牛
+  en: Charging Bull
+  skins: {cult: 小牛犊, wmagic: 魔化牛, fantasy: 战牛, scifi: 冲撞机, modern: 越野车}
+  refs: "N:小牛犊,少年牛犊,成年猛牛,愤怒猛牛,魔化紫牛"
+  core: 召唤朝最近敌人冲锋的牛，高级时出场和冲锋结束都会造成范围伤害
+  lv: "Lv1 1 头；Lv3 3 头；Lv5 5 头，出场与落点有范围伤害"
+  boss: BOSS 朝你冲锋，冲前蹄子刨地 0.8 秒并在地上画出直线预警；冲到墙会晕一下，是你输出窗口
+  look: 前尖后宽的五边形，带两个向前的短角
+  tags: [summon, melee, dash]
+  tier: A
+- id: s_rat
+  home: cult
+  type: economy
+  name: 拾金鼠
+  en: Coin Rat
+  skins: {cult: 捡钱鼠, wmagic: 贪婪精灵, fantasy: 地精, scifi: 拾荒机, modern: 回收犬}
+  refs: "N:捡钱鼠,挣钱鼠,淘金鼠,爆破鼠王,机械神鼠,鼠鼠啊最喜欢钱了"
+  core: 召唤自动拾取金币的小兽，高级时每拾一枚就在原地放一个陷阱或地雷
+  lv: "Lv1 自动拾金；Lv3 拾金时放捕兽夹；Lv5 拾金时放地雷（金色地雷伤害更高）"
+  boss: BOSS 召唤拾金鼠去捡场上的金币，每拾一枚就在路上放一颗地雷；你抢先拾走金币，BOSS 就放不出雷。被剪的次数决定它扛着多少赏金
+  look: 一个细长菱形加两个小三角耳，身后拖一条折线
+  tags: [summon, economy, trap]
+  tier: B
+  flag: 玩家版和 BOSS 版都靠金币，金币系统没定前数值全是假设；BOSS 战期间普通敌人仍掉金币（见 gold-system 3.7），场上金币很多，“你抢金币让它放不出雷”可能抢不完，需要把 BOSS 版改成只捡 BOSS 自己丢出的金币
+- id: s_dung
+  home: general
+  type: summon
+  name: 遗金
+  en: Gilded Drop
+  skins: {cult: 粑粑, wmagic: 炼金废料, fantasy: 地精堆肥, scifi: 废料块, modern: 沥青包}
+  refs: "N:粑粑,更大的屎,工整的屎,帝王圣屎,机械金屎"
+  core: 脚下不断留下碰到敌人会爆的小物体，有概率变成金色并留下金币
+  lv: "Lv1 单个，30% 变金；Lv3 3 个，范围伤害；Lv5 4–5 个，有 2% 概率额外出大金块"
+  boss: BOSS 一边走一边在地上留下延迟爆炸的暗斑，暗斑有半透明预警圈，踩中才炸；移动越快留得越密
+  look: 一个小六边形叠一个更小的六边形，金色版带细线边
+  tags: [summon, trap, economy]
+  tier: C
+  flag: 原条目是粪便梗，卡名已改成中性的“遗金”，皮肤“粑粑”保留给修仙派，是否保留这个梗由你定
+- id: s_bunny
+  home: general
+  type: summon
+  name: 突击兔
+  en: Suicide Bunny
+  skins: {cult: 小兔叽, wmagic: 灵兔, fantasy: 狂暴兔, scifi: 自爆机兔, modern: 无人机雷}
+  refs: "N:小兔叽,狂躁小兔叽,逃离兔,逃离兔群,兔子繁殖冠军"
+  core: 召唤只有 1 点血、冲向最近敌人的小兔；高级时由母兔持续繁殖，受击后短暂无敌
+  lv: "Lv1 单只冲锋；Lv3 逃离兔每 1.5 秒生小兔；Lv5 3 只母兔每秒生 2 只，小兔爆炸"
+  boss: BOSS 放出母兔，母兔每隔几秒生一批慢速小兔追你，母兔本体不动；打掉母兔后小兔立刻消失，逼你在“清兔”和“找母兔”之间选
+  look: 两个小三角并排，后面带一道虚线轨迹
+  tags: [summon, swarm, dash]
+  tier: A
+- id: s_duck
+  home: modern
+  type: summon
+  name: 战地鸭
+  en: Field Duck
+  skins: {modern: 战地医疗兵, cult: 医疗鸭, wmagic: 疗愈灵, fantasy: 随军牧师, scifi: 医疗机}
+  refs: "N:医疗鸭,工程鸭,武装鸭,鸭鸭卷王"
+  core: 召唤带治疗领域的帮手，你在领域里每 5 秒回一次血；高级会自动开火
+  lv: "Lv1 治疗领域；Lv3 加机关枪；Lv5 2 只，换散弹枪"
+  boss: BOSS 召唤一个治疗领域，它站进去会回血并受伤害减免；领域有血量，打掉就消失；BOSS 离开领域则不再回血
+  look: 一个扁六边形，四周一圈虚线画出领域
+  tags: [summon, heal, zone]
+  tier: A
+  flag: 回血与玩家版重合，需要和“吸血”“护盾”类被动一起检查回血上限
+- id: s_frog
+  home: cult
+  type: summon
+  name: 烛蛙
+  en: Candle Toad
+  skins: {cult: 烛蛙, wmagic: 火蟾, fantasy: 火焰蛙, scifi: 喷火机, modern: 煤气罐}
+  refs: "N:烛蛙,青年烛蛙,失眠的中年烛蛙,困意定的老年烛蛙,烛火猛然"
+  core: 召唤范围伤害的蛙，存在十几秒；高级会喷火，死亡时自爆
+  lv: "Lv1 1 只 10 秒；Lv3 喷火；Lv5 2 只 20 秒，每秒喷火，死亡自爆"
+  boss: BOSS 放出烛蛙在场上，烛蛙定时向最近的你喷一道火；它死亡时自爆，要留意自爆预警圈
+  look: 一个梯形身体加一根竖直短线，顶端火苗用三角堆叠
+  tags: [summon, fire, area]
+  tier: B
+- id: s_hen
+  home: cult
+  type: economy
+  name: 金蛋鸡
+  en: Golden Hen
+  skins: {cult: 金蛋鸡, wmagic: 炼金禽, fantasy: 生金鹅, scifi: 储能鸡, modern: 存钱罐}
+  refs: "N:金蛋鸡,金蛋乌鸡,尊贵的星空鸡,夜店中最靓的鸡"
+  core: 召唤不会攻击的鸡，存活期间不断存金币，死亡时一次性爆出；你要保护它
+  lv: "Lv1 每 5 秒存 2 枚；Lv3 每 5 秒存 4 枚；Lv5 3 只，死亡时出龙卷风并吸金币"
+  boss: BOSS 的鸡不会攻击，每 5 秒存一份金币，BOSS 被击败时这些金币计入赏金，存得越久越多；杀它得先打鸡，BOSS 会护着它
+  look: 一个椭圆被打成三层的叠色多边形，顶部一小片三角冠
+  tags: [summon, economy, defense]
+  tier: B
+  flag: 玩家版“要保护的存钱罐”很有意思，BOSS 版“护鸡”需要金币系统，目前只是接口假设
+- id: s_firefly
+  home: cult
+  type: summon
+  name: 分裂萤
+  en: Splitting Firefly
+  skins: {cult: 落尘萤, wmagic: 幽灵光, fantasy: 精灵, scifi: 纳米虫, modern: 蜂群}
+  refs: "N:落尘萤,落尘红萤,翅行者,翅行琉璃萤"
+  core: 召唤持续伤害周围的飞虫，存活一阵后分裂一次，高级时分裂与死亡会爆炸
+  lv: "Lv1 单只；Lv3 3 只，10 秒分裂成 3；Lv5 6 只，分裂与死亡有爆炸"
+  boss: BOSS 放出几只萤，围着它转并向外扩张，存活 10 秒后各自分裂；分裂前会闪烁，趁闪烁时打掉最划算
+  look: 两个菱形交叉成星，闪烁时外圈加一圈细虚线
+  tags: [summon, swarm, area]
+  tier: B
+- id: s_mistletoe
+  home: wmagic
+  type: summon
+  name: 灵植
+  en: Rooted Bloom
+  skins: {wmagic: 槲寄生, cult: 灵木, fantasy: 树人, scifi: 孢子塔, modern: 绿植炮}
+  refs: "N:槲寄生,槲寄生情侣,孤独的巨大寄生树,槲寄生：兄贵更衣室"
+  core: 在场上种下不能移动的植物，持续范围伤害；高级时长出果实，拾取后回血
+  lv: "Lv1 1 株小范围；Lv3 2 株；Lv5 3 株，每 25 秒结一个果"
+  boss: BOSS 在场上种下 2–3 株，根系伤害范围画在地上；它们会长出果子，BOSS 吃果子才回血，你抢先吃掉就断了它的回血
+  look: 一根竖线上叠三层菱形叶，根部放射线
+  tags: [summon, area, heal]
+  tier: B
+- id: s_imp
+  home: cult
+  type: summon
+  name: 小鬼
+  en: Imp Swarm
+  skins: {cult: 小鬼, wmagic: 亡魂, fantasy: 骷髅兵, scifi: 自爆无人机, modern: 炸弹客}
+  refs: "N:小鬼,小鬼众,魑魅群,阴兵行军,召唤小尘,草头天子,飞僵,一寸法师; R:欢乐面具"
+  core: 召唤遇敌就爆的小鬼，数量随你的某项属性阶梯增加
+  lv: "Lv1 1 只；Lv3 4 只；Lv5 4 只，属性每过一个档位额外多 2 只"
+  boss: BOSS 召唤一批小鬼冲向你，到你身边爆炸；只有 1 点血，扫一下就没，但数量会堆；数量上限随被剪次数提高
+  look: 小三角，尖朝前，爆炸时一圈细线闪开
+  tags: [summon, swarm, explode]
+  tier: A
+  flag: “属性阶梯”需按 design/gdd/attributes-combat.md 的属性词汇对齐，Lv5 数值仍是占位
+- id: s_hopper
+  home: cult
+  type: summon
+  name: 跳跃兔
+  en: Leaping Hare
+  skins: {cult: 扑朔兔, wmagic: 月兔, fantasy: 疾风兔, scifi: 弹跳机, modern: 跳板车}
+  refs: "N:扑朔兔,扑朔兔王,扑朔大帝; VS:Anura"
+  core: 召唤跳跃落地造成范围伤害的兔，高级时落地同时散射飞弹
+  lv: "Lv1 1 只；Lv3 3 只，出场散射飞弹；Lv5 5 只，落地 25% 概率再散射一次"
+  boss: BOSS 跳向你，起跳时在落点画出红圈 0.8 秒；落地冲击波向外一圈，你可以翻过去，落地后是 BOSS 的硬直
+  look: 一个菱形加一根下压的短线，落地时一圈同心圆线
+  tags: [summon, area, jump]
+  tier: A
+- id: s_portal
+  home: general
+  type: summon
+  name: 召唤门
+  en: Summoning Gate
+  skins: {cult: 阴曹召唤门, wmagic: 传送门, fantasy: 裂隙, scifi: 空间门, modern: 空投}
+  refs: "N:传送门,阴曹召唤门,万界空间门"
+  core: 常驻跟着你，每隔一段时间放出一个精英，击杀精英有额外收益（只出精英，不会召出本层BOSS）
+  lv: "Lv1 每 60 秒；Lv3 每 47 秒；Lv5 每 35 秒"
+  boss: BOSS 周期性开一扇门，从里面放出一个小首领；小首领有血条和一个独立招式，门开着时无法伤害 BOSS 本体，需要先打掉小首领
+  look: 一个窄长矩形，里面套两层渐小的矩形，像一扇门
+  tags: [summon, spawner, risk]
+  tier: S
+  flag: 每层 BOSS 由地图上的传送门召唤（见 game-brief 的 Boss portal），所以这张卡玩家版只出精英，不冲突；BOSS 版“门开着时本体无敌”可能让战斗节奏太拖
+- id: s_sheep
+  home: fantasy
+  type: summon
+  name: 羊豆
+  en: Pellet Sheep
+  skins: {cult: 贪吃羊, wmagic: 魔化羊, fantasy: 灰毛羊, scifi: 地雷机, modern: 布雷车}
+  refs: "N:贪吃羊,灰毛羊,恶魔羊"
+  core: 召唤会定时拉下地雷般的弹丸的羊，弹丸存在一段时间，触敌爆炸；被击时喷出更多
+  lv: "Lv1 1 只；Lv3 2 只，被击喷 3 颗；Lv5 4 只，被击喷 5 颗"
+  boss: BOSS 召唤羊群满场乱跑，边跑边拉出弹丸，弹丸 15 秒后消失；你要边躲边清，羊被打中时还会喷出一圈
+  look: 一个六边形身体加两个小三角角，身后拖一串小菱形
+  tags: [summon, trap, area]
+  tier: B
+- id: s_cornucopia
+  home: cult
+  type: economy
+  name: 聚宝盆
+  en: Cornucopia
+  skins: {cult: 聚宝盆, wmagic: 炼金釜, fantasy: 丰饶之角, scifi: 回收站, modern: 提款机}
+  refs: "N:聚宝盆,白洞聚宝盆,福禄聚宝盆"
+  core: 召唤时吸取屏幕内的金币，高级时定期再吸，吸金时回血或护盾，存在够久还会召出一个帮手
+  lv: "Lv1 召唤时吸一次；Lv3 每 20 秒吸一次并造成伤害；Lv5 每 10 秒吸一次，吸金时回血和护盾"
+  boss: BOSS 召唤聚宝盆，每隔一阵把场上的金币全吸走，吸走越多 BOSS 回血越多；你要么抢先拾金币，要么打掉聚宝盆
+  look: 一个倒梯形，口沿一圈细线，内部三条向上的短线
+  tags: [summon, economy, magnet]
+  tier: A
+  flag: BOSS 版与“拾金鼠”和“金蛋鸡”都和金币掉落量相关，三者要放一起平衡
+- id: s_zombie
+  home: cult
+  type: summon
+  name: 毒血尸
+  en: Venom Husk
+  skins: {cult: 长毛粽子, wmagic: 腐尸, fantasy: 僵尸, scifi: 感染体, modern: 化工桶}
+  refs: "N:长毛粽子,包裹老粽子,圆润粽子王"
+  core: 召唤不会移动的尸，被攻击时向周围随机位置喷毒血；高级时周期性额外攻击
+  lv: "Lv1 被击喷毒；Lv3 每 6 秒额外攻击；Lv5 每 8 秒额外攻击且伤害更高"
+  boss: BOSS 放出毒血尸，尸被你打到会向四周随机位置喷毒血；你打一下喷一次，要决定是否值得打
+  look: 一个高矮不一的叠矩形，顶部三角冒起
+  tags: [summon, area, reflect]
+  tier: C
+- id: s_boar
+  home: fantasy
+  type: summon
+  name: 寒冰猪
+  en: Frost Boar
+  skins: {cult: 冻原猪, wmagic: 冰霜兽, fantasy: 霜原猪, scifi: 制冷机, modern: 冷冻车}
+  refs: "N:冻原猪,高原冻猪"
+  core: 召唤自带寒冰领域的猪，领域内的敌人受伤并减速
+  lv: "Lv1 1 只；Lv3 领域扩大；Lv5 血量翻倍，领域伤害受力量加成"
+  boss: BOSS 召唤寒冰猪，领域里的你被减速并受伤；领域有血量和边界，走出去就安全，但猪会慢慢移动
+  look: 一个多边形身体，周围一圈六角冰晶形虚线
+  tags: [summon, zone, slow]
+  tier: B
+- id: s_serpent
+  home: cult
+  type: summon
+  name: 冲击蛇
+  en: Shockwave Serpent
+  skins: {cult: 青瓷蛇, wmagic: 雷鳞蛇, fantasy: 岩蛇, scifi: 声波机, modern: 扬声器}
+  refs: "N:青瓷蛇,红陶蛇"
+  core: 召唤定期向外喷冲击波的蛇，属性够高时一次喷三道
+  lv: "Lv1 每 5 秒一道；Lv3 每 3.5 秒；Lv5 三道并有概率额外喷出 5 道"
+  boss: BOSS 召唤蛇，蛇在场边向场中喷冲击波，波间留有缝隙；缝隙大小固定，你可以走位不靠运气
+  look: 一条折线蛇身，头部三角，口前扇形线
+  tags: [summon, projectile, wave]
+  tier: B
+- id: s_monkey
+  home: cult
+  type: summon
+  name: 扇火猴
+  en: Fan Monkey
+  skins: {cult: 舞扇猴, wmagic: 炎术士, fantasy: 火焰精灵, scifi: 喷射机, modern: 火焰喷射器}
+  refs: "N:舞扇猴,金丝扇猴"
+  core: 召唤会扇出大片火焰的猴，高级时同时放出小火球
+  lv: "Lv1 扇火；Lv3 扇火加小火球；Lv5 伤害受力量加成"
+  boss: BOSS 召唤猴，猴每隔几秒向你扇出一片扇形火焰，扇出前有预警；火焰扇形角度固定，侧移即可躲
+  look: 一把折扇（三个并排的细长扇形）加一个小菱形头
+  tags: [summon, fire, area]
+  tier: B
+- id: s_cleaver
+  home: cult
+  type: summon
+  name: 菜刀娃
+  en: Cleaver Kid
+  skins: {cult: 菜刀牛娃, wmagic: 飞刃使, fantasy: 投刀手, scifi: 切割机, modern: 厨师}
+  refs: "N:菜刀牛娃,疯癫的牛娃砍王"
+  core: 召唤快速投掷菜刀的帮手，存在 15 秒；高级时有概率丢出旋转菜刀
+  lv: "Lv1 快速投刀；Lv3 25% 旋转菜刀；Lv5 血量与伤害受损失血量加成"
+  boss: BOSS 召唤菜刀娃，对你连续投刀；每把刀有明显轨迹，刀落地后留在地上一小会儿，是移动障碍
+  look: 一个小菱形加一个细长三角刀刃
+  tags: [summon, projectile, rapid]
+  tier: A
+- id: s_banner
+  home: cult
+  type: summon
+  name: 镇魂幡
+  en: Soul Banner
+  skins: {cult: 镇魂幡, wmagic: 禁锢法阵, fantasy: 战旗, scifi: 减速场发生器, modern: 减速带}
+  refs: "N:镇魂幡,阎罗旗"
+  core: 放下不可移动的旗，范围内敌人减速，旗消失时在范围内引出刺造成伤害
+  lv: "Lv1 减速与消失刺；Lv3 旗存在时周期性放出一轮刺"
+  boss: BOSS 立一面旗，范围内的你被减速，旗消失时脚下冒出一圈刺；旗有血量，打掉就没有这一轮刺
+  look: 一根竖线加两个层叠三角旗面，脚下一圈虚线
+  tags: [summon, zone, slow]
+  tier: B
+- id: s_hero
+  home: cult
+  type: summon
+  name: 英灵
+  en: Champion Spirit
+  skins: {cult: 龙太子, wmagic: 炎之女王, fantasy: 骑士英灵, scifi: 战斗人格, modern: 特种兵}
+  refs: "N:龙太子,凤凰女"
+  core: 召唤强力的单体帮手，每隔几秒向最近敌人放一道攻击，每隔更久放一次大招
+  lv: "Lv1 每 0.5 秒一道攻击；Lv3 大招每 10 秒；Lv5 大招可重复触发"
+  boss: BOSS 召唤一个分身英灵，英灵一次放两种招式；血量低但攻击多，被你打掉后 BOSS 才能再召唤；冷却长
+  look: 一个竖直的钻石形加四个小三角翼
+  tags: [summon, elite, projectile]
+  tier: S
+  flag: 英灵是“召唤中的 S 级卡”，BOSS 版可能整体偏强，需要重点调冷却和血量
+- id: s_blunder
+  home: modern
+  type: summon
+  name: 双管火铳
+  en: Double-Barrel
+  skins: {modern: 双管霰弹枪, cult: 双管火铳, wmagic: 魔导炮, fantasy: 鸟铳, scifi: 脉冲炮}
+  refs: "N:双管火铳"
+  core: 召唤扇形攻击的炮，每隔几秒连开两枪，第二枪更重
+  lv: "Lv1 每 3 秒两连发；Lv3 第二枪伤害增加；Lv5 第二枪带弹射"
+  boss: BOSS 召唤炮，炮每隔几秒开两枪，两枪间隔 0.8 秒；第二枪更重，你要选择躲第一枪还是第二枪
+  look: 两个并排细长矩形，前方扇形线
+  tags: [summon, projectile, cone]
+  tier: C
+- id: s_tortoise
+  home: cult
+  type: summon
+  name: 守护龟
+  en: Guardian Tortoise
+  skins: {cult: 负印龙龟, wmagic: 岩甲龟, fantasy: 神龟, scifi: 装甲平台, modern: 防爆盾车}
+  refs: "N:负印龙龟; VS:Sacred Turtle"
+  core: 召唤移动缓慢、不会攻击的龟，被击时随机生成龟壳、反击护盾或回血领域
+  lv: "Lv1 被击生成其一；Lv3 三选一并可叠加；Lv5 反击与回血同时生成"
+  boss: BOSS 召唤守护龟，龟被击时给 BOSS 套护盾或回血；它不攻击，但打 BOSS 前需要先拆龟，否则输出被抵消
+  look: 一个扁六边形，背上三层梯形叠成龟壳
+  tags: [summon, defense, support]
+  tier: B
+- id: s_familiar
+  home: general
+  type: summon
+  name: 使魔
+  en: Familiar
+  skins: {cult: 灵宠, wmagic: 使魔, fantasy: 随从, scifi: 伴随机, modern: 宠物}
+  refs: "VS:Ukoback,Bitterfly,Imp,Alleged Ghost,Wood Rod,Faerie,Pumpkin,Sacred Cardinal,Sacred Dragon,Sacred Tiger,Gatti Amari,Shadow Servant,Greatest Jubilee,Summon Spirit Tornado"
+  core: 跟在你身边或敌人身边的小帮手，各有一个小行为（冲向敌人、分散注意、拖尾伤害）
+  lv: "Lv1 1 只；Lv3 2 只，各有不同行为；Lv5 3 只"
+  boss: BOSS 带着 2–3 只使魔，使魔在场上游走吸引你的注意，同时给 BOSS 一点点辅助（减伤、加速）；打掉使魔 BOSS 的辅助就消失
+  look: 一个小菱形加一道细弧线，围绕主体转
+  tags: [summon, support, swarm]
+  tier: C

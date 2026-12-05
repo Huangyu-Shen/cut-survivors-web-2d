@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>裁纸台 · 2000 只怪草图</title>
+<style>
+html,body{margin:0;background:#d9d7d1;font-family:"Microsoft YaHei",sans-serif;color:#17140f;text-align:center}
+nav{padding:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:700 16px "Microsoft YaHei";padding:9px 18px;border:2px solid #17140f;background:transparent;cursor:pointer}
+button[aria-pressed=true]{background:#17140f;color:#f6f3ea}
+canvas{width:min(100vw,1600px,calc((100vh - 100px)*16/9));display:block;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+p{margin:6px;font-size:14px}
+</style></head><body>
+<nav><button data-s="1">方案 1 原样照搬</button><button data-s="2">方案 2 缩小 + 小怪压淡</button><button data-s="3">方案 3 更小 + 平贴纸屑</button></nav>
+<canvas id="c" width="1600" height="900"></canvas>
+<p id="n"></p>
+<script>
+const W=1600,H=900,TAU=Math.PI*2,g=document.getElementById('c').getContext('2d');
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646,rr=(a,b)=>a+rnd()*(b-a);
+const hs=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const reg=(n,r,a=-Math.PI/2)=>Array.from({length:n},(_,i)=>[Math.cos(a+TAU*i/n)*r,Math.sin(a+TAU*i/n)*r]);
+const star=(n,R,r)=>Array.from({length:n*2},(_,i)=>{const q=i%2?r:R,a=-Math.PI/2+Math.PI*i/n;return[Math.cos(a)*q,Math.sin(a)*q]});
+const SH={tri:r=>[[r*1.35,0],[-r*.75,-r*.95],[-r*.75,r*.95]],dart:r=>[[r*1.6,0],[-r*.9,-r*.95],[-r*.25,0],[-r*.9,r*.95]],diamond:r=>[[r*1.55,0],[0,-r*.75],[-r*1.55,0],[0,r*.75]],hex:r=>reg(6,r*1.1,0),
+player:r=>[[r*1.35,-r*.35],[r*.45,0],[r*1.35,r*.35],[r*.35,r*1.2],[-r,r*.85],[-r*1.15,0],[-r,-r*.85],[r*.35,-r*1.2]]};
+const ER={tri:14,dart:12,hex:21,diamond:13};
+function rough(p,j){const o=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/22));for(let k=0;k<n;k++){const t=k/n,h=i*31+k*7+Math.round(L/3)*13;o.push([a[0]+(b[0]-a[0])*t+(hs(h)-.5)*2*j,a[1]+(b[1]-a[1])*t+(hs(h+1)-.5)*2*j])}});return o}
+function poly(c,p,col){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()}
+const grain=(()=>{const t=document.createElement('canvas');t.width=t.height=300;const c=t.getContext('2d');for(let i=0;i<5200;i++){c.fillStyle=rnd()<.5?`rgba(90,70,45,${rr(.03,.11)})`:`rgba(255,255,255,${rr(.2,.6)})`;c.fillRect(rr(0,300),rr(0,300),rr(.6,2.2),rr(.6,1.2))}return t})();
+// 一片纸：在朝右的局部坐标里画好
+function piece(c,pts,col,lift,j,gr){const p=rough(pts,j),sh=(dx,dy)=>p.map(([x,y])=>[x+dx,y+dy]);if(lift){poly(c,sh(lift*.75,lift),'rgba(55,38,18,.20)');if(lift>4)poly(c,sh(lift*.5,lift*.68),'rgba(55,38,18,.11)')}poly(c,p,col);if(gr){c.save();c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.clip();c.globalAlpha=.55;c.fillStyle=c.createPattern(grain,'repeat');c.fill();c.restore()}}
+const cache={};
+// 小怪预先画成图，按 16 个朝向缓存
+function sprite(type,col,sc,lift,fold,core,ang){const k=[type,col,sc,lift,ang].join();let s=cache[k];if(s)return s;s=document.createElement('canvas');s.width=s.height=96;const c=s.getContext('2d');c.translate(48,48);
+ const a=ang/16*TAU,ca=Math.cos(a)*sc,sa=Math.sin(a)*sc,xf=p=>p.map(([x,y])=>[x*ca-y*sa,x*sa+y*ca]),sh=SH[type](ER[type]);
+ piece(c,xf(sh),col,lift,.8*Math.min(1,sc+.2));
+ if(fold)poly(c,xf([sh[0],...sh.filter(q=>q[1]>0),[sh[Math.floor(sh.length/2)][0]*.4,0]]),'rgba(40,8,0,.22)');
+ if(core&&type==='hex')poly(c,xf(reg(3,8)),'#EDE6D6');if(core&&type==='diamond')poly(c,xf([[-3,-3],[3,-3],[3,3],[-3,3]]),'#EDE6D6');
+ return cache[k]=s}
+const MODES={
+1:{note:'原画法原尺寸：纸感最足，但 2000 只几乎铺满整屏，玩家、敌弹、经验块容易淹没。',sc:1,lift:5,fold:true,core:true,col:{tri:'#D8381F',dart:'#D8381F',hex:'#8F2230',diamond:'#EF7D16'},halo:false,xp:1},
+2:{note:'小怪缩到约六成、颜色压淡、单薄阴影；敌弹、预警、精英、BOSS、主角保持鲜艳和厚阴影。',sc:.62,lift:3,fold:true,core:false,col:{tri:'#C4705C',dart:'#C4705C',hex:'#8E5058',diamond:'#CF9255'},halo:true,xp:.8},
+3:{note:'小怪缩到约四成半、无阴影无折痕，像撒在纸上的纸屑；地面露出最多，最清楚，纸片厚度感最弱。',sc:.46,lift:0,fold:false,core:false,col:{tri:'#C4705C',dart:'#C4705C',hex:'#8E5058',diamond:'#CF9255'},halo:true,xp:.7}};
+const P={x:760,y:480},BOSS={x:1190,y:350};
+seed=31;const enemies=[];while(enemies.length<2000){const x=rr(0,W),y=rr(0,H),d=Math.hypot(x-P.x,(y-P.y)*1.1);if(d<125+hs(x|0)*60||Math.hypot(x-BOSS.x,y-BOSS.y)<130)continue;if(d>520&&rnd()<.25)continue;const u=rnd();enemies.push({x,y,type:u<.5?'tri':u<.78?'dart':u<.9?'diamond':'hex'})}
+enemies.sort((a,b)=>a.y-b.y);
+const xp=Array.from({length:150},()=>{const a=rr(0,TAU),d=rr(55,300);return[P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,rr(-.5,.5)]});
+const T=(p,x,y,a=0,s=1)=>p.map(([px,py])=>[x+(px*Math.cos(a)-py*Math.sin(a))*s,y+(px*Math.sin(a)+py*Math.cos(a))*s]);
+function draw(m){const M=MODES[m];seed=99;g.fillStyle='#EDE6D6';g.fillRect(0,0,W,H);g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(0,0,W,H);
+ for(const e of enemies){const a=Math.atan2(P.y-e.y,P.x-e.x),i=(Math.round(a/TAU*16)+16)%16;g.drawImage(sprite(e.type,M.col[e.type],M.sc,M.lift,M.fold,M.core,i),e.x-48,e.y-48)}
+ const zone=T(reg(8,120,Math.PI/8),560,640);poly(g,zone,'rgba(216,56,31,.22)');g.beginPath();zone.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.setLineDash([14,9]);g.lineWidth=4;g.strokeStyle='#D8381F';g.stroke();g.setLineDash([]);
+ for(const [x,y,a] of xp)piece(g,T([[-4,-10],[4,-8],[3,10],[-4,8]],x,y,a,M.xp),'#2447A6',M.halo?2:3,.5);
+ for(const [x,y] of [[500,280],[1040,690],[330,520]]){piece(g,T(SH.hex(36),x,y),'#8F2230',9,1.2,true);g.lineWidth=3;g.strokeStyle='#2447A6';g.beginPath();g.arc(x,y,52,0,TAU);g.stroke();piece(g,T(reg(3,13),x,y),'#EDE6D6',1,.5)}
+ piece(g,T(star(7,115,78),BOSS.x,BOSS.y),'#8F2230',14,2,true);piece(g,T(star(7,92,62),BOSS.x,BOSS.y,.5),'#D8381F',7,1.6,true);piece(g,T(reg(7,58),BOSS.x,BOSS.y),'#201B17',5,2,true);
+ for(const [dx,dy,t] of [[-52,-20,-.2],[40,-42,.25],[20,52,.1]]){piece(g,T([[-20,-25],[20,-25],[20,25],[-20,25]],BOSS.x+dx,BOSS.y+dy,t),'#FBF7EC',5,1.2,true);piece(g,T(star(4,16,6),BOSS.x+dx,BOSS.y+dy,t),'#2447A6',2,.5);poly(g,T([[-18,-6],[18,-6],[18,6],[-18,6]],BOSS.x+dx,BOSS.y+dy-25,t),'rgba(214,190,130,.75)')}
+ for(let i=0;i<14;i++){const a=2.1+i*.23,d=170+(i%3)*55,x=BOSS.x+Math.cos(a)*d,y=BOSS.y+Math.sin(a)*d,p=T([[18,0],[-6,-10],[-13,-3],[-7,0],[-13,3],[-6,10]],x,y,a,1.15);if(M.halo)poly(g,T([[18,0],[-6,-10],[-13,-3],[-7,0],[-13,3],[-6,10]],x,y,a,1.75),'#FBF7EC');piece(g,p,'#D8381F',M.halo?7:5,.5)}
+ for(let i=0;i<22;i++){const a=i*.8,d=70+(i*37)%260;piece(g,T([[27,0],[-22,-4],[-18,1],[-22,4]],P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,a),'#201B17',4,.3)}
+ if(M.halo)poly(g,T(reg(16,52),P.x,P.y),'rgba(251,247,236,.85)');
+ for(let i=0;i<5;i++){const a=i*TAU/5;piece(g,T(SH.dart(11),P.x+Math.cos(a)*92,P.y+Math.sin(a)*92,a+Math.PI/2),'#201B17',7,.4)}
+ piece(g,T(SH.player(27),P.x,P.y,-.35),'#FBF7EC',11,.6,true);piece(g,T(SH.player(21),P.x,P.y,-.35),'#201B17',2,.5);
+ g.font='900 30px "SimSun",serif';piece(g,[[30,26],[430,26],[430,80],[30,80]],'#FBF7EC',6,1.5);g.fillStyle='#201B17';g.fillText('方案 '+m+' · 同屏 2000 只',52,64);
+ document.getElementById('n').textContent=M.note+'（方向草图，只看清不清楚和纸感；数值、界面、动画不用看。）';
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==m))}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>draw(+b.dataset.s));
+draw(+new URLSearchParams(location.search).get('s')||2);
+</script></body></html>

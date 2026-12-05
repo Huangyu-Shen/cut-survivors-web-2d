@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>断律斩魂 · 完整机制试玩版</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="scissors" viewBox="-90 -75 250 150">
+      <path d="M0-6L150 1 154 6 0 11Z M0 6L150-1 154-6 0-11Z" fill="#C4C1B8" stroke="#201B17" stroke-width="3"/>
+      <path d="M0 4L-36-24 M0-4L-36 24" stroke="#201B17" stroke-width="12"/>
+      <circle cx="-56" cy="-39" r="24" fill="none" stroke="#201B17" stroke-width="13"/>
+      <circle cx="-56" cy="39" r="24" fill="none" stroke="#201B17" stroke-width="13"/>
+      <circle cx="0" cy="0" r="7" fill="#201B17"/>
+    </symbol>
+  </svg>
+  <div id="game-shell" class="game-shell">
+    <canvas id="game-canvas" aria-label="游戏主画布"></canvas>
+
+    <div id="storage-banner" class="storage-banner hidden" role="status"></div>
+
+    <div id="hud-layer" class="hud-layer hidden">
+      <div class="xp-bar-track" aria-label="经验条"><div id="hud-xp-fill" class="xp-bar-fill"></div></div>
+
+      <div class="hud-clock paper taped">
+        <strong id="hud-timer">00:00</strong>
+        <span id="hud-layer-name">第一层</span>
+      </div>
+      <div class="hud-flags">
+        <div id="hud-rage-badge" class="hud-badge danger hidden">狂暴预警</div>
+        <div id="hud-paused-badge" class="hud-badge paused hidden">已暂停</div>
+      </div>
+
+      <div id="hud-level" class="hud-level">LV 1</div>
+      <div id="hud-wave-banner" class="wave-banner paper hidden"></div>
+
+      <div class="hud-right-cluster">
+        <div class="hud-purse paper">
+          <i class="coin" aria-label="金币"></i><strong id="hud-gold">0</strong>
+          <svg class="scissors-icon" aria-label="剩余剪卡"><use href="#scissors"></use></svg><strong id="hud-cuts">×0</strong>
+        </div>
+        <div class="hud-actions ui-shield" data-ui-shield="true">
+          <button id="btn-hud-help" type="button" class="btn btn-sm" title="速查面板 (H / ?)">速查 [H]</button>
+          <button id="btn-hud-mute" type="button" class="btn btn-sm" title="静音开关 (M)">音效 [M]</button>
+          <button id="btn-hud-pause" type="button" class="btn btn-sm" title="暂停游戏 (Esc / P)">暂停 [P]</button>
+        </div>
+      </div>
+
+      <div id="hud-boss-widget" class="boss-plate hidden">
+        <div class="paper">
+          <strong id="hud-boss-name">BOSS</strong>
+          <div class="boss-hp-track"><div id="hud-boss-hp-fill" class="boss-hp-fill"></div></div>
+        </div>
+        <div id="hud-boss-cuts" class="boss-cut-slots"></div>
+      </div>
+
+      <div id="portal-indicator" class="edge-indicator portal-ind hidden"></div>
+      <div id="merchant-indicator" class="edge-indicator merchant-ind hidden"></div>
+
+      <div class="prompt-dock ui-shield" data-ui-shield="true">
+        <button id="btn-interact-merchant" type="button" class="btn-prompt merchant hidden">按 E / 点击打开商人柜台</button>
+        <button id="btn-interact-portal" type="button" class="btn-prompt portal hidden">按 E / 点击召唤本层 BOSS</button>
+      </div>
+
+      <div id="onboarding-queue" class="onboarding-queue ui-shield" data-ui-shield="true"></div>
+    </div>
+
+    <div id="screen-title" class="modal-backdrop ui-shield" data-ui-shield="true">
+      <div class="sheet title-panel">
+        <header class="title-header">
+          <div>
+            <p class="eyebrow">CUT SURVIVOR · 桌面离线试玩版</p>
+            <h1>断律斩魂</h1>
+            <p class="subtitle">三层推进 · 全量 131 张卡 · 剪卡塑造每层 BOSS 招式</p>
+          </div>
+          <div class="meta-wallet">
+            <span>局外金币</span>
+            <strong id="meta-gold-display" class="gold-val">0</strong>
+          </div>
+        </header>
+
+        <div class="toolbar-row">
+          <label class="toggle-chip paper-box">
+            <input id="toggle-unlock-all" type="checkbox" />
+            <span>试玩全解锁（直接体验全部角色）</span>
+          </label>
+          <button id="btn-title-help" type="button" class="btn btn-secondary">操作与规则速查 [H]</button>
+        </div>
+
+        <section id="character-grid" class="character-grid" aria-label="角色选择"></section>
+
+        <section class="settings-box paper-box" aria-label="基础设置">
+          <div class="setting-item">
+            <label for="title-volume">主音量：<span id="title-volume-val">70%</span></label>
+            <input id="title-volume" type="range" min="0" max="100" value="70" />
+          </div>
+          <label class="setting-check"><input id="title-mute" type="checkbox" /><span>静音 (M)</span></label>
+          <label class="setting-check"><input id="title-shake" type="checkbox" checked /><span>受击震屏</span></label>
+          <label class="setting-check"><input id="title-hold-move" type="checkbox" checked /><span>按住左键朝光标移动</span></label>
+          <label class="setting-check"><input id="title-reduced-motion" type="checkbox" /><span>减弱动效</span></label>
+        </section>
+
+        <div class="title-footer">
+          <div id="title-history" class="history-strip"></div>
+          <button id="btn-start-run" type="button" class="btn btn-primary btn-lg">开始本局试玩</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-levelup" class="modal-backdrop cut-table ui-shield hidden" data-ui-shield="true">
+      <div class="table">
+        <header class="table-head paper taped">
+          <h2 id="levelup-title">升级三选一</h2>
+          <div class="table-lead">
+            <p id="levelup-subtitle">选一张让自己变强；</p>
+            <p id="levelup-warning" class="table-warning"></p>
+            <p id="levelup-cut-tip" class="table-tip hidden"></p>
+          </div>
+          <div class="table-tools">
+            <button id="btn-levelup-reroll" type="button" class="btn btn-secondary">刷新 [R]</button>
+            <button id="btn-levelup-cut-mode" type="button" class="btn btn-danger">拿起剪刀 [X]</button>
+          </div>
+          <div id="levelup-scissors" class="table-scissors">
+            <svg class="scissors-icon" aria-label="剩余剪卡"><use href="#scissors"></use></svg>
+            <strong>×<span id="levelup-cuts-left">0</span></strong>
+          </div>
+        </header>
+        <div id="levelup-cards" class="table-cards"></div>
+        <div id="levelup-empty-wrap" class="empty-offer-wrap paper hidden">
+          <p>本局卡池里已经没有能选的新卡或升级。</p>
+          <button id="btn-levelup-continue" type="button" class="btn btn-primary">继续战斗</button>
+        </div>
+        <p id="levelup-keys" class="table-keys"></p>
+      </div>
+    </div>
+
+    <div id="modal-merchant" class="modal-backdrop cut-table ui-shield hidden" data-ui-shield="true">
+      <div class="table">
+        <header class="table-head paper taped">
+          <h2>行商柜台</h2>
+          <div class="table-lead">
+            <p>带着 <strong id="merchant-gold" class="gold-val">0</strong> 金币</p>
+            <p class="table-tip">看中哪张就买下来，买不买都能走。</p>
+          </div>
+          <div class="table-tools">
+            <button id="btn-merchant-heal" type="button" class="btn btn-mint">回复 15% 最大生命 (50 金)</button>
+            <button id="btn-merchant-refresh" type="button" class="btn btn-secondary">刷新货架 (25 金)</button>
+          </div>
+          <button id="btn-merchant-leave" type="button" class="btn btn-primary">离开 [Esc / E]</button>
+        </header>
+        <div id="merchant-cards" class="table-cards"></div>
+      </div>
+    </div>
+
+    <div id="modal-pause" class="modal-backdrop ui-shield hidden" data-ui-shield="true">
+      <div class="sheet modal-wide pause-panel">
+        <div class="modal-header">
+          <h2>游戏已暂停</h2>
+          <div class="pause-header-actions">
+            <button id="btn-pause-resume" type="button" class="btn btn-primary">继续游戏 [Esc / P]</button>
+            <button id="btn-pause-help" type="button" class="btn btn-secondary">打开速查面板 [H]</button>
+            <button id="btn-pause-restart" type="button" class="btn btn-danger">返回选人重开</button>
+          </div>
+        </div>
+
+        <section class="settings-box paper-box" aria-label="局内设置">
+          <div class="setting-item">
+            <label for="pause-volume">主音量：<span id="pause-volume-val">70%</span></label>
+            <input id="pause-volume" type="range" min="0" max="100" value="70" />
+          </div>
+          <label class="setting-check"><input id="pause-mute" type="checkbox" /><span>静音 (M)</span></label>
+          <label class="setting-check"><input id="pause-shake" type="checkbox" checked /><span>受击震屏</span></label>
+          <label class="setting-check"><input id="pause-hold-move" type="checkbox" checked /><span>按住左键移动</span></label>
+          <label class="setting-check"><input id="pause-reduced-motion" type="checkbox" /><span>减弱动效</span></label>
+        </section>
+
+        <div class="pause-columns">
+          <div class="pause-col paper-box">
+            <h3>当前已持卡牌</h3>
+            <ul id="pause-held-list" class="compact-list"></ul>
+          </div>
+          <div class="pause-col paper-box">
+            <h3>本局按序剪卡记录</h3>
+            <ul id="pause-cut-list" class="compact-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-quickref" class="modal-backdrop ui-shield hidden" data-ui-shield="true">
+      <div class="sheet modal-wide quickref-panel">
+        <div class="modal-header">
+          <h2>操作与核心规则速查</h2>
+          <button id="btn-quickref-close" type="button" class="btn btn-primary">关闭 [Esc / H]</button>
+        </div>
+        <div class="quickref-grid">
+          <div class="paper-box qr-card">
+            <h3>键鼠操作</h3>
+            <p>移动：WASD / 方向键，或按住鼠标左键朝光标移动（可在设置中关闭）</p>
+            <p>升级界面：数字键 1 / 2 / 3 选卡，R 花费金币刷新，X 切换或取消剪卡</p>
+            <p>交互与系统：E 或点击按钮打开商人 / 召唤传送门 BOSS，Esc / P 暂停，M 静音</p>
+          </div>
+          <div class="paper-box qr-card">
+            <h3>三层推进节奏</h3>
+            <p>每层第 2:00 / 4:00 爆发兽潮，第 3:00 / 5:00 刷新会用你最近剪掉招式（缩小版）的精英怪</p>
+            <p>每层第 7:00 未召唤 BOSS 将进入狂暴状态；触碰传送门随时开打且立刻解除狂暴</p>
+            <p>越早击杀每层 BOSS 早打赏金越高；第 3 层 BOSS 倒下即通关</p>
+          </div>
+          <div class="paper-box qr-card">
+            <h3>剪卡改写 BOSS</h3>
+            <div id="qr-cut-rules"></div>
+          </div>
+          <div class="paper-box qr-card">
+            <h3>商人、道具与金币</h3>
+            <p>每层 75 / 210 / 330 秒定时刷新商人 45 秒；满血时禁用 50 金回血</p>
+            <p>地面回血药、全图吸铁石与清屏炸弹永不消失，炸弹只清普通怪并扣精英 50% 血量</p>
+            <p>通关带出 100% 剩余金币，失败带出 50% 剩余金币用于解锁新角色</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-settlement" class="modal-backdrop ui-shield hidden" data-ui-shield="true">
+      <div class="sheet modal-wide settlement-panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="settlement-heading">试玩结算</h2>
+            <p id="settlement-subheading" class="muted"></p>
+          </div>
+          <div id="settlement-outcome-badge" class="hud-badge"></div>
+        </div>
+
+        <div id="settlement-stats" class="settlement-stats-grid"></div>
+        <div id="settlement-death-review" class="death-review-box hidden"></div>
+
+        <div class="settlement-actions">
+          <button id="btn-copy-report" type="button" class="btn btn-primary">一键复制测试战报</button>
+          <button id="btn-retry-same" type="button" class="btn btn-secondary">再来一局（同角色）</button>
+          <button id="btn-back-title" type="button" class="btn btn-secondary">返回选人界面</button>
+        </div>
+
+        <div id="report-fallback-box" class="report-fallback hidden">
+          <p id="report-copy-status" class="copy-status"></p>
+          <textarea id="report-textarea" readonly rows="8"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="cut-overlay" class="cut-overlay ui-shield hidden" data-ui-shield="true" aria-label="剪卡演出，点击跳过"></div>
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

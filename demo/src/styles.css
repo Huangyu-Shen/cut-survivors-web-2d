@@ -1,0 +1,971 @@
+:root {
+  /* ===== B · 裁纸台 色板 ===== */
+  --bg-primary: #EDE6D6;       /* 米黄手工纸 */
+  --bg-panel: #FBF7EC;         /* 卡片纸底 */
+  --bg-panel-alt: #F0E9D8;     /* 次纸底 */
+  --mat: #2B241E;              /* 裁纸垫 */
+  --text-main: #201B17;        /* 墨色 */
+  --text-muted: #6A5E50;       /* 次文字 */
+  --cyan: #2447A6;             /* 靛蓝（经验、玩家一侧） */
+  --gold: #E3A81B;             /* 金色纸片，只当底色用 */
+  --gold-ink: #7A5600;         /* 纸面上的金色文字 */
+  --danger: #D8381F;           /* 红（敌方威胁） */
+  --mint: #8F2230;             /* 酒红 */
+  --cut-white: #FBF7EC;        /* 纸白 */
+  --lift: 5px 7px 0 rgba(55, 38, 18, 0.2), 8px 12px 0 rgba(55, 38, 18, 0.1);
+  --tape: rgba(214, 190, 130, 0.75);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-main);
+  font-family: "Noto Serif SC", "SimSun", "Songti SC", "Source Han Serif SC", serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.storage-banner {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  background: var(--bg-panel);
+  border-left: 8px solid var(--gold);
+  box-shadow: var(--lift);
+  padding: 6px 14px;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.hud-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ===== 纸片通用件 ===== */
+.paper {
+  position: relative;
+  background: var(--bg-panel);
+  box-shadow: 5px 7px 0 rgba(55, 38, 18, 0.2), 8px 12px 0 rgba(55, 38, 18, 0.1);
+}
+
+.paper.taped::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 42px);
+  width: 84px;
+  height: 18px;
+  background: rgba(214, 190, 130, 0.75);
+  transform: rotate(-2.3deg);
+}
+
+.scissors-icon {
+  width: calc(var(--u, 1px) * 66);
+  height: calc(var(--u, 1px) * 40);
+}
+
+/* ===== 状态栏：尺寸以 1600×900 样张为基准，随画面缩放 ===== */
+.xp-bar-track {
+  width: 100%;
+  height: calc(var(--u, 1px) * 12);
+  background: rgba(90, 72, 48, 0.18);
+}
+
+.xp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+  transition: width 100ms linear;
+}
+
+.hud-clock {
+  position: absolute;
+  left: calc(var(--u, 1px) * 40);
+  top: calc(var(--u, 1px) * 38);
+  min-width: calc(var(--u, 1px) * 236);
+  height: calc(var(--u, 1px) * 108);
+  padding: calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 22) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-clock strong {
+  font: 700 calc(var(--u, 1px) * 58) / 1.1 Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.hud-clock span {
+  font-size: calc(var(--u, 1px) * 16);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.hud-flags {
+  position: absolute;
+  left: calc(var(--u, 1px) * 40);
+  top: calc(var(--u, 1px) * 164);
+  display: flex;
+  gap: 8px;
+}
+
+.hud-level {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u, 1px) * 30);
+  transform: translateX(-50%) rotate(-0.8deg);
+  min-width: calc(var(--u, 1px) * 96);
+  padding: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 14);
+  background: var(--text-main);
+  color: var(--cut-white);
+  box-shadow: 4px 5px 0 rgba(55, 38, 18, 0.2);
+  text-align: center;
+  font: 700 calc(var(--u, 1px) * 28) / 1.15 Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.wave-banner {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u, 1px) * 96);
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.hud-right-cluster {
+  position: absolute;
+  right: calc(var(--u, 1px) * 42);
+  top: calc(var(--u, 1px) * 38);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.hud-purse {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1px) * 12);
+  min-width: calc(var(--u, 1px) * 296);
+  height: calc(var(--u, 1px) * 62);
+  padding: 0 calc(var(--u, 1px) * 20);
+  font: 700 calc(var(--u, 1px) * 32) / 1 Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.hud-purse .coin {
+  width: calc(var(--u, 1px) * 20);
+  height: calc(var(--u, 1px) * 20);
+  background: var(--gold);
+  box-shadow: 2px 3px 0 rgba(55, 38, 18, 0.2);
+}
+
+.hud-purse .scissors-icon {
+  margin-left: auto;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.boss-plate {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  width: calc(var(--u, 1px) * 280);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.boss-plate .paper {
+  width: 100%;
+  padding: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 18) calc(var(--u, 1px) * 8);
+  text-align: center;
+}
+
+.boss-plate strong {
+  font-size: calc(var(--u, 1px) * 20);
+  font-weight: 900;
+  letter-spacing: 5px;
+}
+
+.boss-hp-track {
+  height: calc(var(--u, 1px) * 9);
+  margin-top: 4px;
+  background: #DDD3BC;
+}
+
+.boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--danger);
+}
+
+.boss-cut-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.boss-cut-chip {
+  font-size: max(11px, calc(var(--u, 1px) * 13));
+  font-weight: 700;
+  padding: 1px 7px;
+  background: var(--text-main);
+  color: var(--cut-white);
+}
+
+.boss-cut-chip.active {
+  background: var(--danger);
+}
+
+.gold-val { color: var(--gold-ink); }
+.muted,
+.subtitle {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+.hud-badge {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 900;
+  background: var(--text-main);
+  color: var(--cut-white);
+  box-shadow: 3px 4px 0 rgba(55, 38, 18, 0.2);
+}
+
+.hud-badge.danger {
+  background: var(--danger);
+}
+
+.hud-badge.paused {
+  background: var(--gold);
+  color: var(--text-main);
+}
+
+.edge-indicator {
+  position: fixed;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--bg-panel);
+  box-shadow: 4px 5px 0 rgba(55, 38, 18, 0.2);
+  border-left: 8px solid var(--cyan);
+  white-space: nowrap;
+}
+
+.edge-indicator.merchant-ind {
+  border-left-color: var(--gold);
+}
+
+.prompt-dock {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+/* ===== 按钮：小纸条 ===== */
+.btn,
+.btn-prompt {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  background: var(--bg-panel-alt);
+  color: var(--text-main);
+  box-shadow: 3px 4px 0 rgba(55, 38, 18, 0.28);
+  transition: transform 100ms ease;
+}
+
+.btn {
+  padding: 8px 15px;
+  font-size: 13px;
+}
+
+.btn:hover:not(:disabled),
+.btn-prompt:hover {
+  transform: translateY(-2px) rotate(-0.4deg);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary { background: var(--text-main); color: var(--cut-white); }
+.btn-secondary { background: var(--bg-panel-alt); }
+.btn-danger { background: #F6D8CF; color: var(--mint); }
+.btn-danger.active { background: var(--danger); color: var(--cut-white); }
+.btn-mint { background: #CFE0D3; }
+.btn-lg { padding: 13px 34px; font-size: 18px; letter-spacing: 3px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.btn-prompt {
+  padding: 11px 22px;
+  font-size: 15px;
+}
+
+.btn-prompt.portal { background: var(--cyan); color: var(--cut-white); }
+.btn-prompt.merchant { background: var(--gold); color: var(--text-main); }
+
+/* ===== 提示纸条 ===== */
+.onboarding-queue {
+  position: fixed;
+  bottom: 84px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: auto;
+}
+
+.onboarding-toast {
+  background: var(--text-main);
+  color: var(--cut-white);
+  box-shadow: var(--lift);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  cursor: pointer;
+  rotate: -0.4deg;
+}
+
+/* ===== 弹窗：裁纸垫上的一张大纸 ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  padding: 28px 16px;
+  overflow: auto;
+  background-color: rgba(43, 36, 30, 0.96);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(237, 230, 214, 0.14) 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(0deg, rgba(237, 230, 214, 0.14) 0 1px, transparent 1px 20px);
+  background-size: 100% 12px, 12px 100%;
+  background-position: left bottom, left top;
+  background-repeat: no-repeat;
+}
+
+/* 结算要盖住其他弹窗 */
+.modal-backdrop#modal-settlement {
+  z-index: 60;
+}
+
+/* 速查可以从任何弹窗上打开 */
+.modal-backdrop#modal-quickref {
+  z-index: 55;
+}
+
+.sheet {
+  position: relative;
+  width: min(100%, 1080px);
+  margin: auto;
+  padding: 30px 36px;
+  background: var(--bg-panel);
+  box-shadow: 8px 11px 0 rgba(0, 0, 0, 0.28), 14px 20px 0 rgba(0, 0, 0, 0.14);
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 60px);
+  width: 120px;
+  height: 20px;
+  background: var(--tape);
+  transform: rotate(-1.6deg);
+}
+
+.title-header,
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 54px;
+  font-weight: 900;
+  letter-spacing: 6px;
+}
+
+h2 {
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--mint);
+}
+
+.paper-box {
+  background: var(--bg-panel-alt);
+  box-shadow: 3px 4px 0 rgba(55, 38, 18, 0.16);
+  padding: 12px 16px;
+}
+
+.meta-wallet {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--text-main);
+  color: var(--cut-white);
+  box-shadow: var(--lift);
+}
+
+.meta-wallet .gold-val {
+  color: var(--gold);
+  font: 700 30px Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.toolbar-row,
+.title-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.title-footer {
+  margin-bottom: 0;
+}
+
+.toggle-chip,
+.setting-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--text-main);
+}
+
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.char-card {
+  position: relative;
+  background: var(--bg-panel-alt);
+  box-shadow: var(--lift);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.char-card.selected {
+  background: var(--bg-panel);
+  outline: 3px solid var(--text-main);
+  outline-offset: -3px;
+}
+
+.char-card.selected::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 34px);
+  width: 68px;
+  height: 18px;
+  background: var(--tape);
+  transform: rotate(2deg);
+}
+
+.char-card.locked {
+  cursor: default;
+}
+
+.char-card.locked .char-head {
+  opacity: 0.6;
+}
+
+.char-tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  background: var(--text-main);
+  color: var(--cut-white);
+  font-weight: 700;
+}
+
+.char-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.char-head strong {
+  font-size: 20px;
+}
+
+.char-art {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  rotate: -2deg;
+  flex-shrink: 0;
+}
+
+.settings-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-bottom: 18px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.history-strip {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pause-header-actions,
+.settlement-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pause-columns,
+.quickref-grid,
+.settlement-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.compact-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.qr-card h3 {
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.qr-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 5px;
+}
+
+.settlement-stats-grid p {
+  font: 700 28px Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.death-review-box {
+  background: var(--text-main);
+  color: var(--cut-white);
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.death-review-box h3 {
+  color: #FF8A6E;
+}
+
+.report-fallback {
+  margin-top: 14px;
+}
+
+.report-fallback textarea {
+  width: 100%;
+  background: var(--bg-panel-alt);
+  color: var(--text-main);
+  border: 1.5px dashed rgba(32, 27, 23, 0.4);
+  padding: 10px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  user-select: text;
+}
+
+.empty-offer-wrap {
+  text-align: center;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.offer-meta {
+  display: flex;
+}
+
+.cut-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  cursor: pointer;
+}
+
+.in-cut .hud-layer {
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .sheet { padding: 24px 16px; }
+  h1 { font-size: 36px; }
+  .character-grid,
+  .pause-columns,
+  .quickref-grid,
+  .settlement-stats-grid { grid-template-columns: 1fr; }
+  .hud-right-cluster { right: 8px; top: 20px; }
+  .hud-actions { flex-direction: column; align-items: flex-end; }
+  .onboarding-queue { left: 8px; right: 8px; }
+}
+
+/* ===== 升级与剪卡：整屏裁纸垫，尺寸以 1600×900 样张为基准 ===== */
+.modal-backdrop.cut-table {
+  --t: min(0.0625vw, 0.1111vh);
+  --u: var(--t);
+  padding: 0;
+  background-color: var(--mat);
+}
+
+.table {
+  width: calc(var(--t) * 1460);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--t) * 26);
+  margin: auto;
+}
+
+.table-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 36);
+  height: calc(var(--t) * 134);
+  padding: 0 calc(var(--t) * 42);
+}
+
+.table-head h2 {
+  font-size: calc(var(--t) * 60);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.table-lead {
+  flex: 1;
+  font-size: max(12px, calc(var(--t) * 21));
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.table-warning {
+  color: var(--danger);
+  font-weight: 900;
+}
+
+.table-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-scissors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 calc(var(--t) * 50) / 1 Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.table-tip {
+  font-size: max(11px, calc(var(--t) * 15));
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.table-cards {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--t) * 95);
+}
+
+.cut-table .offer-card {
+  width: calc(var(--t) * 390);
+  min-height: calc(var(--t) * 560);
+  padding: calc(var(--t) * 24) calc(var(--t) * 30) calc(var(--t) * 22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--t) * 7);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.cut-table .offer-card::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--t) * 14);
+  border: 1.5px dashed rgba(32, 27, 23, 0.38);
+  pointer-events: none;
+}
+
+.cut-table .offer-card:nth-child(1) { rotate: -0.5deg; }
+.cut-table .offer-card:nth-child(3) { rotate: 0.5deg; }
+
+.cut-table .offer-card:hover:not(.sold) {
+  transform: translateY(calc(var(--t) * -16));
+}
+
+.cut-mode .offer-card::after {
+  border: 2.5px dashed var(--danger);
+}
+
+/* 选牌动画：选中的牌升起并盖章，其余被撕走 */
+.cut-table.picking .offer-card { pointer-events: none; }
+
+.cut-table .offer-card.chosen {
+  z-index: 2;
+  animation: pick-chosen 700ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.cut-table .offer-card.chosen::before {
+  content: "\5C31\5B83\FF01";
+  position: absolute;
+  top: 30%;
+  left: 70%;
+  padding: 4px 18px;
+  border: 5px solid var(--danger);
+  color: var(--danger);
+  background: rgba(251, 247, 236, 0.9);
+  font: 900 calc(var(--t) * 44) "Noto Serif SC", "SimSun", serif;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: pick-stamp 700ms ease-out forwards;
+}
+
+.cut-table .offer-card.dropped {
+  animation: pick-dropped 520ms ease-in forwards;
+}
+
+@keyframes pick-chosen {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(calc(var(--t) * -34)) scale(1.07); }
+  80% { transform: translateY(calc(var(--t) * -22)) scale(1.06); }
+  100% { transform: translateY(calc(var(--t) * -22)) scale(1.06); }
+}
+
+@keyframes pick-stamp {
+  0%, 25% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(2.2); }
+  50% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(0.94); }
+  62%, 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+}
+
+@keyframes pick-dropped {
+  0% { transform: translateY(0) rotate(0); opacity: 1; filter: none; }
+  100% { transform: translateY(calc(var(--t) * 260)) rotate(9deg); opacity: 0; filter: grayscale(1); }
+}
+
+.cut-mode .offer-card {
+  cursor: crosshair;
+}
+
+.cut-table .offer-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cut-table .offer-key {
+  font: 700 calc(var(--t) * 50) / 1 Bahnschrift, "Noto Sans SC", sans-serif;
+}
+
+.cut-table .offer-head .offer-meta {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: max(11px, calc(var(--t) * 16));
+  font-weight: 700;
+}
+
+.cut-table .offer-meta strong {
+  color: var(--text-main);
+  font-size: max(12px, calc(var(--t) * 19));
+}
+
+.cut-table .offer-art {
+  margin-top: calc(var(--t) * -18);
+}
+
+.cut-table .offer-art svg {
+  width: calc(var(--t) * 140);
+  height: calc(var(--t) * 140);
+  filter: drop-shadow(4px 5px 0 rgba(55, 38, 18, 0.2));
+}
+
+.cut-table .offer-card h3 {
+  font-size: calc(var(--t) * 38);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.cut-table .offer-core {
+  font-size: max(12px, calc(var(--t) * 18));
+  line-height: 1.45;
+}
+
+.cut-table .offer-upgrade {
+  font-size: max(11px, calc(var(--t) * 15));
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.cut-table .boss-learns {
+  width: 100%;
+  margin-top: auto;
+  padding: calc(var(--t) * 10) calc(var(--t) * 18);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--t) * 4);
+  background: var(--text-main);
+  color: var(--cut-white);
+  text-align: left;
+  font-size: max(12px, calc(var(--t) * 17));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cut-table .boss-learns b {
+  color: #FF8A6E;
+  letter-spacing: 1px;
+}
+
+.cut-table .cut-reward {
+  font-size: max(11px, calc(var(--t) * 16));
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.table-keys {
+  text-align: center;
+  color: #E9DFC9;
+  font-size: max(12px, calc(var(--t) * 20));
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.cut-table .empty-offer-wrap {
+  align-self: center;
+}
+
+/* 窄屏：三张牌竖排，整页可滚动 */
+@media (max-aspect-ratio: 1/1) {
+  .modal-backdrop.cut-table {
+    --t: 0.8px;
+    padding: 24px 12px;
+  }
+  .table { width: 100%; max-width: 420px; gap: 20px; }
+  .table-head { height: auto; padding: 16px; flex-wrap: wrap; gap: 10px; }
+  .table-cards { flex-direction: column; align-items: center; gap: 20px; }
+  .cut-table .offer-card { width: 100%; min-height: 0; }
+}
+
+/* 商人的货架用同一套大纸牌 */
+.cut-table .offer-card.sold,
+.cut-table .offer-card.sold:hover {
+  opacity: 0.45;
+  transform: none;
+  cursor: default;
+}
+
+.cut-table .offer-card .btn {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  align-self: stretch;
+}
+
+.cut-table .offer-card .boss-learns + .btn {
+  margin-top: calc(var(--t) * 6);
+}

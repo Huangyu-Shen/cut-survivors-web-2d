@@ -1,0 +1,211 @@
+{
+  "layers": [
+    {
+      "layerIndex": 1,
+      "nameZh": "第一层 · 寒渊外廓",
+      "hpMult": 1.0,
+      "dmgMult": 1.0,
+      "bossHpMult": 1.0,
+      "bossDmgMult": 1.0,
+      "bossCastGapSec": 1.5,
+      "baseSpawnCount": 8,
+      "growthRatePerSec": 0.05,
+      "maxNormalTarget": 80,
+      "frenzyHardCap": 120,
+      "spawnBurstMax": 3,
+      "cutChargesGranted": 4,
+      "merchantScheduleSec": [75, 210, 330],
+      "timeline": {
+        "wave1Sec": 120,
+        "wave1BurstCount": 8,
+        "elite1Sec": 180,
+        "wave2Sec": 240,
+        "wave2BurstCount": 10,
+        "elite2Sec": 300,
+        "frenzySec": 420
+      },
+      "spawnWeights": [
+        {
+          "startSec": 0,
+          "weights": {
+            "enemy_normal": 70,
+            "enemy_fast": 30
+          }
+        },
+        {
+          "startSec": 120,
+          "weights": {
+            "enemy_normal": 52,
+            "enemy_fast": 26,
+            "enemy_ranged": 22
+          }
+        },
+        {
+          "startSec": 240,
+          "weights": {
+            "enemy_normal": 36,
+            "enemy_fast": 24,
+            "enemy_ranged": 26,
+            "enemy_heavy": 14
+          }
+        },
+        {
+          "startSec": 420,
+          "weights": {
+            "enemy_normal": 24,
+            "enemy_fast": 24,
+            "enemy_ranged": 30,
+            "enemy_heavy": 22
+          }
+        }
+      ]
+    },
+    {
+      "layerIndex": 2,
+      "nameZh": "第二层 · 裂隙中枢",
+      "hpMult": 2.2,
+      "dmgMult": 1.6,
+      "bossHpMult": 2.2,
+      "bossDmgMult": 1.6,
+      "bossCastGapSec": 1.2,
+      "baseSpawnCount": 10,
+      "growthRatePerSec": 0.06,
+      "maxNormalTarget": 90,
+      "frenzyHardCap": 135,
+      "spawnBurstMax": 4,
+      "cutChargesGranted": 3,
+      "merchantScheduleSec": [75, 210, 330],
+      "timeline": {
+        "wave1Sec": 120,
+        "wave1BurstCount": 10,
+        "elite1Sec": 180,
+        "wave2Sec": 240,
+        "wave2BurstCount": 14,
+        "elite2Sec": 300,
+        "frenzySec": 420
+      },
+      "spawnWeights": [
+        {
+          "startSec": 0,
+          "weights": {
+            "enemy_normal": 35,
+            "enemy_fast": 25,
+            "enemy_ranged": 15,
+            "enemy_splitter": 25
+          }
+        },
+        {
+          "startSec": 90,
+          "weights": {
+            "enemy_normal": 25,
+            "enemy_fast": 20,
+            "enemy_ranged": 18,
+            "enemy_heavy": 12,
+            "enemy_splitter": 15,
+            "enemy_charger": 10
+          }
+        },
+        {
+          "startSec": 240,
+          "weights": {
+            "enemy_normal": 20,
+            "enemy_fast": 18,
+            "enemy_ranged": 20,
+            "enemy_heavy": 14,
+            "enemy_splitter": 14,
+            "enemy_charger": 14
+          }
+        },
+        {
+          "startSec": 420,
+          "weights": {
+            "enemy_normal": 14,
+            "enemy_fast": 18,
+            "enemy_ranged": 20,
+            "enemy_heavy": 18,
+            "enemy_splitter": 14,
+            "enemy_charger": 16
+          }
+        }
+      ]
+    },
+    {
+      "layerIndex": 3,
+      "nameZh": "第三层 · 终律核心",
+      "hpMult": 4.5,
+      "dmgMult": 1.4,
+      "bossHpMult": 4.5,
+      "bossDmgMult": 1.3,
+      "bossCastGapSec": 1.2,
+      "baseSpawnCount": 12,
+      "growthRatePerSec": 0.075,
+      "maxNormalTarget": 100,
+      "frenzyHardCap": 150,
+      "spawnBurstMax": 4,
+      "cutChargesGranted": 2,
+      "merchantScheduleSec": [75, 210, 330],
+      "timeline": {
+        "wave1Sec": 120,
+        "wave1BurstCount": 12,
+        "elite1Sec": 180,
+        "wave2Sec": 240,
+        "wave2BurstCount": 16,
+        "elite2Sec": 300,
+        "frenzySec": 420
+      },
+      "spawnWeights": [
+        {
+          "startSec": 0,
+          "weights": {
+            "enemy_normal": 22,
+            "enemy_fast": 18,
+            "enemy_ranged": 14,
+            "enemy_heavy": 10,
+            "enemy_splitter": 14,
+            "enemy_charger": 10,
+            "enemy_guardian": 12
+          }
+        },
+        {
+          "startSec": 90,
+          "weights": {
+            "enemy_normal": 16,
+            "enemy_fast": 16,
+            "enemy_ranged": 14,
+            "enemy_heavy": 12,
+            "enemy_splitter": 12,
+            "enemy_charger": 10,
+            "enemy_guardian": 10,
+            "enemy_bomber": 10
+          }
+        },
+        {
+          "startSec": 240,
+          "weights": {
+            "enemy_normal": 14,
+            "enemy_fast": 14,
+            "enemy_ranged": 14,
+            "enemy_heavy": 14,
+            "enemy_splitter": 12,
+            "enemy_charger": 12,
+            "enemy_guardian": 10,
+            "enemy_bomber": 10
+          }
+        },
+        {
+          "startSec": 420,
+          "weights": {
+            "enemy_normal": 10,
+            "enemy_fast": 14,
+            "enemy_ranged": 16,
+            "enemy_heavy": 14,
+            "enemy_splitter": 12,
+            "enemy_charger": 12,
+            "enemy_guardian": 10,
+            "enemy_bomber": 12
+          }
+        }
+      ]
+    }
+  ]
+}

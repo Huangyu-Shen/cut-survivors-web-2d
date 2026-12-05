@@ -1,0 +1,483 @@
+# 第 1 批：32 张武器卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+- id: w_homing
+  home: cult
+  type: weapon
+  name: 追踪剑
+  en: Homing Blade
+  skins: {cult: 寻魂剑, wmagic: 魔弹, fantasy: 圣矢, scifi: 导引弹, modern: 制导飞弹}
+  refs: "N:寻魂剑,寻鸟剑,凤剑,疾神剑,杀神级意剑,你寻了多少鸟剑？; VS:Magic Wand,Holy Wand,Homing Miss,Blade Crossbow,Summon Spirit,Curved Knife,Eagle Gun,Firearm,Luminatio,Umbra; F:飞剑"
+  core: 发射会拐弯追最近敌人的弹体，命中后有后续（分裂/回环）
+  lv: "Lv1 1枚追踪；Lv3 命中后分裂出2枚小追踪；Lv5 每第3次命中回环一圈弹体"
+  boss: BOSS 每隔一阵放出1–3枚慢速追踪弹，追你 2 秒后失效；每多剪一次多1枚
+  look: 细长菱形加拖尾线；玩家淡青，BOSS 橙红
+  tags: [projectile]
+  tier: B
+  base_cooldown: 1.1
+  milestones:
+    - { level: 1, count: 1, damage: 14, speed: 340, range: 650, pierce: 1 }
+    - { level: 3, count: 1, damage: 20, speed: 380, range: 700, pierce: 1, split_count: 2 }
+    - { level: 5, count: 2, damage: 28, speed: 420, range: 750, pierce: 1, split_count: 2, ring_every: 3 }
+  boss_behavior:
+    prototype: projectile
+    params: { pattern: tracking_spread, count: 2, cooldown: 1.8, warning: 0.8, damage_mult: 0.9, sub_per_attack: 3, speed: 180, range: 360, radius: 10, spread_deg: 25 }
+- id: w_volley
+  home: cult
+  type: weapon
+  name: 飞剑连射
+  en: Sword Volley
+  skins: {cult: 飞剑, fantasy: 飞刀, wmagic: 魔矢, scifi: 脉冲束, modern: 点射}
+  refs: "N:飞剑,飞剑高级版,飞剑内部版,飞剑额外版,飞剑绝不外传版,凡人剑术,万剑迷刀剑迷,极神诛仙,暴雨梨花; VS:Knife,Thousand Edge,Flash Arrow,Scarlet Needle,Cardinal Rain; F:连弩"
+  core: 向前快速射出一束直线弹，等级越高每次越多
+  lv: "Lv1 1把；Lv3 3把并排；Lv5 5把并排，每第2次回头补一轮反向"
+  boss: BOSS 朝你方向射出一排平行直线弹，间隔留出一条安全缝
+  look: 瘦长三角，成排
+  tags: [projectile]
+  tier: C
+  base_cooldown: 0.85
+  milestones:
+    - { level: 1, count: 1, damage: 12, speed: 460, range: 600, pierce: 1 }
+    - { level: 3, count: 3, damage: 16, speed: 500, range: 650, pierce: 1 }
+    - { level: 5, count: 5, damage: 22, speed: 540, range: 700, pierce: 2 }
+  boss_behavior:
+    prototype: projectile
+    params: { pattern: parallel_volley, count: 4, cooldown: 1.6, warning: 0.8, damage_mult: 0.8, sub_per_attack: 4, speed: 240, range: 700, radius: 9, spread_deg: 12 }
+- id: w_fan
+  home: cult
+  type: weapon
+  name: 扇射
+  en: Fan Shot
+  skins: {cult: 人之剑, wmagic: 魔弹散射, scifi: 散射炮, modern: 霰弹, fantasy: 羽矢}
+  refs: "N:大剑,人之剑,天之剑,倒置剑; VS:Spread Shot,Short Gun"
+  core: 朝最近敌人散射一把扇形弹，命中处留下一小片持续伤害场
+  lv: "Lv1 3枚；Lv3 5枚且命中留下小伤害场；Lv5 7枚，场更大更久"
+  boss: BOSS 朝你扇形喷射一把弹，弹幕中间有一个明显的缺口
+  look: 扇形排列的小菱形
+  tags: [projectile, area]
+  tier: B
+  base_cooldown: 1.4
+  milestones:
+    - { level: 1, count: 3, damage: 11, speed: 360, range: 500, spread_deg: 36 }
+    - { level: 3, count: 5, damage: 16, speed: 380, range: 540, spread_deg: 45, zone_radius: 42, zone_duration: 2.0 }
+    - { level: 5, count: 7, damage: 22, speed: 400, range: 580, spread_deg: 55, zone_radius: 58, zone_duration: 2.8 }
+  boss_behavior:
+    prototype: aoe
+    params: { pattern: fan_gap, count: 4, cooldown: 2.0, warning: 0.9, damage_mult: 0.85, sub_per_attack: 4, radius: 50, duration: 2.5, tick_interval: 0.5 }
+- id: w_nway
+  home: cult
+  type: weapon
+  name: 多向射击
+  en: Multi-Way Shot
+  skins: {cult: 八向射弹, wmagic: 符文箭阵, scifi: 全向炮, modern: 旋转机枪, fantasy: 十字矢}
+  refs: "N:上下射弹,南北射弹,斜向射弹,六向射弹,八向射弹,左右射弹,东西穿弹,正向穿弹,六方穿弹,八方穿弹; VS:Phiera Der Tuphello,Eight The Sparrow,Phieraggi"
+  core: 固定朝几个方向同时开火，等级增加方向数，高级可穿透
+  lv: "Lv1 上下2向；Lv3 斜四向；Lv5 八向并穿透"
+  boss: BOSS 站定时朝固定 4/6/8 个方向打出射线，方向数随被剪次数增加；方向之间的空隙就是安全区
+  look: 中心十字或星形，射线笔直
+  tags: [projectile]
+  tier: A
+  base_cooldown: 1.5
+  milestones:
+    - { level: 1, count: 2, damage: 15, speed: 400, range: 620, pierce: 1 }
+    - { level: 3, count: 4, damage: 21, speed: 420, range: 660, pierce: 2 }
+    - { level: 5, count: 8, damage: 28, speed: 450, range: 720, pierce: 99 }
+  boss_behavior:
+    prototype: projectile
+    params: { pattern: fixed_nway, count: 4, cooldown: 2.0, warning: 0.85, damage_mult: 1.0, sub_per_attack: 4, speed: 220, range: 800, radius: 10, spread_deg: 90 }
+- id: w_scatterknife
+  home: cult
+  type: weapon
+  name: 乱刃
+  en: Scatter Blades
+  skins: {cult: 飞刀, fantasy: 骰刃, scifi: 碎片雨, modern: 乱射}
+  refs: "N:飞刀,必中飞刀,绝对中的飞刀,飞刀不中跟你姓,我不信这还不中"
+  core: 随机方向射出大量小刀，数量堆得多就一定能命中，偶尔爆出一大把
+  lv: "Lv1 1把；Lv3 4个方向各1把；Lv5 10个方向，每次5%几率发出20把"
+  boss: BOSS 往随机方向喷一阵小刀，你靠位移躲，难点在密度不在速度
+  look: 小方片，高速
+  tags: [projectile]
+  tier: B
+- id: w_piercethrow
+  home: cult
+  type: weapon
+  name: 贯穿掷
+  en: Piercing Throw
+  skins: {cult: 砖, fantasy: 标枪, scifi: 穿甲弹, modern: 钢钉枪}
+  refs: "N:红砖,实心砖,古青砖,打神砖,尸骸箭,曲影尸骸箭,地剑,地剑黄刀,穿心裂鬼筒,藏砖; VS:Javelin,C-U-Laser,Optical Shot; R:猎人的鱼叉"
+  core: 慢速投出一件重物，一路穿透所有敌人，暴击时再向四周甩出更小的一圈
+  lv: "Lv1 穿透3个；Lv3 穿透全部；Lv5 暴击时四周追加一圈弹体"
+  boss: BOSS 投出一根贯穿全场的粗线，先划线预警，之后沿线落下
+  look: 粗矩形，带冲击残影
+  tags: [projectile]
+  tier: B
+- id: w_boomerang
+  home: fantasy
+  type: weapon
+  name: 回旋刃
+  en: Boomerang Blade
+  skins: {fantasy: 十字架, cult: 回旋剑, scifi: 回旋锯, wmagic: 回旋魔环}
+  refs: "N:风旋剑,回旋剑; VS:Cross,Heaven Sword,Tyrfing,Gros Michel; F:回旋飞刃; R:古拉格的杰作回旋锯"
+  core: 朝最近敌人飞出，穿透一路再飞回玩家，去程和回程都造成伤害
+  lv: "Lv1 1枚；Lv3 去程回程各算一次伤害；Lv5 同时2枚，回程加速"
+  boss: BOSS 朝你扔出一个回旋体，飞到顶点后折返，逼你在回程时换位
+  look: V 形双翼，旋转
+  tags: [projectile]
+  tier: B
+  base_cooldown: 1.6
+  milestones:
+    - { level: 1, count: 1, damage: 18, speed: 340, range: 420, pierce: 99 }
+    - { level: 3, count: 1, damage: 24, speed: 380, range: 460, pierce: 99, return_hits: true }
+    - { level: 5, count: 2, damage: 32, speed: 440, range: 500, pierce: 99, return_hits: true }
+  boss_behavior:
+    prototype: projectile
+    params: { pattern: boomerang_return, count: 1, cooldown: 2.2, warning: 0.9, damage_mult: 1.1, sub_per_attack: 2, speed: 220, range: 480, radius: 12, spread_deg: 0, return_delay: 0.4 }
+- id: w_bounce
+  home: wmagic
+  type: weapon
+  name: 反射球
+  en: Ricochet Orb
+  skins: {wmagic: 符文追踪者, scifi: 弹射核, cult: 阴阳珠, fantasy: 铁球}
+  refs: "VS:Runetracer,NO FUTURE,Bone,Carréllo,Celestial Dusting,La Robba,Party Popper,Hats,Globus,Chaos Rune,Wicked Ruler,Magi-Stone,Kyra-Stones"
+  core: 穿透敌人，在屏幕边缘来回反弹，在场持续一段时间
+  lv: "Lv1 1球；Lv3 2球；Lv5 3球，每次反弹略加速"
+  boss: BOSS 放出 1–2 个在场地边缘反弹的慢球，场地被切成动态的“危险条带”
+  look: 大六边形，亮边
+  tags: [projectile]
+  tier: B
+- id: w_backhammer
+  home: cult
+  type: weapon
+  name: 后向重锤
+  en: Rear Hammer
+  skins: {cult: 锤, modern: 铁锤, fantasy: 战锤, scifi: 重力锤}
+  refs: "N:木锤,青石锤,破岩锤,碎钢锤,赤金锤,刀锤之交,流星锤; VS:Gale Force"
+  core: 只朝身后发射，高伤害、穿透；鼓励边退边打，每级附带少量防御
+  lv: "Lv1 穿透1；Lv3 穿透4并加1点防御；Lv5 穿透全部、防御再加"
+  boss: BOSS 往自己背后丢重锤，所以你要绕到它前方去，而不是追着它屁股
+  look: 厚重长方块拖尾，缓慢
+  tags: [projectile, shield]
+  tier: A
+  flag: "“朝身后发射”需要确认你的原型里玩家朝向是怎么定义的（自动朝最近敌人还是朝移动方向）"
+- id: w_arcthrow
+  home: cult
+  type: weapon
+  name: 抛物投掷
+  en: Arc Throw
+  skins: {cult: 飞斧, fantasy: 战斧, modern: 破片雷, scifi: 抛射炮}
+  refs: "N:飞斧,致妖斧,狂战斧,断头斧,抛瓦,抛邻居的大瓦,抛财主的金瓦; VS:Axe,Death Spiral,Flamberge"
+  core: 朝随机方向抛出一件重物，落地爆炸；伤害随你已损失的生命上升（越残越猛）
+  lv: "Lv1 1件；Lv3 3件，伤害+（已损失生命×0.3）；Lv5 落地后留下一圈余震"
+  boss: BOSS 越残血抛得越频繁、落点越密；落点有预警圈
+  look: 小四边形，抛物线轨迹用虚线显示落点
+  tags: [area, projectile]
+  tier: A
+  flag: "“损失生命越多越强”会和你的恢复类被动冲突，需要在平衡时重点看"
+- id: w_grenade
+  home: modern
+  type: weapon
+  name: 手雷
+  en: Grenade
+  skins: {modern: 手雷, cult: 震天雷, scifi: 等离子弹, wmagic: 爆裂符, fantasy: 火罐}
+  refs: "VS:Hand Grenade,Cherry Bomb,Hyperion Bazooka,The RPG,Troll Bomb,Super Missile,Wine Glass,Prismatic Missile; B:火箭筒; R:眩晕手雷,黏弹,空对地导弹1号; N:剑制霹雳筒"
+  core: 抛向目标，引信倒计时后范围爆炸；高级时分裂出小雷
+  lv: "Lv1 1枚；Lv3 引信缩短；Lv5 爆炸后分裂4枚小雷"
+  boss: BOSS 向你脚下投雷，有 1 秒预警圈，圈外安全
+  look: 小六边形，爆炸为放射线
+  tags: [explosion, area]
+  tier: B
+- id: w_sweep
+  home: fantasy
+  type: weapon
+  name: 弧斩
+  en: Arc Sweep
+  skins: {fantasy: 鞭, cult: 挥砍, scifi: 能量刃, wmagic: 风刃, modern: 军刀}
+  refs: "N:挥砍,普通的挥砍,连续的普通挥砍,用力的普通连砍,认真的普通挥砍,黄刀,七刃斩,挥砍增幅; VS:Whip,Vampire Killer,Bloody Tear,Sonic Whip,Khukuri,Alchemy Whip,Wind Whip,Platinum Whip,Dragon Water Whip,Jet Black Whip,Vibhuti Whip,Vanitas Whip,Twin Dragon,Splashers,Fleuret,Bullova,Lucky Swipe; B:修枝剪刀"
+  core: 朝前方扇形劈出一道弧，随后再补一刀；高级时左右交替、伤害吃移动速度
+  lv: "Lv1 前方一刀；Lv3 补第二刀（0.3秒后）；Lv5 前后双向，伤害随移动速度加成"
+  boss: BOSS 近身扇形横扫，有 0.8 秒预警；被剪越多，后摇越短
+  look: 弧形扇面，亮边
+  tags: [melee]
+  tier: B
+  base_cooldown: 1.2
+  milestones:
+    - { level: 1, count: 1, damage: 22, range: 130, arc_deg: 110 }
+    - { level: 3, count: 2, damage: 28, range: 145, arc_deg: 120 }
+    - { level: 5, count: 2, damage: 36, range: 165, arc_deg: 140, bidirectional: true }
+  boss_behavior:
+    prototype: melee
+    params: { pattern: front_arc, count: 1, cooldown: 1.8, warning: 0.8, damage_mult: 1.25, sub_per_attack: 1, range: 160, arc_deg: 120, recovery_sec: 0.4 }
+- id: w_chop
+  home: cult
+  type: weapon
+  name: 劈砍
+  en: Cleave
+  skins: {cult: 斩马刀, fantasy: 战斧, modern: 开山刀, scifi: 链锯}
+  refs: "N:砍刀,斩马刀,巨灵刀,弑神刀,干戚舞,萨日朗; F:战镰; VS:Mace,Metal Claw,Sharp Tongue,Confodere; B:木板,树枝,刺棍,铁锤,粉碎者"
+  core: 劈向最近敌人，有概率追加一道横斩；暴击越高越强
+  lv: "Lv1 1次劈；Lv3 15%概率追加横斩；Lv5 横斩必定触发"
+  boss: BOSS 劈向你，劈完有一个短暂僵直，是你的输出窗口
+  look: 粗弧线+短光带
+  tags: [melee, crit]
+  tier: B
+- id: w_thrust
+  home: cult
+  type: weapon
+  name: 长枪突刺
+  en: Spear Thrust
+  skins: {cult: 长枪, fantasy: 骑枪, scifi: 脉冲刺, modern: 刺刀}
+  refs: "N:长枪,回马枪,三连捅,陨神枪,霸王枪; VS:Alucard Spear,Glaive,Town Sword; B:螺丝刀,盗贼匕首"
+  core: 捅向最近敌人，同时反方向再捅一枪；高级时多枪齐出并带一次横扫
+  lv: "Lv1 1枪；Lv3 前后各1枪；Lv5 4枪齐出+横扫"
+  boss: BOSS 突刺前冲，直线很长；冲完留一条短暂的“枪痕”区域
+  look: 细长三角形，几乎成线
+  tags: [melee]
+  tier: B
+- id: w_fist
+  home: cult
+  type: weapon
+  name: 怒拳
+  en: Fury Fist
+  skins: {cult: 匹夫一拳, modern: 重拳, fantasy: 铁拳, scifi: 冲击拳}
+  refs: "N:匹夫一拳,老兵一拳,武将一拳,君王一拳,平凡一指,武道指; VS:Punch,Kaiser Knuckle,Triangle Kick,Kick; F:冲击; B:掌,手掌"
+  core: 近身重击，体型随已损失生命变大；被打时还会额外反击
+  lv: "Lv1 小拳；Lv3 损失生命越多范围越大；Lv5 被击时额外打出一圈反击拳"
+  boss: BOSS 血越少，拳头越大；它挨你一下，也可能回敬一圈
+  look: 大方块，带冲击环
+  tags: [melee, area]
+  tier: A
+- id: w_frenzy
+  home: cult
+  type: weapon
+  name: 乱斩
+  en: Frenzy Slash
+  skins: {cult: 狂斩, fantasy: 影分身, scifi: 激光乱舞}
+  refs: "N:狂斩,下击六斩,下击十斩"
+  core: 在身边随机角度连续挥砍，每次还附带少许闪避
+  lv: "Lv1 3刀；Lv3 6刀；Lv5 10刀，并给予闪避率"
+  boss: BOSS 在周身随机角度连斩，范围小但密，逼你保持距离
+  look: 放射状细线
+  tags: [melee]
+  tier: B
+- id: w_orbit
+  home: cult
+  type: weapon
+  name: 剑环
+  en: Blade Ring
+  skins: {cult: 剑阵, fantasy: 圣经, scifi: 环绕刃, wmagic: 灵环}
+  refs: "N:飞轮,飞轮海,寒钢轮,紫晶轮,千刃伞轮,剑阵,并不会飞的剑阵,剑阵弹射起飞,溜溜球,七七球,霸霸球,九九球; VS:King Bible,Spirit Rings,Discus,Iron Ball,Celestial Booster; R:共鸣圆盘"
+  core: 若干飞刃绕身旋转，接触伤害；高级时周期性向外射出一轮
+  lv: "Lv1 2把；Lv3 4把，转速更快；Lv5 6把，每8秒向外射出一轮"
+  boss: BOSS 身边环绕刃片，刃片之间的缝隙是你的通道
+  look: 细长菱形，淡青
+  tags: [orbit]
+  tier: A
+  base_cooldown: 4.5
+  milestones:
+    - { level: 1, count: 2, damage: 14, orbit_radius: 95, duration: 3.0, angular_speed_deg: 180 }
+    - { level: 3, count: 4, damage: 18, orbit_radius: 105, duration: 3.5, angular_speed_deg: 220 }
+    - { level: 5, count: 6, damage: 24, orbit_radius: 115, duration: 4.0, angular_speed_deg: 250 }
+  boss_behavior:
+    prototype: orbiting
+    params: { pattern: orbit_ring, count: 3, cooldown: 3.0, warning: 0.8, damage_mult: 0.8, sub_per_attack: 3, orbit_radius: 140, angular_speed_deg: 110, duration: 4.0, hit_radius: 14 }
+- id: w_aura
+  home: fantasy
+  type: weapon
+  name: 光环
+  en: Aura Field
+  skins: {fantasy: 蒜光, cult: 护身罡气, scifi: 力场, wmagic: 结界}
+  refs: "VS:Garlic,Soul Eater,Vicious Hunger,Sonic Dash; F:致命光环"
+  core: 持续伤害周围敌人并轻微击退，不用瞄准
+  lv: "Lv1 小范围；Lv3 范围+击退；Lv5 范围更大并附带吸血"
+  boss: BOSS 周身有一圈光环，你靠近就持续掉血，被迫打远程
+  look: 同心多边形，脉动
+  tags: [area, dot]
+  tier: B
+  base_cooldown: 0.5
+  milestones:
+    - { level: 1, count: 1, damage: 8, radius: 75, tick_interval: 0.5 }
+    - { level: 3, count: 1, damage: 12, radius: 95, tick_interval: 0.5, knockback_px: 18 }
+    - { level: 5, count: 1, damage: 17, radius: 115, tick_interval: 0.45, knockback_px: 24 }
+  boss_behavior:
+    prototype: aura
+    params: { pattern: around_boss, count: 1, cooldown: 3.2, warning: 0.8, damage_mult: 0.6, sub_per_attack: 1, radius: 150, duration: 3.5, tick_interval: 0.5 }
+- id: w_gas
+  home: cult
+  type: weapon
+  name: 毒雾
+  en: Venom Mist
+  skins: {cult: 五毒瓶, wmagic: 毒云, scifi: 腐蚀雾, modern: 毒气罐, fantasy: 瘟疫}
+  refs: "N:两敌畏,五毒瓶,百草枯,千尸散,万咒鸣"
+  core: 身边持续冒毒气，间隔留下一滩毒血，踩到的敌人持续掉血；高级时无限持续
+  lv: "Lv1 持续5秒；Lv3 持续7秒并留毒血；Lv5 常驻，毒血更久"
+  boss: BOSS 一路留下毒血，地面逐渐被封，逼你不断换位
+  look: 半透明不规则多边形，缓慢漂移
+  tags: [dot, area]
+  tier: A
+- id: w_firepool
+  home: wmagic
+  type: weapon
+  name: 火域
+  en: Fire Pools
+  skins: {wmagic: 火瓶, fantasy: 圣水, cult: 焰雨, scifi: 燃烧弹, modern: 燃烧瓶}
+  refs: "N:烧酒,单火瓶,真火瓶,鲜火瓶,焰雨,焰大暴雨,焰暴雨积水; VS:Santa Water,La Borra,Raging Fire,FireWall; R:燃烧瓶六瓶装,汽油,点火罐,鬼火"
+  core: 在随机或敌人所在位置落下火域，持续灼烧，火焰会向外蔓延
+  lv: "Lv1 3个小域；Lv3 向外蔓延；Lv5 蔓延并留下火海"
+  boss: BOSS 把火域丢在你周围，把你圈进一个越来越小的圈
+  look: 不规则多边形，橙到红渐变
+  tags: [area, dot]
+  tier: A
+- id: w_icearray
+  home: wmagic
+  type: weapon
+  name: 冰阵
+  en: Frost Array
+  skins: {wmagic: 冰封领域, cult: 冰封阵, scifi: 冷冻场, fantasy: 霜之环}
+  refs: "N:冰墙,冰阵,冰刺阵,大冰牢,冰封阵; VS:Ice Fang"
+  core: 在敌人处展开冰阵，持续伤害并大幅减速
+  lv: "Lv1 小冰阵；Lv3 冰刺阵，伤害更高；Lv5 冰牢，冻结边缘敌人"
+  boss: BOSS 把减速区落在你脚边，被踩中移速降低，要绕开
+  look: 六角雪花阵，半透明
+  tags: [area, control]
+  tier: A
+- id: w_lightbeam
+  home: fantasy
+  type: weapon
+  name: 光柱
+  en: Light Pillar
+  skins: {fantasy: 圣光柱, wmagic: 光束, cult: 金光, scifi: 轨道炮}
+  refs: "N:圣光柱,大圣光柱,圣光柱紫色限定版,圣光柱涤听之光,圣光柱致命瞎眼光; VS:Sanctuary; F:激光枪"
+  core: 随机地点落下光柱持续灼烧，高级时同时落下多道并向最近敌人加一道主柱
+  lv: "Lv1 1道；Lv3 6道随机；Lv5 1道主柱+6道小柱"
+  boss: BOSS 落下光柱，先画线预警 1 秒，之后持续 2 秒，可以绕开
+  look: 垂直矩形+地面圈
+  tags: [area, dot]
+  tier: A
+- id: w_chain
+  home: wmagic
+  type: weapon
+  name: 连锁闪电
+  en: Chain Lightning
+  skins: {wmagic: 雷链, cult: 闪电咒, scifi: 电弧, fantasy: 天罚雷, modern: 电击枪}
+  refs: "N:闪电链,闪电三连,闪电咒,八象雷咒,万雷奔; VS:Lightning Ring,Thunder Loop,Fulgur; R:尤克里里"
+  core: 命中后在多个敌人之间弹跳；高级时同时放多条或附带减速立场
+  lv: "Lv1 弹3个；Lv3 3条链；Lv5 带15%减速立场并每秒再放一条"
+  boss: BOSS 放一条折线闪电，先显示预警线；弹到你身边的小怪也会再弹向你
+  look: 折线加菱形节点
+  tags: [projectile, control]
+  tier: A
+- id: w_skyfall
+  home: wmagic
+  type: weapon
+  name: 天降
+  en: Skyfall
+  skins: {wmagic: 陨石, cult: 落雷, fantasy: 神罚, scifi: 轨道打击, modern: 空袭}
+  refs: "N:陨石术,大陨石术,流星雨,陨石，梦回侏罗纪,心藏雷,肺藏雷,支气管藏雷,嗓子眼藏雷,化雷剑,诛仙剑阵; VS:Lightning Ring,Peachone,Ebony Wings,Four Seasons; F:雷击"
+  core: 从天上砸向随机位置，范围伤害；高级时一次砸多个，人物等级更高时多砸几道
+  lv: "Lv1 1枚；Lv3 大小各一；Lv5 多轮连续砸下"
+  boss: BOSS 召唤多枚落点，每个落点有倒计时预警；随被剪次数增加数量
+  look: 目标圈+垂直光线，落地爆开
+  tags: [area, explosion]
+  tier: A
+- id: w_fireball
+  home: wmagic
+  type: weapon
+  name: 火球
+  en: Fireball
+  skins: {wmagic: 火球, cult: 烛火, fantasy: 烈焰, scifi: 等离子球}
+  refs: "N:小火球,火球四胞胎,火球全家桶,火球大家族,火球祖宗们; VS:Fire Wand,FireBall,Hellfire"
+  core: 朝最近敌人打穿一排的火球，高级时大小火球同时出
+  lv: "Lv1 1枚；Lv3 4枚；Lv5 1大+9小"
+  boss: BOSS 吐出一串穿透的火球，覆盖一整条线，你要横向躲
+  look: 正方形+中心亮点，拖尾
+  tags: [projectile]
+  tier: B
+- id: w_flame
+  home: wmagic
+  type: weapon
+  name: 喷火
+  en: Flame Cone
+  skins: {wmagic: 火焰喷射, cult: 喷火, scifi: 火焰喷射器, modern: 喷火枪}
+  refs: "N:喷火,喷火上下,喷火狂吐不止,喷火需要大补,神运火,脑运火,下丘脑运火,脊柱神经运火,圣佛火山行,雷火加身,风烟火炎焰; F:焰径; VS:Flames of Misspell,Ashes of Muspell"
+  core: 向前喷出扇形火焰持续一段时间，边移动边在身后留下火焰路径
+  lv: "Lv1 喷10秒；Lv3 留下火焰路径；Lv5 扇形加宽、路径更久"
+  boss: BOSS 一边旋转一边喷火，扇形缓慢扫过；喷火期间它移速降低
+  look: 渐变扇形
+  tags: [area, dot]
+  tier: A
+- id: w_wave
+  home: cult
+  type: weapon
+  name: 浪涌
+  en: Surge
+  skins: {cult: 钱塘春, wmagic: 水浪, scifi: 冲击波, fantasy: 海啸}
+  refs: "N:小浪尘,江流奔,钱塘春,千帆落,覆海吞; VS:Sonic Bloom,Aura Blast,Hydro Storm"
+  core: 朝最近敌人推出一道波浪，高级时重复多轮、范围扩大
+  lv: "Lv1 小浪；Lv3 中范围两轮；Lv5 三轮重叠"
+  boss: BOSS 推出一道横向的浪，浪后有一个“安全带”；被剪越多，波数越多
+  look: 弧形层叠
+  tags: [area]
+  tier: B
+- id: w_icespike
+  home: wmagic
+  type: weapon
+  name: 冰锥
+  en: Ice Spike
+  skins: {wmagic: 冰锥, cult: 飞灵, fantasy: 霜矢, scifi: 冷冻弹}
+  refs: "N:飞灵电,飞灵川花,飞灵砸地,冰凌飞杖,飞灵爆连爆; F:冰刺"
+  core: 射向最近敌人，命中后向四周炸出小冰锥或绽放冰花
+  lv: "Lv1 命中四散8枚；Lv3 命中绽放持续冰花；Lv5 穿透并留下大范围冰花"
+  boss: BOSS 打出冰锥，命中地面后向四周炸开，你要把握爆开前的间隙
+  look: 窄三角，冰蓝
+  tags: [projectile, area, control]
+  tier: B
+- id: w_burst
+  home: cult
+  type: weapon
+  name: 暴雨针
+  en: Needle Storm
+  skins: {cult: 暴雨针, scifi: 全向弹幕, wmagic: 魔针, modern: 钢针雷}
+  refs: "N:暴雨针,暴雨双灵,暴雨无尽; VS:Rock Riot"
+  core: 周身一次性发射一圈针，隔 0.3 秒再来一轮；属性越高轮数越多
+  lv: "Lv1 24针；Lv3 间隔0.3秒再一轮；Lv5 最多再加2轮"
+  boss: BOSS 发出一圈 24 针（沿用你原型的 radial burst），随被剪次数加轮数
+  look: 放射小三角
+  tags: [projectile]
+  tier: B
+- id: w_nails
+  home: cult
+  type: weapon
+  name: 钉雷
+  en: Nail Mines
+  skins: {cult: 梨花钉, modern: 地雷, scifi: 磁雷, wmagic: 符钉, fantasy: 陷阱}
+  refs: "N:梨花钉,墨魂钉,神魄钉; VS:Diver Mines,Troll Bomb"
+  core: 向随机点撒钉雷，敌人碰到才触发一次伤害，不会暴击但数量大
+  lv: "Lv1 4个；Lv3 6个且存在更久；Lv5 8个，间隔更短"
+  boss: BOSS 在场上撒下一批雷，你一旦踩到就触发（沿用你原型的 mine）；雷有微弱发光提示
+  look: 小十字，静止不动，亮点闪烁
+  tags: [explosion, area]
+  tier: B
+- id: w_drone
+  home: scifi
+  type: summon
+  name: 无人机
+  en: Combat Drone
+  skins: {scifi: 无人机, wmagic: 灵体, cult: 剑灵, fantasy: 守护灵, modern: 战术无人机}
+  refs: "R:治疗无人机,枪手机枪塔,焚烧无人机; VS:Mini Crewmate,Mini Engineer,Mini Ghost"
+  core: 跟随你的小机体，自动射击或治疗，数量随等级增加
+  lv: "Lv1 1架射击；Lv3 2架，其中1架治疗；Lv5 3架，带燃烧"
+  boss: BOSS 放出 2–4 架卫星机围着它转并射击，可被打掉，打掉后要冷却才再生
+  look: 小三角形，带尾迹
+  tags: [summon, projectile]
+  tier: A
+- id: w_turret
+  home: modern
+  type: summon
+  name: 炮台
+  en: Turret
+  skins: {modern: 炮台, cult: 箭塔, scifi: 机枪塔, fantasy: 弩塔, wmagic: 魔法塔}
+  refs: "N:箭塔,箭塔双立,散射箭塔,我不叫尿分叉箭塔,鸟火塔,四喷鸟火塔,鸟火无休; R:枪手机枪塔; B:扳手,工程学"
+  core: 在你脚下放置炮台，存在一段时间并自动射击；高级时多发或旋转喷火
+  lv: "Lv1 1座单发；Lv3 2座；Lv5 4座三连发或旋转喷火"
+  boss: BOSS 在场上放炮台，炮台可被摧毁；你必须分出输出去拆，被剪越多炮台越多（有上限）
+  look: 小方块加三角炮管
+  tags: [summon, projectile]
+  tier: A

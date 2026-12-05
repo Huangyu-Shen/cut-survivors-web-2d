@@ -1,0 +1,419 @@
+# 第 2 批：28 张被动卡（机制已融合）。refs 前缀：N=通神榜 VS=吸血鬼幸存者 B=土豆兄弟 R=雨中冒险2 F=冒牌英雄
+# 被动卡的 BOSS 版原则：不只是“数值变大”，要让玩家在战斗中能看出来、能应对。
+- id: p_might
+  home: general
+  type: passive
+  name: 力量
+  en: Might
+  skins: {cult: 力道, wmagic: 魔力增幅, fantasy: 战意, scifi: 功率过载, modern: 火力强化}
+  refs: "VS:Spinach,Torrona's Box,力量; B:伤害百分比; R:穿甲弹,撬棍,易碎手表,灵神水晶"
+  core: 所有武器伤害按百分比提高
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +45%"
+  boss: BOSS 每次出招前有一段“充能”，身体从暖橙渐变到红；充能越满，这一招伤害越高，被你打断可取消
+  look: 向上的粗箭头叠三层；玩家淡青，BOSS 红橙
+  tags: [stat, offense]
+  tier: B
+  milestones:
+    - { level: 1, damage_pct: 0.10 }
+    - { level: 3, damage_pct: 0.25 }
+    - { level: 5, damage_pct: 0.45 }
+  boss_behavior:
+    prototype: trigger
+    params: { pattern: charge_buff, count: 1, cooldown: 3.5, warning: 0.9, damage_mult: 0.0, sub_per_attack: 0, duration: 2.0, bonus_mult: 1.35 }
+- id: p_haste
+  home: general
+  type: passive
+  name: 迅捷
+  en: Haste
+  skins: {cult: 快剑诀, wmagic: 咏唱加速, fantasy: 疾风, scifi: 超频, modern: 速射}
+  refs: "VS:Empty Tome,冷却时间; B:攻击速度百分比; R:士兵的注射器,捕食本能,外星脑袋,燃料电池"
+  core: 所有武器冷却缩短
+  lv: "Lv1 -8%；Lv3 -20%；Lv5 -35%"
+  boss: BOSS 出招间隔缩短，但每一轮连招后有一段长硬直，是你输出的窗口
+  look: 并排两个向右的三角；BOSS 版三角边缘带拖影
+  tags: [stat, offense]
+  tier: B
+  milestones:
+    - { level: 1, haste_pct: 0.08 }
+    - { level: 3, haste_pct: 0.20 }
+    - { level: 5, haste_pct: 0.35 }
+  boss_behavior:
+    prototype: trigger
+    params: { pattern: rapid_combo, count: 1, cooldown: 4.0, warning: 0.8, damage_mult: 0.0, sub_per_attack: 0, duration: 2.5, bonus_mult: 0.7 }
+- id: p_resonance
+  home: cult
+  type: passive
+  name: 共鸣
+  en: Resonance
+  skins: {cult: 刷新, wmagic: 魔力潮汐, fantasy: 战吼, scifi: 同步脉冲, modern: 齐射指令}
+  refs: "N:刷新,速刷新,唯快不破,回声剑"
+  core: 每隔一段时间，所有武器同时触发一次
+  lv: "Lv1 每 35 秒；Lv3 每 28 秒；Lv5 每 20 秒"
+  boss: BOSS 每隔一阵，把它所有已吸收的攻击同时放一次大招，预警 1.5 秒，被剪的攻击越多越壮观
+  look: 中心一个菱形，外圈同心线收缩后爆开
+  tags: [trigger, offense]
+  tier: A
+  flag: 大招同时触发所有攻击可能过难，需要上限和“只放最近吸收的 3 种”之类的限制
+  base_cooldown: 35.0
+  milestones:
+    - { level: 1, trigger_interval_sec: 35.0 }
+    - { level: 3, trigger_interval_sec: 28.0 }
+    - { level: 5, trigger_interval_sec: 20.0 }
+  boss_behavior:
+    prototype: trigger
+    params: { pattern: burst_all, count: 1, cooldown: 5.5, warning: 1.5, damage_mult: 0.0, sub_per_attack: 0, duration: 0.5, bonus_mult: 1.0, max_recent_cuts: 3 }
+- id: p_area
+  home: general
+  type: passive
+  name: 范围
+  en: Area
+  skins: {cult: 灵域扩张, wmagic: 法阵放大, fantasy: 威压, scifi: 扩散模块, modern: 爆破范围}
+  refs: "VS:Candelabrador,攻击范围; B:范围"
+  core: 所有武器的攻击范围变大
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +40%"
+  boss: BOSS 的所有攻击范围变大，预警圈同步变大，但安全缝宽度不变，要靠站位而不是侥幸
+  look: 两个同心六边形，外圈虚线
+  tags: [stat, area]
+  tier: C
+  milestones:
+    - { level: 1, area_pct: 0.10 }
+    - { level: 3, area_pct: 0.25 }
+    - { level: 5, area_pct: 0.40 }
+  boss_behavior:
+    prototype: aoe
+    params: { pattern: area_boost, count: 2, cooldown: 2.8, warning: 0.9, damage_mult: 0.9, sub_per_attack: 2, radius: 72, duration: 2.0, tick_interval: 0.5 }
+- id: p_projspeed
+  home: general
+  type: passive
+  name: 弹速
+  en: Projectile Speed
+  skins: {cult: 御剑加速, wmagic: 魔弹加速, scifi: 磁轨加速, modern: 膛压}
+  refs: "VS:Bracer,飞射速度"
+  core: 弹体飞得更快，更容易命中远处和移动的敌人
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +40%"
+  boss: BOSS 弹体速度变快，但出手前会画出一条预判线，指出弹体将落在你的哪里
+  look: 一个细三角带三条加速线
+  tags: [stat, projectile]
+  tier: C
+  milestones:
+    - { level: 1, proj_speed_pct: 0.10 }
+    - { level: 3, proj_speed_pct: 0.25 }
+    - { level: 5, proj_speed_pct: 0.40 }
+  boss_behavior:
+    prototype: projectile
+    params: { pattern: telegraphed_proj, count: 2, cooldown: 2.0, warning: 0.95, damage_mult: 1.0, sub_per_attack: 2, speed: 320, range: 700, radius: 10, spread_deg: 18 }
+- id: p_duration
+  home: general
+  type: passive
+  name: 持续
+  en: Duration
+  skins: {cult: 结界长存, wmagic: 咒文延展, fantasy: 余烬, scifi: 力场稳定, modern: 持续火力}
+  refs: "VS:Spellbinder,持续时间,Silver Ring"
+  core: 场、光环、召唤物等持续型效果存在更久
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +40%"
+  boss: BOSS 留下的危险区在场上存在更久，战场逐渐被占满，逼你主动换位
+  look: 沙漏式的两个对顶三角
+  tags: [stat, area]
+  milestones:
+    - { level: 1, duration_pct: 0.10 }
+    - { level: 3, duration_pct: 0.25 }
+    - { level: 5, duration_pct: 0.40 }
+  boss_behavior:
+    prototype: aoe
+    params: { pattern: zone_linger, count: 2, cooldown: 3.0, warning: 0.9, damage_mult: 0.75, sub_per_attack: 2, radius: 64, duration: 4.5, tick_interval: 0.5 }
+  tier: B
+- id: p_amount
+  home: general
+  type: passive
+  name: 复数
+  en: Amount
+  skins: {cult: 分身诀, wmagic: 复数咒, fantasy: 回响, scifi: 多重弹头, modern: 加装弹匣}
+  refs: "VS:Duplicator,发射数量; R:子弹袋,备用弹夹"
+  core: 所有武器每次多发射一个弹体
+  lv: "Lv1 +1；Lv3 +2；Lv5 +3"
+  boss: BOSS 每一次弹幕多一个弹体，空隙相应收窄，但始终保留一条可通过的缝
+  look: 并排的相同三个小方块
+  tags: [stat, projectile]
+  tier: A
+  flag: 对所有武器都有加成，容易成为必拿；需要看是否把 Lv5 加成降到 +2
+- id: p_crit
+  home: general
+  type: passive
+  name: 暴击
+  en: Critical
+  skins: {cult: 会心, wmagic: 弱点洞察, fantasy: 致命一击, scifi: 精准校准, modern: 爆头}
+  refs: "B:暴击率百分比; N:血煞魔魂; R:透镜制作者的眼镜,失落先知的透镜,眼部平视显示; VS:Velvet Dodecahedron"
+  core: 攻击有几率暴击，造成额外伤害
+  lv: "Lv1 暴击率 +8%；Lv3 +20%；Lv5 +35%，暴击倍率提高"
+  boss: BOSS 偶尔蓄力打出一记“暴击”，身体泛白闪烁 1 秒预警，这一击伤害是普通招式的 2 倍
+  look: 四角星形加一圈放射线
+  tags: [stat, offense]
+  tier: B
+  flag: 通神榜里的“会心”在本游戏中确认为暴击率（见 design/gdd/attributes-combat.md），本卡取暴击率语义
+- id: p_luck
+  home: general
+  type: passive
+  name: 幸运
+  en: Luck
+  skins: {cult: 机缘, wmagic: 命运骰, fantasy: 四叶草, scifi: 概率校正, modern: 好运气}
+  refs: "VS:Clover,运气; B:幸运; N:天相无常,天道赐福"
+  core: 好事发生的概率提高，升级时更容易看到高档卡
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +40%"
+  boss: BOSS 的下一招会随机变化，招式前有一枚骰子图案预告，随机范围随被剪次数变大
+  look: 一个菱形骰面加几个点
+  tags: [stat, luck]
+  tier: B
+  flag: 幸运对玩家的具体加成（卡牌档位、掉落）要等卡池整体设计后定
+- id: p_curse
+  home: general
+  type: passive
+  name: 增压
+  en: Pressure
+  skins: {cult: 劫数, wmagic: 诅咒, fantasy: 魔化, scifi: 过载风险, modern: 高压模式}
+  refs: "VS:Skull O'Maniac,Karoma's Mana,Metaglio Right,Gold Ring,诅咒; R:塑形玻璃,泯灭标记,时通量肩甲,悲伤雕像"
+  core: 敌人更多、更强，换取更丰厚的回报
+  lv: "Lv1 敌人 +10%；Lv3 +25%；Lv5 +40%，同时回报按同比例提高"
+  boss: BOSS 战场里同时有一批小杂兵跟随，数量随被剪次数增加，杂兵血量低，用来分散你的注意力
+  look: 一个小三角后面跟着几个更小的三角
+  tags: [risk, enemy]
+  tier: B
+- id: p_growth
+  home: general
+  type: passive
+  name: 成长
+  en: Growth
+  skins: {cult: 悟性, wmagic: 学识, fantasy: 历练, scifi: 学习模块, modern: 经验加成}
+  refs: "VS:Crown,成长,Academy Badge; B:等级,收获; N:返璞归真,知识就着饭吃了"
+  core: 获得更多经验，升级更快
+  lv: "Lv1 +8%；Lv3 +20%；Lv5 +35%"
+  boss: BOSS 战斗中会“升级”：每过一个阶段（血量 75%、50%、25%）获得一个新属性，阶段切换时有 2 秒无敌过渡
+  look: 一座向上的三级阶梯
+  tags: [stat, growth]
+  tier: A
+- id: p_magnet
+  home: general
+  type: passive
+  name: 吸引
+  en: Magnet
+  skins: {cult: 摄灵, wmagic: 磁引术, fantasy: 引力, scifi: 引力井, modern: 吸尘器}
+  refs: "VS:Attractorb,念力"
+  core: 吸取经验、拾取物的范围更大
+  lv: "Lv1 +25%；Lv3 +60%；Lv5 +100%"
+  boss: BOSS 周期性张开一个引力场，把你往身边拉，有 1 秒预警，场内没有攻击，但你要用位移挣脱
+  look: 一个中心点加向内的箭头
+  tags: [stat, utility]
+  tier: C
+- id: p_speed
+  home: general
+  type: passive
+  name: 迅步
+  en: Speed
+  skins: {cult: 轻功, wmagic: 疾行咒, fantasy: 风靴, scifi: 推进器, modern: 跑鞋}
+  refs: "VS:Wings,移动速度; B:速度百分比; R:保罗的山羊蹄,能量饮料,红鞭子,霍普羽毛,强光补燃器,蜡鹌鹑"
+  core: 移动速度提高
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +40%"
+  boss: BOSS 移动更快，并偶尔向你冲刺一次，冲刺前有 0.8 秒蓄力，路径上画出红线
+  look: 向前的双层箭头
+  tags: [stat, mobility]
+  tier: B
+- id: p_vitality
+  home: general
+  type: passive
+  name: 体魄
+  en: Vitality
+  skins: {cult: 气血, wmagic: 生命魔力, fantasy: 铁壁, scifi: 强化外壳, modern: 防弹衣}
+  refs: "VS:Hollow Heart,生命上限; B:最大生命值; R:巨型隆起"
+  core: 最大生命值提高
+  lv: "Lv1 +20%；Lv3 +50%；Lv5 +90%"
+  boss: BOSS 多出一层几何外壳（每剪一次多一层），外壳碎裂后才打到本体，碎裂时有明显的碎片特效
+  look: 一个六边形，里面再套一个六边形
+  tags: [stat, defense]
+  tier: B
+- id: p_regen
+  home: general
+  type: passive
+  name: 再生
+  en: Recovery
+  skins: {cult: 回春, wmagic: 治愈, fantasy: 自然祝福, scifi: 纳米修复, modern: 急救包}
+  refs: "VS:Pummarola,恢复,Pearl magatama; B:生命再生; R:怪物牙齿,野牛肉排,医疗包,爆裂真菌,强力万能药,仅剩的甜鱼,外来水果,身形扭曲的木灵,哭泣真菌; N:健康排出,羊肉卷"
+  core: 每秒回复少量生命
+  lv: "Lv1 0.2/秒；Lv3 0.6/秒；Lv5 1.2/秒"
+  boss: BOSS 在 4 秒内没有受到伤害就开始回血，逼你持续输出而不是躲着打
+  look: 一个十字，周围一圈浅色环
+  tags: [stat, recovery]
+  tier: B
+- id: p_armor
+  home: general
+  type: passive
+  name: 护甲
+  en: Armor
+  skins: {cult: 皮厚, wmagic: 防御结界, fantasy: 板甲, scifi: 复合装甲, modern: 凯夫拉}
+  refs: "VS:Armor,防御; N:皮厚,肌肉身,铁身躯,荒兽体,御火炼甲; B:护甲; R:推斥护甲板,玫瑰圆盾,奇形怪状的蛋白石"
+  core: 受到的每一次伤害减少固定数值
+  lv: "Lv1 -1；Lv3 -3；Lv5 -5，高等级受伤时概率回血"
+  boss: BOSS 身上有几块装甲板，朝向你的一面大幅减伤，你需要绕到侧面或背面输出；每剪一次多一块
+  look: 一排叠起来的矩形板
+  tags: [stat, defense]
+  tier: B
+- id: p_retaliate
+  home: cult
+  type: passive
+  name: 反震
+  en: Retaliate
+  skins: {cult: 天子一怒, wmagic: 魔力反噬, fantasy: 荆棘, scifi: 反应装甲, modern: 反击炸弹}
+  refs: "VS:Armor; N:天子一怒,天子再怒,天子好生气,天子气死了; R:创世之环,剃刀尖网"
+  core: 被击中时，以自身为中心放出一圈冲击；损失的生命越多，冲击越强，有冷却
+  lv: "Lv1 冷却 10 秒；Lv3 冷却 6 秒，范围更大；Lv5 冷却 4 秒，每损失血量加成伤害"
+  boss: BOSS 每被你累计打满一定伤害，就放一圈带预警的冲击波，预警圈有缺口，要从缺口走出去
+  look: 中心一个小菱形，外圈碎裂的圆弧（不用单个圆，用多段弧线）
+  tags: [defense, area, trigger]
+  tier: B
+  flag: 通神榜是“被击时触发”，BOSS 版改成“累计受伤触发”，这样才能预警
+- id: p_shield
+  home: cult
+  type: passive
+  name: 护盾
+  en: Shield
+  skins: {cult: 叠皮肤甲, wmagic: 魔力护盾, fantasy: 圣光壁, scifi: 能量盾, modern: 防护力场}
+  refs: "N:叠皮肤甲,叠经脉甲,叠横骨甲,叠瓦脏甲,叠仙气甲,防御科技,御火盾; R:个人护盾生成器,黄金胸针,庇护,本的雨衣; VS:Alucard Shield"
+  core: 获得一层先于生命被消耗的护盾，脱战后会回复
+  lv: "Lv1 护盾上限 +25；Lv3 +60，被击时概率加盾上限；Lv5 +120"
+  boss: BOSS 带一层护盾，被打破后 5 秒内无法回复，是你最好的爆发窗口；每剪一次护盾更厚
+  look: 一层半透明的六边形外轮廓
+  tags: [defense, shield]
+  tier: A
+- id: p_shieldbreak
+  home: cult
+  type: passive
+  name: 破盾反击
+  en: Shield Burst
+  skins: {cult: 护盾崩坏, wmagic: 魔盾爆炸, fantasy: 圣盾爆裂, scifi: 过载爆炸, modern: 反应盾}
+  refs: "N:护盾裂缝,护盾破碎,护盾崩坏,护盾反击,龟壳,日炎龟壳"
+  core: 护盾破碎时对周围造成范围伤害，高级时留下一块短暂的保护区
+  lv: "Lv1 小范围；Lv3 大范围；Lv5 大范围加保护区，持续 3 秒"
+  boss: BOSS 的护盾被打破时，会爆出一圈冲击并留下一块持续区域，你可以借区域边缘躲，也可以顺势输出
+  look: 中心裂开的六边形，碎片向外飞
+  tags: [defense, shield, trigger]
+  tier: B
+  flag: 依赖护盾卡，单拿没有效果；需要决定是否让它自带少量护盾
+- id: p_bloodshield
+  home: cult
+  type: passive
+  name: 以血换盾
+  en: Blood Shield
+  skins: {cult: 七伤盾, wmagic: 血祭护盾, fantasy: 盟约之盾, scifi: 应急护盾, modern: 献血}
+  refs: "N:七伤盾,八伤盾,九伤盾,无发盾,无瞳盾,无言盾,无头盾"
+  core: 周期性扣一部分生命，立刻补满护盾；或按损失的生命填充护盾
+  lv: "Lv1 每 25 秒扣 10% 补盾；Lv3 每 20 秒；Lv5 每 15 秒且按损失生命额外填盾"
+  boss: BOSS 血量每降到一个阈值就用一次“血换盾”：血量少一截，但立刻有一层新盾，给你一个“打还是等”的取舍
+  look: 一个下滴的菱形旁一层盾线
+  tags: [defense, shield, risk]
+  tier: B
+- id: p_revive
+  home: general
+  type: passive
+  name: 复活
+  en: Revival
+  skins: {cult: 救命丹药, wmagic: 重生符文, fantasy: 凤凰之羽, scifi: 备份意识, modern: 除颤器}
+  refs: "VS:Tirajisú,Weapon Power-Up,复活机会; N:救命丹药,蟠桃拼盘,太上金丹"
+  core: 死亡时以一部分生命复活一次
+  lv: "Lv1 50% 生命复活一次；Lv3 70%；Lv5 80%，复活时清场"
+  boss: BOSS 第一次倒下后会碎成几块，在场上缓慢重聚，你可以用攻击打断重聚；成功则 BOSS 只回很少血量
+  look: 一个破裂的多边形，碎片向中心收拢
+  tags: [defense, recovery]
+  tier: A
+  flag: 复活只允许生效一次（剪多张也不叠），否则 BOSS 太难；BOSS 版同样只算一次
+- id: p_lifesteal
+  home: cult
+  type: passive
+  name: 吸血
+  en: Lifesteal
+  skins: {cult: 嗜血, wmagic: 灵魂汲取, fantasy: 血月, scifi: 能量窃取, modern: 吸血鬼}
+  refs: "N:嗜血,因果,血染因果,血煞魔魂,饕餮之躯; B:生命窃取百分比,医疗枪; R:吸血种子,超巨型水蛭"
+  core: 击杀敌人或造成伤害时回复生命
+  lv: "Lv1 每击杀 1 个回复 1；Lv3 每击杀回复 2；Lv5 额外按造成伤害的 3% 回复"
+  boss: BOSS 击中你的时候回复生命，被它打一下它回一点，逼你躲而不是硬抗
+  look: 一个尖朝下的水滴形，里面有一道线
+  tags: [recovery, offense]
+  tier: B
+- id: p_invuln
+  home: general
+  type: passive
+  name: 无敌帧
+  en: Grace
+  skins: {cult: 金钟罩, wmagic: 护体咒, fantasy: 圣光庇护, scifi: 护盾充能, modern: 防弹玻璃}
+  refs: "VS:Parm Aegis,Metaglio Left; R:更安全的空间"
+  core: 受击后的无敌时间更长，有一个保护你的“缓冲期”
+  lv: "Lv1 +50ms；Lv3 +150ms；Lv5 +300ms"
+  boss: BOSS 被你打中后有一段“霸体”，接下来短时间内不受击退，也不会被你的连击打断
+  look: 一个盾形加一圈虚线
+  tags: [stat, defense]
+  tier: C
+- id: p_evasion
+  home: cult
+  type: passive
+  name: 灵巧
+  en: Evasion
+  skins: {cult: 缩身, wmagic: 幻影, fantasy: 精灵步, scifi: 光学迷彩, modern: 轻装}
+  refs: "N:变小,缩身,一可人; B:闪避百分比; R:更艰难的时光"
+  core: 体型变小，闪避率和移速提高，但护盾和生命略少
+  lv: "Lv1 闪避 +10%，移速 +30%；Lv3 +20%，+50%；Lv5 +30%，+70%"
+  boss: BOSS 每被你打掉一部分血，体型就缩小一圈、速度加快一档；越小越难打，判定也越小，你可以靠范围弥补
+  look: 同一个菱形，大小递减的三层叠影
+  tags: [defense, mobility]
+  tier: B
+- id: p_slowaura
+  home: cult
+  type: passive
+  name: 减速场
+  en: Slow Aura
+  skins: {cult: 后庭花, wmagic: 冰霜领域, fantasy: 迷雾, scifi: 重力场, modern: 减速带}
+  refs: "N:后庭花,离声乱,楚歌悲,按下曲"
+  core: 周围一定范围内的敌人被减速，高级时附带少量伤害
+  lv: "Lv1 减速 50%；Lv3 减速 70% 加伤害；Lv5 减速 90% 加更高伤害"
+  boss: BOSS 周身有一圈减速场，进入后你会被拖慢，所以要保持距离，别被它贴住
+  look: 同心的三段弧线，不闭合
+  tags: [area, control]
+  tier: B
+- id: p_soulcharge
+  home: cult
+  type: passive
+  name: 累积
+  en: Accumulation
+  skins: {cult: 法魂, wmagic: 魔力积累, fantasy: 修炼, scifi: 数据积累, modern: 熟练度}
+  refs: "N:法魂,真魂,道魂,一招一练,召唤全解,五年召唤，三年刺猬"
+  core: 每累计释放若干次攻击，永久提高一点属性
+  lv: "Lv1 每 10 次攻击 +1；Lv3 每 8 次攻击 +2；Lv5 每 6 次攻击 +3"
+  boss: BOSS 的每个攻击使用过若干次后会进化：弹更多、范围更大，战斗越拖越难；你需要速战速决
+  look: 一排越来越高的小柱子
+  tags: [growth, trigger]
+  tier: B
+  flag: 通神榜原型里加的是灵觉/阴魂/阳魄；本游戏属性系统已定（见 design/gdd/attributes-combat.md），灵觉映射到力量，阴魂/阳魄无对应。本卡不绑定属性，泛化为“按次数永久加成”
+- id: p_empower
+  home: general
+  type: passive
+  name: 强化令
+  en: Empower
+  skins: {cult: 突破丹, wmagic: 附魔卷轴, fantasy: 锻造, scifi: 升级芯片, modern: 补给箱}
+  refs: "VS:Weapon Power-Up; R:战旗,战争号角"
+  core: 立刻让一把随机已装备的武器升一级，不占用被动槽
+  lv: "只有 Lv1：立刻生效"
+  boss: BOSS 已吸收的某一个攻击立刻升一级，升级时全场有明显的闪光，下次出招你会看到这个攻击变强了
+  look: 一个向上的箭头从方块里钻出
+  tags: [utility, offense]
+  tier: A
+  flag: 与重复拿武器卡升级的关系需要确认：这张是否可以升到满级
+- id: p_focus
+  home: general
+  type: passive
+  name: 专精
+  en: Focus
+  skins: {cult: 专修, wmagic: 学派, fantasy: 流派, scifi: 专项, modern: 专长}
+  refs: "B:近战伤害,远程伤害,元素伤害"
+  core: 选定一类攻击（近战 / 远程 / 元素），这一类的武器伤害额外提高
+  lv: "Lv1 +10%；Lv3 +25%；Lv5 +45%（选定一类）"
+  boss: BOSS 更偏爱你剪掉最多的那类攻击：你剪的近战最多，它更常用近战招；剪的元素最多，它更常用元素招
+  look: 一个标记类型的小符号，叠在力量的箭头上
+  tags: [stat, offense]
+  tier: B
+  flag: 土豆兄弟的这三项只有名字，机制按名字推断：按攻击类型分档的伤害加成，需要确认

@@ -1,0 +1,1638 @@
+{
+  "schemaVersion": 1,
+  "playerTemplates": [
+    "projectile",
+    "melee",
+    "orbit",
+    "area",
+    "trigger",
+    "summon",
+    "passive_stat",
+    "passive_trigger",
+    "economy"
+  ],
+  "bossPrototypes": [
+    "projectile",
+    "aoe",
+    "dash",
+    "summon",
+    "zone",
+    "debuff",
+    "trigger"
+  ],
+  "cards": {
+    "w_homing": {
+      "playerTemplate": "projectile",
+      "pattern": "homing",
+      "isOffensive": true,
+      "lookSpec": { "shape": "needle_diamond", "sides": 4, "inner": "chevron_tail", "rotDeg": 0, "aspect": [0.65, 1.45] }
+    },
+    "w_volley": {
+      "playerTemplate": "projectile",
+      "pattern": "forward_volley",
+      "isOffensive": true,
+      "lookSpec": { "shape": "triple_dart", "sides": 3, "inner": "parallel_bars", "rotDeg": 0, "aspect": [0.7, 1.4] }
+    },
+    "w_fan": {
+      "playerTemplate": "projectile",
+      "pattern": "fan_pool",
+      "isOffensive": true,
+      "lookSpec": { "shape": "fan_wedges", "sides": 5, "inner": "core_spark", "rotDeg": 0, "aspect": [1.3, 0.85] }
+    },
+    "w_nway": {
+      "playerTemplate": "projectile",
+      "pattern": "nway_burst",
+      "isOffensive": true,
+      "lookSpec": { "shape": "star_cross", "sides": 8, "inner": "axis_ticks", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "w_boomerang": {
+      "playerTemplate": "projectile",
+      "pattern": "boomerang",
+      "isOffensive": true,
+      "lookSpec": { "shape": "crescent_wing", "sides": 4, "inner": "return_hook", "rotDeg": 20, "aspect": [1.25, 0.8] }
+    },
+    "w_sweep": {
+      "playerTemplate": "melee",
+      "pattern": "arc_sweep",
+      "isOffensive": true,
+      "lookSpec": { "shape": "crescent_arc", "sides": 6, "inner": "double_edge", "rotDeg": -15, "aspect": [1.35, 0.75] }
+    },
+    "w_orbit": {
+      "playerTemplate": "orbit",
+      "pattern": "blade_orbit",
+      "isOffensive": true,
+      "lookSpec": { "shape": "orbit_blades", "sides": 4, "inner": "ring_notches", "rotDeg": 45, "aspect": [1.0, 1.0] }
+    },
+    "w_aura": {
+      "playerTemplate": "area",
+      "pattern": "pulse_aura",
+      "isOffensive": true,
+      "lookSpec": { "shape": "octagon_halo", "sides": 8, "inner": "radial_prongs", "rotDeg": 22, "aspect": [1.0, 1.0] }
+    },
+    "p_might": {
+      "playerTemplate": "passive_stat",
+      "pattern": "might_pct",
+      "isOffensive": false,
+      "lookSpec": { "shape": "upright_spear", "sides": 5, "inner": "power_chevron", "rotDeg": 0, "aspect": [0.85, 1.25] }
+    },
+    "p_haste": {
+      "playerTemplate": "passive_stat",
+      "pattern": "cooldown_pct",
+      "isOffensive": false,
+      "lookSpec": { "shape": "twin_chevrons", "sides": 6, "inner": "tempo_bars", "rotDeg": 0, "aspect": [1.2, 0.9] }
+    },
+    "p_area": {
+      "playerTemplate": "passive_stat",
+      "pattern": "area_pct",
+      "isOffensive": false,
+      "lookSpec": { "shape": "nested_squares", "sides": 4, "inner": "corner_brackets", "rotDeg": 45, "aspect": [1.0, 1.0] }
+    },
+    "p_projspeed": {
+      "playerTemplate": "passive_stat",
+      "pattern": "proj_speed_pct",
+      "isOffensive": false,
+      "lookSpec": { "shape": "needle_bolt", "sides": 3, "inner": "wake_lines", "rotDeg": 30, "aspect": [0.7, 1.4] }
+    },
+    "p_duration": {
+      "playerTemplate": "passive_stat",
+      "pattern": "duration_pct",
+      "isOffensive": false,
+      "lookSpec": { "shape": "hourglass_poly", "sides": 6, "inner": "center_prism", "rotDeg": 0, "aspect": [0.85, 1.2] }
+    },
+    "p_resonance": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "all_weapons_burst",
+      "isOffensive": true,
+      "lookSpec": { "shape": "resonant_star", "sides": 6, "inner": "echo_diamond", "rotDeg": 15, "aspect": [1.0, 1.0] }
+    },
+
+    "w_scatterknife": {
+      "playerTemplate": "projectile",
+      "pattern": "random_spray",
+      "isOffensive": true,
+      "baseCooldown": 0.95,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 10, "speed": 420, "range": 500, "pierce": 1 },
+        { "level": 3, "count": 4, "damage": 15, "speed": 450, "range": 540, "pierce": 1, "burst_chance": 0.08, "burst_count": 10 },
+        { "level": 5, "count": 8, "damage": 22, "speed": 480, "range": 580, "pierce": 2, "burst_chance": 0.12, "burst_count": 16 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "random_fan", "count": 5, "cooldown": 2.1, "warning": 0.75, "damage_mult": 0.7, "sub_per_attack": 5, "speed": 220, "range": 520, "radius": 8, "spread_deg": 180 } },
+      "lookSpec": { "shape": "dagger_cluster", "sides": 4, "inner": "scattered_ticks", "rotDeg": 18, "aspect": [1.1, 1.1] }
+    },
+    "w_piercethrow": {
+      "playerTemplate": "projectile",
+      "pattern": "pierce_crit_ring",
+      "isOffensive": true,
+      "baseCooldown": 1.65,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "speed": 260, "range": 740, "pierce": 3 },
+        { "level": 3, "count": 1, "damage": 34, "speed": 280, "range": 780, "pierce": 99 },
+        { "level": 5, "count": 2, "damage": 48, "speed": 300, "range": 840, "pierce": 99, "crit_ring": 8 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "pierce_line", "count": 2, "cooldown": 2.8, "warning": 0.9, "damage_mult": 1.15, "sub_per_attack": 2, "speed": 360, "range": 760, "radius": 12, "spread_deg": 24 } },
+      "lookSpec": { "shape": "heavy_javelin", "sides": 4, "inner": "pierce_spine", "rotDeg": 35, "aspect": [0.55, 1.6] }
+    },
+    "w_bounce": {
+      "playerTemplate": "projectile",
+      "pattern": "ricochet",
+      "isOffensive": true,
+      "baseCooldown": 2.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 16, "speed": 300, "duration": 4.0, "pierce": 99 },
+        { "level": 3, "count": 2, "damage": 24, "speed": 330, "duration": 5.0, "pierce": 99 },
+        { "level": 5, "count": 3, "damage": 34, "speed": 370, "duration": 6.0, "pierce": 99 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "ricochet_orb", "count": 2, "cooldown": 3.4, "warning": 0.85, "damage_mult": 0.95, "sub_per_attack": 2, "speed": 200, "range": 1200, "radius": 13, "bounces": 3 } },
+      "lookSpec": { "shape": "icosa_prism", "sides": 6, "inner": "bounce_angles", "rotDeg": 12, "aspect": [1.0, 1.0] }
+    },
+    "w_backhammer": {
+      "playerTemplate": "projectile",
+      "pattern": "backward_heavy",
+      "isOffensive": true,
+      "baseCooldown": 1.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 26, "speed": 300, "range": 420, "pierce": 2, "armor_bonus": 1 },
+        { "level": 3, "count": 1, "damage": 40, "speed": 320, "range": 480, "pierce": 5, "armor_bonus": 2 },
+        { "level": 5, "count": 2, "damage": 58, "speed": 340, "range": 520, "pierce": 99, "armor_bonus": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "back_slam", "count": 2, "cooldown": 2.6, "warning": 0.8, "damage_mult": 1.1, "sub_per_attack": 2, "speed": 240, "range": 460, "radius": 14, "spread_deg": 35 } },
+      "lookSpec": { "shape": "hammer_T", "sides": 6, "inner": "rear_barb", "rotDeg": 180, "aspect": [1.2, 0.9] }
+    },
+    "w_arcthrow": {
+      "playerTemplate": "area",
+      "pattern": "arc_drop",
+      "isOffensive": true,
+      "baseCooldown": 1.8,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "radius": 64, "missing_hp_ratio": 0.2 },
+        { "level": 3, "count": 3, "damage": 32, "radius": 78, "missing_hp_ratio": 0.35 },
+        { "level": 5, "count": 4, "damage": 45, "radius": 96, "missing_hp_ratio": 0.5, "aftershock": true }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "random_zones", "count": 3, "cooldown": 2.9, "warning": 0.85, "damage_mult": 1.0, "sub_per_attack": 3, "radius": 70, "duration": 1.2 } },
+      "lookSpec": { "shape": "parabola_wedge", "sides": 5, "inner": "impact_star", "rotDeg": 15, "aspect": [1.1, 1.1] }
+    },
+    "w_grenade": {
+      "playerTemplate": "area",
+      "pattern": "delayed_blast",
+      "isOffensive": true,
+      "baseCooldown": 2.1,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 32, "radius": 82, "fuse": 0.7 },
+        { "level": 3, "count": 2, "damage": 48, "radius": 96, "fuse": 0.5, "split_count": 2 },
+        { "level": 5, "count": 3, "damage": 66, "radius": 110, "fuse": 0.35, "split_count": 4 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "player_target_bomb", "count": 2, "cooldown": 3.0, "warning": 1.0, "damage_mult": 1.15, "sub_per_attack": 2, "radius": 86, "duration": 0.6 } },
+      "lookSpec": { "shape": "chamfer_hex", "sides": 6, "inner": "crosshair_core", "rotDeg": 0, "aspect": [0.95, 1.1] }
+    },
+    "w_chop": {
+      "playerTemplate": "melee",
+      "pattern": "cleave_combo",
+      "isOffensive": true,
+      "baseCooldown": 1.15,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "radius": 88, "arc_deg": 100, "followup_chance": 0.1 },
+        { "level": 3, "count": 1, "damage": 38, "radius": 104, "arc_deg": 120, "followup_chance": 0.4 },
+        { "level": 5, "count": 2, "damage": 56, "radius": 122, "arc_deg": 140, "followup_chance": 1.0 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "cone_slam", "count": 1, "cooldown": 2.3, "warning": 0.75, "damage_mult": 1.2, "sub_per_attack": 1, "radius": 150, "duration": 0.45 } },
+      "lookSpec": { "shape": "cleaver_blade", "sides": 5, "inner": "diagonal_slash", "rotDeg": -25, "aspect": [1.3, 0.8] }
+    },
+    "w_thrust": {
+      "playerTemplate": "melee",
+      "pattern": "lance_thrust",
+      "isOffensive": true,
+      "baseCooldown": 1.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "range": 170, "width": 32 },
+        { "level": 3, "count": 2, "damage": 34, "range": 200, "width": 36, "bidirectional": true },
+        { "level": 5, "count": 4, "damage": 52, "range": 240, "width": 42, "bidirectional": true }
+      ],
+      "bossSpec": { "prototype": "dash", "params": { "pattern": "lance_lunge", "count": 1, "cooldown": 2.9, "warning": 0.8, "damage_mult": 1.15, "sub_per_attack": 2, "dashSpeed": 340, "dashSec": 0.45 } },
+      "lookSpec": { "shape": "long_spear", "sides": 4, "inner": "twin_flanges", "rotDeg": 45, "aspect": [0.45, 1.75] }
+    },
+    "w_fist": {
+      "playerTemplate": "melee",
+      "pattern": "scaled_fist",
+      "isOffensive": true,
+      "baseCooldown": 1.35,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 28, "radius": 74, "missing_hp_scale": 0.4 },
+        { "level": 3, "count": 2, "damage": 44, "radius": 92, "missing_hp_scale": 0.7 },
+        { "level": 5, "count": 3, "damage": 64, "radius": 115, "missing_hp_scale": 1.0, "retaliate_ring": true }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "rage_slam", "count": 1, "cooldown": 2.6, "warning": 0.75, "damage_mult": 1.25, "sub_per_attack": 1, "radius": 145, "duration": 0.4 } },
+      "lookSpec": { "shape": "knuckle_pentagon", "sides": 5, "inner": "impact_bars", "rotDeg": 0, "aspect": [1.15, 0.95] }
+    },
+    "w_frenzy": {
+      "playerTemplate": "melee",
+      "pattern": "rapid_slashes",
+      "isOffensive": true,
+      "baseCooldown": 1.05,
+      "milestones": [
+        { "level": 1, "count": 3, "damage": 11, "radius": 84, "evasion_bonus": 0.04 },
+        { "level": 3, "count": 6, "damage": 16, "radius": 96, "evasion_bonus": 0.08 },
+        { "level": 5, "count": 10, "damage": 22, "radius": 110, "evasion_bonus": 0.14 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "ring_expand", "count": 3, "cooldown": 2.4, "warning": 0.7, "damage_mult": 0.75, "sub_per_attack": 3, "radius": 115, "duration": 0.4 } },
+      "lookSpec": { "shape": "jagged_star", "sides": 7, "inner": "triple_slashes", "rotDeg": 12, "aspect": [1.1, 1.0] }
+    },
+    "w_gas": {
+      "playerTemplate": "area",
+      "pattern": "poison_trail",
+      "isOffensive": true,
+      "baseCooldown": 1.4,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 9, "radius": 68, "duration": 5.0 },
+        { "level": 3, "count": 3, "damage": 14, "radius": 84, "duration": 7.0 },
+        { "level": 5, "count": 4, "damage": 21, "radius": 102, "duration": 9.5 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "trail_puddles", "count": 3, "cooldown": 2.8, "warning": 0.8, "damage_mult": 0.65, "sub_per_attack": 3, "radius": 58, "duration": 4.2, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "hex_cloud", "sides": 6, "inner": "droplet_shards", "rotDeg": 10, "aspect": [1.25, 0.85] }
+    },
+    "w_firepool": {
+      "playerTemplate": "area",
+      "pattern": "burn_zones",
+      "isOffensive": true,
+      "baseCooldown": 2.2,
+      "milestones": [
+        { "level": 1, "count": 3, "damage": 12, "radius": 58, "duration": 3.5 },
+        { "level": 3, "count": 4, "damage": 18, "radius": 74, "duration": 4.5 },
+        { "level": 5, "count": 5, "damage": 26, "radius": 92, "duration": 5.5 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "ring_zones", "count": 4, "cooldown": 3.2, "warning": 0.9, "damage_mult": 0.75, "sub_per_attack": 4, "radius": 60, "duration": 4.0, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "flame_diamond", "sides": 4, "inner": "spire_triangles", "rotDeg": 0, "aspect": [0.95, 1.3] }
+    },
+    "w_icearray": {
+      "playerTemplate": "area",
+      "pattern": "frost_zone",
+      "isOffensive": true,
+      "baseCooldown": 2.4,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 11, "radius": 88, "duration": 4.0, "slow_pct": 0.35 },
+        { "level": 3, "count": 2, "damage": 17, "radius": 106, "duration": 5.0, "slow_pct": 0.5 },
+        { "level": 5, "count": 3, "damage": 24, "radius": 124, "duration": 6.0, "slow_pct": 0.65 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "frost_hazard", "count": 2, "cooldown": 3.0, "warning": 0.85, "damage_mult": 0.6, "sub_per_attack": 2, "radius": 92, "duration": 4.0, "slow_pct": 0.35, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "hex_snowflake", "sides": 6, "inner": "ice_spikes", "rotDeg": 30, "aspect": [1.0, 1.0] }
+    },
+    "w_lightbeam": {
+      "playerTemplate": "area",
+      "pattern": "beam_pillars",
+      "isOffensive": true,
+      "baseCooldown": 2.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "radius": 52, "duration": 2.0 },
+        { "level": 3, "count": 4, "damage": 24, "radius": 60, "duration": 2.5 },
+        { "level": 5, "count": 6, "damage": 32, "radius": 68, "duration": 3.0 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "pillar_strikes", "count": 3, "cooldown": 2.9, "warning": 1.0, "damage_mult": 0.9, "sub_per_attack": 3, "radius": 52, "duration": 2.0, "tick_interval": 0.4 } },
+      "lookSpec": { "shape": "tall_obelisk", "sides": 4, "inner": "vertical_rays", "rotDeg": 0, "aspect": [0.55, 1.7] }
+    },
+    "w_chain": {
+      "playerTemplate": "trigger",
+      "pattern": "chain_lightning",
+      "isOffensive": true,
+      "baseCooldown": 1.3,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "jumps": 3, "jump_range": 220 },
+        { "level": 3, "count": 2, "damage": 28, "jumps": 4, "jump_range": 250 },
+        { "level": 5, "count": 3, "damage": 38, "jumps": 5, "jump_range": 280, "slow_pct": 0.15 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "zigzag_bolts", "count": 3, "cooldown": 2.5, "warning": 0.8, "damage_mult": 0.9, "sub_per_attack": 3, "speed": 310, "range": 620, "radius": 10, "spread_deg": 45 } },
+      "lookSpec": { "shape": "bolt_zigzag", "sides": 6, "inner": "arc_nodes", "rotDeg": 15, "aspect": [0.75, 1.4] }
+    },
+    "w_skyfall": {
+      "playerTemplate": "area",
+      "pattern": "meteor_drop",
+      "isOffensive": true,
+      "baseCooldown": 2.3,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 38, "radius": 84 },
+        { "level": 3, "count": 3, "damage": 54, "radius": 96 },
+        { "level": 5, "count": 5, "damage": 74, "radius": 112 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "meteor_rain", "count": 3, "cooldown": 2.9, "warning": 0.95, "damage_mult": 1.1, "sub_per_attack": 3, "radius": 78, "duration": 0.45 } },
+      "lookSpec": { "shape": "meteor_shard", "sides": 5, "inner": "down_chevrons", "rotDeg": 180, "aspect": [0.8, 1.35] }
+    },
+    "w_fireball": {
+      "playerTemplate": "projectile",
+      "pattern": "pierce_fireball",
+      "isOffensive": true,
+      "baseCooldown": 1.35,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 26, "speed": 350, "range": 660, "pierce": 4 },
+        { "level": 3, "count": 3, "damage": 36, "speed": 370, "range": 700, "pierce": 6 },
+        { "level": 5, "count": 5, "damage": 48, "speed": 400, "range": 760, "pierce": 99 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "line_barrage", "count": 4, "cooldown": 2.6, "warning": 0.85, "damage_mult": 0.95, "sub_per_attack": 4, "speed": 260, "range": 680, "radius": 12, "spread_deg": 18 } },
+      "lookSpec": { "shape": "comet_pentagon", "sides": 5, "inner": "flame_core", "rotDeg": 45, "aspect": [1.3, 0.8] }
+    },
+    "w_flame": {
+      "playerTemplate": "melee",
+      "pattern": "flame_cone",
+      "isOffensive": true,
+      "baseCooldown": 1.6,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "radius": 140, "arc_deg": 60 },
+        { "level": 3, "count": 2, "damage": 21, "radius": 165, "arc_deg": 75 },
+        { "level": 5, "count": 3, "damage": 30, "radius": 190, "arc_deg": 90 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "rotating_sweep", "count": 1, "cooldown": 2.9, "warning": 0.9, "damage_mult": 1.0, "sub_per_attack": 3, "radius": 175, "duration": 1.0 } },
+      "lookSpec": { "shape": "cone_flares", "sides": 4, "inner": "heat_ribs", "rotDeg": -35, "aspect": [1.35, 0.85] }
+    },
+    "w_wave": {
+      "playerTemplate": "melee",
+      "pattern": "shock_wave",
+      "isOffensive": true,
+      "baseCooldown": 1.8,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "radius": 140, "arc_deg": 90 },
+        { "level": 3, "count": 2, "damage": 35, "radius": 170, "arc_deg": 110 },
+        { "level": 5, "count": 3, "damage": 50, "radius": 200, "arc_deg": 135 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "wave_front", "count": 3, "cooldown": 2.7, "warning": 0.85, "damage_mult": 0.9, "sub_per_attack": 3, "speed": 220, "range": 620, "radius": 14, "spread_deg": 32 } },
+      "lookSpec": { "shape": "wave_crests", "sides": 5, "inner": "ripple_arcs", "rotDeg": 0, "aspect": [1.4, 0.7] }
+    },
+    "w_icespike": {
+      "playerTemplate": "projectile",
+      "pattern": "shatter_spike",
+      "isOffensive": true,
+      "baseCooldown": 1.45,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "speed": 380, "range": 620, "shatter_count": 6 },
+        { "level": 3, "count": 2, "damage": 28, "speed": 410, "range": 660, "shatter_count": 8 },
+        { "level": 5, "count": 3, "damage": 38, "speed": 440, "range": 700, "shatter_count": 10, "pierce": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "shatter_lance", "count": 2, "cooldown": 2.7, "warning": 0.8, "damage_mult": 0.95, "sub_per_attack": 4, "speed": 250, "range": 560, "radius": 10, "spread_deg": 28 } },
+      "lookSpec": { "shape": "crystal_spire", "sides": 4, "inner": "shatter_facets", "rotDeg": 15, "aspect": [0.6, 1.55] }
+    },
+    "w_burst": {
+      "playerTemplate": "projectile",
+      "pattern": "radial_needles",
+      "isOffensive": true,
+      "baseCooldown": 2.1,
+      "milestones": [
+        { "level": 1, "count": 12, "damage": 12, "speed": 400, "range": 480, "waves": 1 },
+        { "level": 3, "count": 16, "damage": 16, "speed": 430, "range": 520, "waves": 2 },
+        { "level": 5, "count": 20, "damage": 22, "speed": 460, "range": 560, "waves": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "radial_ring", "count": 5, "cooldown": 2.8, "warning": 0.9, "damage_mult": 0.8, "sub_per_attack": 5, "speed": 210, "range": 600, "radius": 8, "spread_deg": 360 } },
+      "lookSpec": { "shape": "needle_burst", "sides": 10, "inner": "hub_diamond", "rotDeg": 18, "aspect": [1.0, 1.0] }
+    },
+    "w_nails": {
+      "playerTemplate": "area",
+      "pattern": "proximity_mines",
+      "isOffensive": true,
+      "baseCooldown": 2.0,
+      "milestones": [
+        { "level": 1, "count": 4, "damage": 18, "radius": 44, "duration": 8.0 },
+        { "level": 3, "count": 6, "damage": 26, "radius": 52, "duration": 10.0 },
+        { "level": 5, "count": 8, "damage": 36, "radius": 62, "duration": 12.0 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "mine_field", "count": 4, "cooldown": 3.1, "warning": 0.9, "damage_mult": 0.95, "sub_per_attack": 4, "radius": 36, "duration": 8.0, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "caltrop_tri", "sides": 3, "inner": "spike_studs", "rotDeg": 60, "aspect": [1.0, 1.0] }
+    },
+    "w_darkorb": {
+      "playerTemplate": "projectile",
+      "pattern": "slow_drift_orbs",
+      "isOffensive": true,
+      "baseCooldown": 1.85,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 16, "speed": 180, "range": 520, "pierce": 5 },
+        { "level": 3, "count": 4, "damage": 24, "speed": 195, "range": 580, "pierce": 8 },
+        { "level": 5, "count": 6, "damage": 34, "speed": 210, "range": 640, "pierce": 99 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "slow_orbs", "count": 3, "cooldown": 2.9, "warning": 0.85, "damage_mult": 0.9, "sub_per_attack": 3, "speed": 150, "range": 620, "radius": 14, "spread_deg": 60 } },
+      "lookSpec": { "shape": "dark_octagon", "sides": 8, "inner": "eclipse_wedge", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "w_darkmatter": {
+      "playerTemplate": "projectile",
+      "pattern": "trailing_core",
+      "isOffensive": true,
+      "baseCooldown": 2.1,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "speed": 240, "range": 620, "pierce": 99 },
+        { "level": 3, "count": 2, "damage": 34, "speed": 260, "range": 680, "pierce": 99 },
+        { "level": 5, "count": 3, "damage": 48, "speed": 280, "range": 740, "pierce": 99 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "trail_carrier", "count": 2, "cooldown": 3.0, "warning": 0.85, "damage_mult": 1.0, "sub_per_attack": 4, "speed": 185, "range": 680, "radius": 14, "spread_deg": 40 } },
+      "lookSpec": { "shape": "nested_rhombus", "sides": 4, "inner": "trail_diamonds", "rotDeg": 45, "aspect": [1.3, 0.75] }
+    },
+    "w_storm": {
+      "playerTemplate": "area",
+      "pattern": "storm_clusters",
+      "isOffensive": true,
+      "baseCooldown": 2.5,
+      "milestones": [
+        { "level": 1, "count": 4, "damage": 12, "radius": 62, "duration": 2.6 },
+        { "level": 3, "count": 6, "damage": 18, "radius": 72, "duration": 3.2 },
+        { "level": 5, "count": 9, "damage": 25, "radius": 82, "duration": 3.8 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "random_storms", "count": 4, "cooldown": 3.3, "warning": 0.9, "damage_mult": 0.8, "sub_per_attack": 4, "radius": 62, "duration": 3.0, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "cyclone_poly", "sides": 7, "inner": "swirl_segments", "rotDeg": 25, "aspect": [1.0, 1.0] }
+    },
+    "w_quake": {
+      "playerTemplate": "melee",
+      "pattern": "fixed_dirs_slam",
+      "isOffensive": true,
+      "baseCooldown": 1.65,
+      "milestones": [
+        { "level": 1, "count": 4, "damage": 22, "radius": 135, "arc_deg": 35 },
+        { "level": 3, "count": 6, "damage": 32, "radius": 160, "arc_deg": 35 },
+        { "level": 5, "count": 6, "damage": 56, "radius": 190, "arc_deg": 40 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "spoke_slams", "count": 4, "cooldown": 2.6, "warning": 0.85, "damage_mult": 1.0, "sub_per_attack": 4, "radius": 185, "duration": 0.45 } },
+      "lookSpec": { "shape": "quake_cross", "sides": 4, "inner": "fissure_lines", "rotDeg": 45, "aspect": [1.15, 1.15] }
+    },
+    "w_holyorb": {
+      "playerTemplate": "projectile",
+      "pattern": "cardinal_scaling",
+      "isOffensive": true,
+      "baseCooldown": 1.6,
+      "milestones": [
+        { "level": 1, "count": 4, "damage": 18, "speed": 310, "range": 560, "pierce": 2 },
+        { "level": 3, "count": 6, "damage": 26, "speed": 340, "range": 620, "pierce": 4 },
+        { "level": 5, "count": 8, "damage": 36, "speed": 380, "range": 680, "pierce": 6 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "cardinal_holy", "count": 4, "cooldown": 2.4, "warning": 0.8, "damage_mult": 0.9, "sub_per_attack": 4, "speed": 220, "range": 640, "radius": 11, "spread_deg": 90 } },
+      "lookSpec": { "shape": "radiant_octagram", "sides": 8, "inner": "sanctum_cross", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "w_bloodzone": {
+      "playerTemplate": "area",
+      "pattern": "self_sacrifice_zone",
+      "isOffensive": true,
+      "baseCooldown": 4.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "radius": 135, "duration": 3.0, "hp_cost_pct": 0.05 },
+        { "level": 3, "count": 1, "damage": 36, "radius": 165, "duration": 4.0, "hp_cost_pct": 0.05 },
+        { "level": 5, "count": 1, "damage": 52, "radius": 200, "duration": 5.0, "hp_cost_pct": 0.04 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "blood_ritual", "count": 1, "cooldown": 4.2, "warning": 1.0, "damage_mult": 1.05, "sub_per_attack": 1, "radius": 140, "duration": 3.5, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "crimson_chalice", "sides": 5, "inner": "sacrifice_V", "rotDeg": 180, "aspect": [1.1, 1.2] }
+    },
+    "w_corpsecurse": {
+      "playerTemplate": "area",
+      "pattern": "missing_hp_aura",
+      "isOffensive": true,
+      "baseCooldown": 0.6,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 10, "radius": 105, "missing_hp_ratio": 0.3 },
+        { "level": 3, "count": 1, "damage": 16, "radius": 125, "missing_hp_ratio": 0.5 },
+        { "level": 5, "count": 1, "damage": 24, "radius": 145, "missing_hp_ratio": 0.8 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "boss_foot_aura", "count": 1, "cooldown": 3.4, "warning": 0.8, "damage_mult": 0.7, "sub_per_attack": 1, "radius": 120, "duration": 3.0, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "wither_pentagon", "sides": 5, "inner": "hollow_cross", "rotDeg": 36, "aspect": [1.0, 1.0] }
+    },
+    "w_tornado": {
+      "playerTemplate": "orbit",
+      "pattern": "tornado_orbit",
+      "isOffensive": true,
+      "baseCooldown": 0.4,
+      "milestones": [
+        { "level": 1, "count": 3, "damage": 14, "orbit_radius": 92, "spin_speed": 2.4 },
+        { "level": 3, "count": 5, "damage": 21, "orbit_radius": 108, "spin_speed": 3.0 },
+        { "level": 5, "count": 8, "damage": 30, "orbit_radius": 122, "spin_speed": 3.6 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "spiral_whirl", "count": 4, "cooldown": 2.8, "warning": 0.8, "damage_mult": 0.85, "sub_per_attack": 4, "speed": 210, "range": 560, "radius": 12, "spread_deg": 90 } },
+      "lookSpec": { "shape": "funnel_tri", "sides": 3, "inner": "tornado_bands", "rotDeg": 180, "aspect": [1.2, 1.25] }
+    },
+    "w_blizzard": {
+      "playerTemplate": "area",
+      "pattern": "reactive_blizzard",
+      "isOffensive": true,
+      "baseCooldown": 2.8,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 12, "radius": 150, "duration": 3.5, "slow_pct": 0.3 },
+        { "level": 3, "count": 1, "damage": 18, "radius": 180, "duration": 4.5, "slow_pct": 0.45 },
+        { "level": 5, "count": 2, "damage": 26, "radius": 210, "duration": 5.5, "slow_pct": 0.6 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "frost_storm", "count": 2, "cooldown": 3.4, "warning": 0.9, "damage_mult": 0.7, "sub_per_attack": 2, "radius": 130, "duration": 4.0, "slow_pct": 0.35, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "hex_lattice", "sides": 6, "inner": "cross_crystal", "rotDeg": 15, "aspect": [1.1, 1.1] }
+    },
+    "w_poisonfire": {
+      "playerTemplate": "projectile",
+      "pattern": "shield_scaled_ring",
+      "isOffensive": true,
+      "baseCooldown": 2.2,
+      "milestones": [
+        { "level": 1, "count": 8, "damage": 14, "speed": 310, "range": 480, "pierce": 1 },
+        { "level": 3, "count": 12, "damage": 20, "speed": 340, "range": 520, "pierce": 2 },
+        { "level": 5, "count": 16, "damage": 28, "speed": 370, "range": 560, "pierce": 3, "shield_leech": 2 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "ring_spokes", "count": 5, "cooldown": 2.8, "warning": 0.85, "damage_mult": 0.85, "sub_per_attack": 5, "speed": 210, "range": 560, "radius": 10, "spread_deg": 72 } },
+      "lookSpec": { "shape": "venom_star", "sides": 8, "inner": "shield_wedge", "rotDeg": 22, "aspect": [1.1, 0.9] }
+    },
+    "w_possess": {
+      "playerTemplate": "area",
+      "pattern": "shield_siphon",
+      "isOffensive": true,
+      "baseCooldown": 3.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 28, "radius": 125, "shield_gain": 8 },
+        { "level": 3, "count": 1, "damage": 44, "radius": 150, "shield_gain": 14 },
+        { "level": 5, "count": 1, "damage": 64, "radius": 180, "shield_gain": 22 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "siphon_pulse", "count": 1, "cooldown": 3.4, "warning": 0.9, "damage_mult": 0.95, "sub_per_attack": 1, "radius": 155, "duration": 0.5, "shield_gain": 40 } },
+      "lookSpec": { "shape": "dual_masks", "sides": 6, "inner": "exchange_arrows", "rotDeg": 45, "aspect": [1.1, 0.95] }
+    },
+    "w_firework": {
+      "playerTemplate": "projectile",
+      "pattern": "oct_fountain",
+      "isOffensive": true,
+      "baseCooldown": 2.4,
+      "milestones": [
+        { "level": 1, "count": 8, "damage": 14, "speed": 330, "range": 460, "pierce": 1 },
+        { "level": 3, "count": 8, "damage": 21, "speed": 360, "range": 520, "pierce": 2, "waves": 2 },
+        { "level": 5, "count": 12, "damage": 28, "speed": 390, "range": 560, "pierce": 3, "waves": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "staged_firework", "count": 4, "cooldown": 2.9, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 4, "speed": 220, "range": 520, "radius": 9, "spread_deg": 90 } },
+      "lookSpec": { "shape": "crown_burst", "sides": 8, "inner": "spark_petals", "rotDeg": 11, "aspect": [1.0, 1.15] }
+    },
+    "w_reap": {
+      "playerTemplate": "area",
+      "pattern": "reap_gold_nova",
+      "isOffensive": true,
+      "baseCooldown": 4.0,
+      "milestones": [
+        { "level": 1, "count": 4, "damage": 26, "radius": 160, "collect_gold": true },
+        { "level": 3, "count": 8, "damage": 38, "radius": 195, "collect_gold": true },
+        { "level": 5, "count": 16, "damage": 54, "radius": 230, "collect_gold": true }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "gold_siphon_burst", "count": 4, "cooldown": 4.0, "warning": 1.0, "damage_mult": 0.85, "sub_per_attack": 4, "speed": 230, "range": 540 } },
+      "lookSpec": { "shape": "scythe_hook", "sides": 5, "inner": "coin_lozenge", "rotDeg": -20, "aspect": [1.3, 0.9] }
+    },
+    "w_pillar": {
+      "playerTemplate": "area",
+      "pattern": "guarded_pillar",
+      "isOffensive": true,
+      "baseCooldown": 2.6,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 36, "radius": 88, "shield_gain": 12 },
+        { "level": 3, "count": 2, "damage": 52, "radius": 106, "shield_gain": 20 },
+        { "level": 5, "count": 3, "damage": 74, "radius": 124, "shield_gain": 30 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "pillar_drop", "count": 1, "cooldown": 3.2, "warning": 1.2, "damage_mult": 1.2, "sub_per_attack": 1, "radius": 96, "duration": 0.5 } },
+      "lookSpec": { "shape": "anvil_column", "sides": 6, "inner": "shield_bar", "rotDeg": 0, "aspect": [0.75, 1.45] }
+    },
+    "w_tuna": {
+      "playerTemplate": "projectile",
+      "pattern": "adaptive_blade",
+      "isOffensive": true,
+      "triggers": { "on_levelup": ["tuna_speed_bias"] },
+      "baseCooldown": 1.3,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "speed": 360, "range": 580, "pierce": 2 },
+        { "level": 3, "count": 2, "damage": 30, "speed": 410, "range": 650, "pierce": 3 },
+        { "level": 5, "count": 4, "damage": 42, "speed": 460, "range": 720, "pierce": 5 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "biased_bolt", "count": 3, "cooldown": 2.4, "warning": 0.8, "damage_mult": 0.95, "sub_per_attack": 3, "speed": 265, "range": 640, "radius": 10, "spread_deg": 32 } },
+      "lookSpec": { "shape": "fish_wedge", "sides": 5, "inner": "tail_fin", "rotDeg": 15, "aspect": [1.45, 0.65] }
+    },
+    "w_clock": {
+      "playerTemplate": "trigger",
+      "pattern": "clockwork_sync",
+      "isOffensive": true,
+      "baseCooldown": 2.4,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "radius": 120, "slow_pct": 0.3 },
+        { "level": 3, "count": 2, "damage": 32, "radius": 145, "slow_pct": 0.45 },
+        { "level": 5, "count": 4, "damage": 44, "radius": 170, "slow_pct": 0.6 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "metronome_burst", "count": 3, "cooldown": 3.0, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 3, "speed": 220, "range": 540 } },
+      "lookSpec": { "shape": "gear_decagon", "sides": 10, "inner": "clock_hands", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "w_zone": {
+      "playerTemplate": "area",
+      "pattern": "multi_field",
+      "isOffensive": true,
+      "baseCooldown": 2.3,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "radius": 82, "duration": 3.5 },
+        { "level": 3, "count": 2, "damage": 21, "radius": 96, "duration": 4.5 },
+        { "level": 5, "count": 3, "damage": 30, "radius": 112, "duration": 5.5, "slow_pct": 0.25 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "drifting_fields", "count": 3, "cooldown": 3.2, "warning": 0.85, "damage_mult": 0.75, "sub_per_attack": 3, "radius": 68, "duration": 4.2, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "tiled_rhombus", "sides": 4, "inner": "grid_cross", "rotDeg": 30, "aspect": [1.2, 0.85] }
+    },
+    "w_frontgun": {
+      "playerTemplate": "projectile",
+      "pattern": "facing_rapid",
+      "isOffensive": true,
+      "baseCooldown": 0.72,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 15, "speed": 460, "range": 620, "pierce": 1 },
+        { "level": 3, "count": 2, "damage": 20, "speed": 500, "range": 660, "pierce": 2 },
+        { "level": 5, "count": 4, "damage": 27, "speed": 540, "range": 700, "pierce": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "aimed_burst", "count": 4, "cooldown": 2.2, "warning": 0.65, "damage_mult": 0.85, "sub_per_attack": 4, "speed": 290, "range": 660, "radius": 9, "spread_deg": 10 } },
+      "lookSpec": { "shape": "twin_barrel", "sides": 4, "inner": "muzzle_arrow", "rotDeg": 0, "aspect": [0.65, 1.5] }
+    },
+    "w_retaliate": {
+      "playerTemplate": "trigger",
+      "pattern": "on_hit_nova",
+      "isOffensive": true,
+      "baseCooldown": 2.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 28, "radius": 130 },
+        { "level": 3, "count": 1, "damage": 44, "radius": 165 },
+        { "level": 5, "count": 1, "damage": 66, "radius": 200, "invuln_bonus": 0.25 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "counter_ring", "count": 4, "cooldown": 5.0, "warning": 0.75, "damage_mult": 0.9, "sub_per_attack": 4, "speed": 230, "range": 480 } },
+      "lookSpec": { "shape": "spike_shield", "sides": 6, "inner": "rebound_ticks", "rotDeg": 180, "aspect": [1.05, 1.05] }
+    },
+    "w_erase": {
+      "playerTemplate": "trigger",
+      "pattern": "screen_sweep",
+      "isOffensive": true,
+      "baseCooldown": 9.5,
+      "milestones": [
+        { "level": 1, "count": 6, "damage": 65, "radius": 420 },
+        { "level": 3, "count": 16, "damage": 100, "radius": 650 },
+        { "level": 5, "count": 32, "damage": 140, "radius": 820, "xp_bonus": 2 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "summon_purge", "count": 1, "cooldown": 6.5, "warning": 1.0, "damage_mult": 0.85, "sub_per_attack": 1, "radius": 240, "duration": 0.4 } },
+      "lookSpec": { "shape": "void_diamond", "sides": 4, "inner": "diagonal_split", "rotDeg": 45, "aspect": [1.2, 1.2] }
+    },
+    "w_linger": {
+      "playerTemplate": "projectile",
+      "pattern": "linger_bombs",
+      "isOffensive": true,
+      "baseCooldown": 2.0,
+      "milestones": [
+        { "level": 1, "count": 3, "damage": 18, "speed": 110, "range": 280, "slow_pct": 0.2 },
+        { "level": 3, "count": 6, "damage": 26, "speed": 120, "range": 320, "slow_pct": 0.35 },
+        { "level": 5, "count": 8, "damage": 36, "speed": 130, "range": 360, "slow_pct": 0.5 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "delayed_mines", "count": 3, "cooldown": 3.4, "warning": 1.0, "damage_mult": 0.95, "sub_per_attack": 3, "radius": 52, "duration": 5.0, "tick_interval": 1.0 } },
+      "lookSpec": { "shape": "octa_mines", "sides": 8, "inner": "fuse_triangle", "rotDeg": 22, "aspect": [0.9, 1.15] }
+    },
+    "w_critshot": {
+      "playerTemplate": "projectile",
+      "pattern": "crit_zone_shot",
+      "isOffensive": true,
+      "baseCooldown": 1.35,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "speed": 410, "range": 620, "crit_bonus": 0.12 },
+        { "level": 3, "count": 2, "damage": 32, "speed": 440, "range": 660, "crit_bonus": 0.2 },
+        { "level": 5, "count": 4, "damage": 44, "speed": 470, "range": 700, "crit_bonus": 0.3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "crit_salvo", "count": 4, "cooldown": 2.5, "warning": 0.85, "damage_mult": 1.1, "sub_per_attack": 4, "speed": 260, "range": 620, "radius": 11, "spread_deg": 30 } },
+      "lookSpec": { "shape": "crosshair_star", "sides": 4, "inner": "crit_diamond", "rotDeg": 0, "aspect": [0.8, 1.3] }
+    },
+    "w_strike": {
+      "playerTemplate": "area",
+      "pattern": "precision_strike",
+      "isOffensive": true,
+      "baseCooldown": 1.1,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 30, "radius": 48 },
+        { "level": 3, "count": 2, "damage": 44, "radius": 58 },
+        { "level": 5, "count": 4, "damage": 62, "radius": 70 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "tracking_mark", "count": 1, "cooldown": 2.4, "warning": 0.8, "damage_mult": 1.15, "sub_per_attack": 1, "radius": 62, "duration": 0.35 } },
+      "lookSpec": { "shape": "reticle_hex", "sides": 6, "inner": "pinpoint_cross", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "w_curse": {
+      "playerTemplate": "area",
+      "pattern": "curse_halo",
+      "isOffensive": true,
+      "baseCooldown": 1.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "radius": 110, "curse_mult": 0.2 },
+        { "level": 3, "count": 1, "damage": 22, "radius": 135, "curse_mult": 0.35 },
+        { "level": 5, "count": 1, "damage": 32, "radius": 160, "curse_mult": 0.5 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "dark_ring", "count": 1, "cooldown": 3.5, "warning": 0.8, "damage_mult": 0.65, "sub_per_attack": 1, "radius": 145, "duration": 3.5, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "sigil_heptagon", "sides": 7, "inner": "inverted_tri", "rotDeg": 180, "aspect": [1.0, 1.0] }
+    },
+    "w_curtain": {
+      "playerTemplate": "area",
+      "pattern": "vertical_curtain",
+      "isOffensive": true,
+      "baseCooldown": 3.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "width": 44, "height": 540, "duration": 2.0, "slow_pct": 0.2 },
+        { "level": 3, "count": 1, "damage": 26, "width": 62, "height": 620, "duration": 3.0, "slow_pct": 0.35 },
+        { "level": 5, "count": 2, "damage": 38, "width": 70, "height": 700, "duration": 3.5, "slow_pct": 0.45 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "laser_curtain", "count": 1, "cooldown": 3.8, "warning": 1.0, "damage_mult": 1.0, "sub_per_attack": 2, "radius": 45, "duration": 2.5, "tick_interval": 0.4 } },
+      "lookSpec": { "shape": "pillar_gates", "sides": 4, "inner": "vertical_stripes", "rotDeg": 0, "aspect": [0.9, 1.5] }
+    },
+    "w_earth_spike": {
+      "playerTemplate": "area",
+      "pattern": "earth_spikes",
+      "isOffensive": true,
+      "baseCooldown": 2.0,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 26, "radius": 58 },
+        { "level": 3, "count": 3, "damage": 38, "radius": 72 },
+        { "level": 5, "count": 5, "damage": 54, "radius": 86 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "earth_eruption", "count": 3, "cooldown": 2.8, "warning": 0.8, "damage_mult": 1.05, "sub_per_attack": 3, "radius": 56, "duration": 2.0 } },
+      "lookSpec": { "shape": "jagged_fangs", "sides": 5, "inner": "crack_lines", "rotDeg": 0, "aspect": [1.15, 1.25] }
+    },
+    "w_singularity": {
+      "playerTemplate": "projectile",
+      "pattern": "gravity_orb",
+      "isOffensive": true,
+      "baseCooldown": 3.4,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "speed": 130, "range": 420, "pull_radius": 140, "duration": 2.5 },
+        { "level": 3, "count": 1, "damage": 28, "speed": 140, "range": 480, "pull_radius": 175, "duration": 3.0 },
+        { "level": 5, "count": 2, "damage": 40, "speed": 155, "range": 540, "pull_radius": 210, "duration": 3.5 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "gravity_vortex", "count": 1, "cooldown": 4.2, "warning": 0.9, "damage_mult": 0.95, "sub_per_attack": 1, "radius": 135, "duration": 3.5, "pull_strength": 85, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "void_vortex", "sides": 9, "inner": "inward_chevrons", "rotDeg": 20, "aspect": [1.0, 1.0] }
+    },
+    "w_prism": {
+      "playerTemplate": "trigger",
+      "pattern": "prism_refract",
+      "isOffensive": true,
+      "baseCooldown": 1.45,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "jumps": 2, "jump_range": 200 },
+        { "level": 3, "count": 2, "damage": 28, "jumps": 3, "jump_range": 240 },
+        { "level": 5, "count": 3, "damage": 38, "jumps": 4, "jump_range": 280 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "prism_lines", "count": 3, "cooldown": 2.6, "warning": 0.7, "damage_mult": 0.95, "sub_per_attack": 3, "speed": 310, "range": 700, "radius": 9, "spread_deg": 45 } },
+      "lookSpec": { "shape": "tri_prism", "sides": 3, "inner": "refract_rays", "rotDeg": 15, "aspect": [1.1, 1.1] }
+    },
+
+    "w_drone": {
+      "playerTemplate": "summon",
+      "pattern": "follow_shooter",
+      "isOffensive": true,
+      "baseCooldown": 1.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "attack_cd": 0.8, "duration": 999 },
+        { "level": 3, "count": 2, "damage": 20, "attack_cd": 0.7, "heal_per_sec": 0.5, "duration": 999 },
+        { "level": 5, "count": 3, "damage": 28, "attack_cd": 0.55, "heal_per_sec": 1.0, "duration": 999 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "orbital_drones", "count": 2, "cooldown": 6.5, "warning": 0.9, "damage_mult": 0.75, "sub_per_attack": 2, "hp": 45, "duration": 10.0 } },
+      "lookSpec": { "shape": "drone_chevron", "sides": 3, "inner": "wing_struts", "rotDeg": 0, "aspect": [1.25, 0.85] }
+    },
+    "w_turret": {
+      "playerTemplate": "summon",
+      "pattern": "stationary_turret",
+      "isOffensive": true,
+      "baseCooldown": 3.6,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 16, "attack_cd": 0.7, "duration": 14.0 },
+        { "level": 3, "count": 2, "damage": 24, "attack_cd": 0.6, "duration": 16.0 },
+        { "level": 5, "count": 4, "damage": 34, "attack_cd": 0.45, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "deploy_turrets", "count": 2, "cooldown": 6.0, "warning": 0.9, "damage_mult": 0.8, "sub_per_attack": 2, "hp": 60, "duration": 12.0 } },
+      "lookSpec": { "shape": "turret_bastion", "sides": 6, "inner": "twin_barrels", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "s_wall": {
+      "playerTemplate": "summon",
+      "pattern": "barrier_ring",
+      "isOffensive": true,
+      "baseCooldown": 7.0,
+      "milestones": [
+        { "level": 1, "count": 6, "damage": 10, "hp": 50, "duration": 8.0 },
+        { "level": 3, "count": 10, "damage": 15, "hp": 80, "duration": 10.0 },
+        { "level": 5, "count": 16, "damage": 22, "hp": 120, "duration": 12.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "arena_walls", "count": 4, "cooldown": 7.5, "warning": 1.0, "damage_mult": 0.7, "sub_per_attack": 4, "hp": 55, "duration": 8.0 } },
+      "lookSpec": { "shape": "wall_blocks", "sides": 4, "inner": "brick_notches", "rotDeg": 0, "aspect": [1.5, 0.65] }
+    },
+    "s_hedgehog": {
+      "playerTemplate": "summon",
+      "pattern": "thorn_follower",
+      "isOffensive": true,
+      "baseCooldown": 4.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 16, "attack_cd": 2.4, "duration": 12.0 },
+        { "level": 3, "count": 3, "damage": 24, "attack_cd": 2.0, "duration": 14.0 },
+        { "level": 5, "count": 5, "damage": 34, "attack_cd": 1.5, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "quill_minions", "count": 3, "cooldown": 6.0, "warning": 0.85, "damage_mult": 0.8, "sub_per_attack": 3, "hp": 40, "duration": 10.0 } },
+      "lookSpec": { "shape": "quill_star", "sides": 9, "inner": "spine_hub", "rotDeg": 15, "aspect": [1.1, 0.9] }
+    },
+    "s_bull": {
+      "playerTemplate": "summon",
+      "pattern": "charger_beast",
+      "isOffensive": true,
+      "baseCooldown": 3.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 28, "speed": 340, "duration": 10.0 },
+        { "level": 3, "count": 3, "damage": 40, "speed": 370, "duration": 12.0 },
+        { "level": 5, "count": 5, "damage": 56, "speed": 400, "duration": 14.0 }
+      ],
+      "bossSpec": { "prototype": "dash", "params": { "pattern": "stampede_charge", "count": 1, "cooldown": 3.5, "warning": 0.8, "damage_mult": 1.15, "sub_per_attack": 2, "dashSpeed": 330, "dashSec": 0.6 } },
+      "lookSpec": { "shape": "horned_crest", "sides": 5, "inner": "horn_prongs", "rotDeg": 0, "aspect": [1.25, 0.85] }
+    },
+    "s_dung": {
+      "playerTemplate": "summon",
+      "pattern": "gold_trap_drop",
+      "isOffensive": true,
+      "baseCooldown": 2.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "gold_chance": 0.3, "duration": 10.0 },
+        { "level": 3, "count": 3, "damage": 28, "gold_chance": 0.45, "duration": 12.0 },
+        { "level": 5, "count": 5, "damage": 40, "gold_chance": 0.6, "duration": 14.0 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "trail_spores", "count": 3, "cooldown": 3.2, "warning": 0.8, "damage_mult": 0.8, "sub_per_attack": 3, "radius": 44, "duration": 5.0, "tick_interval": 0.8 } },
+      "lookSpec": { "shape": "beveled_cube", "sides": 4, "inner": "gold_fleck", "rotDeg": 15, "aspect": [1.0, 1.0] }
+    },
+    "s_bunny": {
+      "playerTemplate": "summon",
+      "pattern": "swarm_rabbits",
+      "isOffensive": true,
+      "baseCooldown": 2.8,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 14, "speed": 260, "duration": 8.0 },
+        { "level": 3, "count": 4, "damage": 22, "speed": 280, "duration": 10.0 },
+        { "level": 5, "count": 6, "damage": 30, "speed": 300, "duration": 12.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "brood_rabbits", "count": 3, "cooldown": 5.5, "warning": 0.8, "damage_mult": 0.7, "sub_per_attack": 3, "hp": 30, "duration": 9.0 } },
+      "lookSpec": { "shape": "eared_diamond", "sides": 4, "inner": "twin_ears", "rotDeg": 0, "aspect": [0.8, 1.35] }
+    },
+    "s_duck": {
+      "playerTemplate": "summon",
+      "pattern": "medic_turret",
+      "isOffensive": true,
+      "baseCooldown": 5.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 12, "heal_tick": 6, "duration": 14.0 },
+        { "level": 3, "count": 1, "damage": 20, "heal_tick": 9, "duration": 16.0 },
+        { "level": 5, "count": 2, "damage": 30, "heal_tick": 12, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "mend_beacon", "count": 1, "cooldown": 7.0, "warning": 0.9, "damage_mult": 0.7, "sub_per_attack": 1, "hp": 65, "duration": 10.0 } },
+      "lookSpec": { "shape": "beak_trapezoid", "sides": 4, "inner": "plus_prism", "rotDeg": 0, "aspect": [1.15, 0.9] }
+    },
+    "s_frog": {
+      "playerTemplate": "summon",
+      "pattern": "flame_toad",
+      "isOffensive": true,
+      "baseCooldown": 4.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "attack_cd": 1.6, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 28, "attack_cd": 1.3, "duration": 15.0 },
+        { "level": 5, "count": 3, "damage": 40, "attack_cd": 1.0, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "fire_frogs", "count": 2, "cooldown": 6.0, "warning": 0.85, "damage_mult": 0.85, "sub_per_attack": 2, "hp": 45, "duration": 10.0 } },
+      "lookSpec": { "shape": "squat_hexagon", "sides": 6, "inner": "tongue_wedge", "rotDeg": 0, "aspect": [1.3, 0.75] }
+    },
+    "s_firefly": {
+      "playerTemplate": "summon",
+      "pattern": "split_flies",
+      "isOffensive": true,
+      "baseCooldown": 3.4,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 11, "duration": 10.0 },
+        { "level": 3, "count": 4, "damage": 16, "duration": 12.0 },
+        { "level": 5, "count": 6, "damage": 24, "duration": 14.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "orbit_wisps", "count": 3, "cooldown": 5.8, "warning": 0.8, "damage_mult": 0.75, "sub_per_attack": 3, "hp": 32, "duration": 9.0 } },
+      "lookSpec": { "shape": "winged_tri", "sides": 3, "inner": "split_wings", "rotDeg": 15, "aspect": [1.35, 0.75] }
+    },
+    "s_mistletoe": {
+      "playerTemplate": "summon",
+      "pattern": "healing_flora",
+      "isOffensive": true,
+      "baseCooldown": 5.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 12, "radius": 80, "heal_fruit": 8, "duration": 16.0 },
+        { "level": 3, "count": 2, "damage": 18, "radius": 96, "heal_fruit": 12, "duration": 18.0 },
+        { "level": 5, "count": 3, "damage": 26, "radius": 112, "heal_fruit": 16, "duration": 22.0 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "root_grove", "count": 2, "cooldown": 4.2, "warning": 0.85, "damage_mult": 0.75, "sub_per_attack": 2, "radius": 72, "duration": 5.0, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "leaf_diamond", "sides": 4, "inner": "berry_trio", "rotDeg": 45, "aspect": [1.0, 1.25] }
+    },
+    "s_imp": {
+      "playerTemplate": "summon",
+      "pattern": "kamikaze_imps",
+      "isOffensive": true,
+      "baseCooldown": 2.6,
+      "milestones": [
+        { "level": 1, "count": 2, "damage": 22, "radius": 52, "duration": 7.0 },
+        { "level": 3, "count": 4, "damage": 32, "radius": 64, "duration": 8.0 },
+        { "level": 5, "count": 6, "damage": 46, "radius": 76, "duration": 9.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "rush_imps", "count": 4, "cooldown": 5.0, "warning": 0.8, "damage_mult": 0.85, "sub_per_attack": 4, "hp": 18, "duration": 8.0 } },
+      "lookSpec": { "shape": "imp_horns", "sides": 3, "inner": "fork_tail", "rotDeg": 180, "aspect": [1.05, 1.1] }
+    },
+    "s_hopper": {
+      "playerTemplate": "summon",
+      "pattern": "leap_slammer",
+      "isOffensive": true,
+      "baseCooldown": 3.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "radius": 76, "duration": 10.0 },
+        { "level": 3, "count": 3, "damage": 34, "radius": 92, "duration": 12.0 },
+        { "level": 5, "count": 5, "damage": 48, "radius": 108, "duration": 14.0 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "leap_shock", "count": 1, "cooldown": 3.1, "warning": 0.8, "damage_mult": 1.1, "sub_per_attack": 2, "radius": 120, "duration": 0.45 } },
+      "lookSpec": { "shape": "spring_chevron", "sides": 4, "inner": "arc_bounce", "rotDeg": 0, "aspect": [0.9, 1.3] }
+    },
+    "s_portal": {
+      "playerTemplate": "summon",
+      "pattern": "ally_champion_gate",
+      "isOffensive": true,
+      "baseCooldown": 8.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 34, "duration": 12.0 },
+        { "level": 3, "count": 1, "damage": 52, "duration": 14.0 },
+        { "level": 5, "count": 2, "damage": 74, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "mini_warden", "count": 1, "cooldown": 8.5, "warning": 1.0, "damage_mult": 0.95, "sub_per_attack": 1, "hp": 85, "duration": 12.0 } },
+      "lookSpec": { "shape": "gate_rhombus", "sides": 4, "inner": "portal_slit", "rotDeg": 0, "aspect": [0.75, 1.4] }
+    },
+    "s_sheep": {
+      "playerTemplate": "summon",
+      "pattern": "roaming_minelayer",
+      "isOffensive": true,
+      "baseCooldown": 3.4,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "attack_cd": 1.8, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 30, "attack_cd": 1.4, "duration": 14.0 },
+        { "level": 5, "count": 4, "damage": 42, "attack_cd": 1.1, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "mine_flock", "count": 3, "cooldown": 6.0, "warning": 0.85, "damage_mult": 0.8, "sub_per_attack": 3, "hp": 36, "duration": 10.0 } },
+      "lookSpec": { "shape": "wooly_oct", "sides": 8, "inner": "orb_nodes", "rotDeg": 22, "aspect": [1.2, 0.85] }
+    },
+    "s_zombie": {
+      "playerTemplate": "summon",
+      "pattern": "poison_totem",
+      "isOffensive": true,
+      "baseCooldown": 4.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 16, "attack_cd": 1.5, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 24, "attack_cd": 1.2, "duration": 14.0 },
+        { "level": 5, "count": 3, "damage": 34, "attack_cd": 0.95, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "toxic_husks", "count": 2, "cooldown": 5.8, "warning": 0.85, "damage_mult": 0.8, "sub_per_attack": 2, "hp": 50, "duration": 10.0 } },
+      "lookSpec": { "shape": "tomb_trapezoid", "sides": 4, "inner": "plague_ticks", "rotDeg": 0, "aspect": [0.85, 1.25] }
+    },
+    "s_boar": {
+      "playerTemplate": "summon",
+      "pattern": "frost_aura_beast",
+      "isOffensive": true,
+      "baseCooldown": 4.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 16, "radius": 92, "slow_pct": 0.35, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 24, "radius": 110, "slow_pct": 0.45, "duration": 14.0 },
+        { "level": 5, "count": 2, "damage": 36, "radius": 130, "slow_pct": 0.55, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "frost_boar", "count": 1, "cooldown": 6.5, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 1, "hp": 70, "duration": 10.0 } },
+      "lookSpec": { "shape": "tusk_pentagon", "sides": 5, "inner": "frost_cross", "rotDeg": 18, "aspect": [1.3, 0.8] }
+    },
+    "s_serpent": {
+      "playerTemplate": "summon",
+      "pattern": "wave_serpent",
+      "isOffensive": true,
+      "baseCooldown": 4.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 20, "attack_cd": 2.2, "duration": 13.0 },
+        { "level": 3, "count": 2, "damage": 30, "attack_cd": 1.8, "duration": 15.0 },
+        { "level": 5, "count": 3, "damage": 42, "attack_cd": 1.4, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "wave_serpents", "count": 2, "cooldown": 6.2, "warning": 0.85, "damage_mult": 0.85, "sub_per_attack": 2, "hp": 45, "duration": 10.0 } },
+      "lookSpec": { "shape": "serpent_zigzag", "sides": 6, "inner": "fang_tip", "rotDeg": 25, "aspect": [0.65, 1.55] }
+    },
+    "s_monkey": {
+      "playerTemplate": "summon",
+      "pattern": "pyro_simian",
+      "isOffensive": true,
+      "baseCooldown": 3.8,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 18, "attack_cd": 1.5, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 26, "attack_cd": 1.25, "duration": 14.0 },
+        { "level": 5, "count": 3, "damage": 36, "attack_cd": 1.0, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "ember_apes", "count": 2, "cooldown": 6.0, "warning": 0.85, "damage_mult": 0.85, "sub_per_attack": 2, "hp": 42, "duration": 10.0 } },
+      "lookSpec": { "shape": "fan_simian", "sides": 5, "inner": "ember_arcs", "rotDeg": -12, "aspect": [1.15, 0.9] }
+    },
+    "s_cleaver": {
+      "playerTemplate": "summon",
+      "pattern": "knife_thrower",
+      "isOffensive": true,
+      "baseCooldown": 3.2,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "attack_cd": 0.6, "duration": 15.0 },
+        { "level": 3, "count": 2, "damage": 20, "attack_cd": 0.5, "duration": 16.0 },
+        { "level": 5, "count": 3, "damage": 28, "attack_cd": 0.4, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "blade_dolls", "count": 2, "cooldown": 5.8, "warning": 0.8, "damage_mult": 0.8, "sub_per_attack": 2, "hp": 40, "duration": 9.0 } },
+      "lookSpec": { "shape": "twin_cleavers", "sides": 4, "inner": "blade_notch", "rotDeg": -30, "aspect": [0.9, 1.35] }
+    },
+    "s_banner": {
+      "playerTemplate": "summon",
+      "pattern": "slow_spike_banner",
+      "isOffensive": true,
+      "baseCooldown": 5.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 24, "radius": 110, "slow_pct": 0.35, "duration": 10.0 },
+        { "level": 3, "count": 2, "damage": 36, "radius": 135, "slow_pct": 0.45, "duration": 12.0 },
+        { "level": 5, "count": 3, "damage": 52, "radius": 160, "slow_pct": 0.55, "duration": 14.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "warden_banner", "count": 1, "cooldown": 6.5, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 2, "hp": 65, "duration": 10.0 } },
+      "lookSpec": { "shape": "pennant_pole", "sides": 4, "inner": "seal_slashes", "rotDeg": 0, "aspect": [0.6, 1.65] }
+    },
+    "s_hero": {
+      "playerTemplate": "summon",
+      "pattern": "heroic_spirit",
+      "isOffensive": true,
+      "baseCooldown": 6.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "attack_cd": 0.55, "duration": 16.0 },
+        { "level": 3, "count": 1, "damage": 36, "attack_cd": 0.45, "nova_cd": 6.0, "duration": 18.0 },
+        { "level": 5, "count": 2, "damage": 52, "attack_cd": 0.38, "nova_cd": 4.5, "duration": 22.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "boss_shade", "count": 1, "cooldown": 8.0, "warning": 1.0, "damage_mult": 1.0, "sub_per_attack": 2, "hp": 75, "duration": 11.0 } },
+      "lookSpec": { "shape": "valkyrie_crest", "sides": 6, "inner": "halo_crown", "rotDeg": 0, "aspect": [0.95, 1.35] }
+    },
+    "s_blunder": {
+      "playerTemplate": "summon",
+      "pattern": "double_cannon",
+      "isOffensive": true,
+      "baseCooldown": 3.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "attack_cd": 1.8, "duration": 12.0 },
+        { "level": 3, "count": 2, "damage": 34, "attack_cd": 1.5, "duration": 14.0 },
+        { "level": 5, "count": 3, "damage": 48, "attack_cd": 1.2, "duration": 16.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "twin_cannons", "count": 2, "cooldown": 5.8, "warning": 0.85, "damage_mult": 0.9, "sub_per_attack": 2, "hp": 52, "duration": 10.0 } },
+      "lookSpec": { "shape": "flared_cannon", "sides": 4, "inner": "twin_bore", "rotDeg": 10, "aspect": [1.35, 0.8] }
+    },
+    "s_tortoise": {
+      "playerTemplate": "summon",
+      "pattern": "bastion_tortoise",
+      "isOffensive": true,
+      "baseCooldown": 5.5,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 14, "shield_gain": 10, "duration": 14.0 },
+        { "level": 3, "count": 1, "damage": 22, "shield_gain": 18, "heal_tick": 4, "duration": 16.0 },
+        { "level": 5, "count": 2, "damage": 30, "shield_gain": 26, "heal_tick": 7, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "aegis_turtle", "count": 1, "cooldown": 7.0, "warning": 0.9, "damage_mult": 0.7, "sub_per_attack": 1, "hp": 85, "duration": 10.0 } },
+      "lookSpec": { "shape": "shell_hexagon", "sides": 6, "inner": "plate_mosaic", "rotDeg": 30, "aspect": [1.2, 0.85] }
+    },
+    "s_familiar": {
+      "playerTemplate": "summon",
+      "pattern": "orbit_familiars",
+      "isOffensive": true,
+      "baseCooldown": 4.0,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 13, "attack_cd": 0.9, "duration": 14.0 },
+        { "level": 3, "count": 2, "damage": 19, "attack_cd": 0.75, "duration": 16.0 },
+        { "level": 5, "count": 3, "damage": 27, "attack_cd": 0.6, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "familiars", "count": 3, "cooldown": 6.0, "warning": 0.8, "damage_mult": 0.7, "sub_per_attack": 3, "hp": 32, "duration": 10.0 } },
+      "lookSpec": { "shape": "imp_kite", "sides": 4, "inner": "twin_dots", "rotDeg": 45, "aspect": [1.1, 0.9] }
+    },
+    "s_cerberus": {
+      "playerTemplate": "summon",
+      "pattern": "tri_hound_heads",
+      "isOffensive": true,
+      "baseCooldown": 3.8,
+      "milestones": [
+        { "level": 1, "count": 1, "damage": 22, "attack_cd": 1.1, "duration": 14.0 },
+        { "level": 3, "count": 2, "damage": 32, "attack_cd": 0.9, "slow_pct": 0.3, "duration": 16.0 },
+        { "level": 5, "count": 3, "damage": 44, "attack_cd": 0.75, "armor_bonus": 2, "duration": 18.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "cerberus_heads", "count": 3, "cooldown": 6.5, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 3, "hp": 45, "duration": 10.0 } },
+      "lookSpec": { "shape": "tri_fangs", "sides": 7, "inner": "three_heads", "rotDeg": 0, "aspect": [1.25, 0.9] }
+    },
+
+    "p_amount": {
+      "playerTemplate": "passive_stat",
+      "pattern": "extra_count",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "amount_bonus": 1 },
+        { "level": 3, "amount_bonus": 2 },
+        { "level": 5, "amount_bonus": 3 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "bonus_volley", "count": 4, "cooldown": 2.8, "warning": 0.8, "damage_mult": 0.85, "sub_per_attack": 4, "speed": 225, "range": 600, "radius": 10, "spread_deg": 40 } },
+      "lookSpec": { "shape": "triple_diamonds", "sides": 4, "inner": "plus_sign", "rotDeg": 0, "aspect": [1.3, 0.85] }
+    },
+    "p_crit": {
+      "playerTemplate": "passive_stat",
+      "pattern": "crit_stats",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "crit_chance": 0.08, "crit_mult": 0.1 },
+        { "level": 3, "crit_chance": 0.2, "crit_mult": 0.25 },
+        { "level": 5, "crit_chance": 0.35, "crit_mult": 0.45 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "charged_crit_hit", "count": 1, "cooldown": 3.6, "warning": 1.0, "damage_mult": 1.6, "sub_per_attack": 1, "radius": 120, "duration": 0.4 } },
+      "lookSpec": { "shape": "four_point_flare", "sides": 4, "inner": "sharp_axis", "rotDeg": 45, "aspect": [1.0, 1.0] }
+    },
+    "p_luck": {
+      "playerTemplate": "passive_stat",
+      "pattern": "luck_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "luck_pct": 0.1 },
+        { "level": 3, "luck_pct": 0.25 },
+        { "level": 5, "luck_pct": 0.4 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "wild_omen", "count": 2, "cooldown": 3.5, "warning": 0.9, "damage_mult": 0.9, "sub_per_attack": 2, "radius": 90, "duration": 2.5 } },
+      "lookSpec": { "shape": "quatrefoil_poly", "sides": 8, "inner": "die_pips", "rotDeg": 0, "aspect": [1.1, 1.1] }
+    },
+    "p_curse": {
+      "playerTemplate": "passive_stat",
+      "pattern": "curse_risk_reward",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "curse_pct": 0.1, "reward_pct": 0.1 },
+        { "level": 3, "curse_pct": 0.25, "reward_pct": 0.25 },
+        { "level": 5, "curse_pct": 0.4, "reward_pct": 0.4 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "curse_adds", "count": 3, "cooldown": 6.2, "warning": 0.85, "damage_mult": 0.75, "sub_per_attack": 3, "hp": 24, "duration": 9.0 } },
+      "lookSpec": { "shape": "jagged_crown", "sides": 6, "inner": "fang_teeth", "rotDeg": 180, "aspect": [1.15, 0.95] }
+    },
+    "p_growth": {
+      "playerTemplate": "passive_stat",
+      "pattern": "xp_growth_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "growth_pct": 0.08 },
+        { "level": 3, "growth_pct": 0.2 },
+        { "level": 5, "growth_pct": 0.35 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "phase_empower", "count": 3, "cooldown": 5.0, "warning": 1.0, "damage_mult": 0.9, "sub_per_attack": 3, "speed": 220, "range": 560 } },
+      "lookSpec": { "shape": "ascending_chevrons", "sides": 5, "inner": "step_bars", "rotDeg": 0, "aspect": [0.9, 1.25] }
+    },
+    "p_magnet": {
+      "playerTemplate": "passive_stat",
+      "pattern": "pickup_magnet_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "magnet_pct": 0.25 },
+        { "level": 3, "magnet_pct": 0.6 },
+        { "level": 5, "magnet_pct": 1.0 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "gravity_pull", "count": 1, "cooldown": 4.2, "warning": 1.0, "damage_mult": 0.4, "sub_per_attack": 1, "radius": 200, "duration": 2.0, "pull_strength": 95, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "magnet_U", "sides": 6, "inner": "flux_lines", "rotDeg": 0, "aspect": [1.0, 1.1] }
+    },
+    "p_speed": {
+      "playerTemplate": "passive_stat",
+      "pattern": "move_speed_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "speed_pct": 0.1 },
+        { "level": 3, "speed_pct": 0.25 },
+        { "level": 5, "speed_pct": 0.4 }
+      ],
+      "bossSpec": { "prototype": "dash", "params": { "pattern": "swift_lunge", "count": 1, "cooldown": 3.0, "warning": 0.8, "damage_mult": 1.0, "sub_per_attack": 1, "dashSpeed": 350, "dashSec": 0.45 } },
+      "lookSpec": { "shape": "wing_arrow", "sides": 4, "inner": "dash_streaks", "rotDeg": 45, "aspect": [1.35, 0.8] }
+    },
+    "p_vitality": {
+      "playerTemplate": "passive_stat",
+      "pattern": "max_hp_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "max_hp_pct": 0.2 },
+        { "level": 3, "max_hp_pct": 0.5 },
+        { "level": 5, "max_hp_pct": 0.9 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "outer_shell", "count": 1, "cooldown": 5.5, "warning": 0.8, "damage_mult": 0.6, "sub_per_attack": 1, "shield_gain": 65, "duration": 4.0 } },
+      "lookSpec": { "shape": "citadel_oct", "sides": 8, "inner": "cross_emblem", "rotDeg": 0, "aspect": [1.0, 1.15] }
+    },
+    "p_regen": {
+      "playerTemplate": "passive_stat",
+      "pattern": "hp_regen",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "regen_per_sec": 0.25 },
+        { "level": 3, "regen_per_sec": 0.7 },
+        { "level": 5, "regen_per_sec": 1.4 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "idle_mend", "count": 1, "cooldown": 5.0, "warning": 0.8, "damage_mult": 0.0, "sub_per_attack": 0, "heal_amount": 36, "duration": 3.0 } },
+      "lookSpec": { "shape": "mend_diamond", "sides": 4, "inner": "double_cross", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+    "p_armor": {
+      "playerTemplate": "passive_stat",
+      "pattern": "flat_armor",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "armor_flat": 1 },
+        { "level": 3, "armor_flat": 3 },
+        { "level": 5, "armor_flat": 5 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "plate_shock", "count": 1, "cooldown": 3.8, "warning": 0.8, "damage_mult": 0.9, "sub_per_attack": 2, "radius": 115, "duration": 0.5 } },
+      "lookSpec": { "shape": "kite_plate", "sides": 5, "inner": "rivet_bars", "rotDeg": 0, "aspect": [0.95, 1.2] }
+    },
+    "p_retaliate": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "hurt_shockwave",
+      "isOffensive": true,
+      "triggers": { "on_hit_reaction": "tookDamage" },
+      "baseCooldown": 6.0,
+      "milestones": [
+        { "level": 1, "cooldown": 10.0, "damage": 26, "radius": 115 },
+        { "level": 3, "cooldown": 6.0, "damage": 42, "radius": 145 },
+        { "level": 5, "cooldown": 4.0, "damage": 64, "radius": 175 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "retaliate_wave", "count": 1, "cooldown": 4.0, "warning": 0.85, "damage_mult": 1.0, "sub_per_attack": 1, "radius": 150, "duration": 0.4 } },
+      "lookSpec": { "shape": "counter_star", "sides": 6, "inner": "inward_ring", "rotDeg": 30, "aspect": [1.0, 1.0] }
+    },
+    "p_shield": {
+      "playerTemplate": "passive_stat",
+      "pattern": "energy_shield",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "shield_max": 25 },
+        { "level": 3, "shield_max": 60 },
+        { "level": 5, "shield_max": 120 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "shield_barrier", "count": 1, "cooldown": 6.0, "warning": 0.8, "damage_mult": 0.0, "sub_per_attack": 0, "shield_gain": 90, "duration": 5.0 } },
+      "lookSpec": { "shape": "hex_buckler", "sides": 6, "inner": "inner_shield", "rotDeg": 0, "aspect": [1.05, 1.15] }
+    },
+    "p_shieldbreak": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "shield_break_nova",
+      "isOffensive": true,
+      "triggers": { "on_hit_reaction": "shieldBroken" },
+      "baseCooldown": 4.0,
+      "milestones": [
+        { "level": 1, "damage": 30, "radius": 110 },
+        { "level": 3, "damage": 50, "radius": 145 },
+        { "level": 5, "damage": 75, "radius": 180, "ward_sec": 3.0 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "shatter_pulse", "count": 1, "cooldown": 3.8, "warning": 0.85, "damage_mult": 1.05, "sub_per_attack": 1, "radius": 145, "duration": 0.5 } },
+      "lookSpec": { "shape": "cracked_buckler", "sides": 6, "inner": "zigzag_crack", "rotDeg": 15, "aspect": [1.0, 1.15] }
+    },
+    "p_bloodshield": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "blood_to_shield",
+      "isOffensive": false,
+      "baseCooldown": 20.0,
+      "milestones": [
+        { "level": 1, "interval": 25.0, "hp_pct": 0.1, "shield_pct": 1.0 },
+        { "level": 3, "interval": 20.0, "hp_pct": 0.1, "shield_pct": 1.0 },
+        { "level": 5, "interval": 15.0, "hp_pct": 0.08, "shield_pct": 1.25 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "blood_aegis", "count": 1, "cooldown": 6.5, "warning": 0.9, "damage_mult": 0.0, "sub_per_attack": 0, "shield_gain": 80, "hp_pct": 0.04 } },
+      "lookSpec": { "shape": "fang_shield", "sides": 5, "inner": "drop_diamond", "rotDeg": 180, "aspect": [0.95, 1.2] }
+    },
+    "p_revive": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "revive_once",
+      "isOffensive": false,
+      "triggers": { "on_player_death": true },
+      "milestones": [
+        { "level": 1, "revive_hp_pct": 0.5 },
+        { "level": 3, "revive_hp_pct": 0.7 },
+        { "level": 5, "revive_hp_pct": 0.8, "nuke_on_revive": true }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "reform_shards", "count": 4, "cooldown": 7.0, "warning": 1.1, "damage_mult": 0.8, "sub_per_attack": 4, "speed": 180, "range": 480 } },
+      "lookSpec": { "shape": "phoenix_crest", "sides": 5, "inner": "ankh_cross", "rotDeg": 0, "aspect": [1.1, 1.25] }
+    },
+    "p_lifesteal": {
+      "playerTemplate": "passive_stat",
+      "pattern": "kill_heal",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "heal_on_kill": 1 },
+        { "level": 3, "heal_on_kill": 2 },
+        { "level": 5, "heal_on_kill": 3, "lifesteal_pct": 0.03 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "leech_strikes", "count": 2, "cooldown": 3.5, "warning": 0.8, "damage_mult": 0.9, "sub_per_attack": 2, "leech_hp": 25 } },
+      "lookSpec": { "shape": "crimson_fangs", "sides": 4, "inner": "siphon_wedge", "rotDeg": 25, "aspect": [0.9, 1.3] }
+    },
+    "p_invuln": {
+      "playerTemplate": "passive_stat",
+      "pattern": "invuln_grace",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "invuln_bonus_sec": 0.08 },
+        { "level": 3, "invuln_bonus_sec": 0.2 },
+        { "level": 5, "invuln_bonus_sec": 0.35 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "poise_stance", "count": 1, "cooldown": 5.0, "warning": 0.75, "damage_mult": 0.8, "sub_per_attack": 1, "duration": 2.5 } },
+      "lookSpec": { "shape": "nested_lozenge", "sides": 4, "inner": "buffer_frame", "rotDeg": 0, "aspect": [1.15, 0.95] }
+    },
+    "p_evasion": {
+      "playerTemplate": "passive_stat",
+      "pattern": "evasion_agile",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "evasion_pct": 0.1, "speed_pct": 0.25 },
+        { "level": 3, "evasion_pct": 0.2, "speed_pct": 0.45 },
+        { "level": 5, "evasion_pct": 0.3, "speed_pct": 0.65 }
+      ],
+      "bossSpec": { "prototype": "dash", "params": { "pattern": "nimble_blink", "count": 1, "cooldown": 2.8, "warning": 0.75, "damage_mult": 0.9, "sub_per_attack": 2, "dashSpeed": 360, "dashSec": 0.4 } },
+      "lookSpec": { "shape": "twin_feathers", "sides": 3, "inner": "slip_lines", "rotDeg": -20, "aspect": [1.3, 0.7] }
+    },
+    "p_slowaura": {
+      "playerTemplate": "passive_stat",
+      "pattern": "slow_field",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "slow_aura_pct": 0.35, "slow_aura_radius": 135 },
+        { "level": 3, "slow_aura_pct": 0.5, "slow_aura_radius": 165, "dot_dmg": 6 },
+        { "level": 5, "slow_aura_pct": 0.65, "slow_aura_radius": 195, "dot_dmg": 12 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "bog_halo", "count": 1, "cooldown": 3.6, "warning": 0.85, "damage_mult": 0.55, "sub_per_attack": 1, "radius": 140, "duration": 3.5, "slow_pct": 0.35, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "heavy_pentagon", "sides": 5, "inner": "ripple_brackets", "rotDeg": 0, "aspect": [1.1, 0.9] }
+    },
+    "p_soulcharge": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "cast_counter_growth",
+      "isOffensive": false,
+      "triggers": { "on_compute_buffs": true },
+      "milestones": [
+        { "level": 1, "casts_per_stack": 12, "might_per_stack": 0.01 },
+        { "level": 3, "casts_per_stack": 9, "might_per_stack": 0.015 },
+        { "level": 5, "casts_per_stack": 6, "might_per_stack": 0.02 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "escalate_salvo", "count": 4, "cooldown": 4.2, "warning": 0.9, "damage_mult": 0.95, "sub_per_attack": 4, "speed": 230, "range": 560 } },
+      "lookSpec": { "shape": "tally_rhombus", "sides": 4, "inner": "counter_pips", "rotDeg": 30, "aspect": [0.95, 1.2] }
+    },
+    "p_empower": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "instant_upgrade_weapon",
+      "isOffensive": false,
+      "triggers": { "on_install": ["random_weapon_upgrade"] },
+      "maxLevel": 1,
+      "milestones": [
+        { "level": 1, "instant_upgrade_levels": 1 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "edict_surge", "count": 4, "cooldown": 4.8, "warning": 1.0, "damage_mult": 1.05, "sub_per_attack": 4, "speed": 240, "range": 580 } },
+      "lookSpec": { "shape": "imperial_edict", "sides": 6, "inner": "up_crown", "rotDeg": 0, "aspect": [1.0, 1.35] }
+    },
+    "p_focus": {
+      "playerTemplate": "passive_stat",
+      "pattern": "category_mastery",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "might_pct": 0.12 },
+        { "level": 3, "might_pct": 0.28 },
+        { "level": 5, "might_pct": 0.48 }
+      ],
+      "bossSpec": { "prototype": "projectile", "params": { "pattern": "focused_salvo", "count": 3, "cooldown": 2.4, "warning": 0.8, "damage_mult": 1.0, "sub_per_attack": 3, "speed": 260, "range": 620, "radius": 11, "spread_deg": 20 } },
+      "lookSpec": { "shape": "focus_lens", "sides": 4, "inner": "sight_split", "rotDeg": 0, "aspect": [0.8, 1.3] }
+    },
+    "p_spiritshield": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "periodic_shield",
+      "isOffensive": false,
+      "baseCooldown": 18.0,
+      "milestones": [
+        { "level": 1, "interval": 22.0, "shield_grant": 18 },
+        { "level": 3, "interval": 18.0, "shield_grant": 28 },
+        { "level": 5, "interval": 15.0, "shield_grant": 42 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "spirit_ward", "count": 1, "cooldown": 6.5, "warning": 0.85, "damage_mult": 0.0, "sub_per_attack": 0, "shield_gain": 75, "duration": 5.0 } },
+      "lookSpec": { "shape": "lantern_oct", "sides": 8, "inner": "warden_core", "rotDeg": 22, "aspect": [0.85, 1.2] }
+    },
+    "p_breath": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "meditation_heal",
+      "isOffensive": false,
+      "baseCooldown": 12.0,
+      "milestones": [
+        { "level": 1, "interval": 14.0, "heal_amount": 15 },
+        { "level": 3, "interval": 12.0, "heal_amount": 24, "damage": 20, "radius": 90 },
+        { "level": 5, "interval": 10.0, "heal_amount": 32, "damage": 35, "radius": 120 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "meditate_stance", "count": 1, "cooldown": 6.5, "warning": 1.0, "damage_mult": 0.0, "sub_per_attack": 0, "heal_amount": 45, "duration": 2.0 } },
+      "lookSpec": { "shape": "breath_diamond", "sides": 4, "inner": "wave_bars", "rotDeg": 0, "aspect": [1.3, 0.8] }
+    },
+    "p_dodge": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "evade_phase",
+      "isOffensive": false,
+      "baseCooldown": 14.0,
+      "milestones": [
+        { "level": 1, "interval": 16.0, "evasion_burst": 0.45, "duration": 4.0 },
+        { "level": 3, "interval": 14.0, "evasion_burst": 0.55, "duration": 5.0 },
+        { "level": 5, "interval": 12.0, "evasion_burst": 0.65, "duration": 6.0 }
+      ],
+      "bossSpec": { "prototype": "dash", "params": { "pattern": "phantom_step", "count": 1, "cooldown": 3.4, "warning": 0.85, "damage_mult": 0.9, "sub_per_attack": 2, "dashSpeed": 340, "dashSec": 0.45 } },
+      "lookSpec": { "shape": "petal_swirl", "sides": 5, "inner": "step_trail", "rotDeg": 36, "aspect": [1.15, 0.9] }
+    },
+    "p_greed": {
+      "playerTemplate": "passive_stat",
+      "pattern": "gold_drop_pct",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "gold_pct": 0.1 },
+        { "level": 3, "gold_pct": 0.25 },
+        { "level": 5, "gold_pct": 0.4 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "coin_tribute", "count": 3, "cooldown": 4.5, "warning": 0.9, "damage_mult": 0.8, "sub_per_attack": 3, "speed": 200, "range": 480 } },
+      "lookSpec": { "shape": "ingot_trapezoid", "sides": 4, "inner": "twin_ingots", "rotDeg": 0, "aspect": [1.35, 0.75] }
+    },
+    "p_leftover": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "summon_regen",
+      "isOffensive": false,
+      "baseCooldown": 1.0,
+      "milestones": [
+        { "level": 1, "summon_heal": 30 },
+        { "level": 3, "summon_heal": 50 },
+        { "level": 5, "summon_heal": 75 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "minion_mend", "count": 1, "cooldown": 5.5, "warning": 0.8, "damage_mult": 0.0, "sub_per_attack": 0, "heal_amount": 30, "duration": 3.0 } },
+      "lookSpec": { "shape": "bowl_pentagon", "sides": 5, "inner": "heart_cross", "rotDeg": 0, "aspect": [1.25, 0.85] }
+    },
+    "p_chest": {
+      "playerTemplate": "passive_trigger",
+      "pattern": "bonus_weapon_offer",
+      "isOffensive": false,
+      "triggers": { "on_install": ["free_weapon_offer"] },
+      "milestones": [
+        { "level": 1, "free_weapon_picks": 1 },
+        { "level": 3, "free_weapon_picks": 1, "extra_options": 1 },
+        { "level": 5, "free_weapon_picks": 2, "extra_options": 1 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "telegraphed_draw", "count": 3, "cooldown": 4.0, "warning": 1.0, "damage_mult": 0.95, "sub_per_attack": 3, "speed": 230, "range": 560 } },
+      "lookSpec": { "shape": "chest_coffer", "sides": 6, "inner": "lock_diamond", "rotDeg": 0, "aspect": [1.3, 0.85] }
+    },
+    "p_comprehension": {
+      "playerTemplate": "passive_stat",
+      "pattern": "all_stat_growth",
+      "isOffensive": false,
+      "milestones": [
+        { "level": 1, "might_pct": 0.05, "speed_pct": 0.04, "max_hp_flat": 10, "cooldown_pct": 0.04 },
+        { "level": 3, "might_pct": 0.15, "speed_pct": 0.12, "max_hp_flat": 30, "cooldown_pct": 0.12 },
+        { "level": 5, "might_pct": 0.25, "speed_pct": 0.2, "max_hp_flat": 50, "cooldown_pct": 0.2 }
+      ],
+      "bossSpec": {
+        "prototype": "trigger",
+        "params": {
+          "pattern": "periodic_three_state_stance",
+          "threeStateStance": true,
+          "noBaseStatBuff": true,
+          "states": ["blade_rush", "ward_shell", "echo_cast"],
+          "cycle_sec": 6.0,
+          "count": 3,
+          "cooldown": 4.2,
+          "warning": 0.9,
+          "damage_mult": 0.9,
+          "sub_per_attack": 3,
+          "speed": 235,
+          "range": 560
+        }
+      },
+      "lookSpec": { "shape": "tri_mandala", "sides": 9, "inner": "trigram_bars", "rotDeg": 0, "aspect": [1.0, 1.0] }
+    },
+
+    "s_rat": {
+      "playerTemplate": "economy",
+      "pattern": "gold_rat_trapper",
+      "isOffensive": false,
+      "dualEconomySummon": true,
+      "baseCooldown": 4.5,
+      "milestones": [
+        { "level": 1, "count": 1, "pickup_range": 240, "trap_damage": 12, "duration": 18.0 },
+        { "level": 3, "count": 2, "pickup_range": 300, "trap_damage": 22, "duration": 22.0 },
+        { "level": 5, "count": 3, "pickup_range": 380, "trap_damage": 36, "duration": 25.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "coin_rat_miners", "count": 2, "cooldown": 6.0, "warning": 0.85, "damage_mult": 0.8, "sub_per_attack": 2, "hp": 36, "duration": 10.0 } },
+      "lookSpec": { "shape": "rat_wedge", "sides": 3, "inner": "coin_tail", "rotDeg": 15, "aspect": [1.35, 0.7] }
+    },
+    "s_hen": {
+      "playerTemplate": "economy",
+      "pattern": "golden_hen_bank",
+      "isOffensive": false,
+      "dualEconomySummon": true,
+      "baseCooldown": 5.0,
+      "milestones": [
+        { "level": 1, "count": 1, "save_per_tick": 2, "interval": 5.0, "duration": 25.0 },
+        { "level": 3, "count": 2, "save_per_tick": 4, "interval": 5.0, "duration": 28.0 },
+        { "level": 5, "count": 3, "save_per_tick": 6, "interval": 4.5, "duration": 30.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "bounty_hens", "count": 1, "cooldown": 7.5, "warning": 0.9, "damage_mult": 0.5, "sub_per_attack": 1, "hp": 60, "duration": 14.0 } },
+      "lookSpec": { "shape": "egg_crest", "sides": 5, "inner": "gold_nest", "rotDeg": 0, "aspect": [1.0, 1.25] }
+    },
+    "s_cornucopia": {
+      "playerTemplate": "economy",
+      "pattern": "cornucopia_magnet",
+      "isOffensive": false,
+      "dualEconomySummon": true,
+      "baseCooldown": 12.0,
+      "milestones": [
+        { "level": 1, "count": 1, "gold_vacuum_cd": 24.0, "shield_gain": 12, "duration": 20.0 },
+        { "level": 3, "count": 1, "gold_vacuum_cd": 16.0, "shield_gain": 20, "damage": 24, "duration": 24.0 },
+        { "level": 5, "count": 2, "gold_vacuum_cd": 10.0, "shield_gain": 30, "heal_amount": 8, "duration": 28.0 }
+      ],
+      "bossSpec": { "prototype": "summon", "params": { "pattern": "treasure_urn", "count": 1, "cooldown": 7.5, "warning": 0.95, "damage_mult": 0.75, "sub_per_attack": 1, "hp": 70, "duration": 10.0 } },
+      "lookSpec": { "shape": "horn_funnel", "sides": 5, "inner": "spill_coins", "rotDeg": -25, "aspect": [1.3, 0.9] }
+    },
+    "e_gamble": {
+      "playerTemplate": "economy",
+      "pattern": "coin_gamble",
+      "isOffensive": false,
+      "triggers": { "on_gold_pickup": true },
+      "milestones": [
+        { "level": 1, "double_chance": 0.12, "mult": 2, "hp_risk": 0.03 },
+        { "level": 3, "double_chance": 0.16, "mult": 3, "hp_risk": 0.05 },
+        { "level": 5, "double_chance": 0.2, "mult": 4, "hp_risk": 0.07 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "wager_salvo", "count": 3, "cooldown": 3.4, "warning": 1.0, "damage_mult": 1.1, "sub_per_attack": 3, "speed": 230, "range": 560 } },
+      "lookSpec": { "shape": "wager_scales", "sides": 4, "inner": "tilt_beam", "rotDeg": 12, "aspect": [1.3, 0.85] }
+    },
+    "e_idle": {
+      "playerTemplate": "economy",
+      "pattern": "stillness_mint",
+      "isOffensive": false,
+      "baseCooldown": 5.0,
+      "milestones": [
+        { "level": 1, "gold_per_tick": 2, "interest_cap": 2 },
+        { "level": 3, "gold_per_tick": 4, "interest_cap": 5 },
+        { "level": 5, "gold_per_tick": 6, "interest_cap": 8, "nova_dmg": 32 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "fortress_stand", "count": 1, "cooldown": 5.5, "warning": 0.85, "damage_mult": 0.9, "sub_per_attack": 1, "shield_gain": 60, "duration": 4.0 } },
+      "lookSpec": { "shape": "plinth_square", "sides": 4, "inner": "pillar_vault", "rotDeg": 0, "aspect": [1.0, 1.1] }
+    },
+    "e_roam": {
+      "playerTemplate": "economy",
+      "pattern": "stride_mint",
+      "isOffensive": false,
+      "baseCooldown": 5.0,
+      "milestones": [
+        { "level": 1, "gold_per_tick": 2 },
+        { "level": 3, "gold_per_tick": 4, "bonus_coin_chance": 0.35 },
+        { "level": 5, "gold_per_tick": 6, "aura_damage": 18, "aura_radius": 95 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "decoy_coins", "count": 3, "cooldown": 3.4, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 3, "radius": 44, "duration": 2.5, "tick_interval": 0.8 } },
+      "lookSpec": { "shape": "boot_chevron", "sides": 4, "inner": "coin_tracks", "rotDeg": 30, "aspect": [1.2, 0.85] }
+    },
+    "e_loan": {
+      "playerTemplate": "economy",
+      "pattern": "instant_loan",
+      "isOffensive": false,
+      "triggers": { "on_install": ["gold_debt"] },
+      "milestones": [
+        { "level": 1, "grant_gold": 100, "incur_debt": 120 },
+        { "level": 3, "grant_gold": 180, "incur_debt": 240 },
+        { "level": 5, "grant_gold": 280, "incur_debt": 400 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "boss_debt_ledger", "count": 1, "cooldown": 6.0, "warning": 0.8, "damage_mult": 1.1, "sub_per_attack": 1, "debt_pool": 160 } },
+      "lookSpec": { "shape": "scroll_banner", "sides": 4, "inner": "debt_minus", "rotDeg": -10, "aspect": [0.85, 1.35] }
+    },
+    "e_debtblade": {
+      "playerTemplate": "economy",
+      "pattern": "debt_scaled_slash",
+      "isOffensive": true,
+      "baseCooldown": 1.8,
+      "milestones": [
+        { "level": 1, "damage": 18, "radius": 110, "debt_ratio": 0.3 },
+        { "level": 3, "damage": 28, "radius": 135, "debt_ratio": 0.5 },
+        { "level": 5, "damage": 40, "radius": 160, "debt_ratio": 0.5, "gold_ratio": 0.25 }
+      ],
+      "bossSpec": { "prototype": "aoe", "params": { "pattern": "ledger_cleave", "count": 1, "cooldown": 2.7, "warning": 0.75, "damage_mult": 1.05, "sub_per_attack": 1, "radius": 135, "duration": 0.45 } },
+      "lookSpec": { "shape": "abacus_blade", "sides": 4, "inner": "edge_beads", "rotDeg": 35, "aspect": [0.75, 1.45] }
+    },
+    "e_banknote": {
+      "playerTemplate": "economy",
+      "pattern": "banknote_rain",
+      "isOffensive": true,
+      "baseCooldown": 2.8,
+      "milestones": [
+        { "level": 1, "count": 3, "damage": 16, "radius": 62, "duration": 3.5, "gold_ratio": 0.15 },
+        { "level": 3, "count": 4, "damage": 24, "radius": 76, "duration": 4.5, "gold_ratio": 0.25 },
+        { "level": 5, "count": 5, "damage": 34, "radius": 90, "duration": 5.5, "gold_ratio": 0.35 }
+      ],
+      "bossSpec": { "prototype": "zone", "params": { "pattern": "bill_storm", "count": 4, "cooldown": 3.4, "warning": 0.9, "damage_mult": 0.85, "sub_per_attack": 4, "radius": 58, "duration": 3.5, "tick_interval": 0.5 } },
+      "lookSpec": { "shape": "bill_slips", "sides": 4, "inner": "value_bars", "rotDeg": -18, "aspect": [1.4, 0.7] }
+    },
+    "e_debtarmor": {
+      "playerTemplate": "economy",
+      "pattern": "debt_for_shield",
+      "isOffensive": false,
+      "triggers": { "on_install": ["shield_debt"] },
+      "baseCooldown": 14.0,
+      "milestones": [
+        { "level": 1, "shield_gain": 32, "incur_debt": 24 },
+        { "level": 3, "shield_gain": 60, "incur_debt": 40 },
+        { "level": 5, "shield_gain": 95, "incur_debt": 60 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "debt_backlash_shield", "count": 1, "cooldown": 6.5, "warning": 0.85, "damage_mult": 0.0, "sub_per_attack": 0, "shield_gain": 85, "backlash_mult": 1.2 } },
+      "lookSpec": { "shape": "vault_plate", "sides": 6, "inner": "keyhole_slot", "rotDeg": 0, "aspect": [1.1, 1.1] }
+    },
+    "e_banker": {
+      "playerTemplate": "economy",
+      "pattern": "debt_clear_buff",
+      "isOffensive": false,
+      "baseCooldown": 10.0,
+      "milestones": [
+        { "level": 1, "repay_pct": 0.08, "buff_pct": 0.08 },
+        { "level": 3, "repay_pct": 0.14, "buff_pct": 0.15 },
+        { "level": 5, "repay_pct": 0.22, "buff_pct": 0.24 }
+      ],
+      "bossSpec": { "prototype": "debuff", "params": { "pattern": "audit_buff", "count": 1, "cooldown": 6.5, "warning": 1.0, "damage_mult": 0.0, "sub_per_attack": 0, "buff_sec": 8.0 } },
+      "lookSpec": { "shape": "stamp_oct", "sides": 8, "inner": "seal_slashes", "rotDeg": 45, "aspect": [1.0, 1.0] }
+    },
+    "e_dice": {
+      "playerTemplate": "economy",
+      "pattern": "gamble_die_roll",
+      "isOffensive": false,
+      "baseCooldown": 9.0,
+      "milestones": [
+        { "level": 1, "min_gold": 4, "max_gold": 12 },
+        { "level": 3, "min_gold": 8, "max_gold": 20, "stat_chance": 0.35 },
+        { "level": 5, "min_gold": 14, "max_gold": 32, "stat_chance": 0.6 }
+      ],
+      "bossSpec": { "prototype": "trigger", "params": { "pattern": "die_omen_cast", "count": 3, "cooldown": 3.8, "warning": 1.0, "damage_mult": 0.95, "sub_per_attack": 3, "speed": 225, "range": 560 } },
+      "lookSpec": { "shape": "iso_hex_die", "sides": 6, "inner": "die_y_ribs", "rotDeg": 15, "aspect": [1.0, 1.0] }
+    }
+  }
+}

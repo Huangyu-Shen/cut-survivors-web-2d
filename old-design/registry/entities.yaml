@@ -1,0 +1,576 @@
+# Game World Entity Registry
+#
+# PURPOSE: Single source of truth for all named game-world facts that appear
+# in more than one document. Skills check this before writing new content to
+# detect cross-doc inconsistencies at authoring time.
+#
+# RULES:
+#   - Only register facts that cross system boundaries. Internal-only facts
+#     (a formula used in one GDD only) do NOT need to be registered.
+#   - Never delete entries — set status: deprecated instead.
+#   - When a value changes: update the value, set revised: to today's date,
+#     and add a comment with the old value and which GDD changed it.
+#   - source: is the authoritative GDD — the one that "owns" this fact.
+#     Other GDDs that reference it list themselves in referenced_by.
+#   - When a new GDD references an existing entry, append its path to
+#     referenced_by. Do not create a duplicate entry.
+#
+# WRITTEN BY: /design-system (Phase 5 — after GDD sections are approved)
+#             /consistency-check (when resolving conflicts)
+#             economy-designer, systems-designer (new cross-system entries,
+#               after asking)
+# READ BY:    /design-system (Phase 2 — before authoring begins, and after
+#               Section C/D writes to conflict-check new entities/formulas)
+#             /consistency-check (primary input — grep-first, GDD-second)
+#             /review-all-gdds (Phase 1 — baseline for Phase 2 checks)
+#             /design-review (Phase 1 — cross-doc facts, in place of sibling GDDs)
+#             /content-audit (Step 2 — planned named-content count)
+#             /balance-check (Phase 3 — intended constant/formula values)
+#             /propagate-design-change (Step 3 — downstream GDD impact via referenced_by)
+#             /asset-spec (named entities to write specs for)
+#             economy-designer, systems-designer (before authoring items,
+#               loot tables and formulas)
+#
+# SEARCH PATTERNS (for skills using Grep):
+#   All entity names:        Grep pattern="^  - name:" path="design/registry/entities.yaml"
+#   Specific entity:         Grep pattern="  - name: goblin" path="design/registry/entities.yaml"
+#   All items:               Grep pattern="^  - name:" path="design/registry/entities.yaml" (items section)
+#   What combat.md owns:     Grep pattern="source: design/gdd/combat.md"
+#   What inventory.md uses:  Grep pattern="design/gdd/inventory.md" -B 8
+#                            (referenced_by is a block list, so match the
+#                            path; referenced_by.*inventory never matches)
+#   All gold values:          Grep pattern="value_gold:"
+#   Deprecated entries:      Grep pattern="status: deprecated"
+#
+# FORMAT: YAML. Consistent indentation is critical for grep reliability.
+#   Sections: entities | items | formulas | constants
+#   Each entry: name, status, source, referenced_by[], attributes{}, added, revised
+#
+# LAYOUT: the one shape .claude/scripts/registry.sh reads. Each section is a
+#   key at column 0 holding a block list, or [] while it is empty. Each entry
+#   starts "- name: <name>" with the dash at column 2 (or 0, the same for every
+#   entry of a section); its fields sit two columns past the dash, and a deeper
+#   line belongs to the field above it. Quote a value that holds ": ". A line
+#   in any other shape is reported as unsupported layout, with its number.
+
+version: 1
+last_updated: "2026-11-24"
+
+# ─── ENTITIES ────────────────────────────────────────────────────────────────
+# Named game-world objects: enemies, NPCs, characters, factions, bosses.
+# Register an entity here when it appears in more than one GDD — e.g., an
+# enemy defined in combat.md that also drops items listed in inventory.md.
+#
+# Required fields: name, status, source, referenced_by, added
+# Attribute fields: any key stats that could appear in another GDD
+#   (health, damage, drops, faction, etc.)
+
+entities: []
+
+# Example (remove when first real entry is added):
+#
+# entities:
+#   - name: goblin
+#     status: active              # active | deprecated
+#     source: design/gdd/combat.md
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/inventory.md
+#     health: 40
+#     damage: 8
+#     drops:
+#       - item: goblin_arm        # must match an entry in items section
+#         qty: 1
+#         drop_rate: 0.8          # 0.0–1.0
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── ITEMS ───────────────────────────────────────────────────────────────────
+# Named collectables, equipment, consumables, crafting materials, currency.
+# Register an item when its name or value appears in more than one GDD.
+#
+# Required fields: name, status, source, referenced_by, added
+# Attribute fields: value_gold, weight, stackable, category, and any stat
+#   modifiers that another system (e.g., economy, crafting) might reference.
+
+items: []
+
+# Example:
+#
+# items:
+#   - name: goblin_arm
+#     status: active
+#     source: design/gdd/combat.md   # drop defined in combat GDD
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/inventory.md    # inventory GDD lists its weight/stack rules
+#       - design/gdd/economy.md      # economy GDD references its sell price
+#     value_gold: 5
+#     weight: 1
+#     stackable: true
+#     category: crafting_material
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── FORMULAS ────────────────────────────────────────────────────────────────
+# Named calculations with defined variables and output ranges.
+# Register a formula when its output feeds into another system's input,
+# or when another GDD references it by name.
+#
+# Required fields: name, status, source, referenced_by, variables[],
+#   output_range[min, max], added
+# Optional: expression (the actual formula), notes
+
+formulas:
+  - name: damage_formula
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    variables:
+      - base
+      - dmg_pct
+      - crit
+      - crit_mult
+      - armor
+      - taken_pct
+    output_range: [1, 9999]
+    expression: "max(1, (base * (1 + dmg_pct) * (crit ? crit_mult : 1) - armor) * (1 + taken_pct))"
+    notes: "Outgoing damage is base times (1 plus dmg_pct) times crit multiplier when crit triggers; target flat armor is subtracted next; percent taken modifier applies last; result floored at 1."
+    added: 2026-11-20
+    revised: ""
+  - name: cooldown_final
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    variables:
+      - cooldown_level
+      - haste_factor
+      - cd_floor
+    output_range: [0.15, 9999]
+    expression: "max(cd_floor, cooldown_level * haste_factor)"
+    notes: "Final weapon cooldown in seconds: per-level cooldown times the haste factor, floored at cd_floor. haste_factor conversion formula is TBD in attributes-combat review (provisional, OQ#5); max(cd_floor, ...) guarantees result >= cd_floor. >1 means longer cooldown (slow) but no current source produces it."
+    added: 2026-11-20
+    revised: ""
+
+# Example:
+#
+# formulas:
+#   - name: damage_formula
+#     status: active
+#     source: design/gdd/combat.md
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/progression.md   # progression GDD scales attack variable
+#     variables:
+#       - attack
+#       - defense
+#       - crit_chance
+#       - crit_multiplier
+#     output_range: [0, 999]
+#     expression: "max(0, attack - defense) * (1 + crit_chance * crit_multiplier)"
+#     notes: "Output feeds into health-system damage intake. Min is 0 (armour
+#       can absorb all damage). Max is uncapped in formula but tuning knob
+#       damage_cap in combat.md clamps at 999."
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── CONSTANTS ───────────────────────────────────────────────────────────────
+# Named numerical values referenced across multiple systems.
+# Register a constant when it is defined in one GDD but another GDD must
+# agree with it (e.g., gold carry limit defined in economy but checked in
+# inventory, or base inventory slots defined in inventory but displayed in HUD).
+#
+# Required fields: name, status, source, referenced_by, value, unit, added
+
+constants:
+  - name: crit_mult
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    value: 2.0
+    unit: multiplier
+    added: 2026-11-20
+    revised: ""
+  - name: min_damage
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    value: 1
+    unit: damage
+    added: 2026-11-20
+    revised: ""
+  - name: player_base_hp
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    value: 100
+    unit: hp
+    added: 2026-11-20
+    revised: ""
+  - name: player_base_speed
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    value: 200
+    unit: px_per_sec
+    added: 2026-11-20
+    revised: ""
+  - name: player_base_iframes
+    status: active
+    source: design/gdd/attributes-combat.md
+    referenced_by:
+      - design/gdd/attributes-combat.md
+    value: 0.6
+    unit: sec
+    added: 2026-11-20
+    revised: ""
+  - name: cut_decay
+    status: active
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/gold-system.md
+      - design/gdd/attributes-combat.md
+    value: 0.8
+    unit: multiplier_per_step
+    added: 2026-11-20
+    revised: ""
+  - name: boss_cap
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/attributes-combat.md
+    value: 8
+    unit: behavior_budget_points
+    added: 2026-11-20
+    revised: ""
+  - name: T_dead
+    status: active
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/gold-system.md
+      - design/gdd/run-flow-settlement.md
+    value: 420  # 原 600；2026-11-26 改为每层时间
+    unit: sec
+    added: 2026-11-20
+    revised: 2026-11-26
+  - name: T_hard
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/run-flow-settlement.md
+    value: 900
+    unit: sec
+    added: 2026-11-20
+    revised: ""
+  - name: cuts_per_layer
+    status: active
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/card-system.md
+    value: [3, 2, 1]
+    unit: cuts per layer
+    added: 2026-11-26
+    revised: ""
+  - name: cuts_base
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/gold-system.md
+      - design/gdd/card-system.md
+    value: 3
+    unit: cuts
+    added: 2026-11-20
+    revised: ""
+  - name: cuts_extra_max
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/gold-system.md
+      - design/gdd/card-system.md
+    value: 1
+    unit: cuts
+    added: 2026-11-20
+    revised: ""
+  - name: weapon_slots
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 5
+    unit: slots
+    added: 2026-11-20
+    revised: ""
+  - name: passive_slots
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 5
+    unit: slots
+    added: 2026-11-20
+    revised: ""
+  - name: card_max_level
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 5
+    unit: level
+    added: 2026-11-20
+    revised: ""
+  - name: cd_floor
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 0.15
+    unit: sec
+    added: 2026-11-20
+    revised: ""
+  - name: free_pick_size
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 3
+    unit: cards
+    added: 2026-11-23
+    revised: ""
+  - name: trigger_depth_max
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 2
+    unit: level
+    added: 2026-11-23
+    revised: ""
+  - name: trigger_events_per_frame_max
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 200
+    unit: events
+    added: 2026-11-23
+    revised: ""
+  - name: trigger_entity_cooldown_min
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: 0.1
+    unit: sec
+    added: 2026-11-23
+    revised: ""
+  - name: max_projectiles
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: TBD
+    unit: count
+    added: 2026-11-23
+    revised: ""
+  - name: max_entities
+    status: active
+    source: design/gdd/card-system.md
+    referenced_by:
+      - design/gdd/card-system.md
+    value: TBD
+    unit: count
+    added: 2026-11-23
+    revised: ""
+  - name: cut_bounty
+    status: active
+    source: design/gdd/gold-system.md
+    referenced_by:
+      - design/gdd/gold-system.md
+      - design/gdd/cut-boss.md
+    value: 40
+    unit: gold
+    added: 2026-11-20
+    revised: ""
+  - name: cut_reward_per_pt
+    status: active
+    source: design/gdd/gold-system.md
+    referenced_by:
+      - design/gdd/gold-system.md
+      - design/gdd/cut-boss.md
+    value: 30
+    unit: gold_per_budget_point
+    added: 2026-11-24
+    revised: ""
+  - name: boss_hp_per_level
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/boss-composer.md
+      - design/gdd/cut-boss.md
+    value: 300
+    unit: hp_per_player_level
+    added: 2026-11-24
+    revised: ""
+  - name: boss_hp_min
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/boss-composer.md
+    value: 1200
+    unit: hp
+    added: 2026-11-24
+    revised: ""
+  - name: base_exp
+    status: active
+    source: design/gdd/upgrade-card-select.md
+    referenced_by:
+      - design/gdd/upgrade-card-select.md
+      - design/gdd/enemies-rhythm.md
+    value: 40
+    unit: exp
+    added: 2026-11-25
+    revised: ""
+  - name: spawn_burst_max
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+    value: 3
+    unit: enemies_per_second
+    added: 2026-11-25
+    revised: ""
+  - name: item_nuke_respawn_delay
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+    value: 3.0
+    unit: sec
+    added: 2026-11-25
+    revised: ""
+  - name: item_nuke_elite_pct
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/attributes-combat.md
+    value: 0.5
+    unit: fraction_of_max_hp
+    added: 2026-11-25
+    revised: ""
+  - name: elite_hp_mult
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/cut-boss.md
+    value: 10
+    unit: multiplier_of_normal_enemy_hp
+    added: 2026-11-25
+    revised: ""
+  - name: drop_heal
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/gold-system.md
+    value: 0.010
+    unit: probability_per_kill
+    added: 2026-11-24
+    revised: ""
+  - name: drop_magnet
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/gold-system.md
+    value: 0.004
+    unit: probability_per_kill
+    added: 2026-11-24
+    revised: ""
+  - name: drop_nuke
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/gold-system.md
+    value: 0.003
+    unit: probability_per_kill
+    added: 2026-11-24
+    revised: ""
+  - name: item_heal_amount
+    status: active
+    source: design/gdd/enemies-rhythm.md
+    referenced_by:
+      - design/gdd/enemies-rhythm.md
+      - design/gdd/gold-system.md
+    value: 30
+    unit: hp
+    added: 2026-11-24
+    revised: ""
+  - name: portal_open
+    status: deprecated  # 2026-11-26 取消，见 design/decisions-2026-11-26.md
+    source: design/gdd/cut-boss.md
+    referenced_by:
+      - design/gdd/cut-boss.md
+      - design/gdd/gold-system.md
+      - design/gdd/enemies-rhythm.md
+    value: 330
+    unit: sec
+    added: 2026-11-24
+    revised: ""
+  - name: drop_rate
+    status: active
+    source: design/gdd/gold-system.md
+    referenced_by:
+      - design/gdd/gold-system.md
+      - design/gdd/attributes-combat.md
+      - design/gdd/card-system.md
+    value: 1.0
+    unit: multiplier
+    added: 2026-11-20
+    revised: ""
+
+# Example:
+#
+# constants:
+#   - name: gold_carry_limit
+#     status: active
+#     source: design/gdd/economy.md
+#     referenced_by:
+#       - design/gdd/economy.md
+#       - design/gdd/inventory.md   # inventory enforces the carry limit
+#       - design/gdd/ui.md          # HUD displays current gold vs limit
+#     value: 9999
+#     unit: gold
+#     added: 2026-03-26
+#     revised: ""
+#
+#   - name: base_inventory_slots
+#     status: active
+#     source: design/gdd/inventory.md
+#     referenced_by:
+#       - design/gdd/inventory.md
+#       - design/gdd/progression.md  # progression unlocks additional slots
+#     value: 20
+#     unit: slots
+#     added: 2026-03-26
+#     revised: ""
