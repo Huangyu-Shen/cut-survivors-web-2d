@@ -1,6 +1,6 @@
 # Cut Survivor 网页版：项目架构与文件夹结构
 
-日期：2026-12-05　状态：待黄鱼确认
+日期：2026-12-05　状态：已确认（随第 0 阶段需求）
 需求来源：[网页版架构需求](../plans/2026-12-05-2155-refactor-web-architecture-plan.md)、[怪潮美术需求](../plans/2026-12-05-2227-feat-horde-art-direction-plan.md)
 
 ## 1. 原则
@@ -63,7 +63,7 @@ cut-survivors-web-2d/
 | `app` | 以上全部 |
 | `devtools` | 全部；正式模块不得引用它 |
 
-只有 `render` 能引用 PixiJS。`core` 和 `game` 不使用浏览器接口。
+只有 `render` 能引用 PixiJS。`core`、`content` 和 `game` 不使用浏览器接口（`tsconfig.core.json` 的类型检查保证）。
 
 数据流向：
 
@@ -72,7 +72,7 @@ cut-survivors-web-2d/
 data/ ──content 校验──▶ game
 ```
 
-依赖规则由自动测试检查，违反时指出是哪个文件引了不该引的模块。
+依赖规则由自动测试检查（`tools/boundaries.mjs`，随 `npm run test:unit` 运行），违反时指出是哪个文件引了不该引的模块。
 
 ## 4. 打包与发给朋友
 
@@ -80,10 +80,11 @@ data/ ──content 校验──▶ game
 |---|---|---|
 | `npm run dev` | 本机开发页面 | 自己边改边看 |
 | `npm run build` | `dist/` | 以后放到网址上分享 |
-| `npm run package`（待加） | `release/CutSurvivor-<版本>-<日期>.html` | 发给朋友，电脑浏览器双击即玩 |
+| `npm run package` | `release/CutSurvivor-v<版本>-<日期>-<时间>.html` | 发给朋友，电脑浏览器双击即玩 |
 
 `npm run package` 会先跑类型检查和测试，通过后才出文件。
-标题画面显示版本号和日期，朋友反馈时能对上是哪一版。
+标题画面显示版本号、日期和时间，朋友反馈时能对上是哪一版；版本号在 `package.json` 里改。
+推送到 `main` 和发起合并请求时，GitHub 上自动跑类型检查和测试。
 朋友版不含压力测试和预览页。
 
 为保证单文件离线可玩：素材和数据一律在代码里引入（打包时内嵌），不从网络或旁边的文件夹读取。
