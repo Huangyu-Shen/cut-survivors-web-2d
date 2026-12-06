@@ -5,4 +5,6 @@ export { makeBlades, makeBoss, makeHero, makePortal, type Blades, type Boss, typ
 export { makeHazards, type Hazards, type Warning } from './hazards';
 export { makeBursts, type Bursts } from './bursts';
 export { makeCamera, type Camera } from './camera';
+export { makeAttacks, type Attacks } from './attacks';
+export { makeElite, makeMerchant, makePickup, makeSummon, type EliteLook, type PickupKind, type Thing } from './things';
 export { createFxStage, type FxStage } from './stage';

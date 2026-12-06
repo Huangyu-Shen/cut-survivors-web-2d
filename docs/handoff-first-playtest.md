@@ -20,7 +20,41 @@
 | 生效检查 | `tests/unit/game/cards/effect.test.ts` | 现在只看弹体。加别的模板时扩展它记录的结果 |
 | 样例 | `src/game/cards/projectile.ts`、追踪剑、飞剑连射 | 照它写其他模板 |
 
-还没做的：一局状态（U1）、属性汇总、敌人、界面、剪卡、BOSS、商店，以及其余全部。追踪剑和飞剑连射只有玩家版的发射行为，分裂、回环、回头补射、姿态特性和 BOSS 招还没实现。它们的数值是起点。
+还没做的：一局状态（U1）、属性汇总、敌人、剪卡规则、BOSS 行为、商店规则，以及界面和动效之外的其余全部。追踪剑和飞剑连射只有玩家版的发射行为，分裂、回环、回头补射、姿态特性和 BOSS 招还没实现。它们的数值是起点。
+
+## 界面、动画和特效：已经做好，只准接数据
+
+黄鱼指定这部分由 Claude 完成。你只把一局状态换算成下面的数据传进去，**不改样式、不改动画时间、不另画一套、不新增颜色**。缺一种画面时停下告诉黄鱼，不自己补。
+
+看效果：
+
+```powershell
+npm run dev
+```
+
+然后打开 `/gallery.html`（所有界面）和 `/fx.html`（所有战场动效）。两页的脚本 `src/devtools/gallery/main.ts`、`src/devtools/fx/main.ts` 就是用法示例。定稿截图在 `production/qa/evidence/paper-ui/`。
+
+| 要做的画面 | 用什么（`src/ui`） | 用在 |
+|---|---|---|
+| 战斗界面、经验条、生命、卡槽、BOSS 血条、屏幕边缘指路 | `makeHud(...).update(HudView)` | U5、U6、U8 |
+| 升级三选一、剪卡确认、剪刀动画、卡贴到 BOSS | `showChoice`，返回玩家选了什么 | U5、U7 |
+| 选姿态、商人、暂停、结算、标题 | `showSheet` | U1、U8、U13 |
+| 提示条：兽潮、精英、BOSS、商人到来、新手提示 | `banner` | U4、U6、U8、U13 |
+| 设置、图鉴、伤害记录 | `showSettings`、`showCodex`、`showDamage` | U13 |
+
+| 要做的动效 | 用什么（`src/render`） |
+|---|---|
+| 主角、BOSS（含贴卡、受击）、传送门、环绕飞剑 | `makeHero`、`makeBoss`、`makePortal`、`makeBlades` |
+| 精英、召唤物、商人、金币和道具 | `makeElite`、`makeSummon`、`makeMerchant`、`makePickup` |
+| 挥剑、范围、闪电、光束、爆炸、格挡 | `Attacks` |
+| 危险预警 | `Hazards.draw`；形状用 `src/core/hazard.ts`，命中判定用同一份形状 |
+| 击杀碎纸、打击、升级、BOSS 死亡 | `Bursts` |
+| 震屏、受伤红边 | `Camera` |
+| 图层顺序 | 照 `src/render/fx/stage.ts` |
+
+成百上千的小怪、子弹、经验和伤害数字沿用 `src/render/horde/` 的粒子做法，不要给每只怪建一个独立图形。
+
+接线时注意：`showChoice`、`showSheet` 和设置类界面打开期间，一局时间要停住；设置里关掉震屏时不调用 `Camera.shake`。
 
 ## 顺序
 

@@ -14,6 +14,8 @@ export interface HudView {
   attack: readonly SlotView[]; support: readonly SlotView[];
   /** hp is 0 to 1; cuts are the shapes of the cards the BOSS carries. */
   boss?: { name: string; hp: number; note: string; cuts: readonly ShapeName[] } | undefined;
+  /** Things off the screen worth walking to, such as the portal; angle from the hero in radians. */
+  pointers?: readonly { angle: number; text: string; color: 'blue' | 'gold' | 'red' }[] | undefined;
 }
 
 export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view: HudView): void } {
@@ -47,6 +49,32 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const life = paper(root, 40, 818, 330, 56);
   const hp = bar(life.face, 20, 22, 200, 14, '#DDD3BC', RED);
   const hpText = label(life.face, '', 314, 14, 'num s21', 'right');
+
+  const arrows = el('', root);
+  const arrowPool: { node: HTMLDivElement; head: HTMLDivElement; text: HTMLDivElement; color: string }[] = [];
+  function point(list: NonNullable<HudView['pointers']>) {
+    while (arrowPool.length < list.length) {
+      const node = at(el('', arrows), 0, 0, 0, 0);
+      const head = at(el('', node), 0, 0);
+      const plate = paper(node, -52, 30, 104, 34, { lift: 4, jag: 1 });
+      arrowPool.push({ node, head, text: label(plate.face, '', 52, 6, 'serif s16', 'center'), color: '' });
+    }
+    arrowPool.forEach((arrow, i) => {
+      const item = list[i];
+      arrow.node.style.display = item ? '' : 'none';
+      if (!item) return;
+      if (arrow.color !== item.color) {
+        arrow.color = item.color;
+        arrow.head.replaceChildren();
+        shape(arrow.head, 'arrow', 0, 0, 24, { blue: BLUE, gold: GOLD, red: RED }[item.color], 6).classList.add('nudge');
+      }
+      // On the edge of a box inside the screen, clear of the corners' panels.
+      const c = Math.cos(item.angle), s = Math.sin(item.angle), far = Math.min(690 / Math.abs(c), 270 / Math.abs(s));
+      arrow.node.style.translate = `${800 + c * far}px ${450 + s * far}px`;
+      arrow.head.style.rotate = `${item.angle}rad`;
+      arrow.text.textContent = item.text;
+    });
+  }
 
   const slots = el('', root), bossLayer = el('', root), tip = el('', root);
   let slotKey = '', bossKey = '', bossBar: HTMLElement | undefined, last: HudView | undefined;
@@ -99,6 +127,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   return {
     root,
     update(view) {
+      point(view.pointers ?? []);
       xp.style.transform = `scaleX(${view.xp})`;
       clock.textContent = view.clock;
       layer.textContent = view.layerName;

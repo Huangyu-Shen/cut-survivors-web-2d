@@ -39,8 +39,10 @@
 .turn { animation: turn 26s linear infinite; }
 .turn.back { animation-direction: reverse; animation-duration: 17s; }
 @keyframes turn { to { transform: rotate(360deg); } }
+.nudge { animation: nudge .7s ease-in-out infinite alternate; }
+@keyframes nudge { from { transform: translateX(-5px); } to { transform: translateX(7px); } }
 .bar { position: absolute; overflow: hidden; }
 .bar > i { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform .25s cubic-bezier(.22,1,.36,1); }
 .low > .t { animation: blink .5s steps(2) infinite; color: #D8381F; }
 @keyframes blink { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .breathe, .turn, .snip .blade, .low > .t { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .breathe, .turn, .nudge, .snip .blade, .low > .t { animation: none; } }

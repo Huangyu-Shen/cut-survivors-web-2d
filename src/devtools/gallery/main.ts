@@ -1,6 +1,6 @@
 // Every screen with made-up values, for looking at and tuning the interface.
 // Open /gallery.html under npm run dev; ?s=<name> opens one screen.
-import { PAPER, banner, bossFigure, grain, makeHud, makeStage, shape, showChoice, showSheet, type ChoiceView, type HudView } from '../../ui';
+import { PAPER, banner, bossFigure, grain, makeHud, makeStage, shape, showChoice, showCodex, showDamage, showSettings, showSheet, type ChoiceView, type HudView } from '../../ui';
 
 const { root } = makeStage(document.body);
 const field = document.createElement('div');
@@ -25,6 +25,7 @@ const hudView: HudView = {
   ],
   support: [{ name: '力量', level: 2, shape: 'plus', sealed: false, detail: '全部伤害 +17%' }],
   boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: ['pent', 'arrow'] },
+  pointers: [{ angle: 2.75, text: '传送门', color: 'blue' }, { angle: -0.15, text: '商人', color: 'gold' }],
 };
 makeHud(root).update(hudView);
 
@@ -50,6 +51,18 @@ const screens: Record<string, [string, () => void]> = {
   ] })],
   end: ['结算', () => void showSheet(root, { title: '纸尽人亡', subtitle: '第二层 · 14:06', buttons: ['再来一局', '复制战报'], rows: [['姿态', '追锋'], ['主 / 副流派', '点杀 / 元素'], ['等级', '17'], ['剪掉的卡', '反射球、吐纳'], ['总伤害', '48,210'], ['承受伤害', '412'], ['死于', '裂隙中枢 · 折返撞角']] })],
   pause: ['暂停', () => void showSheet(root, { title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续', '图鉴', '设置'], rows: [['攻击卡', '追踪剑 Lv.3、飞剑连射 Lv.2'], ['辅助卡', '力量 Lv.2'], ['已归 BOSS', '反射球'], ['本局伤害最高', '追踪剑 · 62%']] })],
+  codex: ['图鉴', () => void showCodex(root, ['点杀', '弹幕', '环绕', '元素', '召唤', '护盾', '通用'].map((name, s) => ({ name, entries: Array.from({ length: s === 6 ? 16 : 14 }, (_, i) => ({ name: ['追踪剑', '反射球', '贯穿掷', '飞剑连射'][i % 4]!, shape: (['star', 'pent', 'dart', 'arrow'] as const)[i % 4]!, seen: i % 5 !== 3, core: '发射会拐弯追最近敌人的飞剑', boss: '定时放出慢速追踪弹' })) })))],
+  settings: ['设置', () => void showSettings(root, [
+    { key: 'volume', name: '音量', note: '全部音效', kind: 'level', value: 7 },
+    { key: 'hold', name: '按住左键移动', note: '主角朝光标方向走', kind: 'switch', value: true },
+    { key: 'shake', name: '画面震动', note: '受击和爆炸时晃动', kind: 'switch', value: true },
+    { key: 'numbers', name: '伤害数字', note: '怪多时可以关掉', kind: 'switch', value: false },
+  ], () => {})],
+  damage: ['伤害记录', () => void showDamage(root, [
+    { name: '追踪剑', shape: 'star', share: 1, value: '29,870', sealed: false },
+    { name: '飞剑连射', shape: 'arrow', share: 0.52, value: '15,640', sealed: false },
+    { name: '反射球', shape: 'pent', share: 0.09, value: '2,700', sealed: true },
+  ])],
   banner: ['警示条', () => void banner(root, '兽潮来了', '从左边涌来', true)],
 };
 const nav = document.querySelector('nav')!;

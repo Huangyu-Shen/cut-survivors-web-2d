@@ -1,7 +1,7 @@
 // The battle effects in a scripted scene, for looking at and tuning them.
 // Open /fx.html under npm run dev.
-import { ORANGE, RED, WINE, outline, type ShapeName } from '../../core';
-import { createFxStage, cut, makeBlades, makeBoss, makeHero, makePortal, turn, type Warning } from '../../render';
+import { BLUE, ORANGE, RED, SAGE, WINE, outline, type ShapeName } from '../../core';
+import { createFxStage, cut, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, makeSummon, turn, type Warning } from '../../render';
 
 const stage = await createFxStage(document.querySelector('canvas')!);
 const kinds = ['tri', 'dart', 'diamond', 'hex'] as const;
@@ -18,6 +18,16 @@ boss.view.position.set(1220, 420);
 stage.above.addChild(portal.view, boss.view, blades.view, hero.view);
 boss.learn('pent', true);
 boss.learn('arrow', true);
+const merchant = makeMerchant(), elite = makeElite('hex'), helper = makeSummon('tri', SAGE);
+merchant.view.position.set(1410, 760);
+elite.view.position.set(640, 190);
+const pickups = (['gold', 'gold', 'gold', 'heal', 'magnet', 'nuke'] as const).map((kind, i) => {
+  const item = makePickup(kind);
+  item.view.position.set(430 + i * 70, 330);
+  stage.below.addChild(item.view);
+  return item;
+});
+stage.above.addChild(merchant.view, elite.view, helper.view);
 
 let t = 0, hp = 100, safe = 0, strikes = 0, learned = 0;
 stage.onFrame(dt => {
@@ -31,6 +41,10 @@ stage.onFrame(dt => {
   blades.update(3, 78, dt);
   boss.update(dt);
   portal.update(dt);
+  helper.view.position.set(x - 90, y + 40);
+  helper.face(t);
+  elite.face(Math.atan2(y - 190, x - 640));
+  for (const item of [merchant, elite, helper, ...pickups]) item.update(dt);
   for (const one of crowd) {
     if (one.gone > 0) {
       one.gone -= dt;
@@ -67,6 +81,13 @@ stage.onFrame(dt => {
 });
 
 const buttons: [string, () => void][] = [
+  ['挥剑', () => stage.attacks.slash(hero.view.x, hero.view.y, 0, 2.6, 150)],
+  ['范围', () => stage.attacks.pulse(hero.view.x, hero.view.y, 210)],
+  ['闪电', () => stage.attacks.bolt([[hero.view.x, hero.view.y], [880, 380], [1060, 560], [1220, 420]])],
+  ['光束', () => stage.attacks.beam(hero.view.x, hero.view.y, -0.35, 620, 54, BLUE)],
+  ['爆炸', () => { stage.attacks.blast(880, 330, 120); stage.camera.shake(0.4); }],
+  ['格挡', () => stage.attacks.block(hero.view.x, hero.view.y, 46)],
+  ['精英受击', () => elite.hit()],
   ['击杀', () => { for (let i = 0; i < 12; i++) stage.bursts.shred(hero.view.x + (Math.random() - 0.5) * 260, hero.view.y + (Math.random() - 0.5) * 200, RED, 8); }],
   ['升级', () => stage.bursts.levelUp(hero.view.x, hero.view.y)],
   ['受伤', () => { hp = hp > 24 ? hp - 24 : 100; safe = 0.6; stage.camera.hurt(); }],

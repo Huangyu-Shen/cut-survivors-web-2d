@@ -4,6 +4,7 @@
 // renderer follows the same order.
 import { Application, Container, Sprite, Texture } from 'pixi.js';
 import { table } from '../horde/paper';
+import { makeAttacks, type Attacks } from './attacks';
 import { makeBursts, type Bursts } from './bursts';
 import { makeCamera, type Camera } from './camera';
 import { makeHazards, type Hazards } from './hazards';
@@ -15,6 +16,7 @@ export interface FxStage {
   above: Container;
   hazards: Hazards;
   bursts: Bursts;
+  attacks: Attacks;
   camera: Camera;
   /** Calls run on every frame with the seconds passed, before drawing. */
   onFrame(run: (seconds: number) => void): void;
@@ -38,16 +40,17 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   const ground = new Sprite(Texture.from(paper));
   ground.position.set(-40, -40);
   const world = new Container(), below = new Container(), above = new Container();
-  const hazards = makeHazards(), bursts = makeBursts(), camera = makeCamera(width, height);
-  world.addChild(ground, below, hazards.view, above, bursts.view);
+  const hazards = makeHazards(), bursts = makeBursts(), attacks = makeAttacks(), camera = makeCamera(width, height);
+  world.addChild(ground, below, attacks.view, hazards.view, above, bursts.view);
   app.stage.addChild(world, camera.frame);
   return {
-    below, above, hazards, bursts, camera,
+    below, above, hazards, bursts, attacks, camera,
     onFrame(run) {
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);
         run(dt);
         bursts.update(dt);
+        attacks.update(dt);
         camera.update(world, dt);
       });
     },

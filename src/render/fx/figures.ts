@@ -38,7 +38,7 @@ export function makeHero(): Hero {
       if (now === drawn) return;
       drawn = now;
       shield.clear().poly(regular(8, 38).flat()).fill({ color: BLUE, alpha: 0.1 }).stroke({ color: BLUE, width: 3, alpha: 0.75 });
-      bar.clear().rect(-30, 40, 60, 9).fill(CARD).stroke({ color: INK, width: 1.5 }).rect(-28, 42, 56 * share, 5).fill(share < 0.3 ? RED : INK);
+      bar.clear().rect(-30, 40, 60, 9).fill(CARD).stroke({ color: INK, width: 1.5 }).rect(-28, 42, 56 * share, 5).fill(RED);
     },
   };
 }
