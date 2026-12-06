@@ -8,8 +8,10 @@ import { zhuiFengPref, lianSheTrait } from '../../../../src/game/cards/posture';
 import { projectile } from '../../../../src/game/cards/projectile';
 import pendingFile from '../../../../data/card_pending.json';
 
-/** Cards still without data. Lower this with every batch; never raise it. */
-const PENDING_MAX = 73;
+/** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
+const PENDING_MAX = 27;
+/** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
+const SKIPPED_LEVELS_MAX = 200;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row
@@ -53,8 +55,12 @@ describe('card pool', () => {
     const ids = [...cards.map(c => c.id), ...pendingFile.pending].sort();
     expect(ids).toEqual(ROSTER.map(c => c.id).sort());
   });
-  it('only lets the unfinished list shrink', () => {
-    expect(pendingFile.pending.length).toBeLessThanOrEqual(PENDING_MAX);
+  it('keeps PENDING_MAX equal to the unfinished list, so it cannot hide new gaps', () => {
+    expect(pendingFile.pending.length, 'finished a card? lower PENDING_MAX in the same commit').toBe(PENDING_MAX);
+  });
+  it('only lets the skipped placeholder levels shrink', () => {
+    const skipped = cards.filter(c => PLACEHOLDER_TEMPLATES.includes(c.template)).reduce((n, c) => n + c.levels.length, 0);
+    expect(skipped, 'a new placeholder card adds skipped levels; give it real behaviour instead').toBeLessThanOrEqual(SKIPPED_LEVELS_MAX);
   });
   for (const card of cards) {
     card.levels.forEach((_, level) => {

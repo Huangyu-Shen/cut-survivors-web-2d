@@ -4,7 +4,7 @@ import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
-import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime } from '../enemies/runtime';
+import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { applyShots } from '../combat/routing';
 import { enemyContactDamage, grantKillRewards } from '../combat/hero';
 
@@ -51,6 +51,8 @@ export interface Run {
   gold: number;
   cuts: number;
   kills: number;
+  /** Kills of the latest step only, for drawing; replaced every step. */
+  killEvents: KillEvent[];
   /** XP curve: [level, xpNeededForThatLevel], injected from content layer. */
   readonly xpCurve: readonly (readonly [number, number])[];
 }
@@ -91,8 +93,8 @@ export function createRun(options: RunOptions): Run {
     pendingShots: [],
     enemies: createEnemyRuntime(),
     enemyDefs: options.enemies ?? [],
-    fieldW: options.fieldW ?? 1280,
-    fieldH: options.fieldH ?? 720,
+    fieldW: options.fieldW ?? 1600,
+    fieldH: options.fieldH ?? 900,
     startingWeapon: options.character.startingWeapon,
     get t() { return this.clock.elapsed; },
     xp: 0,
@@ -100,6 +102,7 @@ export function createRun(options: RunOptions): Run {
     gold: 0,
     cuts: 0,
     kills: 0,
+    killEvents: [],
     xpCurve: options.xpCurve,
   };
   // Auto-inject starting weapon and build card states if caller passed cards.
@@ -198,11 +201,9 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // Enemy→hero contact damage (consumer phase — heroes also consume damage).
   if (run.enemyDefs.length > 0) enemyContactDamage(run);
 
-  // Record kills this step → run counters (cuts = raw kill count, kills = total).
-  for (const k of run.enemies.killsThisStep) {
-    run.kills += 1;
-    run.cuts += 1;
-  }
+  // Record kills this step. `cuts` counts scissors, not kills, so it stays untouched.
+  run.killEvents = run.enemies.killsThisStep.slice();
+  run.kills += run.killEvents.length;
   run.enemies.killsThisStep.length = 0;
 
   // Game over — hero drops to 0.

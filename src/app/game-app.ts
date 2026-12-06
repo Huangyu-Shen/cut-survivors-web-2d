@@ -3,17 +3,20 @@
 
 import { createSound } from '../audio';
 import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES } from '../content';
-import { STEP, makeFixedStep } from '../core';
-import { createRun, currentLayer, stepRun, type Run } from '../game';
+import { SHAPES, STEP, makeFixedStep } from '../core';
+import { createRun, currentLayer, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
-import { makeHud, makeStage, showSheet, showStance, type HudView } from '../ui';
+import { makeHud, makeStage, showSheet, showStance, type HudView, type SlotView } from '../ui';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const HOLD_MOVE = true; // U13 persists this setting; default is on per R27.
 const CARDS_TABLE = allCards();
+/** Card shapes in the HUD: cards carry no art of their own yet, so one is picked from the id. */
+const SHAPE_NAMES = (Object.keys(SHAPES) as (keyof typeof SHAPES)[]).filter(name => name !== 'hero' && name !== 'boss');
+const hashId = (id: string): number => [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -52,11 +55,28 @@ export async function startGame(): Promise<void> {
       clock: `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`,
       layerName: layer.name,
       level: run.level,
-      xp: run.xp,
+      xp: xpFraction(),
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: run.cuts,
-      attack: [], support: [], pointers: [],
+      attack: slots('attack'), support: slots('support'), pointers: [],
     };
+  }
+
+  /** Progress inside the current level, 0 to 1. */
+  function xpFraction(): number {
+    const from = xpFor(run, run.level), to = xpFor(run, run.level + 1);
+    return to > from ? Math.max(0, Math.min(1, (run.xp - from) / (to - from))) : 0;
+  }
+
+  /** The held cards of one kind, as the HUD shows them. */
+  function slots(kind: 'attack' | 'support'): SlotView[] {
+    return run.cardStates.filter(s => s.card.slot === kind).map(s => ({
+      name: s.card.name,
+      level: s.level + 1,
+      shape: SHAPE_NAMES[hashId(s.card.id) % SHAPE_NAMES.length]!,
+      sealed: run.cards.sealed.includes(s.card.id),
+      detail: s.card.text,
+    }));
   }
 
   function draw(): void {
@@ -182,6 +202,8 @@ export async function startGame(): Promise<void> {
     } else if (scene === 'play') {
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
+      stage?.fire(run);
+      if (run.phase === 'settlement') endRun(); // the hero fell
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
       keys.endStep();
       void resumeGame();

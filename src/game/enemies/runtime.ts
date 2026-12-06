@@ -24,6 +24,8 @@ export interface EnemyInstance {
   /** Non-chase AI behaviour state. 0 for chase enemies. */
   windup: number;
   chargeTimer: number;
+  /** Behaviour name from the def, so drawing needs no content lookup. */
+  ai?: string;
 }
 
 /** One kill to record — for events/UI. */
@@ -71,16 +73,15 @@ export function spawnEnemy(
   startX: number,
   startY: number,
 ): EnemyInstance {
-  // Pick an edge.
+  // Just outside the view: fieldW×fieldH is the screen, centred on the hero.
+  const margin = 60;
+  const hw = fieldW / 2 + margin, hh = fieldH / 2 + margin;
   const side = Math.floor(rng() * 4);
-  let x = 0, y = 0;
-  if (side === 0) { x = rng() * fieldW; y = 0; }
-  else if (side === 1) { x = fieldW; y = rng() * fieldH; }
-  else if (side === 2) { x = rng() * fieldW; y = fieldH; }
-  else { x = 0; y = rng() * fieldH; }
-  // Offset towards hero a little so a spawning enemy doesn't pop on the hero.
-  x += (startX - x) * 0.6;
-  y += (startY - y) * 0.6;
+  let x = startX, y = startY;
+  if (side === 0) { x += (rng() * 2 - 1) * hw; y -= hh; }
+  else if (side === 1) { x += hw; y += (rng() * 2 - 1) * hh; }
+  else if (side === 2) { x += (rng() * 2 - 1) * hw; y += hh; }
+  else { x -= hw; y += (rng() * 2 - 1) * hh; }
   const e: EnemyInstance = {
     kind: def.id,
     x, y,
@@ -92,6 +93,7 @@ export function spawnEnemy(
     flash: 0,
     windup: 0,
     chargeTimer: 0,
+    ai: def.ai,
   };
   runtime.enemies.push(e);
   return e;
