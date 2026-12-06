@@ -1,0 +1,18 @@
+{
+  "bosses": [
+    {
+      "layer": "outer-rift",
+      "id": "hunter",
+      "name": "断律巡狩者",
+      "level": 8,
+      "hp": 1200,
+      "speed": 45,
+      "radius": 78,
+      "contactDamage": 14,
+      "hazardDamage": 22,
+      "spawnDistance": 420,
+      "enemyCapFactor": 0.5,
+      "portal": { "appearAt": 150, "distance": 900, "radius": 64 }
+    }
+  ]
+}

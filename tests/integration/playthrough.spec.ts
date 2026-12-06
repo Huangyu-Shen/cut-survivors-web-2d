@@ -120,3 +120,34 @@ test('the pause menu opens the codex and the settings', async ({ page }) => {
   await expect(page.getByText('按住左键移动')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the portal opens, the BOSS fight starts, warns, and ends in victory', async ({ page }) => {
+  const errors: string[] = [];
+  await open(page, 'manual=1&seed=7&scene=play', errors);
+  type R = { clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: unknown[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
+  const opened = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.clock.elapsed = 149;
+    r.player.hp = r.player.maxHp = 100000;
+    g.step(90, true);
+    return r.boss.portal !== null;
+  });
+  expect(opened, 'the portal opens at its time').toBe(true);
+  const fight = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
+    let warned = false;
+    for (let i = 0; i < 60 * 25 && !warned; i++) { g.step(1, true); warned = r.boss.warnings.length > 0; }
+    return { phase: r.phase, warned, boss: r.enemies.enemies.some(e => e.boss) };
+  });
+  expect(fight).toEqual({ phase: 'boss', warned: true, boss: true });
+  await expect(page.getByText('断律巡狩者')).toBeVisible();
+  await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.enemies.enemies.find(e => e.boss)!.hp = 0;
+    g.step(2, true);
+  });
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+  await expect(page.getByText('倒下了')).toBeVisible();
+  expect(errors).toEqual([]);
+});

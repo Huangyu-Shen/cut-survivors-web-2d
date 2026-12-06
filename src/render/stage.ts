@@ -3,7 +3,8 @@
 import type { Container } from 'pixi.js';
 import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
 import type { Run } from '../game';
-import { createFxStage, cut, makeHero, makeMerchant, turn, type FxStage, type Hero } from './fx';
+import { createFxStage, cut, makeBoss, makeHero, makeMerchant, makePortal, turn, type Boss, type FxStage, type Hero } from './fx';
+import { warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
@@ -46,6 +47,11 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const merchant = makeMerchant();
   merchant.view.visible = false;
   fx.below.addChild(merchant.view);
+  const portal = makePortal();
+  portal.view.visible = false;
+  fx.below.addChild(portal.view);
+  // The BOSS figure is built when its fight starts, sized to the BOSS's own radius.
+  let boss = null as Boss | null, bossRadius = 0, hazardDt = 0;
 
   // Enemy paper pieces are reused: one pool per kind, laid out in order every frame.
   const pools = new Map<string, Container[]>();
@@ -74,14 +80,33 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
     merchant.view.visible = state.merchant.phase === 'present';
     merchant.view.position.set(state.merchant.x, state.merchant.y);
+    portal.view.visible = state.boss.portal !== null;
+    if (state.boss.portal) portal.view.position.set(state.boss.portal.x, state.boss.portal.y);
     used.clear();
+    let bossSeen = false;
     for (const e of state.enemies.enemies) {
+      if (e.boss) {
+        bossSeen = true;
+        if (!boss || bossRadius !== e.radius) {
+          boss?.view.destroy({ children: true });
+          boss = makeBoss(e.radius);
+          bossRadius = e.radius;
+          fx.above.addChild(boss.view);
+        }
+        boss.view.visible = true;
+        boss.view.position.set(e.x, e.y);
+        if (e.flash > 0) boss.hit();
+        continue;
+      }
       const node = piece(e.kind, e.ai, e.radius);
       node.visible = true;
       node.position.set(e.x, e.y);
       node.alpha = e.flash > 0 ? 0.55 : 1;
       turn(node, Math.atan2(p.y - e.y, p.x - e.x));
     }
+    if (!bossSeen && boss) boss.view.visible = false;
+    fx.hazards.draw(warningShapes(state.boss.warnings), hazardDt);
+    hazardDt = 0;
     for (const [kind, pool] of pools) {
       for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.visible = false;
     }
@@ -94,7 +119,11 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       if (shot.speed === 0 && shot.range > 0) fx.attacks.pulse(shot.x, shot.y, shot.range);
       else fx.attacks.beam(shot.x, shot.y, Math.atan2(shot.dy, shot.dx), shot.range > 0 ? shot.range : 120, 10);
     }
-    for (const kill of state.killEvents) fx.bursts.shred(kill.x, kill.y, paper(kill.kind), 6);
+    for (const kill of state.killEvents) {
+      const big = kill.kind === state.boss.defs[0]?.id;
+      fx.bursts.shred(kill.x, kill.y, paper(kill.kind), big ? 60 : 6);
+      if (big) fx.camera.shake?.(1);
+    }
     if (p.hp < lastHp) fx.camera.hurt();
     if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);
     lastHp = p.hp;
@@ -107,7 +136,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     fire,
     animate(dt, state) {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
-      if (!frozen) merchant.update(dt);
+      hazardDt += dt;
+      if (!frozen) { merchant.update(dt); portal.update(dt); boss?.update(dt); }
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
     },
     render() { fx.render(); },

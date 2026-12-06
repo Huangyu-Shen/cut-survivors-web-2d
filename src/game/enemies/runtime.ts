@@ -26,6 +26,8 @@ export interface EnemyInstance {
   chargeTimer: number;
   /** Behaviour name from the def, so drawing needs no content lookup. */
   ai?: string;
+  /** True for the floor's BOSS, which lives among the crowd so cards hit it like any enemy. */
+  boss?: boolean;
 }
 
 /** One kill to record — for events/UI. */

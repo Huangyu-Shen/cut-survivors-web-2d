@@ -2,9 +2,9 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
+import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, BOSSES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
 import { STEP, makeFixedStep } from '../core';
-import { alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
+import { bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
@@ -30,7 +30,7 @@ export async function startGame(): Promise<void> {
   hud.root.style.display = 'none';
 
   const seed = seedFrom(SEED);
-  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, merchantPlan: MERCHANT });
+  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, merchantPlan: MERCHANT });
   let scene: Screen = 'title';
   let modal = false;
   /** The settings sheet's switch; on by default (R27). */
@@ -44,7 +44,7 @@ export async function startGame(): Promise<void> {
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
-    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, merchantPlan: MERCHANT });
+    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, merchantPlan: MERCHANT });
     handledLevel = 1;
     rerolls = 0;
     return run;
@@ -66,7 +66,7 @@ export async function startGame(): Promise<void> {
       xp: xpFraction(),
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: remainingCuts(run),
-      attack: slots('attack'), support: slots('support'), pointers: merchantPointer(),
+      attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()], boss: bossPlate(),
     };
   }
 
@@ -77,6 +77,19 @@ export async function startGame(): Promise<void> {
     const seconds = Math.ceil(m.countdown);
     const text = `商人 ${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text, color: 'gold' }];
+  }
+
+  /** An arrow toward the portal once it has opened. */
+  function portalPointer(): NonNullable<HudView['pointers']> {
+    const gate = run.boss.portal;
+    return gate ? [{ angle: Math.atan2(gate.y - run.player.y, gate.x - run.player.x), text: '传送门', color: 'blue' }] : [];
+  }
+
+  /** The BOSS's name plate and health while it is alive. */
+  function bossPlate(): HudView['boss'] {
+    const foe = bossEnemy(run), def = bossDef(run);
+    if (!foe || !def) return undefined;
+    return { name: def.name, hp: Math.max(0, foe.hp / run.boss.maxHp), note: '', cuts: [] };
   }
 
   /** Progress inside the current level, 0 to 1. */
@@ -213,7 +226,7 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     void showSheet(ui.root, {
-      title: '这一局先到这里',
+      title: run.result === 'victory' ? `${bossDef(run)?.name ?? 'BOSS'}倒下了` : '这一局先到这里',
       subtitle: `生存 ${hudView().clock}　·　${currentLayer(run).name}`,
       buttons: ['再来一局', '回到标题'],
       rows: [['姿态', run.character.name], ['等级', String(run.level)], ['击杀', String(run.kills)]],
