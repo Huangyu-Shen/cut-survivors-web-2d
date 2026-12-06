@@ -17,7 +17,251 @@
         "distance": 900,
         "radius": 64
       },
-      "enemyCapMax": 200
+      "enemyCapMax": 200,
+      "moves": [
+        {
+          "id": "sword-rain",
+          "warning": 1.2,
+          "cooldown": 2.5,
+          "shapes": [
+            {
+              "kind": "circles",
+              "around": "boss",
+              "count": 5,
+              "distance": 200,
+              "radius": 30
+            }
+          ]
+        },
+        {
+          "id": "piercing-line",
+          "warning": 0.8,
+          "cooldown": 2,
+          "shapes": [
+            {
+              "kind": "line",
+              "aim": "random",
+              "through": true,
+              "length": 300,
+              "halfWidth": 20
+            }
+          ]
+        },
+        {
+          "id": "sword-ring",
+          "warning": 0.9,
+          "cooldown": 3,
+          "shapes": [
+            {
+              "kind": "ring",
+              "inner": 60,
+              "outer": 80,
+              "gaps": 3,
+              "gapShare": 0.6
+            }
+          ]
+        },
+        {
+          "id": "double-cut",
+          "warning": 1,
+          "cooldown": 3.5,
+          "once": true,
+          "hpTrigger": 0.5,
+          "shapes": [
+            {
+              "kind": "cones",
+              "count": 2,
+              "halfAngle": 0.3927,
+              "radius": 300
+            }
+          ]
+        }
+      ],
+      "healShare": 0.5
+    },
+    {
+      "layer": "rift-core",
+      "id": "prism",
+      "name": "裂隙中枢",
+      "level": 13,
+      "hp": 1500,
+      "speed": 40,
+      "radius": 84,
+      "contactDamage": 16,
+      "hazardDamage": 24,
+      "spawnDistance": 420,
+      "enemyCapFactor": 0.5,
+      "enemyCapMax": 200,
+      "portal": {
+        "appearAt": 180,
+        "distance": 900,
+        "radius": 64
+      },
+      "moves": [
+        {
+          "id": "prism-cross",
+          "warning": 0.8,
+          "cooldown": 3,
+          "shapes": [
+            {
+              "kind": "refract",
+              "aim": "hero",
+              "legs": 2,
+              "length": 320,
+              "bend": 0.9,
+              "halfWidth": 22
+            },
+            {
+              "kind": "refract",
+              "aim": "random",
+              "legs": 2,
+              "length": 320,
+              "bend": 0.9,
+              "halfWidth": 22
+            }
+          ]
+        },
+        {
+          "id": "rebound-charge",
+          "warning": 0.8,
+          "cooldown": 4.2,
+          "shapes": [
+            {
+              "kind": "line",
+              "aim": "hero",
+              "through": true,
+              "length": 520,
+              "halfWidth": 26
+            }
+          ]
+        },
+        {
+          "id": "prism-barrage",
+          "warning": 0.9,
+          "cooldown": 3,
+          "shapes": [
+            {
+              "kind": "fan",
+              "aim": "hero",
+              "count": 5,
+              "step": 0.32,
+              "length": 620,
+              "halfWidth": 18
+            }
+          ]
+        },
+        {
+          "id": "refraction",
+          "warning": 1,
+          "cooldown": 3.5,
+          "once": true,
+          "hpTrigger": 0.5,
+          "shapes": [
+            {
+              "kind": "refract",
+              "aim": "hero",
+              "legs": 3,
+              "length": 300,
+              "bend": 0.9,
+              "halfWidth": 22
+            },
+            {
+              "kind": "refract",
+              "aim": "random",
+              "legs": 3,
+              "length": 300,
+              "bend": 0.9,
+              "halfWidth": 22
+            }
+          ]
+        }
+      ],
+      "healShare": 0.5
+    },
+    {
+      "layer": "final-law",
+      "id": "core",
+      "name": "终律核心",
+      "level": 18,
+      "hp": 1800,
+      "speed": 40,
+      "radius": 92,
+      "contactDamage": 18,
+      "hazardDamage": 26,
+      "spawnDistance": 420,
+      "enemyCapFactor": 0.5,
+      "enemyCapMax": 200,
+      "portal": {
+        "appearAt": 210,
+        "distance": 900,
+        "radius": 64
+      },
+      "moves": [
+        {
+          "id": "grid-judgement",
+          "warning": 0.9,
+          "cooldown": 4,
+          "shapes": [
+            {
+              "kind": "circles",
+              "around": "hero",
+              "count": 3,
+              "distance": 150,
+              "radius": 110
+            }
+          ]
+        },
+        {
+          "id": "double-helix",
+          "warning": 0.85,
+          "cooldown": 3,
+          "shapes": [
+            {
+              "kind": "rays",
+              "count": 8,
+              "length": 640,
+              "halfWidth": 22
+            }
+          ]
+        },
+        {
+          "id": "collapse",
+          "warning": 1,
+          "cooldown": 7,
+          "shapes": [
+            {
+              "kind": "circles",
+              "around": "boss",
+              "count": 1,
+              "distance": 0,
+              "radius": 180
+            }
+          ]
+        },
+        {
+          "id": "final-verdict",
+          "warning": 1.2,
+          "cooldown": 3.5,
+          "once": true,
+          "hpTrigger": 0.5,
+          "shapes": [
+            {
+              "kind": "circles",
+              "around": "hero",
+              "count": 3,
+              "distance": 150,
+              "radius": 110
+            },
+            {
+              "kind": "rays",
+              "count": 6,
+              "length": 700,
+              "halfWidth": 20
+            }
+          ]
+        }
+      ],
+      "healShare": 0.5
     }
   ],
   "cutMoves": {

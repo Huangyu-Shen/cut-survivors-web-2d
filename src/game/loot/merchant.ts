@@ -9,7 +9,7 @@
 //   4. 提前 10 秒提示；到场 45 秒后离开；剩余时间按分秒显示。
 //   5. BOSS 开打时商人强制离开。
 
-import type { Run } from '../world/run';
+import { layerTime, type Run } from '../world/run';
 import type { Card, School } from '../../content';
 import type { SlotCapConfig } from '../cards/pool';
 // NOTE: SLOT_CAPS and REFRESH_PRICES are content values. Caller injects them;
@@ -172,7 +172,7 @@ export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan,
     return;
   }
   if (at === undefined) return;
-  const until = at - run.t;
+  const until = at - layerTime(run);
   if (until <= 0) {
     const angle = run.rng() * Math.PI * 2;
     state.phase = 'present';

@@ -54,7 +54,8 @@
       "ai": "chase",
       "splitInto": "shard",
       "splitCount": 2,
-      "tint": 10514464
+      "tint": 10514464,
+      "fromLayer": 2
     },
     {
       "id": "shard",
@@ -78,7 +79,8 @@
       "chargeSpeed": 420,
       "chargeWidth": 24,
       "chargeWindup": 0.6,
-      "tint": 16753920
+      "tint": 16753920,
+      "fromLayer": 2
     },
     {
       "id": "warden",
@@ -90,7 +92,8 @@
       "ai": "ward",
       "auraRadius": 180,
       "auraReduction": 0.25,
-      "tint": 16776960
+      "tint": 16776960,
+      "fromLayer": 3
     },
     {
       "id": "bomber",
@@ -102,7 +105,8 @@
       "ai": "bomb",
       "blastRadius": 80,
       "detonateRange": 20,
-      "tint": 16722944
+      "tint": 16722944,
+      "fromLayer": 3
     }
   ]
 }

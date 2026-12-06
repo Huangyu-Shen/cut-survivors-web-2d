@@ -1,4 +1,5 @@
-// BOSS move definitions and schedule for the 断律巡狩者 (first floor BOSS).
+// What a BOSS move is, plus the level correction and bounty shared by every BOSS.
+// The moves themselves are data (data/bosses.json, built by ./moves).
 import type { HazardShapeData } from '../combat/hazard';
 
 export interface BossMove {
@@ -16,67 +17,6 @@ export interface BossMove {
   /** Whether this move can fire only once per fight. */
   once?: boolean;
 }
-
-/** First-floor BOSS moves, ordered by priority in a single-cycle schedule. */
-export const BOSS1_MOVES: BossMove[] = [
-  {
-    id: 'sword-rain',
-    warning: 1.2,
-    cooldown: 2.5,
-    hazards: (cx, cy) => {
-      // Many small circles scattered around the arena. Simplified: 5 circles.
-      const arr: HazardShapeData[] = [];
-      for (let i = 0; i < 5; i++) {
-        const angle = (i / 5) * Math.PI * 2;
-        arr.push({ shape: 'circle', cx: cx + Math.cos(angle) * 200, cy: cy + Math.sin(angle) * 200, radius: 30 });
-      }
-      return arr;
-    },
-  },
-  {
-    id: 'piercing-line',
-    warning: 0.8,
-    cooldown: 2.0,
-    hazards: (cx, cy, rng) => {
-      const angle = rng() * Math.PI * 2;
-      return [{
-        shape: 'line',
-        x1: cx - Math.cos(angle) * 300,
-        y1: cy - Math.sin(angle) * 300,
-        x2: cx + Math.cos(angle) * 300,
-        y2: cy + Math.sin(angle) * 300,
-        halfWidth: 20,
-      }];
-    },
-  },
-  {
-    id: 'sword-ring',
-    warning: 0.9,
-    cooldown: 3.0,
-    hazards: (cx, cy) => {
-      const totalGapArc = 0.6 * 2 * Math.PI;
-      const gapWidth = totalGapArc / 3;
-      return [{
-        shape: 'swordRing',
-        cx, cy, innerRadius: 60, outerRadius: 80, gaps: 3, gapWidth, gapOffset: 0,
-      }];
-    },
-  },
-  {
-    id: 'double-cut',
-    warning: 1.0,
-    cooldown: 3.5,
-    once: true,
-    hpTriggers: [0.5], // fires once when BOSS HP first drops to 50%
-    hazards: (cx, cy) => {
-      // Two cones from opposite directions.
-      return [
-        { shape: 'cone', cx, cy, angle: 0, halfAngle: Math.PI / 8, radius: 300 },
-        { shape: 'cone', cx, cy, angle: Math.PI, halfAngle: Math.PI / 8, radius: 300 },
-      ];
-    },
-  },
-];
 
 /**
  * Level-correction multiplier for BOSS HP/damage.

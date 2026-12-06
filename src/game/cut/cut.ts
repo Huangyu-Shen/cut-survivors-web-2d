@@ -32,9 +32,9 @@ export function sealUnownedCard(run: Run, card: Card): { gold: number; essence: 
 
 /** 剩余剪卡次数（当前层）。剪卡跨层保留 → 累计扣减。 */
 export function remainingCuts(run: Run): number {
-  const per = CUTS_PER_LAYER[run.layerIndex] ?? CUTS_PER_LAYER[CUTS_PER_LAYER.length - 1]!;
-  const used = run.cards.sealed.length;
-  return Math.max(0, per - used);
+  // Cuts a floor gives are kept, so the budget is everything given up to this floor.
+  const given = CUTS_PER_LAYER.slice(0, run.layerIndex + 1).reduce((sum, n) => sum + n, 0);
+  return Math.max(0, given - run.cards.sealed.length);
 }
 
 /** BOSS 战中禁止剪卡：phase === 'boss' 时返回 false。 */

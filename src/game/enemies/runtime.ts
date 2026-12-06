@@ -145,7 +145,7 @@ export function stepSpawn(
   runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * layer.spawnPerSecond, layer.spawnPerSecond);
   while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
     runtime.spawnTimer -= 1;
-    const def = pickEnemy(defs, run.rng, t);
+    const def = pickEnemy(defs, run.rng, t, layer.index);
     const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y);
     e.hp *= layer.hpMultiplier * rage.hp;
     e.damage *= layer.damageMultiplier * rage.damage;

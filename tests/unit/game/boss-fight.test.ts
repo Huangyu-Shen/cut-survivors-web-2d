@@ -73,7 +73,7 @@ describe('the portal and the BOSS fight', () => {
     expect(run.player.hp).toBe(hpAtWarning);
   });
 
-  it('ends the run in victory with a bounty when the BOSS dies', () => {
+  it('pays a bounty and moves on to the next floor when the BOSS dies (victory comes after the last floor)', () => {
     const run = makeRun();
     run.clock.elapsed = def.portal.appearAt;
     advance(run, 1);
@@ -83,8 +83,9 @@ describe('the portal and the BOSS fight', () => {
     const gold = run.gold;
     bossEnemy(run)!.hp = 0;
     advance(run, 1);
-    expect(run.phase).toBe('settlement');
-    expect(run.result).toBe('victory');
+    expect(run.phase).toBe('field');
+    expect(run.layerIndex).toBe(1);
+    expect(run.result).toBeNull();
     expect(run.gold).toBeGreaterThan(gold);
   });
 

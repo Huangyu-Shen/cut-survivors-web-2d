@@ -1,0 +1,25 @@
+// Beating a floor's BOSS leads to the next floor: the crowd is cleared, part of the lost
+// health comes back, and the clock, cards and gold carry on. The last floor ends the run.
+import type { BossDef } from '../../content';
+import { createBossState } from '../boss/fight';
+import { createMerchantState } from '../loot/merchant';
+import type { Run } from '../world/run';
+
+/** True when there is a floor after the current one. */
+export function hasNextLayer(run: Run): boolean {
+  return run.layerIndex < run.layers.length - 1;
+}
+
+/** Moves the run to the next floor. Call only when `hasNextLayer`. */
+export function advanceLayer(run: Run, beaten: BossDef): void {
+  run.layerIndex += 1;
+  run.layerStart = run.t;
+  run.phase = 'field';
+  run.enemies.enemies.length = 0;
+  run.enemies.spawnTimer = 0;
+  run.pendingShots.length = 0;
+  run.boss = createBossState(run.boss.defs, run.boss.cards, run.boss.tuning);
+  run.merchant = createMerchantState();
+  const lost = run.player.maxHp - run.player.hp;
+  run.player.hp += Math.max(0, lost) * beaten.healShare;
+}

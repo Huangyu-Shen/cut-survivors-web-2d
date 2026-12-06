@@ -27,6 +27,8 @@ export interface EnemyDef {
   detonateRange?: number;
   /** If set, this enemy only spawns at or after this many seconds into the layer. */
   layer1OnlyAfter?: number;
+  /** The first floor (1, 2 or 3) on which it appears; absent means from the start. */
+  fromLayer?: number;
   /** True for enemies that only appear as split products or other special sources. */
   notSpawned?: boolean;
 }
@@ -69,6 +71,7 @@ export function readEnemies(raw: unknown): EnemyDef[] {
     if (typeof row.blastRadius === 'number') def.blastRadius = num(row, 'blastRadius', id);
     if (typeof row.detonateRange === 'number') def.detonateRange = num(row, 'detonateRange', id);
     if (typeof row.layer1OnlyAfter === 'number') def.layer1OnlyAfter = row.layer1OnlyAfter;
+    if (typeof row.fromLayer === 'number') def.fromLayer = row.fromLayer;
     if (row.notSpawned === true) def.notSpawned = true;
     defs.push(def);
   }

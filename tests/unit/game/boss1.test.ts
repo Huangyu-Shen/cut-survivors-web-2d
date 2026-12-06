@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { levelCorrection, bossBounty, BOSS1_MOVES } from '../../../src/game/boss/boss1';
+import { BOSSES } from '../../../src/content';
+import { levelCorrection, bossBounty } from '../../../src/game/boss/boss1';
+import { ownMoves } from '../../../src/game/boss/moves';
+
+const BOSS1_MOVES = ownMoves(BOSSES[0]!.moves);
+const AT_HERO = { x: 0, y: 0 };
 
 describe('U6 level-correction multiplier', () => {
   it('player same level as BOSS → 1.0', () => expect(levelCorrection(5, 5)).toBeCloseTo(1.0, 3));
@@ -37,14 +42,14 @@ describe('U6 BOSS1 move list', () => {
   });
   it('double-cut hazards are two cones (opposite directions)', () => {
     const dc = BOSS1_MOVES.find(m => m.id === 'double-cut')!;
-    const hzs = dc.hazards(0, 0, Math.random);
+    const hzs = dc.hazards(0, 0, Math.random, AT_HERO);
     expect(hzs.length).toBe(2);
     expect(hzs[0]!.shape).toBe('cone');
     expect(hzs[1]!.shape).toBe('cone');
   });
   it('sword-ring has 3 gaps with total gap arc ≈ 60% of ring', () => {
     const sr = BOSS1_MOVES.find(m => m.id === 'sword-ring')!;
-    const hzs = sr.hazards(0, 0, Math.random);
+    const hzs = sr.hazards(0, 0, Math.random, AT_HERO);
     const ring = hzs[0]!;
     expect(ring.shape).toBe('swordRing');
     if (ring.shape === 'swordRing') {
