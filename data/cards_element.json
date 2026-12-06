@@ -71,6 +71,30 @@
         { "slowRadius": 160, "slowAmount": 0.25 }
       ],
       "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.0, "warning": 0.8, "duration": 4, "radius": 180 } }
+    },
+    {
+      "id": "w_storm", "slot": "attack", "template": "area",
+      "text": "风暴：在身周卷起元素风暴，反复抽打靠近的敌人",
+      "levels": [
+        { "damage": 9, "cooldown": 1.2, "radius": 110, "duration": 2, "tick": 0.4 },
+        { "damage": 11, "cooldown": 1.15, "radius": 120, "duration": 2.5, "tick": 0.4 },
+        { "damage": 13, "cooldown": 1.1, "radius": 130, "duration": 3, "tick": 0.4 },
+        { "damage": 15, "cooldown": 1.05, "radius": 140, "duration": 3.5, "tick": 0.35 },
+        { "damage": 18, "cooldown": 1.0, "radius": 150, "duration": 4, "tick": 0.35 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.4, "warning": 0.8, "damage": 8, "radius": 130, "duration": 3 } }
+    },
+    {
+      "id": "w_linger", "slot": "attack", "template": "area",
+      "text": "滞留弹：在身周留下一片迟迟不散的余波，持续削血",
+      "levels": [
+        { "damage": 14, "cooldown": 2.0, "radius": 100, "duration": 2, "tick": 0.6 },
+        { "damage": 16, "cooldown": 1.9, "radius": 110, "duration": 2.5, "tick": 0.6 },
+        { "damage": 19, "cooldown": 1.8, "radius": 120, "duration": 3, "tick": 0.55 },
+        { "damage": 22, "cooldown": 1.7, "radius": 130, "duration": 3.5, "tick": 0.55 },
+        { "damage": 26, "cooldown": 1.6, "radius": 140, "duration": 4, "tick": 0.5 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.6, "warning": 0.8, "damage": 10, "radius": 120, "duration": 3 } }
     }
   ]
 }
