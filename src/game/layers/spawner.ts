@@ -57,9 +57,10 @@ export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: 
 }
 
 /** Pick an enemy id from the weighted pool (excluding notSpawned and time-locked ones). */
-export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: number): EnemyDef {
+export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: number, floor = 1): EnemyDef {
   const pool = defs.filter(d => {
     if (d.notSpawned) return false;
+    if ((d.fromLayer ?? 1) > floor) return false;
     if (d.layer1OnlyAfter !== undefined && t < d.layer1OnlyAfter) return false;
     return true;
   });

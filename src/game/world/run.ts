@@ -31,6 +31,8 @@ export interface Run {
   clock: RunClock;
   phase: RunPhase;
   layerIndex: number;
+  /** Clock time at which the current floor began; floor curves count from here. */
+  layerStart: number;
   player: Player;
   cards: CardLoadout;
   /** Runtime states for every owned-unsealed card. Built by runtime.buildCardStates. */
@@ -102,6 +104,7 @@ export function createRun(options: RunOptions): Run {
     clock: createClock(),
     phase: 'field',
     layerIndex: 0,
+    layerStart: 0,
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
     cardStates: [],
@@ -235,6 +238,11 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     run.phase = 'settlement';
     run.result = 'defeat';
   }
+}
+
+/** Seconds spent on the current floor. */
+export function layerTime(run: Run): number {
+  return run.t - run.layerStart;
 }
 
 /** The current floor; all runs are created with three validated layers. */

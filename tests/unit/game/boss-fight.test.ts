@@ -42,13 +42,14 @@ describe('the portal and the BOSS fight', () => {
 
   it('shrinks the crowd to its share when the fight starts', () => {
     const run = makeRun();
-    const cap = run.enemies.cap;
     run.clock.elapsed = def.portal.appearAt;
     advance(run, 1);
+    const cap = run.enemies.cap;
     run.player.x = run.boss.portal!.x;
     run.player.y = run.boss.portal!.y;
     advance(run, 1);
-    expect(run.enemies.cap).toBe(Math.floor(cap * def.enemyCapFactor));
+    expect(run.enemies.cap).toBe(Math.min(def.enemyCapMax, Math.floor(cap * def.enemyCapFactor)));
+    expect(run.enemies.cap).toBeLessThan(cap);
   });
 
   it('warns before it strikes, and a hit on the hero lands only after the warning', () => {
@@ -72,7 +73,7 @@ describe('the portal and the BOSS fight', () => {
     expect(run.player.hp).toBe(hpAtWarning);
   });
 
-  it('ends the run in victory with a bounty when the BOSS dies', () => {
+  it('pays a bounty and moves on to the next floor when the BOSS dies (victory comes after the last floor)', () => {
     const run = makeRun();
     run.clock.elapsed = def.portal.appearAt;
     advance(run, 1);
@@ -82,8 +83,9 @@ describe('the portal and the BOSS fight', () => {
     const gold = run.gold;
     bossEnemy(run)!.hp = 0;
     advance(run, 1);
-    expect(run.phase).toBe('settlement');
-    expect(run.result).toBe('victory');
+    expect(run.phase).toBe('field');
+    expect(run.layerIndex).toBe(1);
+    expect(run.result).toBeNull();
     expect(run.gold).toBeGreaterThan(gold);
   });
 

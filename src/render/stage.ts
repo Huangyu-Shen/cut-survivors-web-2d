@@ -35,6 +35,16 @@ function paper(kind: string): string {
   return WARM[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % WARM.length]!;
 }
 
+/** The table colour the paper texture is drawn in; a floor's own paper tints it from there. */
+const BASE_PAPER = 0xede6d6;
+
+/** A tint that turns the base paper into `paper` (both '#rrggbb'). */
+function paperTint(paper: string): number {
+  const to = parseInt(paper.slice(1), 16);
+  const channel = (shift: number): number => Math.min(255, Math.round((((to >> shift) & 255) / ((BASE_PAPER >> shift) & 255)) * 255));
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
 /**
  * Sets up the canvas at 1600×900. The frame loop stays stopped until start().
  * Title, stance and pause screens are DOM UI; this draws the battle table.
@@ -76,6 +86,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     const p = state.player;
     fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
     fx.ground.tilePosition.set(-p.x, -p.y);
+    fx.ground.tint = paperTint(state.layers[state.layerIndex]!.paper);
     hero.view.position.set(p.x, p.y);
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
     merchant.view.visible = state.merchant.phase === 'present';

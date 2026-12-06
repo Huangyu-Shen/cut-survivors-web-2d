@@ -4,7 +4,7 @@ import config from '../../data/config.json';
 
 export { readHordeTuning, type HordeTuning } from './horde';
 export { CHARACTERS, LAYERS, characterById, readCharacters, readLayers, type Character, type Layer } from './characters';
-export { BOSSES, CUT_MOVES, readBosses, readCutMoves, type BossDef, type CutMoveTuning } from './bosses';
+export { BOSSES, CUT_MOVES, readBosses, readCutMoves, type BossDef, type BossMoveDef, type CutMoveTuning, type ShapeDef } from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 
 /** The seed of a run when the address gives none. */

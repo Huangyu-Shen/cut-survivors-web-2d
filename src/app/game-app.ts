@@ -39,6 +39,7 @@ export async function startGame(): Promise<void> {
   let shopLatch = false;
   /** Level-ups already answered with a choice, and rerolls spent in this run. */
   let handledLevel = 1;
+  let handledLayer = 0;
   let rerolls = 0;
   /** Increments whenever navigation invalidates a sheet still animating out. */
   let generation = 0;
@@ -46,6 +47,7 @@ export async function startGame(): Promise<void> {
   function newRun(character = CHARACTERS[0]!): Run {
     run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, cutMoves: CUT_MOVES, merchantPlan: MERCHANT });
     handledLevel = 1;
+    handledLayer = 0;
     rerolls = 0;
     return run;
   }
@@ -243,6 +245,32 @@ export async function startGame(): Promise<void> {
     });
   }
 
+  /** A floor's BOSS has fallen: say so, show the next floor, and go on when the player is ready. */
+  async function nextFloor(): Promise<void> {
+    const ticket = ++generation;
+    const beaten = LAYERS[handledLayer]!, floor = currentLayer(run);
+    handledLayer = run.layerIndex;
+    scene = 'pause';
+    modal = true;
+    run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
+    pointer.release();
+    draw();
+    await showSheet(ui.root, {
+      title: floor.name,
+      subtitle: `${beaten.name.split('·')[1]?.trim() ?? '上一层'}已过　·　生命回复了一部分，卡和金币都带着`,
+      buttons: ['继续'],
+      rows: [['等级', String(run.level)], ['剩余剪刀', String(remainingCuts(run))], ['金币', String(run.gold)]],
+    });
+    if (ticket !== generation) return;
+    modal = false;
+    scene = 'play';
+    run.clock.paused = false;
+    pointer.release();
+    draw();
+  }
+
   /** Level-up: pause, offer three cards, and repeat until every pending level is answered. */
   async function levelUp(): Promise<void> {
     const ticket = ++generation;
@@ -351,6 +379,7 @@ export async function startGame(): Promise<void> {
       stepRun(run, pointer.input(keys), STEP);
       stage?.fire(run);
       if (run.phase === 'settlement') endRun(); // the hero fell
+      else if (run.layerIndex > handledLayer) void nextFloor();
       else if (run.level > handledLevel) void levelUp();
       else nearMerchant();
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
