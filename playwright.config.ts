@@ -16,11 +16,15 @@ function checkBrowser(): string | undefined {
   return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : undefined;
 }
 
-// Git's bash on Windows: the first bash on the PATH there can be WSL's.
+// Git's bash on Windows: the first bash on the PATH there can be WSL's. Git may
+// be installed anywhere, so it is asked where it is.
 function bash(): string {
   if (process.platform !== 'win32') return 'bash';
+  // <git>/<toolchain>/libexec/git-core
+  const exec = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout?.trim();
   const found = [
     process.env.CLAUDE_CODE_GIT_BASH_PATH,
+    exec && join(exec, '..', '..', '..', 'bin', 'bash.exe'),
     join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'bin', 'bash.exe'),
     join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Git', 'bin', 'bash.exe'),
     join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Git', 'bin', 'bash.exe'),

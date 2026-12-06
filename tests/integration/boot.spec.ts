@@ -28,6 +28,16 @@ test('boots to the title screen with no errors @boot', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('the build says which one it is and asks the network for nothing @boot', async ({ page }) => {
+  const remote: string[] = [];
+  page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) remote.push(r.url()); });
+  await open(page, 'manual=1');
+  await page.evaluate(() => { window.game!.press('Enter'); window.game!.step(60); });
+  // npm run package builds and checks with the same label; any other build is dev.
+  expect(await page.locator('html').getAttribute('data-build')).toBe(process.env.VITE_BUILD_LABEL || 'dev');
+  expect(remote).toEqual([]);
+});
+
 test('a scripted run moves the square, and the same seed repeats it exactly', async ({ page }) => {
   // ?manual=1 stops the loop, so only step() moves the game: one mechanism, no fake clock.
   async function run(): Promise<{ scene: string; moved: number; state: unknown }> {

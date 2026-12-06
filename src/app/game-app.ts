@@ -9,6 +9,8 @@ import { createKeyboard } from '../platform';
 import { createStage, type Screen } from '../render';
 
 const CONTROLS = ['Arrows: move', 'P: pause', 'M: mute'];
+// npm run package sets it, so a friend's feedback can be matched to a file.
+const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -18,6 +20,7 @@ const CONTROLS = ['Arrows: move', 'P: pause', 'M: mute'];
  * void startGame();
  */
 export async function startGame(): Promise<void> {
+  document.documentElement.dataset.build = BUILD;
   const sound = createSound(VOLUME, audioContext);
   const keys = createKeyboard(() => sound.unlock());
 
@@ -51,7 +54,7 @@ export async function startGame(): Promise<void> {
   }
 
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
-  const stage = await createStage(canvas, { title: document.title, controls: CONTROLS });
+  const stage = await createStage(canvas, { title: document.title, controls: CONTROLS, build: BUILD });
 
   const advance = makeFixedStep(step);
   let lastFrame = clock.now(), stepping = false; // stepping: a frame window.game.step() asked for

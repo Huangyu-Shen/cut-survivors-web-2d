@@ -1,7 +1,7 @@
 {
   "name": "web-game",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "engines": {
     "node": "^22.12 || ^24 || >=26"
@@ -13,7 +13,9 @@
     "build:single": "npm run typecheck && vite build --mode single",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "npm run build:single && playwright test",
+    "test:e2e": "npm run build:single && npm run test:browser",
+    "test:browser": "playwright test",
+    "package": "node tools/package.mjs",
     "smoke": "npm run build:single && playwright test --grep @boot"
   },
   "dependencies": {

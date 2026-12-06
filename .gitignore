@@ -175,6 +175,8 @@ $RECYCLE.BIN/
 /test-results/
 
 # === Web: Vite, Vitest and Playwright output ===
+# Builds for friends (npm run package)
+release/
 dist-single/
 .vitest/
 /playwright-report/

@@ -6,6 +6,7 @@ import { FIELD, type State } from '../game';
 
 const PIXEL = true; // pixel looks: whole-number scale, no smoothing; set false otherwise
 const FONT = 'sans-serif';
+const DIGITS = 'Consolas, monospace'; // 6, 8 and 0 stay apart at this size
 
 /** Which screen is up. */
 export type Screen = 'title' | 'play' | 'pause';
@@ -14,6 +15,8 @@ export type Screen = 'title' | 'play' | 'pause';
 export interface Words {
   title: string;
   controls: readonly string[];
+  /** Which build this is, small at the bottom. */
+  build: string;
 }
 
 /** The drawn screen and the frame loop PixiJS runs for it. */
@@ -34,7 +37,7 @@ export interface Stage {
  * Sets up the canvas. The frame loop stays stopped until start().
  *
  * @example
- * const stage = await createStage(canvas, { title: 'Cut Survivor', controls: ['P: pause'] });
+ * const stage = await createStage(canvas, { title: 'Cut Survivor', controls: ['P: pause'], build: 'dev' });
  * stage.onFrame(() => stage.show('play', state));
  * stage.start();
  */
@@ -42,8 +45,8 @@ export async function createStage(canvas: HTMLCanvasElement, words: Words): Prom
   const W = FIELD.w, H = FIELD.h;
   const app = new Application();
   await app.init({ canvas, width: W, height: H, background: '#000000', resolution: 1, antialias: !PIXEL, autoStart: false });
-  const label = (x: number, y: number, s: string, size: number, c = '#ffffff'): Text => {
-    const t = new Text({ text: s, style: { fontFamily: FONT, fontSize: size, fill: c } });
+  const label = (x: number, y: number, s: string, size: number, c = '#ffffff', font = FONT): Text => {
+    const t = new Text({ text: s, style: { fontFamily: font, fontSize: size, fill: c } });
     t.anchor.set(0.5); t.position.set(x, y); return t;
   };
   const square = new Graphics().rect(0, 0, FIELD.size, FIELD.size).fill('#44ccff');
@@ -51,7 +54,7 @@ export async function createStage(canvas: HTMLCanvasElement, words: Words): Prom
   score.position.set(8, 4);
   const menu = new Container();
   menu.addChild(label(W / 2, H / 3, words.title, 16), ...words.controls.map((c, i) => label(W / 2, H / 2 + i * 11, c, 8, '#cccccc')),
-    label(W / 2, H - 16, 'Enter to start', 8));
+    label(W / 2, H - 26, 'Enter to start', 8), label(W / 2, H - 9, words.build, 10, '#aaaaaa', DIGITS));
   const paused = label(W / 2, H / 2, 'Paused', 12);
   app.stage.addChild(square, score, menu, paused);
 
