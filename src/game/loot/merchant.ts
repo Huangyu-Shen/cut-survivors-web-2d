@@ -160,6 +160,11 @@ export interface MerchantPlan {
  * times. He sets up at a random spot around the hero when he arrives and stays put.
  */
 export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan, dt: number): void {
+  // He never sets up during the BOSS fight; a visit that falls in it is lost.
+  if (run.phase !== 'field') {
+    if (state.phase !== 'absent') { state.phase = 'absent'; state.countdown = 0; state.visit += 1; }
+    return;
+  }
   const at = plan.visits[state.visit];
   if (state.phase === 'present') {
     state.countdown -= dt;

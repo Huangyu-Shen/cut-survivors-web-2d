@@ -176,7 +176,7 @@ test('the real animation loop advances time and keyboard movement', async ({ pag
   await open(page, 'seed=7&scene=play');
   await page.keyboard.down('ArrowRight');
   await expect.poll(() => page.evaluate(() => (window.game!.state as { t: number }).t)).toBeGreaterThan(0.2);
-  expect(await page.evaluate(() => (window.game!.state as { player: { x: number } }).player.x)).toBeGreaterThan(20);
+  await expect.poll(() => page.evaluate(() => (window.game!.state as { player: { x: number } }).player.x)).toBeGreaterThan(20);
   await page.keyboard.up('ArrowRight');
 });
 

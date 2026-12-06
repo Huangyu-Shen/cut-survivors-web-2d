@@ -11,3 +11,5 @@ export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers'
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
 export { buildShelf, buyCard, buyHeal, cardPrice, healPrice, refreshPrice, refreshShelf, type MerchantPlan, type MerchantState } from './loot/merchant';
+export { bossDef, bossEnemy, type ActiveWarning, type BossState } from './boss/fight';
+export { isInside, type HazardShapeData } from './combat/hazard';

@@ -1,4 +1,4 @@
-import type { Character, Layer, Card, EnemyDef } from '../../content';
+import type { BossDef, Character, Layer, Card, EnemyDef } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
@@ -7,6 +7,7 @@ import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { applyShots } from '../combat/routing';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
+import { createBossState, stepBoss, stepPortal, type BossState } from '../boss/fight';
 import { enemyContactDamage, grantKillRewards } from '../combat/hero';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
@@ -45,6 +46,10 @@ export interface Run {
   readonly fieldH: number;
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
+  /** The floor's portal and BOSS fight. */
+  boss: BossState;
+  /** How the run ended; null while it goes on. */
+  result: 'victory' | 'defeat' | null;
   /** The merchant's visit state and when he is due; no plan means he never comes. */
   merchant: MerchantState;
   readonly merchantPlan: MerchantPlan | null;
@@ -75,6 +80,8 @@ export interface RunOptions {
   cards?: readonly Card[];
   /** Pre-built enemy table — typically ENEMIES from content. Same injection rule. */
   enemies?: readonly EnemyDef[];
+  /** The BOSS table; a floor with no row has no portal. */
+  bossDefs?: readonly BossDef[];
   /** When the merchant visits; absent keeps him away. */
   merchantPlan?: MerchantPlan;
   /** Play field dimensions — default 1600×900 if omitted. */
@@ -102,6 +109,8 @@ export function createRun(options: RunOptions): Run {
     fieldW: options.fieldW ?? 1600,
     fieldH: options.fieldH ?? 900,
     startingWeapon: options.character.startingWeapon,
+    boss: createBossState(options.bossDefs ?? []),
+    result: null,
     merchant: createMerchantState(),
     merchantPlan: options.merchantPlan ?? null,
     get t() { return this.clock.elapsed; },
@@ -172,6 +181,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   movePlayer(run.player, move, dt);
 
   if (run.merchantPlan) stepMerchant(run, run.merchant, run.merchantPlan, dt);
+  stepPortal(run);
 
   // Build CardWorld — nearest() queries real enemies when present.
   const world: CardWorld = {
@@ -211,14 +221,17 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // Enemy→hero contact damage (consumer phase — heroes also consume damage).
   if (run.enemyDefs.length > 0) enemyContactDamage(run);
 
+  stepBoss(run, dt);
+
   // Record kills this step. `cuts` counts scissors, not kills, so it stays untouched.
   run.killEvents = run.enemies.killsThisStep.slice();
   run.kills += run.killEvents.length;
   run.enemies.killsThisStep.length = 0;
 
   // Game over — hero drops to 0.
-  if (run.player.hp <= 0 && run.phase === 'field') {
+  if (run.player.hp <= 0 && (run.phase === 'field' || run.phase === 'boss')) {
     run.phase = 'settlement';
+    run.result = 'defeat';
   }
 }
 
