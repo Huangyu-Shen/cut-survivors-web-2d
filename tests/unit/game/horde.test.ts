@@ -99,4 +99,12 @@ describe('stepHorde', () => {
     run(h, 30);
     expect(Math.hypot(h.enemies.x[0]! - h.enemies.x[1]!, h.enemies.y[0]! - h.enemies.y[1]!)).toBeGreaterThan(base.enemy.spacing * 0.8);
   });
+
+  it('pushes two elites on the same spot apart', () => {
+    const base = readHordeTuning();
+    const h = horde({ normals: 0, elites: 2, shots: 0, foeShots: 0, warnings: 0 }, { ...base, area: { ...base.area, damage: 0 } });
+    for (const i of [0, 1]) { h.enemies.x[i] = 100; h.enemies.y[i] = 100; }
+    run(h, 30);
+    expect(Math.hypot(h.enemies.x[0]! - h.enemies.x[1]!, h.enemies.y[0]! - h.enemies.y[1]!)).toBeGreaterThan(base.elite.radius * 1.5);
+  });
 });

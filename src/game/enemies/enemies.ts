@@ -31,7 +31,7 @@ export function moveEnemies(horde: Horde, dt: number): void {
       if (j !== i && e.kind[j] !== ELITE) pushFrom(horde, i, e.x[j]!, e.y[j]!, spacing, PUSH);
     }
   }
-  // Elites are heavy: they move others and are not moved.
+  // Elites are heavy: normal enemies are moved out of their way; among the enemies only another elite moves them.
   const clear = tuning.elite.radius + tuning.enemy.radius;
   for (let i = 0; i < end; i++) {
     if (!e.pool.alive[i] || e.kind[i] !== ELITE) continue;
@@ -39,6 +39,10 @@ export function moveEnemies(horde: Horde, dt: number): void {
     for (let k = 0; k < n; k++) {
       const j = horde.near[k]!;
       if (e.kind[j] !== ELITE) pushFrom(horde, j, e.x[i]!, e.y[i]!, clear, 1);
+    }
+    // The few elites are compared directly: they reach further than the crowd's neighbours.
+    for (let j = 0; j < end; j++) {
+      if (j !== i && e.pool.alive[j] && e.kind[j] === ELITE) pushFrom(horde, i, e.x[j]!, e.y[j]!, tuning.elite.radius * 2, PUSH);
     }
   }
   for (let i = 0; i < end; i++) {
