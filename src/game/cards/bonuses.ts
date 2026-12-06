@@ -1,5 +1,6 @@
 // What the held passive cards add to every other card (plan U19). Read from the cards' rows
 // each step, so a card the hero cut and sealed keeps adding its share.
+import type { Template } from '../../content';
 import type { PlayerStats, StatModifier } from '../player/stats';
 import type { CardState } from './behaviour';
 
@@ -36,6 +37,16 @@ export interface Bonuses {
   invulnDuration: number;
   /** Share of enemy armour the hero's hits ignore (p_focus). */
   armorPen: number;
+  /** Damage added per duplicate of the same school, and the stack cap (p_resonance). */
+  resonanceBonus: number;
+  maxStacks: number;
+  /** Share added to every card's range (p_magnet). */
+  rangeBonus: number;
+  /** Enemies inside this radius move slower by `slowAmount` (p_slowaura). */
+  slowRadius: number;
+  slowAmount: number;
+  /** Extra damage from summon cards (p_curse). */
+  summonDamage: number;
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
@@ -44,6 +55,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0,
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
     reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
+    resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0,
   };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
@@ -67,6 +79,12 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     sum.invulnPeriod += row.invulnPeriod ?? 0;
     sum.invulnDuration += row.invulnDuration ?? 0;
     sum.armorPen += row.armorPenBonus ?? 0;
+    sum.resonanceBonus += row.resonanceBonus ?? 0;
+    sum.rangeBonus += row.rangeBonus ?? 0;
+    sum.summonDamage += row.summonDamageBonus ?? 0;
+    sum.maxStacks = Math.max(sum.maxStacks, row.maxStacks ?? 0);
+    sum.slowRadius = Math.max(sum.slowRadius, row.slowRadius ?? 0);
+    sum.slowAmount = Math.max(sum.slowAmount, row.slowAmount ?? 0);
   }
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
@@ -86,4 +104,22 @@ export function statModifiers(bonus: Bonuses, base: PlayerStats): StatModifier[]
     maxShield: bonus.maxShield,
     dodge: bonus.dodgeBonus,
   }];
+}
+
+/**
+ * The one damage formula every card shot goes through: passive damage,
+ * summon bonus (p_curse), resonance stacks (p_resonance), then crit.
+ */
+export function shotDamage(
+  base: number,
+  template: Template,
+  bonus: Bonuses,
+  schoolStacks: number,
+  crit: boolean,
+  critBase: number,
+): number {
+  let damage = base * (1 + bonus.damage) * (1 + bonus.resonanceBonus * schoolStacks);
+  if (template === 'summon') damage *= 1 + bonus.summonDamage;
+  if (crit) damage *= critBase + bonus.critFactor;
+  return damage;
 }

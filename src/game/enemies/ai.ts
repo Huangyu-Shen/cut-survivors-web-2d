@@ -103,9 +103,17 @@ export function stepEnemies(run: Run, dt: number): void {
       if (e !== w && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) e.reduction = Math.max(e.reduction!, def.auraReduction!);
     }
   }
+  const aura = run.bonuses;
   for (const e of list) {
     e.flash = Math.max(0, e.flash - dt);
     if (e.hp <= 0) continue; // wait for cleanupDead
+    if (aura.slowAmount > 0) {
+      const dx = e.x - run.player.x, dy = e.y - run.player.y;
+      if (dx * dx + dy * dy <= aura.slowRadius * aura.slowRadius) {
+        e.slowBy = Math.max(e.slowBy ?? 0, aura.slowAmount);
+        e.slowLeft = Math.max(e.slowLeft ?? 0, dt);
+      }
+    }
     let speed = e.speed;
     if (e.slowLeft && e.slowLeft > 0) { e.slowLeft -= dt; speed *= 1 - (e.slowBy ?? 0); }
     stepOne(run, e, defFor(run, e.kind), speed, dt);

@@ -1,7 +1,7 @@
 import type { Card } from '../../content';
 import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
-import { cardBonuses } from './bonuses';
+import { cardBonuses, shotDamage } from './bonuses';
 
 /**
  * Builds runtime CardStates from owned card ids. The caller passes a
@@ -43,19 +43,25 @@ export function stepRunCards(
   // We own the production lifecycle: clear last step's shots before firing.
   pendingShots.length = 0;
   const bonus = cardBonuses(states, run.bulletTuning?.cooldownCap), critBase = run.bulletTuning?.critBase ?? 1;
+  // Duplicates of one school feed p_resonance; count once per step.
+  const schoolCounts = new Map<string, number>();
+  for (const state of states) schoolCounts.set(state.card.school, (schoolCounts.get(state.card.school) ?? 0) + 1);
+  run.bonuses = bonus;
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
     const behaviour = BEHAVIOURS[state.card.template];
     if (!behaviour) continue;
     if (state.card.template === 'passive') continue;
-    // Passives: a shorter cooldown runs the card's clock faster; more count and radius change the row it reads.
+    // Passives: a shorter cooldown runs the card's clock faster; more count, radius and range change the row it reads.
     let row = state.card.levels[state.level]!;
     if (bonus.count > 0 && state.card.template === 'projectile') row = { ...row, count: row.count! + bonus.count };
     if (bonus.radius > 0 && row.radius !== undefined) row = { ...row, radius: row.radius * (1 + bonus.radius) };
+    if (bonus.rangeBonus > 0 && row.range !== undefined) row = { ...row, range: row.range * (1 + bonus.rangeBonus) };
+    const stacks = Math.min(bonus.maxStacks, Math.max(0, (schoolCounts.get(state.card.school) ?? 1) - 1));
     const capturedWorld: CardWorld = { ...world, shoot: shot => {
       // Every shot carries the damage, speed and crit the passives give it.
-      let damage = shot.damage * (1 + bonus.damage);
-      if (bonus.critChance > 0 && run.rng() < bonus.critChance) damage *= critBase + bonus.critFactor;
+      const crit = bonus.critChance > 0 && run.rng() < bonus.critChance;
+      const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
       pendingShots.push({ ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed) });
     } };
     behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));
