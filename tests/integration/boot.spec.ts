@@ -34,6 +34,10 @@ async function open(page: Page, query: string): Promise<string[]> {
 
 /** Clicks a stance card in the DOM, as a real player would. */
 async function choose(page: Page, index = 0): Promise<void> {
+  // The title sheet is still sliding out while the stance sheet drops in, and both have
+  // .hit buttons: wait until the stance sheet has settled before clicking one of its cards.
+  await expect(page.getByText('选一种姿态开始这一局')).toBeVisible();
+  await settleInterface(page);
   await page.locator('.screen .hit').nth(index).click();
   await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
 }
