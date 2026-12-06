@@ -2,6 +2,7 @@ import type { Character, Layer } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { createClock, tickClock, type RunClock } from './clock';
+import type { CardState } from '../cards/behaviour';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -26,6 +27,8 @@ export interface Run {
   layerIndex: number;
   player: Player;
   cards: CardLoadout;
+  /** Runtime states for every owned-unsealed card. Built by runtime.buildCardStates. */
+  cardStates: CardState[];
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
   /** Seconds of active play, read from the single clock. */
@@ -62,6 +65,7 @@ export function createRun(options: RunOptions): Run {
     layerIndex: 0,
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
+    cardStates: [],
     startingWeapon: options.character.startingWeapon,
     get t() { return this.clock.elapsed; },
     xp: 0,

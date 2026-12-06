@@ -1,0 +1,71 @@
+import type { Card } from '../../content';
+import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
+import type { Run } from '../world/run';
+
+/**
+ * Builds runtime CardStates from owned card ids. The caller passes a
+ * pre-built cards table (typically allCards() from content) so this module
+ * never imports content values directly — architecture boundary.
+ *
+ * Called at deck-build time (createRun) and whenever the run gains a new
+ * owned card at level-up (merchant / offer pick).
+ *
+ * Sealed cards stay in Run.cards.sealed; stepRunCards skips them. CardStates
+ * only tracks owned-unsealed — matching Run.cards.owned minus sealed.
+ */
+export function buildCardStates(owned: readonly string[], cards: readonly Card[]): CardState[] {
+  const out: CardState[] = [];
+  for (let i = 0; i < owned.length; i++) {
+    const card = cards.find(c => c.id === owned[i]!);
+    if (!card) continue;
+    out.push({ card, level: 0, source: i, wait: 0 });
+  }
+  return out;
+}
+
+/**
+ * Advances every owned-unsealed card by dt seconds. A CardWorld adapter from
+ * the run context decides what behaviour can actually see; the caller routes
+ * pendingShots into combat after all cards have ticked this step.
+ *
+ * Currently only projectile/melee/area have real per-frame behaviour; summon/
+ * orbit/trigger/economy/passive are placeholders (see src/game/cards/*.ts).
+ * Passive row values are read directly by Run stats — never ticked here.
+ */
+export function stepRunCards(
+  run: Run,
+  states: CardState[],
+  world: CardWorld,
+  dt: number,
+  pendingShots: Shot[],
+): void {
+  const sealedSet = new Set(run.cards.sealed);
+  for (const state of states) {
+    if (sealedSet.has(state.card.id)) continue;
+    const behaviour = BEHAVIOURS[state.card.template];
+    if (!behaviour) continue;
+    if (state.card.template === 'passive') continue;
+    const row = state.card.levels[state.level]!;
+    const capturedWorld: CardWorld = { ...world, shoot: shot => pendingShots.push(shot) };
+    behaviour(state, row, capturedWorld, dt);
+  }
+}
+
+/**
+ * Adds a new owned card to the run and appends a runtime CardState, if not
+ * already owned. Source index is the next slot (states.length) — callers
+ * may pass an explicit slot id if they need to track origin of adds.
+ */
+export function addOwnedCard(
+  run: Run,
+  cardId: string,
+  cards: readonly Card[],
+  states: CardState[],
+  slot?: number,
+): void {
+  if (run.cards.owned.includes(cardId)) return;
+  const card = cards.find(c => c.id === cardId);
+  if (!card) return;
+  run.cards.owned.push(cardId);
+  states.push({ card, level: 0, source: slot ?? states.length, wait: 0 });
+}
