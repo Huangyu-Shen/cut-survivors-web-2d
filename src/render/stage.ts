@@ -1,7 +1,9 @@
 // The battle canvas and its camera. The 1600×900 logical view follows the hero
 // over an unbounded table; the DOM UI layer scales itself independently.
+import type { Container } from 'pixi.js';
+import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
 import type { Run } from '../game';
-import { createFxStage, makeHero, type FxStage, type Hero } from './fx';
+import { createFxStage, cut, makeHero, turn, type FxStage, type Hero } from './fx';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'pause' | 'settlement';
@@ -10,14 +12,26 @@ export type Screen = 'title' | 'stance' | 'play' | 'pause' | 'settlement';
 export interface Stage {
   /** Runs on every frame, before it is drawn, with seconds since the last one. */
   onFrame(run: (seconds: number) => void): void;
-  /** Positions the camera and hero from the authoritative run state. */
+  /** Positions the camera, hero, enemies and anything else from the authoritative run state. */
   show(screen: Screen, state: Run): void;
+  /** Starts the one-off looks for what the latest step did: attacks, kills, level-ups, hits. */
+  fire(state: Run): void;
   /** Advances the hero's paper animation by real frame seconds. */
   animate(dt: number, state: Run): void;
   /** Draws now, outside the loop. */
   render(): void;
   /** Starts the frame loop. */
   start(): void;
+}
+
+/** One enemy look per behaviour; unknown names fall back to the first. */
+const LOOK: Readonly<Record<string, ShapeName>> = { chase: 'tri', ranged: 'diamond', charge: 'dart', ward: 'hex', bomb: 'star' };
+const FALLBACK: ShapeName = 'tri';
+const WARM = [RED, ORANGE, WINE] as const;
+
+/** Enemy paper comes from the approved palette, chosen by kind so each kind keeps its colour. */
+function paper(kind: string): string {
+  return WARM[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % WARM.length]!;
 }
 
 /**
@@ -30,17 +44,62 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const hero: Hero = makeHero();
   fx.above.addChild(hero.view);
 
+  // Enemy paper pieces are reused: one pool per kind, laid out in order every frame.
+  const pools = new Map<string, Container[]>();
+  const used = new Map<string, number>();
+  let lastHp = -1, lastLevel = 0;
+
+  function piece(kind: string, ai: string | undefined, radius: number): Container {
+    const pool = pools.get(kind) ?? [];
+    pools.set(kind, pool);
+    const index = used.get(kind) ?? 0;
+    used.set(kind, index + 1);
+    let node = pool[index];
+    if (!node) {
+      node = cut(outline(LOOK[ai ?? ''] ?? FALLBACK, radius * 1.15), paper(kind), 4, 0.6);
+      fx.below.addChild(node);
+      pool.push(node);
+    }
+    return node;
+  }
+
   function show(_screen: Screen, state: Run): void {
     const p = state.player;
     fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
     fx.ground.tilePosition.set(-p.x, -p.y);
     hero.view.position.set(p.x, p.y);
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
+    used.clear();
+    for (const e of state.enemies.enemies) {
+      const node = piece(e.kind, e.ai, e.radius);
+      node.visible = true;
+      node.position.set(e.x, e.y);
+      node.alpha = e.flash > 0 ? 0.55 : 1;
+      turn(node, Math.atan2(p.y - e.y, p.x - e.x));
+    }
+    for (const [kind, pool] of pools) {
+      for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.visible = false;
+    }
+  }
+
+  function fire(state: Run): void {
+    const p = state.player;
+    if (lastHp < 0) { lastHp = p.hp; lastLevel = state.level; }
+    for (const shot of state.pendingShots) {
+      if (shot.speed === 0 && shot.range > 0) fx.attacks.pulse(shot.x, shot.y, shot.range);
+      else fx.attacks.beam(shot.x, shot.y, Math.atan2(shot.dy, shot.dx), shot.range > 0 ? shot.range : 120, 10);
+    }
+    for (const kill of state.killEvents) fx.bursts.shred(kill.x, kill.y, paper(kill.kind), 6);
+    if (p.hp < lastHp) fx.camera.hurt();
+    if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);
+    lastHp = p.hp;
+    lastLevel = state.level;
   }
 
   return {
     onFrame(run) { fx.onFrame(run); },
     show,
+    fire,
     animate(dt, state) {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);

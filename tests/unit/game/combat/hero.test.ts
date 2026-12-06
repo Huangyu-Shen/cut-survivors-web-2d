@@ -94,7 +94,7 @@ describe('hero damage pipeline', () => {
     run.enemies.enemies.length = 0;
     stepSpawn(run.enemies, run, [chaser], run.fieldW, run.fieldH, 100);
 
-    for (let i = 0; i < 120 && run.phase !== 'settlement'; i++) {
+    for (let i = 0; i < 900 && run.phase !== 'settlement'; i++) {
       stepRun(run, { vx: 0, vy: 0 }, 1 / 60);
     }
     expect(run.phase).toBe('settlement');

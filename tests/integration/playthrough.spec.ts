@@ -1,0 +1,76 @@
+// The whole-run gate (plan U16, KTD12/KTD13): a unit is done only when the game
+// that runs shows it. This opens the single-file build, plays a minute of game time
+// with scripted movement, and asserts what a player would see happen.
+// If it fails, the game is not playable: fix the wiring, never loosen this test.
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const MINUTE_STEPS = 60 * 60;
+const url = (query: string): string => `${pathToFileURL(resolve('dist-single/index.html')).href}?${query}`;
+
+interface Sample { enemies: number; kills: number; level: number; hp: number; cards: number; shots: number }
+
+async function open(page: Page, query: string, errors: string[]): Promise<void> {
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(url(query));
+  await expect.poll(() => page.evaluate(() => typeof window.game?.step)).toBe('function');
+}
+
+test('a minute of play shows enemies, kills, a starting card and no errors', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  await open(page, 'manual=1&seed=7&scene=play', errors);
+  const result = await page.evaluate(({ steps }) => {
+    const g = window.game!;
+    type R = { player: { hp: number }; enemies: { enemies: unknown[] }; kills: number; level: number; cardStates: unknown[]; pendingShots: unknown[] };
+    const peek = (): Sample => {
+      const r = g.state as R;
+      return { enemies: r.enemies.enemies.length, kills: r.kills, level: r.level, hp: r.player.hp, cards: r.cardStates.length, shots: r.pendingShots.length };
+    };
+    interface Sample { enemies: number; kills: number; level: number; hp: number; cards: number; shots: number }
+    // A player who backs away from the crowd while the card fires: keys follow the way
+    // from the nearest enemy, re-chosen every ten steps.
+    type Walker = { player: { x: number; y: number }; enemies: { enemies: { x: number; y: number }[] } };
+    const keys: [string, string][] = [['ArrowLeft', 'ArrowRight'], ['ArrowUp', 'ArrowDown']];
+    let maxEnemies = 0, shotSteps = 0;
+    const first = peek();
+    for (let i = 0; i < steps; i++) {
+      if (i % 10 === 0) {
+        const r = g.state as Walker;
+        let best: { x: number; y: number } | null = null, bestD = Infinity;
+        for (const e of r.enemies.enemies) {
+          const d = (e.x - r.player.x) ** 2 + (e.y - r.player.y) ** 2;
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        const away = best ? [r.player.x - best.x, r.player.y - best.y] : [1, 0];
+        keys.forEach(([neg, pos], axis) => { const v = away[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
+      }
+      if ((g.state as { phase: string }).phase === 'settlement') break;
+      g.step(1, false);
+      const s = peek();
+      maxEnemies = Math.max(maxEnemies, s.enemies);
+      if (s.shots > 0) shotSteps += 1;
+    }
+    keys.flat().forEach(k => g.hold(k, false));
+    return { first, last: peek(), maxEnemies, shotSteps };
+  }, { steps: MINUTE_STEPS });
+
+  expect(result.first.cards, 'the starting card is in a slot').toBeGreaterThan(0);
+  expect(result.maxEnemies, 'enemies appear').toBeGreaterThan(5);
+  expect(result.shotSteps, 'the starting card fires').toBeGreaterThan(0);
+  expect(result.last.kills, 'something gets killed').toBeGreaterThan(0);
+  expect(result.last.level, 'the hero levels up ' + JSON.stringify(result)).toBeGreaterThan(1);
+
+  // What the player sees: the canvas shows the battle, and the HUD lists the card.
+  await page.evaluate(() => window.game!.step(1, true));
+  const end = await page.evaluate(() => ({ scene: window.game!.scene, t: (window.game!.state as { t: number }).t }));
+  expect(end.t, 'the hero lives through the opening seconds').toBeGreaterThan(20);
+  if (end.scene === 'settlement') await expect(page.getByText('这一局先到这里')).toBeVisible();
+  else await expect(page.locator('.hud')).toBeVisible();
+  const output = testInfo.outputPath('playthrough');
+  mkdirSync(output, { recursive: true });
+  await page.screenshot({ path: resolve(output, 'minute.png') });
+  expect(errors).toEqual([]);
+});

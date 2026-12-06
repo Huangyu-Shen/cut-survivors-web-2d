@@ -1,7 +1,7 @@
 // The game's rules: plain TypeScript with no browser in it (tsconfig.core.json
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
-export { createRun, currentLayer, stepRun, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
+export { createRun, currentLayer, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
 export { createPlayer, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyInstance, type EnemyRuntime, type KillEvent } from './enemies/runtime';
 export { applyShots } from './combat/routing';
