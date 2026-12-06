@@ -7,11 +7,11 @@
       "shortName": "追锋",
       "school": "precision",
       "startingWeapon": "w_homing",
-      "maxHp": 100,
+      "maxHp": 200,
       "speed": 200,
       "armor": 0,
       "shape": "star",
-      "lines": ["追踪剑起手", "优先打精英和远程", "生命 100 · 移速 200"],
+      "lines": ["追踪剑起手", "优先打精英和远程", "生命 200 · 移速 200"],
       "tag": "点杀剑击"
     },
     {

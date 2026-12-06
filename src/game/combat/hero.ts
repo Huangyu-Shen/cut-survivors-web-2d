@@ -7,7 +7,8 @@
 
 import type { Player } from '../player';
 import type { EnemyRuntime } from '../enemies/runtime';
-import { addXp, type Run } from '../world/run';
+import type { LootTuning } from '../../content';
+import { addXp, layerTime, type Run } from '../world/run';
 
 // --- Hero damage ---
 
@@ -68,21 +69,28 @@ export function enemyContactDamage(run: Run): void {
 
 // --- Loot from kills ---
 
-/** Base XP / gold per kill, scaled by layer curve and run.level.
- *  TODO: move these constants to content/enemies.json as per Rule 1 (no hard-coded gameplay values).
- *  Currently a placeholder — enemy gold/xp fields exist on EnemyDef in design. */
-const BASE_XP_PER_KILL = 8;
-const BASE_GOLD_PER_KILL = 2;
+/** The XP face value of a kill this far into the floor: linear between the tuning's key points. */
+function xpFace(curve: LootTuning['xpTime'], t: number): number {
+  if (t <= curve[0]![0]) return curve[0]![1];
+  for (let i = 1; i < curve.length; i++) {
+    const [t1, v1] = curve[i]!, [t0, v0] = curve[i - 1]!;
+    if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+  }
+  return curve[curve.length - 1]![1];
+}
 
 /** Processes all kills recorded this step: grants xp (with level-ups) and gold.
  *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it. */
 export function grantKillRewards(run: Run): number {
-  const kills = run.enemies.killsThisStep.length;
-  if (kills === 0) return 0;
-  // Scale by level multiplier + run time (harder enemies over time).
-  const xpGain = Math.round(BASE_XP_PER_KILL * kills * (1 + run.level * 0.15));
-  const goldGain = Math.round(BASE_GOLD_PER_KILL * kills * (1 + run.level * 0.08));
-  run.gold += goldGain;
-  const ups = addXp(run, xpGain);
-  return ups;
+  const loot = run.loot;
+  if (!loot || run.enemies.killsThisStep.length === 0) return 0;
+  const face = xpFace(loot.xpTime, layerTime(run));
+  let xp = 0;
+  for (const kill of run.enemies.killsThisStep) {
+    const def = run.enemyDefs.find(d => d.id === kill.kind);
+    xp += face * (def?.xpFactor ?? 1);
+    if (def?.goldAlways) run.gold += loot.goldGuaranteed;
+    else if (run.rng() < loot.goldChance) run.gold += loot.goldAmount;
+  }
+  return addXp(run, Math.round(xp * 100) / 100);
 }

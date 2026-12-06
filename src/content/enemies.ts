@@ -29,6 +29,10 @@ export interface EnemyDef {
   layer1OnlyAfter?: number;
   /** The first floor (1, 2 or 3) on which it appears; absent means from the start. */
   fromLayer?: number;
+  /** XP a kill gives, as a multiple of the floor's XP face value. */
+  xpFactor?: number;
+  /** True when every kill drops gold. */
+  goldAlways?: boolean;
   /** True for enemies that only appear as split products or other special sources. */
   notSpawned?: boolean;
 }
@@ -72,6 +76,8 @@ export function readEnemies(raw: unknown): EnemyDef[] {
     if (typeof row.detonateRange === 'number') def.detonateRange = num(row, 'detonateRange', id);
     if (typeof row.layer1OnlyAfter === 'number') def.layer1OnlyAfter = row.layer1OnlyAfter;
     if (typeof row.fromLayer === 'number') def.fromLayer = row.fromLayer;
+    if (typeof row.xpFactor === 'number') def.xpFactor = num(row, 'xpFactor', id);
+    if (row.goldAlways === true) def.goldAlways = true;
     if (row.notSpawned === true) def.notSpawned = true;
     defs.push(def);
   }

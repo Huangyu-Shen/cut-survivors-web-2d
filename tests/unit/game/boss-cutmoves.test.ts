@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, allCards } from '../../../src/content';
+import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT, allCards } from '../../../src/content';
 import { bossEnemy, createRun, isInside, stepRun, type Run } from '../../../src/game';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
 
@@ -8,7 +8,7 @@ const def = BOSSES[0]!;
 const NO_INPUT = { vx: 0, vy: 0 };
 
 function fightWith(sealed: string[]): Run {
-  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bossDefs: BOSSES, cutMoves: CUT_MOVES });
+  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES });
   run.cards.sealed.push(...sealed);
   run.clock.elapsed = def.portal.appearAt;
   const tick = () => { run.enemies.enemies = run.enemies.enemies.filter(e => e.boss); stepRun(run, NO_INPUT, 1 / 60); };

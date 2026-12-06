@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, CHARACTERS, ENEMIES, LAYERS, XP_CURVE, allCards } from '../../../src/content';
+import { BOSSES, CHARACTERS, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT, allCards } from '../../../src/content';
 import { bossEnemy, createRun, stepRun, type Run } from '../../../src/game';
 
 const NO_INPUT = { vx: 0, vy: 0 };
@@ -7,7 +7,7 @@ const STEP = 1 / 60;
 const def = BOSSES[0]!;
 
 function makeRun(): Run {
-  return createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bossDefs: BOSSES });
+  return createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES });
 }
 
 /** Runs steps with the hero parked, enemies cleared, so only the portal and BOSS matter. */

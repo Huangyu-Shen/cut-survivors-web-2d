@@ -3,8 +3,35 @@ import constants from '../../data/constants.json';
 
 export const SLOT_CAPS: { attack: number; support: number } = constants.slot_caps;
 export const REFRESH_PRICES: readonly number[] = constants.refresh_prices;
-export const XP_CURVE: readonly (readonly [number, number])[] =
-  (constants.xp_curve as unknown) as readonly (readonly [number, number])[];
+/**
+ * XP needed to reach each level, [level, total]: going from level L to L+1 costs
+ * base × growth^(L-1), so the totals are those costs added up.
+ */
+function buildXpCurve(): (readonly [number, number])[] {
+  const { base, growth, maxLevel } = constants.xp;
+  const curve: (readonly [number, number])[] = [[1, 0]];
+  let total = 0;
+  for (let level = 2; level <= maxLevel; level++) {
+    total += base * growth ** (level - 2);
+    curve.push([level, Math.round(total)]);
+  }
+  return curve;
+}
+export const XP_CURVE: readonly (readonly [number, number])[] = buildXpCurve();
+
+/** How blades fly: hit radius, how fast homing ones turn (radians per second), and how far they look for a target. */
+export interface BulletTuning { radius: number; turnRate: number; homingReach: number }
+export const BULLETS: BulletTuning = constants.bullets;
+
+/** What a kill gives: XP face value falls with time on the floor (key points [seconds, multiplier]); gold drops by chance. */
+export interface LootTuning {
+  xpTime: readonly (readonly [number, number])[];
+  goldChance: number;
+  goldAmount: number;
+  /** Gold from the kinds that always drop some. */
+  goldGuaranteed: number;
+}
+export const LOOT: LootTuning = { xpTime: constants.xp_time as unknown as LootTuning['xpTime'], ...constants.loot };
 export const OFFER_POOL_WEIGHTS = constants.offer_pool_weights;
 /** When the merchant comes (seconds into the run), how long he stays, the warning lead and how far from the hero he sets up. */
 export const MERCHANT: { visits: readonly number[]; stay: number; notice: number; distance: number } = constants.merchant;

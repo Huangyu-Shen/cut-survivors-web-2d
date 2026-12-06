@@ -1,18 +1,16 @@
 {
-  "combat": { "armor_pen_cap": 0.6, "invuln_seconds": 0.6 },
-  "slot_caps": { "attack": 6, "support": 6 },
-  "refresh_prices": [20, 30, 40],
-  "xp_curve": [
-    [1, 30],
-    [2, 50],
-    [3, 80],
-    [4, 120],
-    [5, 180],
-    [6, 260],
-    [7, 360],
-    [8, 480],
-    [9, 620],
-    [10, 800]
+  "combat": {
+    "armor_pen_cap": 0.6,
+    "invuln_seconds": 0.6
+  },
+  "slot_caps": {
+    "attack": 6,
+    "support": 6
+  },
+  "refresh_prices": [
+    20,
+    30,
+    40
   ],
   "offer_pool_weights": {
     "new_same_school_attack": 3,
@@ -22,5 +20,47 @@
     "upgrade_owned": 2
   },
   "main_attack_guarantee_level": 4,
-  "merchant": { "visits": [75, 210, 330], "stay": 45, "notice": 10, "distance": 300 }
+  "merchant": {
+    "visits": [
+      75,
+      210,
+      330
+    ],
+    "stay": 45,
+    "notice": 10,
+    "distance": 300
+  },
+  "xp": {
+    "base": 40,
+    "growth": 1.15,
+    "maxLevel": 100
+  },
+  "xp_time": [
+    [
+      0,
+      3
+    ],
+    [
+      60,
+      1.5
+    ],
+    [
+      120,
+      0.6
+    ],
+    [
+      300,
+      0.35
+    ]
+  ],
+  "loot": {
+    "goldChance": 0.08,
+    "goldAmount": 3,
+    "goldGuaranteed": 5
+  },
+  "bullets": {
+    "radius": 8,
+    "turnRate": 7,
+    "homingReach": 420
+  }
 }

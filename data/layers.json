@@ -41,7 +41,7 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 40
+      "spawnPerSecond": 2
     },
     {
       "id": "rift-core",
@@ -76,7 +76,7 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 60
+      "spawnPerSecond": 3
     },
     {
       "id": "final-law",
@@ -111,7 +111,7 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 80
+      "spawnPerSecond": 4
     }
   ]
 }

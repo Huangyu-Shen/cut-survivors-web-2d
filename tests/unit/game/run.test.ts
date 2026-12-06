@@ -25,7 +25,7 @@ function advance(run: Run, seconds: number, input: InputState = { x: 0, y: 0 }):
 
 describe('createRun', () => {
   it.each([
-    ['precision', 100, 200, 'w_homing'],
+    ['precision', 200, 200, 'w_homing'],
     ['barrage', 90, 205, 'w_volley'],
   ] as const)('starts %s with its authored health, speed and weapon', (id, hp, speed, weapon) => {
     const run = start(id);

@@ -8,7 +8,7 @@
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
 import { currentLayer, layerTime, type Run } from '../world/run';
-import { pickEnemy, rageMultipliers } from '../layers/spawner';
+import { pickEnemy, rageMultipliers, targetCount } from '../layers/spawner';
 
 /** One living enemy on the field. kind is EnemyDef.id from content. */
 export interface EnemyInstance {
@@ -141,7 +141,7 @@ export function stepSpawn(
 ): void {
   const layer = currentLayer(run), t = layerTime(run), rage = rageMultipliers(layer, t);
   // The floor's curve sets how many should be out; during the BOSS fight a fixed share does.
-  runtime.cap = run.phase === 'boss' ? run.boss.cap : rage.targetCount;
+  runtime.cap = run.phase === 'boss' ? run.boss.cap : targetCount(layer, t);
   runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * layer.spawnPerSecond, layer.spawnPerSecond);
   while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
     runtime.spawnTimer -= 1;
