@@ -1,0 +1,221 @@
+// The level-up choice and the cut: the game's signature moment. The shapes and
+// timing follow art/art-direction.html, style B.
+import { BLUE, CARD, GOLD, INK, ORANGE, SAGE, TABLE, at, bossFigure, button, el, hash, label, paper, polygon, scissors, scrapAt, shape, sheet, tape, type Point, type ShapeName } from '../paper';
+import { EASE, dropIn, jolt, lay, move, slap, slideDown, slideUp } from '../motion';
+
+export interface OfferView {
+  name: string; kind: string; levelText: string; core: string; next: string;
+  shape: ShapeName;
+  /** What the BOSS does with it. */
+  boss: string;
+  /** Already held: cutting it asks a second time. */
+  owned: boolean;
+}
+export interface ChoiceView {
+  offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number; reward: string;
+  /** The shapes of the cards the BOSS already carries. */
+  bossCuts: readonly ShapeName[];
+}
+export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' };
+
+const X = [120, 605, 1090], Y = 240, W = 390, H = 560;
+const BOSS: Point = [800, 520], BOSS_R = 170;
+/** The slit runs from (0, LEFT) to (W, RIGHT) on the card. */
+const LEFT = 282, RIGHT = 130, ANGLE = Math.atan2(RIGHT - LEFT, W);
+
+function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
+  const f = paper(parent, 0, 0, W, H, { lift: 12, jag: 2 }).face;
+  el('dashed', f);
+  label(f, `${index + 1}`, 34, 22, 'num s46');
+  label(f, offer.kind, W - 34, 30, 'serif mid s16', 'right');
+  label(f, offer.levelText, W - 34, 56, 'num s18', 'right');
+  paper(f, W / 2 - 78, 92, 156, 156, { color: [GOLD, ORANGE, SAGE][index % 3]!, lift: 4, jag: 2, rotate: [-0.05, 0.04, -0.03][index % 3]! });
+  shape(f, offer.shape, W / 2, 170, 48, BLUE, 8, [-0.1, 0.12, 0][index % 3]!).classList.add('breathe');
+  label(f, offer.name, W / 2, 268, 'serif s46', 'center');
+  at(el('t wrap s18', f, offer.core), 24, 336, W - 48);
+  at(el('t wrap s16 mid', f, offer.next), 24, 392, W - 48);
+  const warn = paper(f, 28, 430, W - 56, 108, { color: INK, lift: 3, jag: 2.4 });
+  label(warn.face, '若剪掉 · BOSS 会', 20, 16, 'serif coral s16');
+  at(el('t wrap light s16', warn.face, offer.boss), 16, 52, W - 88);
+}
+
+/** One half of a card, above or below the slit. */
+function half(parent: HTMLElement, offer: OfferView, index: number, top: boolean): HTMLDivElement {
+  const piece = at(el('', parent), X[index]!, Y, W, H);
+  const outline: Point[] = top
+    ? [[-40, -40], [W + 40, -40], [W + 40, RIGHT - 3], [-40, LEFT - 3]]
+    : [[-40, LEFT + 3], [W + 40, RIGHT + 3], [W + 40, H + 40], [-40, H + 40]];
+  const clip = at(el('', piece), 0, 0, W, H);
+  clip.style.clipPath = polygon(outline);
+  drawCard(clip, offer, index);
+  return piece;
+}
+
+/** Paper crumbs thrown out along the slit. */
+function crumbs(layer: HTMLElement, x: number): void {
+  for (let i = 0; i < 26; i++) {
+    const k = hash(i);
+    const bit = shape(layer, 'tri', x + k * W, Y + LEFT + k * (RIGHT - LEFT), 4 + hash(i + 40) * 8, [CARD, ORANGE, CARD, BLUE][i % 4]!, 4);
+    const a = hash(i + 80) * Math.PI * 2, v = 80 + hash(i + 120) * 220, dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+    void move(bit, [
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${a * 3}rad)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${dx * 1.3}px,${dy + 300}px) rotate(${a * 6}rad)`, opacity: 0 },
+    ], 900 + hash(i) * 500).then(() => bit.remove());
+  }
+}
+
+/** The scissors cross the card, it falls apart and its shape flies to the BOSS. */
+async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer: OfferView, index: number, carried: readonly ShapeName[]): Promise<void> {
+  const card = cards[index]!;
+  const x = X[index]!;
+  const blades = at(scissors(layer), 0, 0);
+  blades.style.scale = '1';
+  blades.classList.add('snip');
+  const on = (k: number) => `translate(${x - 90 + k * (W + 100)}px, ${Y + LEFT - 16 + k * (RIGHT - LEFT)}px) rotate(${ANGLE}rad) scale(1.25)`;
+  await move(blades, [{ transform: `translate(${x - 700}px, ${Y + 500}px) rotate(${ANGLE - 0.5}rad) scale(1.25)` }, { transform: on(0) }], 420);
+  const slit = at(el('', layer), x, Y + LEFT, Math.hypot(W, RIGHT - LEFT), 5);
+  Object.assign(slit.style, { background: TABLE, transformOrigin: '0 50%', rotate: `${ANGLE}rad` });
+  layer.append(blades);
+  void move(slit, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 620, 'linear');
+  await move(blades, [{ transform: on(0) }, { transform: on(1) }], 620, 'linear');
+
+  const upper = half(layer, offer, index, true), lower = half(layer, offer, index, false);
+  card.remove();
+  slit.remove();
+  layer.append(blades);
+  void jolt(layer, 12);
+  void move(blades, [{ transform: on(1), opacity: 1 }, { transform: `translate(${x + W + 260}px, ${Y - 60}px) rotate(${ANGLE}rad) scale(1.25)`, opacity: 0 }], 520);
+  void move(upper, [{ transform: 'none' }, { transform: 'translate(36px,-64px) rotate(7deg)', offset: 0.35 }, { transform: 'translate(120px,820px) rotate(24deg)' }], 1300, EASE.inOut);
+  void move(lower, [{ transform: 'none' }, { transform: 'translate(-30px,34px) rotate(-5deg)', offset: 0.35 }, { transform: 'translate(-90px,860px) rotate(-17deg)' }], 1300, EASE.inOut, 80);
+  crumbs(layer, x);
+
+  // The other cards leave, the BOSS comes up, and the card's shape is taped onto it.
+  cards.forEach((other, i) => { if (i !== index) void move(other, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${i < index ? -260 : 260}px, 220px) rotate(${i < index ? -12 : 12}deg)` }], 420, EASE.inOut, 150); });
+  const boss = bossFigure(layer, BOSS[0], BOSS[1], BOSS_R, carried);
+  void move(boss, [{ opacity: 0, transform: 'translateY(520px) rotate(-25deg) scale(.6)' }, { opacity: 1, transform: 'none' }], 640, EASE.back, 420);
+  const land = scrapAt(carried.length, BOSS_R);
+  const flyer = at(el('', layer), x + W / 2, Y + 170, 0, 0);
+  const scrap = paper(flyer, -43, -54, 86, 108, { lift: 12, jag: 1.4 });
+  shape(scrap.face, offer.shape, 43, 55, 25, BLUE, 3);
+  const dx = BOSS[0] + land.x - x - W / 2, dy = BOSS[1] + land.y - Y - 170, turn = 360 + (land.tilt * 180) / Math.PI;
+  await move(flyer, Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(t * Math.PI) * 230}px) rotate(${t * turn}deg) scale(${1 + Math.sin(t * Math.PI) * 0.55 - t * 0.35})` };
+  }), 900, EASE.inOut, 760);
+  tape(flyer, 0, -54, 52, -0.1);
+  void jolt(layer, 14);
+  void jolt(boss, 22);
+  const banner = at(el('', layer), 0, 0, 1600, 0);
+  banner.style.transformOrigin = '800px 780px';
+  label(paper(banner, 560, 750, 480, 62, { color: INK, lift: 10 }).face, `BOSS 学会了「${offer.name}」`, 240, 16, 'serif light s21', 'center');
+  await slap(banner);
+  await move(banner, [{ opacity: 1 }, { opacity: 1 }], 1000);
+}
+
+/**
+ * Shows the choice and resolves with what the player did, after its animation.
+ * Keys: 1–3 choose, X takes up or puts down the scissors, R rerolls.
+ */
+export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice> {
+  return new Promise(resolve => {
+    const { screen, layer } = sheet(stage);
+    const head = at(el('', layer), 0, 0);
+    const strip = paper(head, 70, 56, 1460, 134, { lift: 10, jag: 2 });
+    tape(head, 120, 58, 120, -0.35);
+    tape(head, 1486, 60, 120, 0.32);
+    label(strip.face, '剪，还是留？', 42, 26, 'serif s64');
+    label(strip.face, '选一张让自己变强；', 540, 34, 'serif s21');
+    label(strip.face, '剪掉一张，它会贴到每一层 BOSS 身上。', 540, 74, 'serif red s21');
+    label(strip.face, '剪刀', 1240, 54, 'serif mid s21');
+    const left = label(strip.face, `×${view.cuts}`, 1350, 28, 'num s58', 'center');
+    void dropIn(head, 120);
+
+    let cutting = false, busy = false, confirm: HTMLElement | undefined;
+    const cards = view.offers.map((offer, index) => {
+      const card = button(layer, X[index]!, Y, W, H, 'card lifts');
+      card.setAttribute('aria-label', offer.name);
+      drawCard(card, offer, index);
+      card.onclick = () => pick(index);
+      void lay(card, 220 + index * 90);
+      return card;
+    });
+    const controls: HTMLElement[] = [];
+    const action = (x: number, text: string, run: () => void, disabled: boolean) => {
+      const node = button(layer, x, 828, 250, 52);
+      controls.push(node);
+      node.disabled = disabled;
+      node.onclick = run;
+      return label(paper(node, 0, 0, 250, 52, { lift: 6 }).face, text, 125, 13, 'serif s21', 'center');
+    };
+    const cutLabel = action(535, '[X] 拿起剪刀', () => toggle(), view.cuts < 1);
+    action(815, `[R] 刷新 ${view.rerollCost} 金`, () => void done({ kind: 'reroll' }), view.gold < view.rerollCost);
+
+    function toggle() {
+      if (busy || view.cuts < 1) return;
+      cutting = !cutting;
+      confirm?.remove();
+      layer.classList.toggle('cutting', cutting);
+      cutLabel.textContent = cutting ? '[X] 放下剪刀' : '[X] 拿起剪刀';
+    }
+    function ask(index: number) {
+      const offer = view.offers[index]!;
+      confirm?.remove();
+      confirm = at(el('', layer), 0, 0);
+      const veil = at(el('veil', confirm), -900, -450, 3400, 2250);
+      veil.onclick = () => confirm?.remove();
+      const card = at(el('', confirm), 0, 0);
+      const note = paper(confirm, 460, 300, 680, 340, { lift: 18, jag: 2.2 });
+      tape(confirm, 800, 302, 150, -0.03);
+      label(note.face, `剪掉「${offer.name}」？`, 340, 36, 'serif s46', 'center');
+      label(note.face, '失去：以后再也不能升级它（现有效果保留，腾出一格）', 340, 116, 's18', 'center');
+      label(note.face, `BOSS 多了：${offer.boss}`, 340, 154, 's18 red', 'center');
+      label(note.face, `你得到：${view.reward}`, 340, 192, 's18', 'center');
+      const choose = (x: number, text: string, color: string, ink: string, run: () => void) => {
+        const node = button(confirm!, x, 548, 220, 58);
+        label(paper(node, 0, 0, 220, 58, { color }).face, text, 110, 15, `serif s21 ${ink}`, 'center');
+        node.onclick = run;
+        return node;
+      };
+      choose(560, '再想想', '#DDD3BC', '', () => confirm?.remove());
+      choose(820, '剪下去', '#D8381F', 'light', () => void done({ kind: 'cut', index })).focus();
+      card.style.transformOrigin = '800px 470px';
+      card.append(...[...confirm.children].filter(child => child !== veil && child !== card));
+      void slap(card);
+    }
+    function pick(index: number) {
+      if (busy || !view.offers[index]) return;
+      if (!cutting) void done({ kind: 'take', index });
+      else if (view.offers[index]!.owned) ask(index);
+      else void done({ kind: 'cut', index });
+    }
+    async function done(choice: Choice) {
+      if (busy) return;
+      busy = true;
+      removeEventListener('keydown', key);
+      confirm?.remove();
+      if (choice.kind === 'cut') {
+        left.textContent = `×${view.cuts - 1}`;
+        void slap(left);
+        controls.forEach(node => void move(node, [{ opacity: 1 }, { opacity: 0 }], 200));
+        await cutAway(layer, cards, view.offers[choice.index]!, choice.index, view.bossCuts);
+      } else if (choice.kind === 'take') {
+        cards.forEach((card, i) => { if (i !== choice.index) void move(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(160px) rotate(6deg)' }], 260); });
+        await move(cards[choice.index]!, [{ transform: 'none' }, { transform: `translate(${605 - X[choice.index]!}px,-26px) scale(1.07)` }], 340, EASE.back);
+        await move(cards[choice.index]!, [{ opacity: 1 }, { opacity: 1 }], 160);
+      }
+      await slideDown(screen);
+      screen.remove();
+      resolve(choice);
+    }
+    function key(event: KeyboardEvent) {
+      if (event.repeat) return;
+      if (event.code === 'KeyX') toggle();
+      else if (event.code === 'KeyR' && view.gold >= view.rerollCost) void done({ kind: 'reroll' });
+      else if (/^Digit[123]$/.test(event.code)) pick(Number(event.code.slice(-1)) - 1);
+      else if (event.code === 'Escape') confirm?.remove();
+    }
+    addEventListener('keydown', key);
+    void slideUp(screen);
+  });
+}
