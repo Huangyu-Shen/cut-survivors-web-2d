@@ -1,0 +1,12 @@
+{
+  "field": { "width": 1600, "height": 900 },
+  "hero": { "speed": 220, "radius": 20, "pickup_radius": 60 },
+  "enemy": { "radius": 9, "spacing": 15, "speed_min": 28, "speed_max": 62, "health": 8, "spawn_clearance": 320, "flash_seconds": 0.08, "tri_share": 0.5, "dart_share": 0.28, "diamond_share": 0.12 },
+  "elite": { "radius": 38, "speed": 22, "health": 600, "xp": 20 },
+  "area": { "interval": 0.25, "radius": 70, "reach": 260, "damage": 4 },
+  "shot": { "speed": 620, "radius": 6, "damage": 1, "life": 1.4, "rest": 0.25 },
+  "foe_shot": { "speed": 190, "radius": 9, "life": 7 },
+  "warning": { "radius": 110, "seconds": 2.4, "reach": 340 },
+  "xp": { "value": 1 },
+  "crit": { "chance": 0.1, "factor": 2 }
+}
