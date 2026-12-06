@@ -2,21 +2,19 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES } from '../content';
-import { SHAPES, STEP, makeFixedStep } from '../core';
-import { createRun, currentLayer, stepRun, xpFor, type Run } from '../game';
+import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, MAIN_ATTACK_GUARANTEE_LEVEL, REFRESH_PRICES, SLOT_CAPS } from '../content';
+import { STEP, makeFixedStep } from '../core';
+import { alreadySealed, applyOffer, buildOffers, createRun, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
-import { makeHud, makeStage, showSheet, showStance, type HudView, type SlotView } from '../ui';
+import { makeHud, makeStage, showChoice, showSheet, showStance, type HudView, type SlotView } from '../ui';
+import { cardShape, offerViews } from './offers';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const HOLD_MOVE = true; // U13 persists this setting; default is on per R27.
 const CARDS_TABLE = allCards();
-/** Card shapes in the HUD: cards carry no art of their own yet, so one is picked from the id. */
-const SHAPE_NAMES = (Object.keys(SHAPES) as (keyof typeof SHAPES)[]).filter(name => name !== 'hero' && name !== 'boss');
-const hashId = (id: string): number => [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -34,11 +32,16 @@ export async function startGame(): Promise<void> {
   let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
   let scene: Screen = 'title';
   let modal = false;
+  /** Level-ups already answered with a choice, and rerolls spent in this run. */
+  let handledLevel = 1;
+  let rerolls = 0;
   /** Increments whenever navigation invalidates a sheet still animating out. */
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
     run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
+    handledLevel = 1;
+    rerolls = 0;
     return run;
   }
 
@@ -57,7 +60,7 @@ export async function startGame(): Promise<void> {
       level: run.level,
       xp: xpFraction(),
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
-      gold: run.gold, cuts: run.cuts,
+      gold: run.gold, cuts: remainingCuts(run),
       attack: slots('attack'), support: slots('support'), pointers: [],
     };
   }
@@ -73,14 +76,14 @@ export async function startGame(): Promise<void> {
     return run.cardStates.filter(s => s.card.slot === kind).map(s => ({
       name: s.card.name,
       level: s.level + 1,
-      shape: SHAPE_NAMES[hashId(s.card.id) % SHAPE_NAMES.length]!,
+      shape: cardShape(s.card.id),
       sealed: run.cards.sealed.includes(s.card.id),
       detail: s.card.text,
     }));
   }
 
   function draw(): void {
-    const inRun = scene === 'play' || scene === 'pause' || scene === 'settlement';
+    const inRun = scene === 'play' || scene === 'choice' || scene === 'pause' || scene === 'settlement';
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
     stage?.show(scene, run);
@@ -185,6 +188,43 @@ export async function startGame(): Promise<void> {
     });
   }
 
+  /** Level-up: pause, offer three cards, and repeat until every pending level is answered. */
+  async function levelUp(): Promise<void> {
+    const ticket = ++generation;
+    scene = 'choice';
+    modal = true;
+    run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
+    pointer.release();
+    draw();
+    while (run.level > handledLevel) {
+      const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school }, run.rng, CARDS_TABLE);
+      const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: '25 金币 + 精华', bossCuts: [] });
+      if (ticket !== generation) return;
+      if (pick.kind === 'reroll') {
+        if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
+        continue;
+      }
+      const choice = choices[pick.index]!;
+      if (pick.kind === 'cut') {
+        if (choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
+          if (run.cardStates.some(state => state.card.id === choice.card.id)) sealOwnedCard(run, choice.card.id);
+          else sealUnownedCard(run, choice.card);
+        }
+        continue;
+      }
+      applyOffer(run, choice, CARDS_TABLE);
+      handledLevel += 1;
+    }
+    modal = false;
+    scene = 'play';
+    run.clock.paused = false;
+    pointer.release();
+    draw();
+  }
+
   /** Keyboard activation for the title's only primary button. */
   function activateTitle(): void {
     const button = ui.root.querySelector<HTMLButtonElement>('.screen .hit');
@@ -204,6 +244,7 @@ export async function startGame(): Promise<void> {
       stepRun(run, pointer.input(keys), STEP);
       stage?.fire(run);
       if (run.phase === 'settlement') endRun(); // the hero fell
+      else if (run.level > handledLevel) void levelUp();
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
       keys.endStep();
       void resumeGame();

@@ -10,8 +10,8 @@ import type { Run } from '../world/run';
  * Called at deck-build time (createRun) and whenever the run gains a new
  * owned card at level-up (merchant / offer pick).
  *
- * Sealed cards stay in Run.cards.sealed; stepRunCards skips them. CardStates
- * only tracks owned-unsealed — matching Run.cards.owned minus sealed.
+ * Sealed cards stay in Run.cards.sealed and, if the hero held them, in CardStates,
+ * where they keep working without taking a slot.
  */
 export function buildCardStates(owned: readonly string[], cards: readonly Card[]): CardState[] {
   const out: CardState[] = [];
@@ -41,9 +41,8 @@ export function stepRunCards(
 ): void {
   // We own the production lifecycle: clear last step's shots before firing.
   pendingShots.length = 0;
-  const sealedSet = new Set(run.cards.sealed);
+  // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
-    if (sealedSet.has(state.card.id)) continue;
     const behaviour = BEHAVIOURS[state.card.template];
     if (!behaviour) continue;
     if (state.card.template === 'passive') continue;
