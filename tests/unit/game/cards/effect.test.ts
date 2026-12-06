@@ -9,7 +9,7 @@ import { projectile } from '../../../../src/game/cards/projectile';
 import pendingFile from '../../../../data/card_pending.json';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
-const PENDING_MAX = 27;
+const PENDING_MAX = 15;
 /** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
 const SKIPPED_LEVELS_MAX = 200;
 

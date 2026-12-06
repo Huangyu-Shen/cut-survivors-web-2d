@@ -47,6 +47,78 @@
         { "countBonus": 3 }
       ],
       "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.0, "warning": 0.8, "duration": 4, "radius": 180 } }
+    },
+    {
+      "id": "w_bounce", "slot": "attack", "template": "projectile",
+      "text": "反射球：射出会在敌人之间弹跳的球，连续命中多个目标",
+      "levels": [
+        { "damage": 14, "cooldown": 0.95, "count": 1, "speed": 380, "range": 600, "pierce": 3, "homing": 1 },
+        { "damage": 16, "cooldown": 0.92, "count": 1, "speed": 400, "range": 620, "pierce": 3, "homing": 1 },
+        { "damage": 19, "cooldown": 0.9, "count": 2, "speed": 420, "range": 640, "pierce": 4, "homing": 1 },
+        { "damage": 22, "cooldown": 0.88, "count": 2, "speed": 440, "range": 660, "pierce": 4, "homing": 1 },
+        { "damage": 26, "cooldown": 0.85, "count": 3, "speed": 460, "range": 680, "pierce": 5, "homing": 1 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 2, "cooldown": 1.8, "warning": 0.6, "damage": 12, "speed": 240, "life": 3 } }
+    },
+    {
+      "id": "w_burst", "slot": "attack", "template": "projectile",
+      "text": "暴雨针：一口气泼出成排的细针，铺满眼前的扇面",
+      "levels": [
+        { "damage": 7, "cooldown": 0.9, "count": 4, "speed": 620, "range": 540, "pierce": 1, "homing": 0, "spread": 0.9 },
+        { "damage": 8, "cooldown": 0.85, "count": 5, "speed": 640, "range": 560, "pierce": 1, "homing": 0, "spread": 0.95 },
+        { "damage": 9, "cooldown": 0.8, "count": 6, "speed": 660, "range": 580, "pierce": 2, "homing": 0, "spread": 1.0 },
+        { "damage": 11, "cooldown": 0.75, "count": 7, "speed": 680, "range": 600, "pierce": 2, "homing": 0, "spread": 1.05 },
+        { "damage": 13, "cooldown": 0.7, "count": 8, "speed": 700, "range": 620, "pierce": 2, "homing": 0, "spread": 1.1 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 6, "cooldown": 1.6, "warning": 0.6, "damage": 7, "speed": 300, "life": 2, "spread": 1.2 } }
+    },
+    {
+      "id": "w_darkorb", "slot": "attack", "template": "projectile",
+      "text": "暗球：缓慢滚出的暗色球体，能穿过一小片敌群",
+      "levels": [
+        { "damage": 22, "cooldown": 1.4, "count": 1, "speed": 260, "range": 480, "pierce": 2, "homing": 1 },
+        { "damage": 26, "cooldown": 1.35, "count": 1, "speed": 280, "range": 500, "pierce": 2, "homing": 1 },
+        { "damage": 30, "cooldown": 1.3, "count": 2, "speed": 300, "range": 520, "pierce": 3, "homing": 1 },
+        { "damage": 36, "cooldown": 1.25, "count": 2, "speed": 320, "range": 540, "pierce": 3, "homing": 1 },
+        { "damage": 42, "cooldown": 1.2, "count": 2, "speed": 340, "range": 560, "pierce": 4, "homing": 1 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 1, "cooldown": 2.0, "warning": 0.7, "damage": 20, "speed": 180, "life": 3 } }
+    },
+    {
+      "id": "w_poisonfire", "slot": "attack", "template": "projectile",
+      "text": "毒火：向四面八方喷出毒火弹，形成一圈稀疏的包围",
+      "levels": [
+        { "damage": 10, "cooldown": 1.5, "count": 5, "speed": 360, "range": 420, "pierce": 1, "homing": 0, "spread": 2.4 },
+        { "damage": 12, "cooldown": 1.45, "count": 6, "speed": 380, "range": 440, "pierce": 1, "homing": 0, "spread": 2.5 },
+        { "damage": 14, "cooldown": 1.4, "count": 7, "speed": 400, "range": 460, "pierce": 1, "homing": 0, "spread": 2.6 },
+        { "damage": 17, "cooldown": 1.35, "count": 8, "speed": 420, "range": 480, "pierce": 1, "homing": 0, "spread": 2.7 },
+        { "damage": 20, "cooldown": 1.3, "count": 9, "speed": 440, "range": 500, "pierce": 1, "homing": 0, "spread": 2.8 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 8, "cooldown": 2.2, "warning": 0.7, "damage": 8, "speed": 220, "life": 2, "spread": 2.9 } }
+    },
+    {
+      "id": "w_clock", "slot": "attack", "template": "projectile",
+      "text": "发条：按固定节拍连续射出齿轮，节奏稳定地压住眼前",
+      "levels": [
+        { "damage": 16, "cooldown": 1.6, "count": 2, "speed": 480, "range": 560, "pierce": 1, "homing": 0, "spread": 0.8 },
+        { "damage": 19, "cooldown": 1.55, "count": 2, "speed": 500, "range": 580, "pierce": 1, "homing": 0, "spread": 0.85 },
+        { "damage": 22, "cooldown": 1.5, "count": 3, "speed": 520, "range": 600, "pierce": 2, "homing": 0, "spread": 0.9 },
+        { "damage": 26, "cooldown": 1.45, "count": 3, "speed": 540, "range": 620, "pierce": 2, "homing": 0, "spread": 0.95 },
+        { "damage": 30, "cooldown": 1.4, "count": 4, "speed": 560, "range": 640, "pierce": 2, "homing": 0, "spread": 1.0 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 3, "cooldown": 1.8, "warning": 0.6, "damage": 14, "speed": 280, "life": 2 } }
+    },
+    {
+      "id": "w_frontgun", "slot": "attack", "template": "projectile",
+      "text": "前射：向正前方高速连射，数量随等级增加",
+      "levels": [
+        { "damage": 18, "cooldown": 0.75, "count": 1, "speed": 760, "range": 700, "pierce": 1, "homing": 0 },
+        { "damage": 21, "cooldown": 0.72, "count": 2, "speed": 780, "range": 720, "pierce": 1, "homing": 0 },
+        { "damage": 25, "cooldown": 0.7, "count": 2, "speed": 800, "range": 740, "pierce": 2, "homing": 0 },
+        { "damage": 29, "cooldown": 0.68, "count": 3, "speed": 820, "range": 760, "pierce": 2, "homing": 0 },
+        { "damage": 34, "cooldown": 0.65, "count": 3, "speed": 840, "range": 780, "pierce": 3, "homing": 0 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 3, "cooldown": 1.5, "warning": 0.6, "damage": 14, "speed": 360, "life": 2 } }
     }
   ]
 }

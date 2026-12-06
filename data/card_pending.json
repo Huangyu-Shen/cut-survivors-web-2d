@@ -1,31 +1,19 @@
 {
   "pending": [
-    "w_boomerang",
-    "w_bounce",
-    "w_backhammer",
     "w_aura",
-    "w_chain",
-    "w_fireball",
     "w_wave",
     "w_icespike",
-    "w_burst",
     "p_projspeed",
     "p_crit",
-    "w_darkorb",
     "w_storm",
     "w_tornado",
     "w_blizzard",
-    "w_poisonfire",
     "w_firework",
     "w_pillar",
-    "w_clock",
-    "w_frontgun",
     "w_erase",
     "w_linger",
-    "w_critshot",
     "w_strike",
     "w_singularity",
-    "w_swordwave",
     "w_orbitburst"
   ]
 }
