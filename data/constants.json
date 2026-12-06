@@ -61,6 +61,7 @@
   "bullets": {
     "radius": 8,
     "turnRate": 7,
-    "homingReach": 420
+    "homingReach": 420,
+    "critBase": 1.5
   }
 }

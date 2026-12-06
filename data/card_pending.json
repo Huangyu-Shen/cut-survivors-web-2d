@@ -1,13 +1,5 @@
 {
   "pending": [
-    "p_projspeed",
-    "p_crit",
-    "w_tornado",
-    "w_orbitburst",
-    "w_blizzard",
-    "w_erase",
-    "w_singularity",
-    "w_pillar",
-    "w_strike"
+    "w_erase"
   ]
 }

@@ -60,8 +60,17 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
       const n = field.grid.query(shot.x - field.ox, shot.y - field.oy, shot.range, field.near);
       for (let k = 0; k < n; k++) {
         const e = list[field.near[k]!];
-        if (e && e.hp > 0) hurtEnemy(e, shot.damage);
+        if (!e || e.hp <= 0) continue;
+        hurtEnemy(e, shot.damage);
+        if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? 1; }
+        if (shot.push) {
+          const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
+          // A pull never carries an enemy past the centre, so it can be walked away from.
+          const move = shot.push > 0 ? shot.push : -Math.min(-shot.push, d);
+          e.x += (dx / d) * move; e.y += (dy / d) * move;
+        }
       }
+      if (shot.shield) run.player.shield = Math.max(run.player.shield, Math.min(run.player.shield + shot.shield, shot.shieldCap ?? Infinity));
     } else {
       run.bullets.push({
         x: shot.x, y: shot.y, dx: shot.dx, dy: shot.dy, speed: shot.speed, left: shot.range > 0 ? shot.range : 0,
