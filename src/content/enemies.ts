@@ -24,7 +24,18 @@ export interface EnemyDef {
   auraRadius?: number;
   auraReduction?: number;
   blastRadius?: number;
-  detonateRange?: number;
+  /** Ranged: how fast, how far and how wide its shot is, and seconds between shots. */
+  shotSpeed?: number;
+  shotRange?: number;
+  shotRadius?: number;
+  fireGap?: number;
+  /** Charge: distance at which it aims, how far it rushes, and seconds it is stunned after. */
+  chargeTrigger?: number;
+  chargeDistance?: number;
+  chargeRecover?: number;
+  /** Bomb: distance at which the fuse starts, and the fuse in seconds. */
+  fuseRange?: number;
+  fuse?: number;
   /** If set, this enemy only spawns at or after this many seconds into the layer. */
   layer1OnlyAfter?: number;
   /** The first floor (1, 2 or 3) on which it appears; absent means from the start. */
@@ -73,7 +84,9 @@ export function readEnemies(raw: unknown): EnemyDef[] {
     if (typeof row.auraRadius === 'number') def.auraRadius = num(row, 'auraRadius', id);
     if (typeof row.auraReduction === 'number' && row.auraReduction >= 0 && row.auraReduction <= 1) def.auraReduction = row.auraReduction;
     if (typeof row.blastRadius === 'number') def.blastRadius = num(row, 'blastRadius', id);
-    if (typeof row.detonateRange === 'number') def.detonateRange = num(row, 'detonateRange', id);
+    for (const key of ['shotSpeed', 'shotRange', 'shotRadius', 'fireGap', 'chargeTrigger', 'chargeDistance', 'chargeRecover', 'fuseRange', 'fuse'] as const) {
+      if (typeof row[key] === 'number') def[key] = num(row, key, id);
+    }
     if (typeof row.layer1OnlyAfter === 'number') def.layer1OnlyAfter = row.layer1OnlyAfter;
     if (typeof row.fromLayer === 'number') def.fromLayer = row.fromLayer;
     if (typeof row.xpFactor === 'number') def.xpFactor = num(row, 'xpFactor', id);

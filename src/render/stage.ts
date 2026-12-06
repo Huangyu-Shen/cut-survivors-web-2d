@@ -4,7 +4,7 @@ import { Sprite, Texture, type Container } from 'pixi.js';
 import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
 import type { Run } from '../game';
 import { createFxStage, cut, makeBoss, makeHero, makeMerchant, makePortal, type Boss, type FxStage, type Hero } from './fx';
-import { warningShapes } from './warnings';
+import { enemyWarnings, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
@@ -69,6 +69,9 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const pools = new Map<string, Piece[]>();
   const looks = new Map<string, { body: Texture; shadow: Texture; lift: number }>();
   const used = new Map<string, number>();
+  // Shots enemies fired: a pool of sprites sharing one baked shape.
+  const shotPool: Sprite[] = [];
+  let shotTexture: Texture | null = null;
   let lastHp = -1, lastLevel = 0;
 
   function look(kind: string, ai: string | undefined, radius: number): { body: Texture; shadow: Texture; lift: number } {
@@ -139,7 +142,16 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       node.body.rotation = node.shadow.rotation = heading;
     }
     if (!bossSeen && boss) boss.view.visible = false;
-    fx.hazards.draw(warningShapes(state.boss.warnings), hazardDt);
+    fx.hazards.draw([...warningShapes(state.boss.warnings), ...enemyWarnings(state)], hazardDt);
+    shotTexture ??= fx.bake(cut(outline('diamond', 12), RED, 0, 0.4));
+    state.enemyShots.forEach((s, i) => {
+      let sprite = shotPool[i];
+      if (!sprite) { sprite = new Sprite(shotTexture!); sprite.anchor.set(0.5); fx.above.addChild(sprite); shotPool.push(sprite); }
+      sprite.visible = true;
+      sprite.position.set(s.x, s.y);
+      sprite.rotation = Math.atan2(s.dy, s.dx);
+    });
+    for (let i = state.enemyShots.length; i < shotPool.length; i++) shotPool[i]!.visible = false;
     hazardDt = 0;
     for (const [kind, pool] of pools) {
       for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.shadow.visible = pool[i]!.body.visible = false;

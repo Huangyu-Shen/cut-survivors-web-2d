@@ -34,7 +34,11 @@
       "windup": 0.45,
       "tint": 13358841,
       "layer1OnlyAfter": 120,
-      "xpFactor": 2
+      "xpFactor": 2,
+      "shotSpeed": 200,
+      "shotRange": 640,
+      "shotRadius": 6,
+      "fireGap": 1.5
     },
     {
       "id": "tank",
@@ -85,11 +89,14 @@
       "ai": "charge",
       "chargeSpeed": 420,
       "chargeWidth": 24,
-      "chargeWindup": 0.6,
+      "chargeWindup": 0.7,
       "tint": 16753920,
       "fromLayer": 2,
       "xpFactor": 3,
-      "goldAlways": true
+      "goldAlways": true,
+      "chargeTrigger": 260,
+      "chargeDistance": 300,
+      "chargeRecover": 0.8
     },
     {
       "id": "warden",
@@ -99,7 +106,7 @@
       "damage": 6,
       "radius": 14,
       "ai": "ward",
-      "auraRadius": 180,
+      "auraRadius": 160,
       "auraReduction": 0.25,
       "tint": 16776960,
       "fromLayer": 3,
@@ -114,11 +121,12 @@
       "damage": 40,
       "radius": 10,
       "ai": "bomb",
-      "blastRadius": 80,
-      "detonateRange": 20,
+      "blastRadius": 82,
       "tint": 16722944,
       "fromLayer": 3,
-      "xpFactor": 3
+      "xpFactor": 3,
+      "fuseRange": 52,
+      "fuse": 0.65
     }
   ]
 }

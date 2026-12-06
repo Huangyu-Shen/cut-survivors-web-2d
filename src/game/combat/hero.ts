@@ -15,7 +15,7 @@ import { addXp, layerTime, type Run } from '../world/run';
 /** Base invulnerability window after a hit, in seconds. Tunable later. */
 const INVULN_TIME = 1.2;
 /** Hero hit radius for collision detection (enemy.radius + heroRadius). */
-const HERO_RADIUS = 14;
+export const HERO_RADIUS = 14;
 
 /** Returns true if the hero is currently invulnerable. */
 export function isInvulnerable(player: Player): boolean {

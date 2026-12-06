@@ -32,6 +32,13 @@ export interface EnemyInstance {
   /** A slow in force: the share of speed lost and the seconds it still lasts. */
   slowBy?: number;
   slowLeft?: number;
+  /** What the enemy's behaviour is doing: idle, windup, dash, recover or fuse; `windup` counts it down. */
+  phase?: string;
+  /** Locked rush direction of a charger. */
+  dirX?: number;
+  dirY?: number;
+  /** Share of damage a nearby warden takes off, 0 to 1. */
+  reduction?: number;
 }
 
 /** One kill to record — for events/UI. */
@@ -79,6 +86,11 @@ export function spawnEnemy(
   else if (side === 1) { x += hw; y += (rng() * 2 - 1) * hh; }
   else if (side === 2) { x += (rng() * 2 - 1) * hw; y += hh; }
   else { x -= hw; y += (rng() * 2 - 1) * hh; }
+  return placeEnemy(runtime, def, x, y);
+}
+
+/** Puts one enemy of `def` at a point. */
+export function placeEnemy(runtime: EnemyRuntime, def: EnemyDef, x: number, y: number): EnemyInstance {
   const e: EnemyInstance = {
     kind: def.id,
     x, y,
@@ -96,44 +108,22 @@ export function spawnEnemy(
   return e;
 }
 
-/** Moves all enemies toward hero + ticks flash. Does NOT remove dead enemies
- *  — cleanupDead runs after combat to pick up hp<=0 victims from this step. */
-export function stepEnemiesMoveOnly(
-  runtime: EnemyRuntime,
-  heroX: number,
-  heroY: number,
-  dt: number,
-): void {
-  for (const e of runtime.enemies) {
-    e.flash = Math.max(0, e.flash - dt);
-    if (e.hp <= 0) continue; // wait for cleanupDead
-    let speed = e.speed;
-    if (e.slowLeft && e.slowLeft > 0) { e.slowLeft -= dt; speed *= 1 - (e.slowBy ?? 0); }
-    const dx = heroX - e.x;
-    const dy = heroY - e.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 0.01) {
-      // Ranged/ward/bomb keep chase movement — their AI modules plug in later.
-      const ax = dx / dist;
-      const ay = dy / dist;
-      e.x += ax * speed * dt;
-      e.y += ay * speed * dt;
-    }
-  }
-}
-
 /** Removes enemies with hp<=0 and records KillEvent for each. Call this AFTER
  *  combat (applyShots) so this step's kills are counted in killsThisStep. */
-export function cleanupDead(runtime: EnemyRuntime): void {
+export function cleanupDead(runtime: EnemyRuntime, defs: readonly EnemyDef[] = []): void {
+  const born: [EnemyDef, number, number][] = [];
   for (let i = runtime.enemies.length - 1; i >= 0; i--) {
     const e = runtime.enemies[i]!;
     if (e.hp <= 0) {
       runtime.killsThisStep.push({ kind: e.kind, x: e.x, y: e.y });
       runtime.enemies.splice(i, 1);
+      // A splitter leaves its pieces where it fell, unless it blew itself up or was never in the table.
+      const def = defs.find(d => d.id === e.kind), into = def?.splitInto && defs.find(d => d.id === def.splitInto);
+      if (def && into) for (let k = 0; k < (def.splitCount ?? 1); k++) born.push([into, e.x, e.y]);
     }
   }
+  for (const [into, x, y] of born) placeEnemy(runtime, into, x, y);
 }
-
 /** Spawns enemies from edges if below cap and timer elapses. Defs come from
  *  content; caller filters notSpawned / layer1OnlyBefore as needed. */
 export function stepSpawn(
