@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { createRun, refreshRunStats, stepEnemies, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
+import { applyOffer, createRun, grantKillRewards, refreshRunStats, stepEnemies, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, shotDamage, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import { hurtEnemy } from '../../../src/game/combat/routing';
@@ -291,6 +291,65 @@ describe('synergy passives', () => {
     const run = arena(['p_curse']);
     expect(shotDamage(10, 'summon', run.bonuses, 0, false, 1.5)).toBeCloseTo(11.5);
     expect(shotDamage(10, 'projectile', run.bonuses, 0, false, 1.5)).toBeCloseTo(10);
+  });
+});
+
+describe('economy and progress passives', () => {
+  it('p_growth raises kill XP by the row share', () => {
+    const plain = arena([]);
+    plain.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
+    grantKillRewards(plain);
+    const grown = arena(['p_growth']);
+    grown.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
+    grantKillRewards(grown);
+    expect(plain.xp).toBeGreaterThan(0);
+    expect(grown.xp).toBeCloseTo(plain.xp * 1.1);
+  });
+
+  it('p_greed raises the gold of a guaranteed drop by the row share', () => {
+    const rich = ENEMIES.find(e => e.goldAlways)!;
+    const plain = arena([]);
+    plain.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
+    grantKillRewards(plain);
+    const greedy = arena(['p_greed']);
+    greedy.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
+    grantKillRewards(greedy);
+    expect(plain.gold).toBe(LOOT.goldGuaranteed);
+    expect(greedy.gold).toBe(Math.round(LOOT.goldGuaranteed * 1.15));
+  });
+
+  it('p_leftover turns every 25 kills into one summon credit', () => {
+    const ready = arena(['p_leftover']);
+    for (let i = 0; i < 25; i++) ready.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
+    grantKillRewards(ready);
+    expect(ready.summonCredits).toBe(1);
+    expect(ready.leftoverKills).toBe(0);
+
+    const almost = arena(['p_leftover']);
+    for (let i = 0; i < 24; i++) almost.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
+    grantKillRewards(almost);
+    expect(almost.summonCredits).toBe(0);
+    expect(almost.leftoverKills).toBe(24);
+  });
+
+  it('p_comprehension gives the picked card a free level when the roll succeeds', () => {
+    const pick = CARDS.find(c => c.id === 'w_strike')!;
+    const pickedLevel = (run: Run) => run.cardStates.find(s => s.card.id === 'w_strike')!.level;
+
+    const lucky = arena(['p_comprehension']);
+    forceRng(lucky, 0);
+    applyOffer(lucky, { kind: 'card', card: pick }, CARDS);
+    expect(pickedLevel(lucky)).toBe(1);
+
+    const unlucky = arena(['p_comprehension']);
+    forceRng(unlucky, 0.99);
+    applyOffer(unlucky, { kind: 'card', card: pick }, CARDS);
+    expect(pickedLevel(unlucky)).toBe(0);
+
+    const plain = arena([]);
+    forceRng(plain, 0);
+    applyOffer(plain, { kind: 'card', card: pick }, CARDS);
+    expect(pickedLevel(plain)).toBe(0);
   });
 });
 

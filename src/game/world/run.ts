@@ -73,6 +73,9 @@ export interface Run {
   revivesUsed: number;
   /** Seconds accumulated toward the next passive invulnerability window (p_invuln). */
   invulnClock: number;
+  /** Kills counted toward the next leftover summon and credits waiting for summon units. */
+  leftoverKills: number;
+  summonCredits: number;
   /** What kills drop; absent means kills give nothing. */
   readonly loot: LootTuning | null;
   /** How blades fly; needed whenever there are enemies. */
@@ -152,6 +155,8 @@ export function createRun(options: RunOptions): Run {
     killEvents: [],
     revivesUsed: 0,
     invulnClock: 0,
+    leftoverKills: 0,
+    summonCredits: 0,
     xpCurve: options.xpCurve,
     loot: options.loot ?? null,
     bulletTuning: options.bullets ?? null,
