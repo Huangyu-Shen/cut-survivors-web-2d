@@ -5,4 +5,5 @@ export { createRun, currentLayer, stepRun, type CardLoadout, type InputState, ty
 export { createPlayer, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyInstance, type EnemyRuntime, type KillEvent } from './enemies/runtime';
 export { applyShots } from './combat/routing';
+export { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';

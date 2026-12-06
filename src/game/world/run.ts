@@ -6,6 +6,7 @@ import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime } from '../enemies/runtime';
 import { applyShots } from '../combat/routing';
+import { enemyContactDamage, grantKillRewards } from '../combat/hero';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -112,6 +113,7 @@ export function createRun(options: RunOptions): Run {
 /** How much XP is needed to reach the target level. */
 export function xpFor(run: Run, level: number): number {
   if (level <= 1) return 0;
+  if (run.xpCurve.length === 0) return 0;
   const row = run.xpCurve.find(([lv]) => lv === level);
   if (row) return row[1];
   // Extrapolate beyond the curve (rare).
@@ -190,12 +192,23 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // NOW cleanup dead + record kills — applyShots just lowered hp to 0 here.
   cleanupDead(run.enemies);
 
+  // Kill rewards: xp (with level-ups) + gold.
+  grantKillRewards(run);
+
+  // Enemy→hero contact damage (consumer phase — heroes also consume damage).
+  if (run.enemyDefs.length > 0) enemyContactDamage(run);
+
   // Record kills this step → run counters (cuts = raw kill count, kills = total).
   for (const k of run.enemies.killsThisStep) {
     run.kills += 1;
     run.cuts += 1;
   }
   run.enemies.killsThisStep.length = 0;
+
+  // Game over — hero drops to 0.
+  if (run.player.hp <= 0 && run.phase === 'field') {
+    run.phase = 'settlement';
+  }
 }
 
 /** The current floor; all runs are created with three validated layers. */
