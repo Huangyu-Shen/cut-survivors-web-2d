@@ -11,7 +11,7 @@ import pendingFile from '../../../../data/card_pending.json';
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
 const PENDING_MAX = 1;
 /** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
-const SKIPPED_LEVELS_MAX = 130;
+const SKIPPED_LEVELS_MAX = 110;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row

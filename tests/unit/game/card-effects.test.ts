@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { createRun, refreshRunStats, stepEnemies, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
-import { buildCardStates, cardBonuses, stepRunCards, type CardWorld } from '../../../src/game/cards';
+import { buildCardStates, cardBonuses, shotDamage, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import { hurtEnemy } from '../../../src/game/combat/routing';
 
@@ -254,6 +254,43 @@ describe('survival passives', () => {
     expect(hurtEnemy(dummy(), 20)).toBeCloseTo(10);
     expect(hurtEnemy(dummy(), 20, run.bonuses.armorPen, BULLETS.armorPenCap)).toBeCloseTo(20 - 10 * 0.85);
     expect(hurtEnemy(dummy(), 20, 0.9, BULLETS.armorPenCap)).toBeCloseTo(20 - 10 * 0.4);
+  });
+});
+
+describe('synergy passives', () => {
+  it('p_resonance adds its share per duplicate of the same school, capped at maxStacks', () => {
+    const plain = play(arena(['w_homing', 'p_resonance'], [[300, 0]]), 0.1).filter(s => s.source === 0);
+    const duo = play(arena(['w_homing', 'w_chain', 'p_resonance'], [[300, 0]]), 0.1).filter(s => s.source === 0);
+    expect(plain[0]!.damage).toBeCloseTo(24);
+    expect(duo[0]!.damage).toBeCloseTo(24 * 1.1);
+
+    const crowd = play(arena(['w_homing', 'w_chain', 'w_fireball', 'w_piercethrow', 'p_resonance'], [[300, 0]]), 0.1)
+      .filter(s => s.source === 0);
+    expect(crowd[0]!.damage).toBeCloseTo(24 * 1.3);
+  });
+
+  it('p_magnet lengthens every card range by the row share', () => {
+    const plain = play(arena(['w_homing'], [[300, 0]]), 0.1).filter(s => s.speed > 0);
+    const boosted = play(arena(['w_homing', 'p_magnet'], [[300, 0]]), 0.1).filter(s => s.speed > 0);
+    expect(boosted[0]!.range).toBeCloseTo(plain[0]!.range * 1.1);
+  });
+
+  it('p_slowaura slows enemies inside its radius and releases them outside', () => {
+    const inside = arena(['p_slowaura'], [[100, 0]]);
+    const near = inside.enemies.enemies[0]!;
+    stepEnemies(inside, 1);
+    expect(100 - near.x).toBeCloseTo(85);
+
+    const outside = arena(['p_slowaura'], [[300, 0]]);
+    const far = outside.enemies.enemies[0]!;
+    stepEnemies(outside, 1);
+    expect(300 - far.x).toBeCloseTo(100);
+  });
+
+  it('p_curse raises summon damage through the shared damage helper', () => {
+    const run = arena(['p_curse']);
+    expect(shotDamage(10, 'summon', run.bonuses, 0, false, 1.5)).toBeCloseTo(11.5);
+    expect(shotDamage(10, 'projectile', run.bonuses, 0, false, 1.5)).toBeCloseTo(10);
   });
 });
 
