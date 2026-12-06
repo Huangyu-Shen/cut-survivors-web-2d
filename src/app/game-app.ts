@@ -2,7 +2,7 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards } from '../content';
+import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES } from '../content';
 import { STEP, makeFixedStep } from '../core';
 import { createRun, currentLayer, stepRun, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
@@ -28,14 +28,14 @@ export async function startGame(): Promise<void> {
   hud.root.style.display = 'none';
 
   const seed = seedFrom(SEED);
-  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE });
+  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
   let scene: Screen = 'title';
   let modal = false;
   /** Increments whenever navigation invalidates a sheet still animating out. */
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
-    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE });
+    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
     return run;
   }
 

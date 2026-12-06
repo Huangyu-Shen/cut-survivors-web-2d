@@ -1,9 +1,11 @@
-import type { Character, Layer, Card } from '../../content';
+import type { Character, Layer, Card, EnemyDef } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
-import { buildCardStates, stepRunCards, type CardWorld, type Shot } from '../cards';
+import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
+import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime } from '../enemies/runtime';
+import { applyShots } from '../combat/routing';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -32,6 +34,13 @@ export interface Run {
   cardStates: CardState[];
   /** Shots fired this step by card behaviours — combat consumes after stepRun. */
   pendingShots: Shot[];
+  /** Enemy runtime — lives here so stepRun can tick it alongside cards. */
+  enemies: EnemyRuntime;
+  /** Injected enemy defs table. Caller builds from content.ENEMIES. */
+  readonly enemyDefs: readonly EnemyDef[];
+  /** Play field dimensions (tuning-derived). */
+  readonly fieldW: number;
+  readonly fieldH: number;
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
   /** Seconds of active play, read from the single clock. */
@@ -57,10 +66,15 @@ export interface RunOptions {
   /** Pre-built card table — typically allCards() from content. Injected so
    * this module never imports content values directly (architecture boundary). */
   cards?: readonly Card[];
+  /** Pre-built enemy table — typically ENEMIES from content. Same injection rule. */
+  enemies?: readonly EnemyDef[];
+  /** Play field dimensions — default 1280×720 if omitted. */
+  fieldW?: number;
+  fieldH?: number;
 }
 
-/** Creates level one at the world origin. If options.cards is supplied, the
- * starting weapon is auto-added to owned and cardStates are built. */
+/** Creates level one at the world origin. Injects starting weapon + builds
+ *  card/enemy states when caller supplies cards/enemies tables. */
 export function createRun(options: RunOptions): Run {
   const run: Run = {
     character: options.character,
@@ -74,6 +88,10 @@ export function createRun(options: RunOptions): Run {
     cards: { owned: [], sealed: [] },
     cardStates: [],
     pendingShots: [],
+    enemies: createEnemyRuntime(),
+    enemyDefs: options.enemies ?? [],
+    fieldW: options.fieldW ?? 1280,
+    fieldH: options.fieldH ?? 720,
     startingWeapon: options.character.startingWeapon,
     get t() { return this.clock.elapsed; },
     xp: 0,
@@ -121,13 +139,13 @@ export function addXp(run: Run, amount: number): number {
 /**
  * Advances one fixed simulation step.
  *
- * Systems in order: clock → player move → card behaviours (this unit).
- * Combat (hits on enemies, gold drops) arrives when enemy system is wired in —
- * pendingShots are collected here but not routed into damage yet.
+ * Systems in order: clock → player move → card behaviours → enemies → combat.
+ * CardWorld.nearest() now queries Run.enemies for the actual nearest enemy, so
+ * projectile/melee/area behaviours auto-fire against enemies in range.
  *
- * nearest() is stubbed until enemy system joins Run. When it does,
- * behaviours with projectile/melee/area templates will auto-fire against
- * enemies in range; summon/orbit/trigger/economy/passive remain no-op.
+ * Enemy AI is chase-only for every kind (ranged/charge/ward/bomb move straight
+ * at the hero like chaser does). Their specific logic wires in later units;
+ * this is fine — U14 scope is "enemies exist and damage cards hit them".
  */
 export function stepRun(run: Run, move: Move, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
@@ -140,6 +158,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   movePlayer(run.player, move, dt);
 
+  // Build CardWorld — nearest() queries real enemies when present.
   const world: CardWorld = {
     hero: {
       x: run.player.x,
@@ -147,13 +166,36 @@ export function stepRun(run: Run, move: Move, dt: number): void {
       faceX: Math.cos(run.player.facing),
       faceY: Math.sin(run.player.facing),
     },
-    nearest: () => null, // TODO: enemy system fills this in (returns nearest enemy within range)
-    shoot: () => {},     // stepRunCards overrides with captured → pendingShots.push
+    nearest: (from: Point, range: number) => {
+      const nearest = nearestEnemy(run.enemies, from, range);
+      if (!nearest) return null;
+      return { x: nearest.x, y: nearest.y, kind: 'normal' };
+    },
+    shoot: () => {}, // replaced by stepRunCards' captured closure
     hasTakenDamage: () => false, // TODO: hit record system
     markHit: () => {},           // TODO: hit record system
   };
 
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
+
+  // Enemy step — spawn, then move only (no cleanup yet).
+  if (run.enemyDefs.length > 0) {
+    stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, dt);
+    stepEnemiesMoveOnly(run.enemies, run.player.x, run.player.y, dt);
+  }
+
+  // Apply card shots to enemies (simplified instant-hit routing).
+  applyShots(run.enemies, run.pendingShots);
+
+  // NOW cleanup dead + record kills — applyShots just lowered hp to 0 here.
+  cleanupDead(run.enemies);
+
+  // Record kills this step → run counters (cuts = raw kill count, kills = total).
+  for (const k of run.enemies.killsThisStep) {
+    run.kills += 1;
+    run.cuts += 1;
+  }
+  run.enemies.killsThisStep.length = 0;
 }
 
 /** The current floor; all runs are created with three validated layers. */
