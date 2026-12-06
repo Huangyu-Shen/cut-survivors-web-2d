@@ -36,6 +36,7 @@ export function buildOfferPool(run: Run, caps: SlotCapConfig, book: readonly Car
   // Starting weapon always occupies its slot; sealed cards never return to the pool.
   const ownedIds = new Set(run.cards.owned);
   ownedIds.add(run.startingWeapon);
+  for (const id of run.cards.sealed) ownedIds.add(id);
 
   const { attackFull, supportFull } = slotFull(run, caps, book);
 
@@ -46,9 +47,11 @@ export function buildOfferPool(run: Run, caps: SlotCapConfig, book: readonly Car
     return true;
   });
 
-  // Upgrades: cards we own that can still level up. Run needs a per-card level
-  // map (coming later); for now upgrades are empty.
-  const availableUpgrades: Card[] = [];
+  // Upgrades: owned, unsealed cards with a higher level row still to reach.
+  const sealed = new Set(run.cards.sealed);
+  const availableUpgrades: Card[] = run.cardStates
+    .filter(s => !sealed.has(s.card.id) && s.level < s.card.levels.length - 1)
+    .map(s => s.card);
 
   return { availableNewCards, availableUpgrades, attackCap: caps.attack, supportCap: caps.support };
 }

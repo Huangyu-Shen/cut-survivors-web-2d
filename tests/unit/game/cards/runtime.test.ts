@@ -62,14 +62,15 @@ describe('card runtime', () => {
     expect(shots).toEqual([]);
   });
 
-  it('sealed cards stop firing even if still in owned', () => {
+  it('a sealed card the hero already held keeps firing (product decision: cut cards stay in effect)', () => {
     const run = createRun({ character: {} as any, layers: [], seed: 4, xpCurve: [] });
     run.cards.owned = [projectileCard.id];
-    run.cards.sealed = [projectileCard.id];
     const states = buildCardStates(run.cards.owned, cards);
+    run.cards.owned = [];
+    run.cards.sealed = [projectileCard.id];
     const { world: w, shots } = world({ x: 200, y: 0 });
     stepRunCards(run, states, w, 1 / 60, shots);
-    expect(shots).toEqual([]);
+    expect(shots.length).toBeGreaterThan(0);
   });
 
   it('no enemy in range → projectile waits (0 shots)', () => {

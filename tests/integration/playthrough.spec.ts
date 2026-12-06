@@ -22,7 +22,7 @@ async function open(page: Page, query: string, errors: string[]): Promise<void> 
 test('a minute of play shows enemies, kills, a starting card and no errors', async ({ page }, testInfo) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);
-  const result = await page.evaluate(({ steps }) => {
+  const result = await page.evaluate(async ({ steps }) => {
     const g = window.game!;
     type R = { player: { hp: number }; enemies: { enemies: unknown[] }; kills: number; level: number; cardStates: unknown[]; pendingShots: unknown[] };
     const peek = (): Sample => {
@@ -34,7 +34,7 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
     // from the nearest enemy, re-chosen every ten steps.
     type Walker = { player: { x: number; y: number }; enemies: { enemies: { x: number; y: number }[] } };
     const keys: [string, string][] = [['ArrowLeft', 'ArrowRight'], ['ArrowUp', 'ArrowDown']];
-    let maxEnemies = 0, shotSteps = 0;
+    let maxEnemies = 0, shotSteps = 0, choices = 0;
     const first = peek();
     for (let i = 0; i < steps; i++) {
       if (i % 10 === 0) {
@@ -48,13 +48,19 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
         keys.forEach(([neg, pos], axis) => { const v = away[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
       }
       if ((g.state as { phase: string }).phase === 'settlement') break;
+      if (g.scene === 'choice') {
+        // A level-up: the player takes the first offer with the 1 key.
+        choices += 1;
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+        for (let wait = 0; wait < 400 && g.scene === 'choice'; wait++) await new Promise(resolve => setTimeout(resolve, 5));
+      }
       g.step(1, false);
       const s = peek();
       maxEnemies = Math.max(maxEnemies, s.enemies);
       if (s.shots > 0) shotSteps += 1;
     }
     keys.flat().forEach(k => g.hold(k, false));
-    return { first, last: peek(), maxEnemies, shotSteps };
+    return { first, last: peek(), maxEnemies, shotSteps, choices };
   }, { steps: MINUTE_STEPS });
 
   expect(result.first.cards, 'the starting card is in a slot').toBeGreaterThan(0);
@@ -62,6 +68,8 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
   expect(result.shotSteps, 'the starting card fires').toBeGreaterThan(0);
   expect(result.last.kills, 'something gets killed').toBeGreaterThan(0);
   expect(result.last.level, 'the hero levels up ' + JSON.stringify(result)).toBeGreaterThan(1);
+  expect(result.choices, 'a level-up asks the player to choose').toBeGreaterThan(0);
+  expect(result.last.cards, 'the chosen card joins the loadout').toBeGreaterThan(result.first.cards);
 
   // What the player sees: the canvas shows the battle, and the HUD lists the card.
   await page.evaluate(() => window.game!.step(1, true));

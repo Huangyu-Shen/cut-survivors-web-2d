@@ -6,7 +6,7 @@ import type { Run } from '../game';
 import { createFxStage, cut, makeHero, turn, type FxStage, type Hero } from './fx';
 
 /** Which app-level screen is up. */
-export type Screen = 'title' | 'stance' | 'play' | 'pause' | 'settlement';
+export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'pause' | 'settlement';
 
 /** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {

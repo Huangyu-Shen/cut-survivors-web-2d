@@ -7,3 +7,6 @@ export { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, clea
 export { applyShots } from './combat/routing';
 export { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';
+export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
+export { applyOffer } from './cards/apply';
+export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
