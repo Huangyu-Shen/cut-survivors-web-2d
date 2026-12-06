@@ -3,3 +3,5 @@ export { makeGrid, type Grid } from './grid';
 export { makePool, type Pool } from './pool';
 export { makeRng } from './rng';
 export { STEP, makeFixedStep } from './step';
+export * from './shapes';
+export { hazardPolygons, type Hazard } from './hazard';
