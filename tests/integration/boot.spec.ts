@@ -45,3 +45,22 @@ test('a scripted run moves the square, and the same seed repeats it exactly', as
   expect(first.moved).toBeCloseTo(config.speed.value, 6);
   expect(await run()).toEqual(first);
 });
+
+test('P pauses the run, steps move nothing while paused, and P resumes', async ({ page }) => {
+  await open(page, 'manual=1');
+  const seen = await page.evaluate(() => {
+    const g = window.game!;
+    const x = (): number => (g.state as { x: number }).x;
+    g.press('Enter'); g.step();
+    g.press('KeyP'); g.step();
+    const paused = g.scene, x0 = x();
+    g.hold('ArrowRight', true); g.step(30);
+    const movedWhilePaused = x() - x0;
+    g.press('KeyP'); g.step(); g.step(30);
+    return { paused, movedWhilePaused, resumed: g.scene, movedAfter: x() - x0 };
+  });
+  expect(seen.paused).toBe('pause');
+  expect(seen.movedWhilePaused).toBe(0);
+  expect(seen.resumed).toBe('play');
+  expect(seen.movedAfter).toBeGreaterThan(0);
+});
