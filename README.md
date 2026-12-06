@@ -51,7 +51,7 @@ npm run dev
 操作：回车开始，方向键移动，P 暂停，M 静音。
 
 主要文档：
-- [项目架构与文件夹结构（待确认）](docs/architecture/architecture.md)
+- [项目架构与文件夹结构](docs/architecture/architecture.md)
 - [网页版架构需求](docs/plans/2026-12-05-2155-refactor-web-architecture-plan.md)
 - [怪潮美术需求](docs/plans/2026-12-05-2227-feat-horde-art-direction-plan.md)
 

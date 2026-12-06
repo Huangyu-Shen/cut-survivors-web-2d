@@ -1,6 +1,6 @@
 # Cut Survivor 网页版：项目架构与文件夹结构
 
-日期：2026-12-05　状态：待黄鱼确认
+日期：2026-12-05　状态：已确认（随第 0 阶段需求）
 需求来源：[网页版架构需求](../plans/2026-12-05-2155-refactor-web-architecture-plan.md)、[怪潮美术需求](../plans/2026-12-05-2227-feat-horde-art-direction-plan.md)
 
 ## 1. 原则
