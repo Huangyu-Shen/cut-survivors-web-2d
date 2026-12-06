@@ -102,3 +102,5 @@ for (const [text, run] of buttons) {
   node.onclick = run;
   nav.append(node);
 }
+
+stage.start();

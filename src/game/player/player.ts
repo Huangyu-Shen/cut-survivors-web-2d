@@ -20,7 +20,9 @@ export interface Player {
 
 /** A normalized movement request; zero means stand still. */
 export interface Move {
+  /** Horizontal request; any nonzero vector is normalized by movePlayer. */
   x: number;
+  /** Vertical request; screen coordinates use y down. */
   y: number;
 }
 
@@ -39,6 +41,7 @@ export function createPlayer(character: Character): Player {
  * do not make the hero faster. Non-finite values are ignored defensively.
  */
 export function movePlayer(player: Player, move: Move, dt: number): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
   const dx = Number.isFinite(move.x) ? move.x : 0;
   const dy = Number.isFinite(move.y) ? move.y : 0;
   const length = Math.hypot(dx, dy);

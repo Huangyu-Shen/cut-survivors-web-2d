@@ -4,6 +4,7 @@
 
 /** The subset of keyboard state movement needs. */
 export interface HeldKeys {
+  /** True while the named key is currently held. */
   held(code: string): boolean;
 }
 
@@ -25,6 +26,7 @@ export interface PointerOptions {
 
 /** Reads keyboard and pointer as one movement request. */
 export interface PointerMove {
+  /** Returns the normalized keyboard vector, or the held-pointer vector when no movement key is down. */
   input(keys: HeldKeys): MovementVector;
   /** Lets opening a sheet release a held walk immediately. */
   release(): void;
@@ -37,7 +39,15 @@ export interface PointerMove {
 export function createPointerMove(options: PointerOptions): PointerMove {
   const { canvas, window, enabled } = options;
   const width = options.width ?? 1600, height = options.height ?? 900, deadzone = options.deadzone ?? 20;
-  let down = false, x = 0, y = 0;
+  let pointerId: number | null = null, x = 0, y = 0;
+
+  function clear(id?: number, button?: number): void {
+    if (button !== undefined && button !== 0) return;
+    if (id !== undefined && pointerId !== null && id !== pointerId) return;
+    if (pointerId !== null && canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
+    pointerId = null;
+    x = y = 0;
+  }
 
   function place(event: PointerEvent): void {
     const rect = canvas.getBoundingClientRect();
@@ -47,30 +57,36 @@ export function createPointerMove(options: PointerOptions): PointerMove {
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || pointerId !== null) return;
     event.preventDefault(); // touch scrolling and text selection
     if (!enabled()) return;
-    down = true;
+    pointerId = event.pointerId;
+    // Keep receiving the release if the cursor leaves the canvas/window.
+    try { canvas.setPointerCapture(event.pointerId); } catch { /* synthetic pointers */ }
     place(event);
   });
-  window.addEventListener('pointermove', event => { if (down) place(event); });
-  window.addEventListener('pointerup', () => { down = false; x = y = 0; });
-  window.addEventListener('pointercancel', () => { down = false; x = y = 0; });
-  window.addEventListener('blur', () => { down = false; x = y = 0; });
+  window.addEventListener('pointermove', event => { if (event.pointerId === pointerId) place(event); });
+  window.addEventListener('pointerup', event => clear(event.pointerId, event.button));
+  window.addEventListener('pointercancel', event => clear(event.pointerId));
+  canvas.addEventListener('lostpointercapture', event => clear(event.pointerId));
+  window.addEventListener('blur', () => clear());
 
   return {
-    release() { down = false; x = y = 0; },
+    release() { clear(); },
     input(keys) {
       const right = keys.held('ArrowRight') || keys.held('KeyD') ? 1 : 0;
       const left = keys.held('ArrowLeft') || keys.held('KeyA') ? 1 : 0;
       const downKey = keys.held('ArrowDown') || keys.held('KeyS') ? 1 : 0;
       const up = keys.held('ArrowUp') || keys.held('KeyW') ? 1 : 0;
       let dx = right - left, dy = downKey - up;
-      if (dx !== 0 || dy !== 0) {
+      // Any movement key wins; opposing keys cancel to zero rather than
+      // falling through to the pointer.
+      if (right || left || downKey || up) {
+        if (dx === 0 && dy === 0) return { x: 0, y: 0 };
         const length = Math.hypot(dx, dy);
         return { x: dx / length, y: dy / length };
       }
-      if (!down || !enabled() || Math.hypot(x, y) <= deadzone) return { x: 0, y: 0 };
+      if (pointerId === null || !enabled() || Math.hypot(x, y) <= deadzone) return { x: 0, y: 0 };
       const length = Math.hypot(x, y);
       dx = x / length; dy = y / length;
       return { x: dx, y: dy };

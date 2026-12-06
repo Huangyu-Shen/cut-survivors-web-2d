@@ -5,12 +5,11 @@ import { createSound } from '../audio';
 import { CHARACTERS, LAYERS, SEED, VOLUME } from '../content';
 import { STEP, makeFixedStep } from '../core';
 import { createRun, currentLayer, stepRun, type Run } from '../game';
-import { audioContext, install, manual, params, seedFrom } from '../hook';
+import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
 import { makeHud, makeStage, showSheet, showStance, type HudView } from '../ui';
 
-const CONTROLS = ['WASD / 方向键移动', '按住左键朝光标移动', 'P / Esc 暂停', 'M 静音'];
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const HOLD_MOVE = true; // U13 persists this setting; default is on per R27.
@@ -123,6 +122,8 @@ export async function startGame(): Promise<void> {
     scene = 'pause';
     modal = true;
     run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
     pointer.release();
     draw();
     const pick = await showSheet(ui.root, {
@@ -172,7 +173,11 @@ export async function startGame(): Promise<void> {
   function step(): void {
     if (keys.pressed('KeyM')) sound.toggleMute();
     if (scene === 'title') {
-      if (keys.pressed('Enter') || keys.pressed('Space')) activateTitle();
+      const active = document.activeElement;
+      const onControl = active instanceof Element && !!active.closest('button, a, input, select, textarea');
+      // A focused button handles Enter/Space natively; clicking it again here
+      // would start two title transitions from one key press.
+      if (!onControl && (keys.pressed('Enter') || keys.pressed('Space'))) activateTitle();
     } else if (scene === 'play') {
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
@@ -186,9 +191,13 @@ export async function startGame(): Promise<void> {
   }
 
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
-  const stage = await createStage(canvas, { title: document.title, controls: CONTROLS, build: BUILD });
+  const stage = await createStage(canvas);
   const advance = makeFixedStep(step);
-  stage.onFrame(seconds => {
+  let lastFrame = clock.now();
+  stage.onFrame(() => {
+    const now = clock.now();
+    const seconds = Math.max(0, now - lastFrame);
+    lastFrame = now;
     if (!manual) {
       advance(seconds);
       stage.animate(seconds, run);
@@ -218,6 +227,9 @@ export async function startGame(): Promise<void> {
     run.clock.paused = false;
   } else if (asked === 'pause') {
     newRun();
+    scene = 'play';
+    modal = false;
+    run.clock.paused = false;
     void pauseGame();
   } else if (asked === 'settlement') {
     newRun();

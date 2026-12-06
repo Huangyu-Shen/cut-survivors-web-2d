@@ -94,7 +94,7 @@ data/ ──content 校验──▶ game
 
 ## 5. 第一局的当前约定
 
-- `game/world/run.ts` 的 `Run` 是一局的唯一状态入口；`stepRun` 只接收已归一化的移动向量和固定步长。`clock.elapsed` 是有效战斗时间，界面暂停与 `run.phase === 'settlement'` 都停止推进。
+- `game/world/run.ts` 的 `Run` 是一局的唯一状态入口；`stepRun` 接收移动向量与调用方的固定步长，并在移动时归一化向量。`clock.elapsed` 是有效战斗时间，界面暂停与 `run.phase === 'settlement'` 都停止推进。
 - `data/characters.json` 定义追锋、连射的生命、移速和初始武器；`data/layers.json` 定义三层名称与数值倍率。旧的 `config.speed` 占位配置已移除。
 - 战场逻辑尺寸固定为 **1600×900**，世界无边界；镜头把主角保持在画面中心，地面纹理随主角坐标滚动。DOM HUD 和纸片弹窗独立缩放。
 - 键盘 WASD/方向键优先；按住鼠标左键朝光标移动，距主角 20 逻辑像素内为死区。弹窗打开、暂停、结算或窗口失焦时清空移动。

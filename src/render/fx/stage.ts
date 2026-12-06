@@ -33,7 +33,7 @@ export interface FxStage {
 export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, height = 900): Promise<FxStage> {
   const fitted = () => Math.min(innerWidth / width, innerHeight / height);
   const app = new Application();
-  await app.init({ canvas, width, height, resolution: fitted() * devicePixelRatio, background: '#EDE6D6', antialias: true, preference: 'webgl' });
+  await app.init({ canvas, width, height, resolution: fitted() * devicePixelRatio, background: '#EDE6D6', antialias: true, preference: 'webgl', autoStart: false });
   function fit(): void {
     const k = fitted();
     app.renderer.resize(width, height, k * devicePixelRatio);

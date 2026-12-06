@@ -83,6 +83,17 @@ describe('stepRun', () => {
     expect(run.clock.elapsed).toBeCloseTo(2, 10);
   });
 
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 0])('ignores invalid dt %s without corrupting state', dt => {
+    const run = start();
+    run.player.safeFor = 0.6;
+    stepRun(run, { x: 1, y: 0 }, dt);
+    expect(run.player.x).toBe(0);
+    expect(run.player.y).toBe(0);
+    expect(run.player.safeFor).toBe(0.6);
+    expect(run.clock.elapsed).toBe(0);
+    expect(run.t).toBe(0);
+  });
+
   it('ends the run once and stops advancing afterwards', () => {
     const run = start();
     advance(run, 1);

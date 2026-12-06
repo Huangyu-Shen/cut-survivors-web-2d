@@ -6,14 +6,6 @@ import { createFxStage, makeHero, type FxStage, type Hero } from './fx';
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'pause' | 'settlement';
 
-/** The words on the simple title screen. */
-export interface Words {
-  title: string;
-  controls: readonly string[];
-  /** Which build this is, small at the bottom. */
-  build: string;
-}
-
 /** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {
   /** Runs on every frame, before it is drawn, with seconds since the last one. */
@@ -32,7 +24,7 @@ export interface Stage {
  * Sets up the canvas at 1600×900. The frame loop stays stopped until start().
  * Title, stance and pause screens are DOM UI; this draws the battle table.
  */
-export async function createStage(canvas: HTMLCanvasElement, _words: Words): Promise<Stage> {
+export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const W = 1600, H = 900;
   const fx: FxStage = await createFxStage(canvas, W, H);
   const hero: Hero = makeHero();
@@ -41,7 +33,7 @@ export async function createStage(canvas: HTMLCanvasElement, _words: Words): Pro
   function show(_screen: Screen, state: Run): void {
     const p = state.player;
     fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
-    fx.ground.tilePosition.set(p.x, p.y);
+    fx.ground.tilePosition.set(-p.x, -p.y);
     hero.view.position.set(p.x, p.y);
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
   }
@@ -50,8 +42,8 @@ export async function createStage(canvas: HTMLCanvasElement, _words: Words): Pro
     onFrame(run) { fx.onFrame(run); },
     show,
     animate(dt, state) {
-      const p = state.player;
-      hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, dt);
+      const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
+      hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
     },
     render() { fx.render(); },
     start() { fx.start(); },

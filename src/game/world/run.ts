@@ -28,8 +28,8 @@ export interface Run {
   cards: CardLoadout;
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
-  /** Seconds of active play, mirrored from clock for simple state inspection. */
-  t: number;
+  /** Seconds of active play, read from the single clock. */
+  readonly t: number;
   xp: number;
   level: number;
   gold: number;
@@ -59,7 +59,7 @@ export function createRun(options: RunOptions): Run {
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
     startingWeapon: options.character.startingWeapon,
-    t: 0,
+    get t() { return this.clock.elapsed; },
     xp: 0,
     level: 1,
     gold: 0,
@@ -73,13 +73,13 @@ export function createRun(options: RunOptions): Run {
  * added by later units; U1 contains clock and movement only.
  */
 export function stepRun(run: Run, move: Move, dt: number): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
   if (run.phase === 'settlement' || run.clock.paused) {
     run.player.vx = 0;
     run.player.vy = 0;
     return;
   }
   tickClock(run.clock, dt);
-  run.t = run.clock.elapsed;
   // Player invulnerability is decremented here until the damage system owns it.
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   movePlayer(run.player, move, dt);
