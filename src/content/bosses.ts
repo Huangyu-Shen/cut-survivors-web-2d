@@ -22,6 +22,26 @@ export interface BossDef {
   portal: { appearAt: number; distance: number; radius: number };
 }
 
+/** How a cut card is drawn as a BOSS attack; every number is data. */
+export interface CutMoveTuning {
+  /** At most this many cut cards become BOSS moves. */
+  maxCuts: number;
+  /** How far from its centre scattered shapes may land. */
+  scatter: number;
+  lineHalfWidth: number;
+  coneHalfAngle: number;
+  /** Angle between neighbouring lines of a fan, in radians. */
+  fanStep: number;
+  /** Used when a card gives no radius or range. */
+  defaultRadius: number;
+  defaultRange: number;
+  /** The longest a line may be. */
+  lineMax: number;
+  /** Each further card of the same behaviour is this much weaker, never below the floor. */
+  decay: number;
+  decayFloor: number;
+}
+
 function positive(row: Record<string, unknown>, key: string, id: string): number {
   const v = row[key];
   if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`boss ${id}: ${key} must be > 0`);
@@ -48,4 +68,14 @@ export function readBosses(raw: unknown): BossDef[] {
   });
 }
 
+/** Checks the cut-card tuning block of data/bosses.json. */
+export function readCutMoves(raw: unknown): CutMoveTuning {
+  const row = (raw as { cutMoves?: Record<string, unknown> }).cutMoves;
+  if (!row) throw new Error('bosses needs a "cutMoves" block');
+  const keys = ['maxCuts', 'scatter', 'lineHalfWidth', 'coneHalfAngle', 'fanStep', 'defaultRadius', 'defaultRange', 'lineMax', 'decay', 'decayFloor'] as const;
+  for (const key of keys) positive(row, key, 'cutMoves');
+  return row as unknown as CutMoveTuning;
+}
+
 export const BOSSES: readonly BossDef[] = readBosses(bosses);
+export const CUT_MOVES: CutMoveTuning = readCutMoves(bosses);
