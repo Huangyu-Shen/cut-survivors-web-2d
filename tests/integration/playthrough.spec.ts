@@ -82,3 +82,41 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
   await page.screenshot({ path: resolve(output, 'minute.png') });
   expect(errors).toEqual([]);
 });
+
+test('the merchant is announced, arrives, sells a heal and lets the hero go', async ({ page }) => {
+  const errors: string[] = [];
+  await open(page, 'manual=1&seed=7&scene=play', errors);
+  type R = { clock: { elapsed: number }; gold: number; player: { x: number; y: number; hp: number; maxHp: number }; merchant: { phase: string; x: number; y: number } };
+  const phases = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R, seen: string[] = [];
+    r.clock.elapsed = 62; // the first visit is at 75 s, announced 10 s before
+    for (let i = 0; i < 60 * 14; i++) { g.step(1, false); if (seen[seen.length - 1] !== r.merchant.phase) seen.push(r.merchant.phase); }
+    return seen;
+  });
+  expect(phases, 'announced, then in town').toEqual(['absent', 'announcing', 'present']);
+  const before = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.player.hp = 10; r.gold = 500;
+    r.player.x = r.merchant.x; r.player.y = r.merchant.y;
+    g.step(2, true);
+    return { hp: r.player.hp, scene: g.scene };
+  });
+  expect(before.scene, 'walking up opens the stall').toBe('shop');
+  await expect(page.getByText('行脚商人')).toBeVisible();
+  await page.getByText('回血', { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window.game!.state as R).player.hp)).toBeGreaterThan(before.hp);
+  await page.getByRole('button', { name: '离开' }).click();
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+  expect(errors).toEqual([]);
+});
+
+test('the pause menu opens the codex and the settings', async ({ page }) => {
+  const errors: string[] = [];
+  await open(page, 'manual=1&scene=pause', errors);
+  await page.getByRole('button', { name: '图鉴' }).click();
+  await expect(page.getByText('追踪剑')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '设置' }).click();
+  await expect(page.getByText('按住左键移动')).toBeVisible();
+  expect(errors).toEqual([]);
+});

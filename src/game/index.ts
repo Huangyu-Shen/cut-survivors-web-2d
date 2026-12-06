@@ -10,3 +10,4 @@ export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bu
 export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
+export { buildShelf, buyCard, buyHeal, cardPrice, healPrice, refreshPrice, refreshShelf, type MerchantPlan, type MerchantState } from './loot/merchant';

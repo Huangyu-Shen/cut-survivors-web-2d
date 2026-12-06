@@ -2,19 +2,20 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, MAIN_ATTACK_GUARANTEE_LEVEL, REFRESH_PRICES, SLOT_CAPS } from '../content';
+import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
 import { STEP, makeFixedStep } from '../core';
-import { alreadySealed, applyOffer, buildOffers, createRun, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
+import { alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
-import { makeHud, makeStage, showChoice, showSheet, showStance, type HudView, type SlotView } from '../ui';
-import { cardShape, offerViews } from './offers';
+import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type SlotView } from '../ui';
+import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
-const HOLD_MOVE = true; // U13 persists this setting; default is on per R27.
 const CARDS_TABLE = allCards();
+/** How close the hero must come for the stall to open, in world units. */
+const MERCHANT_REACH = 110;
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -29,9 +30,13 @@ export async function startGame(): Promise<void> {
   hud.root.style.display = 'none';
 
   const seed = seedFrom(SEED);
-  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
+  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, merchantPlan: MERCHANT });
   let scene: Screen = 'title';
   let modal = false;
+  /** The settings sheet's switch; on by default (R27). */
+  let holdMove = true;
+  /** True from the moment the shop closes until the hero walks away, so it does not reopen at once. */
+  let shopLatch = false;
   /** Level-ups already answered with a choice, and rerolls spent in this run. */
   let handledLevel = 1;
   let rerolls = 0;
@@ -39,7 +44,7 @@ export async function startGame(): Promise<void> {
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
-    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES });
+    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, merchantPlan: MERCHANT });
     handledLevel = 1;
     rerolls = 0;
     return run;
@@ -48,7 +53,7 @@ export async function startGame(): Promise<void> {
   const pointer = createPointerMove({
     canvas: document.querySelector<HTMLCanvasElement>('#game')!,
     window,
-    enabled: () => HOLD_MOVE && !modal && scene === 'play' && !run.clock.paused && run.phase !== 'settlement',
+    enabled: () => holdMove && !modal && scene === 'play' && !run.clock.paused && run.phase !== 'settlement',
   });
 
   function hudView(): HudView {
@@ -61,8 +66,17 @@ export async function startGame(): Promise<void> {
       xp: xpFraction(),
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: remainingCuts(run),
-      attack: slots('attack'), support: slots('support'), pointers: [],
+      attack: slots('attack'), support: slots('support'), pointers: merchantPointer(),
     };
+  }
+
+  /** An arrow toward the merchant while he is announced or in town. */
+  function merchantPointer(): NonNullable<HudView['pointers']> {
+    const m = run.merchant;
+    if (m.phase === 'absent') return [];
+    const seconds = Math.ceil(m.countdown);
+    const text = `商人 ${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text, color: 'gold' }];
   }
 
   /** Progress inside the current level, 0 to 1. */
@@ -83,7 +97,7 @@ export async function startGame(): Promise<void> {
   }
 
   function draw(): void {
-    const inRun = scene === 'play' || scene === 'choice' || scene === 'pause' || scene === 'settlement';
+    const inRun = scene === 'play' || scene === 'choice' || scene === 'shop' || scene === 'pause' || scene === 'settlement';
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
     stage?.show(scene, run);
@@ -140,6 +154,29 @@ export async function startGame(): Promise<void> {
     button?.click();
   }
 
+  function pauseSheet(): ReturnType<typeof showSheet> {
+    return showSheet(ui.root, {
+      title: '先歇一下',
+      subtitle: '战斗已经停住',
+      buttons: ['继续', '图鉴', '设置', '结束这一局'],
+      rows: [['姿态', run.character.name], ['层级', currentLayer(run).name], ['存活时间', hudView().clock]],
+    });
+  }
+
+  /** Every card by school; a card shows its details once the hero has held or cut it. */
+  function codexTabs(): CodexTab[] {
+    return SCHOOLS.map(school => ({
+      name: SCHOOL[school] ?? school,
+      entries: CARDS_TABLE.filter(card => card.school === school).map(card => ({
+        name: card.name,
+        shape: cardShape(card.id),
+        seen: run.cardStates.some(state => state.card.id === card.id) || run.cards.sealed.includes(card.id),
+        core: card.text,
+        boss: bossLine(card),
+      })),
+    })).filter(tab => tab.entries.length > 0);
+  }
+
   async function pauseGame(): Promise<void> {
     if (scene !== 'play' || modal) return;
     const ticket = ++generation;
@@ -150,15 +187,15 @@ export async function startGame(): Promise<void> {
     run.player.vy = 0;
     pointer.release();
     draw();
-    const pick = await showSheet(ui.root, {
-      title: '先歇一下',
-      subtitle: '战斗已经停住',
-      buttons: ['继续', '结束这一局'],
-      rows: [['姿态', run.character.name], ['层级', currentLayer(run).name], ['存活时间', hudView().clock]],
-    });
+    let pick = await pauseSheet();
+    while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2)) {
+      if (pick.button === 1) await showCodex(ui.root, codexTabs());
+      else await showSettings(ui.root, [{ key: 'hold', name: '按住左键移动', note: '关掉后只用键盘移动', kind: 'switch', value: holdMove }], (_key, value) => { holdMove = value === true; });
+      pick = await pauseSheet();
+    }
     if (ticket !== generation) return;
     modal = false;
-    if ('button' in pick && pick.button === 1) endRun();
+    if ('button' in pick && pick.button === 3) endRun();
     else {
       scene = 'play';
       run.clock.paused = false;
@@ -225,6 +262,58 @@ export async function startGame(): Promise<void> {
     draw();
   }
 
+  /** The merchant's stall: buy cards or a heal, refresh the shelf, or walk away. */
+  async function shop(): Promise<void> {
+    const ticket = ++generation;
+    scene = 'shop';
+    modal = true;
+    run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
+    pointer.release();
+    draw();
+    const merchant = run.merchant;
+    let shelf = null as ReturnType<typeof buildShelf> | null;
+    const mmss = (n: number): string => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+    for (;;) {
+      if (!shelf) {
+        const book = CARDS_TABLE.filter(card => !run.cards.sealed.includes(card.id));
+        for (let i = book.length - 1; i > 0; i--) { const j = Math.floor(run.rng() * (i + 1)); [book[i], book[j]] = [book[j]!, book[i]!]; }
+        shelf = buildShelf(run, merchant, book, SLOT_CAPS);
+      }
+      const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant);
+      const cards = shelf.cards.map(card => {
+        const price = cardPrice(run, card, merchant), state = run.cardStates.find(s => s.card.id === card.id);
+        const maxed = state !== undefined && state.level >= card.levels.length - 1;
+        return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: maxed ? '已满级' : `${price} 金`, shape: cardShape(card.id), disabled: maxed || run.gold < price };
+      });
+      cards.push({ title: '回血', lines: ['回复 25 点生命'], tag: `${heal} 金`, shape: 'plus', disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
+      const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
+      if (ticket !== generation) return;
+      if ('button' in pick) {
+        if (pick.button === 0) break;
+        if (refreshShelf(run, merchant, refresh)) shelf = null;
+      } else if (pick.card < shelf.cards.length) {
+        const card = shelf.cards[pick.card]!;
+        if (buyCard(run, card, merchant, cardPrice(run, card, merchant))) applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
+      } else buyHeal(run, merchant, heal);
+    }
+    modal = false;
+    scene = 'play';
+    shopLatch = true;
+    run.clock.paused = false;
+    pointer.release();
+    draw();
+  }
+
+  /** Walking up to the stall opens it once; stepping away re-arms it. */
+  function nearMerchant(): void {
+    const m = run.merchant;
+    const near = m.phase === 'present' && Math.hypot(m.x - run.player.x, m.y - run.player.y) < MERCHANT_REACH;
+    if (!near) { if (m.phase !== 'present' || Math.hypot(m.x - run.player.x, m.y - run.player.y) > MERCHANT_REACH * 2) shopLatch = false; return; }
+    if (!shopLatch) void shop();
+  }
+
   /** Keyboard activation for the title's only primary button. */
   function activateTitle(): void {
     const button = ui.root.querySelector<HTMLButtonElement>('.screen .hit');
@@ -245,6 +334,7 @@ export async function startGame(): Promise<void> {
       stage?.fire(run);
       if (run.phase === 'settlement') endRun(); // the hero fell
       else if (run.level > handledLevel) void levelUp();
+      else nearMerchant();
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
       keys.endStep();
       void resumeGame();

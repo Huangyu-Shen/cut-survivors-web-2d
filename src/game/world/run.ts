@@ -6,6 +6,7 @@ import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { applyShots } from '../combat/routing';
+import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { enemyContactDamage, grantKillRewards } from '../combat/hero';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
@@ -44,6 +45,9 @@ export interface Run {
   readonly fieldH: number;
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
+  /** The merchant's visit state and when he is due; no plan means he never comes. */
+  merchant: MerchantState;
+  readonly merchantPlan: MerchantPlan | null;
   /** Seconds of active play, read from the single clock. */
   readonly t: number;
   xp: number;
@@ -71,7 +75,9 @@ export interface RunOptions {
   cards?: readonly Card[];
   /** Pre-built enemy table — typically ENEMIES from content. Same injection rule. */
   enemies?: readonly EnemyDef[];
-  /** Play field dimensions — default 1280×720 if omitted. */
+  /** When the merchant visits; absent keeps him away. */
+  merchantPlan?: MerchantPlan;
+  /** Play field dimensions — default 1600×900 if omitted. */
   fieldW?: number;
   fieldH?: number;
 }
@@ -96,6 +102,8 @@ export function createRun(options: RunOptions): Run {
     fieldW: options.fieldW ?? 1600,
     fieldH: options.fieldH ?? 900,
     startingWeapon: options.character.startingWeapon,
+    merchant: createMerchantState(),
+    merchantPlan: options.merchantPlan ?? null,
     get t() { return this.clock.elapsed; },
     xp: 0,
     level: 1,
@@ -162,6 +170,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   tickClock(run.clock, dt);
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   movePlayer(run.player, move, dt);
+
+  if (run.merchantPlan) stepMerchant(run, run.merchant, run.merchantPlan, dt);
 
   // Build CardWorld — nearest() queries real enemies when present.
   const world: CardWorld = {
