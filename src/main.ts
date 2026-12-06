@@ -4,12 +4,11 @@
 // at a time.
 
 import { Application, Container, Graphics, Text } from 'pixi.js';
-import config from '../data/config.json';
-import { FIELD, STEP, makeRng, newState, update, type State, type Tuning } from './game/rules';
+import { SEED, TUNING, VOLUME } from './content';
+import { STEP, makeFixedStep, makeRng } from './core';
+import { FIELD, newState, update, type State } from './game';
 import { audioContext, clock, install, manual, params, seedFrom } from './hook';
 
-// ---- Values: data/config.json holds every tuning value ----------------------------------
-const tuning: Tuning = { speed: config.speed.value };
 const W = FIELD.w, H = FIELD.h;
 const PIXEL = true; // pixel looks: whole-number scale, no smoothing; set false otherwise
 const FONT = 'sans-serif';
@@ -33,12 +32,12 @@ let audio: { ac: AudioContext; out: GainNode } | null = null, muted = false;
 function startAudio(): void {
   if (!audio) {
     const ac = audioContext();
-    const out = ac.createGain(); out.gain.value = muted ? 0 : config.volume.value;
+    const out = ac.createGain(); out.gain.value = muted ? 0 : VOLUME;
     out.connect(ac.destination); audio = { ac, out };
   }
   if (audio.ac.state === 'suspended') void audio.ac.resume();
 }
-function setMuted(m: boolean): void { muted = m; if (audio) audio.out.gain.value = m ? 0 : config.volume.value; }
+function setMuted(m: boolean): void { muted = m; if (audio) audio.out.gain.value = m ? 0 : VOLUME; }
 function tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.3): void {
   if (!audio || muted) return;
   const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
@@ -48,9 +47,9 @@ function tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 
 }
 
 // ---- Scenes ---------------------------------------------------------------------------
-let scene = '', state: State = newState(), rng = makeRng(seedFrom(config.seed));
+let scene = '', state: State = newState(), rng = makeRng(seedFrom(SEED));
 function reset(): void {
-  rng = makeRng(seedFrom(config.seed)); // every gameplay random call reads rng(), never Math.random
+  rng = makeRng(seedFrom(SEED)); // every gameplay random call reads rng(), never Math.random
   state = newState();
 }
 const scenes: Record<string, { update(dt: number): void }> = {
@@ -60,7 +59,7 @@ const scenes: Record<string, { update(dt: number): void }> = {
       if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
       const dx = (down.has('ArrowRight') ? 1 : 0) - (down.has('ArrowLeft') ? 1 : 0);
       const dy = (down.has('ArrowDown') ? 1 : 0) - (down.has('ArrowUp') ? 1 : 0);
-      update(state, { dx, dy }, tuning, dt);
+      update(state, { dx, dy }, TUNING, dt);
     },
   },
   pause: { update() { if (pressed('KeyP') || pressed('Escape')) scene = 'play'; } },
@@ -103,14 +102,12 @@ async function start(): Promise<void> {
 
   // ---- Loop: PixiJS's ticker, fixed step, frame time clamped --------------------------------
   // The ticker runs the game, then PixiJS draws the stage (it adds that to the same ticker).
-  let acc = 0, lastFrame = clock.now(), stepping = false; // stepping: a frame window.game.step() asked for
+  const advance = makeFixedStep(step);
+  let lastFrame = clock.now(), stepping = false; // stepping: a frame window.game.step() asked for
   app.ticker.add(t => {
     lastFrame = clock.now();
     if (manual) { if (stepping) step(); } // each window.game.step() is one ticker frame of exactly STEP
-    else {
-      acc += Math.min(t.deltaMS / 1000, 0.25); // a stall never fast-forwards the game
-      while (acc >= STEP) { step(); acc -= STEP; }
-    }
+    else advance(t.deltaMS / 1000);
     draw();
   });
   let tickerTime = 0;
