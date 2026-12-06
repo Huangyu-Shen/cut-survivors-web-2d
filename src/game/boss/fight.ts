@@ -1,11 +1,12 @@
 // The BOSS fight: a portal appears after the hero has built up, stepping into it starts the
 // fight, the BOSS attacks through warned hazards, and its death ends the run in victory.
 // The BOSS is an enemy in the crowd (so cards hit it like any enemy) flagged as the boss.
-import type { BossDef } from '../../content';
+import type { BossDef, Card, CutMoveTuning } from '../../content';
 import { hurtHero } from '../combat/hero';
 import { isInside, type HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { addXp, currentLayer, type Run } from '../world/run';
+import { cutMoves } from './cutmoves';
 import { BOSS1_MOVES, bossBounty, levelCorrection, type BossMove } from './boss1';
 
 /** One attack the BOSS has announced: it lands when time reaches the move's warning. */
@@ -28,10 +29,15 @@ export interface BossState {
   /** One-shot moves already used. */
   used: Set<string>;
   maxHp: number;
+  /** The BOSS's moves this fight: its own plus one per cut card. */
+  moves: BossMove[];
+  /** Card table and cut-card tuning, injected so this module reads no content values. */
+  cards: readonly Card[];
+  tuning: CutMoveTuning | null;
 }
 
-export function createBossState(defs: readonly BossDef[]): BossState {
-  return { defs, portal: null, warnings: [], wait: 0, next: 0, used: new Set(), maxHp: 0 };
+export function createBossState(defs: readonly BossDef[], cards: readonly Card[] = [], tuning: CutMoveTuning | null = null): BossState {
+  return { defs, portal: null, warnings: [], wait: 0, next: 0, used: new Set(), maxHp: 0, moves: [...BOSS1_MOVES], cards, tuning };
 }
 
 /** The BOSS of the current floor, if it has one. */
@@ -75,6 +81,8 @@ function startFight(run: Run, def: BossDef): void {
   boss.wait = layer.bossCastGap;
   boss.next = 0;
   boss.used.clear();
+  // Cuts cannot happen mid-fight, so the moves are fixed here: its own plus the cut cards.
+  boss.moves = [...BOSS1_MOVES, ...(boss.tuning ? cutMoves(run.cards.sealed, boss.cards, boss.tuning) : [])];
   run.enemies.enemies.push({
     kind: def.id, boss: true, ai: 'chase',
     x: x + Math.cos(angle) * def.spawnDistance, y: y + Math.sin(angle) * def.spawnDistance,
@@ -84,9 +92,9 @@ function startFight(run: Run, def: BossDef): void {
 
 function pickMove(run: Run, hpShare: number): BossMove {
   const boss = run.boss;
-  const trigger = BOSS1_MOVES.find(m => m.once && !boss.used.has(m.id) && m.hpTriggers?.some(t => hpShare <= t));
+  const trigger = boss.moves.find(m => m.once && !boss.used.has(m.id) && m.hpTriggers?.some(t => hpShare <= t));
   if (trigger) { boss.used.add(trigger.id); return trigger; }
-  const scheduled = BOSS1_MOVES.filter(m => !m.hpTriggers);
+  const scheduled = boss.moves.filter(m => !m.hpTriggers);
   const move = scheduled[boss.next % scheduled.length]!;
   boss.next += 1;
   return move;
@@ -111,7 +119,7 @@ export function stepBoss(run: Run, dt: number): void {
   for (let i = boss.warnings.length - 1; i >= 0; i--) {
     const warning = boss.warnings[i]!;
     if (warning.t < warning.move.warning) continue;
-    if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) hurtHero(run.player, def.hazardDamage * layer.damageMultiplier);
+    if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) hurtHero(run.player, (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier);
     boss.wait = warning.move.cooldown + layer.bossCastGap;
     boss.warnings.splice(i, 1);
   }
@@ -119,7 +127,7 @@ export function stepBoss(run: Run, dt: number): void {
     boss.wait -= dt;
     if (boss.wait <= 0) {
       const move = pickMove(run, enemy.hp / boss.maxHp);
-      boss.warnings.push({ move, hazards: move.hazards(enemy.x, enemy.y, run.rng), t: 0 });
+      boss.warnings.push({ move, hazards: move.hazards(enemy.x, enemy.y, run.rng, run.player), t: 0 });
     }
   }
 }

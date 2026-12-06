@@ -1,4 +1,4 @@
-import type { BossDef, Character, Layer, Card, EnemyDef } from '../../content';
+import type { BossDef, Character, CutMoveTuning, Layer, Card, EnemyDef } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
@@ -82,6 +82,8 @@ export interface RunOptions {
   enemies?: readonly EnemyDef[];
   /** The BOSS table; a floor with no row has no portal. */
   bossDefs?: readonly BossDef[];
+  /** How cut cards become BOSS attacks; absent means the BOSS uses only its own moves. */
+  cutMoves?: CutMoveTuning;
   /** When the merchant visits; absent keeps him away. */
   merchantPlan?: MerchantPlan;
   /** Play field dimensions — default 1600×900 if omitted. */
@@ -109,7 +111,7 @@ export function createRun(options: RunOptions): Run {
     fieldW: options.fieldW ?? 1600,
     fieldH: options.fieldH ?? 900,
     startingWeapon: options.character.startingWeapon,
-    boss: createBossState(options.bossDefs ?? []),
+    boss: createBossState(options.bossDefs ?? [], options.cards ?? [], options.cutMoves ?? null),
     result: null,
     merchant: createMerchantState(),
     merchantPlan: options.merchantPlan ?? null,

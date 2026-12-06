@@ -124,8 +124,8 @@ test('the pause menu opens the codex and the settings', async ({ page }) => {
 test('the portal opens, the BOSS fight starts, warns, and ends in victory', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);
-  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('sword-chase', 'sword-burst'); });
-  type R = { clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: unknown[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
+  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('w_icearray', 'w_volley'); });
+  type R = { clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: { move: { id: string } }[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
   const opened = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.clock.elapsed = 149;
@@ -137,11 +137,11 @@ test('the portal opens, the BOSS fight starts, warns, and ends in victory', asyn
   const fight = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
-    let warned = false;
-    for (let i = 0; i < 60 * 25 && !warned; i++) { g.step(1, true); warned = r.boss.warnings.length > 0; }
-    return { phase: r.phase, warned, boss: r.enemies.enemies.some(e => e.boss) };
+    let warned = false, cutAttack = false;
+    for (let i = 0; i < 60 * 90 && !cutAttack; i++) { g.step(1, false); warned ||= r.boss.warnings.length > 0; cutAttack = r.boss.warnings.some(w => w.move.id.startsWith('cut:')); }
+    return { phase: r.phase, warned, cutAttack, boss: r.enemies.enemies.some(e => e.boss) };
   });
-  expect(fight).toEqual({ phase: 'boss', warned: true, boss: true });
+  expect(fight, 'the BOSS warns, and uses a card the hero cut').toEqual({ phase: 'boss', warned: true, cutAttack: true, boss: true });
   await expect(page.getByText('断律巡狩者')).toBeVisible();
   await expect(page.getByText('带着你剪掉的 2 张卡')).toBeVisible();
   await page.evaluate(() => {

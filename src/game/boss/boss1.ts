@@ -8,7 +8,9 @@ export interface BossMove {
   /** Seconds after judgement before the next move may start. */
   cooldown: number;
   /** Which hazard this move spawns (shape + params). */
-  hazards: (centerX: number, centerY: number, rng: () => number) => HazardShapeData[];
+  hazards: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[];
+  /** What the move deals when it lands; absent means the BOSS's own hazard damage. */
+  damage?: number;
   /** HP% thresholds (descending) that trigger this move. Empty for scheduled moves. */
   hpTriggers?: number[];
   /** Whether this move can fire only once per fight. */

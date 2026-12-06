@@ -12,7 +12,23 @@
       "hazardDamage": 22,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
-      "portal": { "appearAt": 150, "distance": 900, "radius": 64 }
+      "portal": {
+        "appearAt": 150,
+        "distance": 900,
+        "radius": 64
+      }
     }
-  ]
+  ],
+  "cutMoves": {
+    "maxCuts": 5,
+    "scatter": 240,
+    "lineHalfWidth": 22,
+    "coneHalfAngle": 0.28,
+    "fanStep": 0.22,
+    "defaultRadius": 70,
+    "defaultRange": 420,
+    "lineMax": 700,
+    "decay": 0.6,
+    "decayFloor": 0.15
+  }
 }

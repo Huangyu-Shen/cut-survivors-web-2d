@@ -2,7 +2,7 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, BOSSES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
+import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, BOSSES, CUT_MOVES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import { bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
@@ -30,7 +30,7 @@ export async function startGame(): Promise<void> {
   hud.root.style.display = 'none';
 
   const seed = seedFrom(SEED);
-  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, merchantPlan: MERCHANT });
+  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, cutMoves: CUT_MOVES, merchantPlan: MERCHANT });
   let scene: Screen = 'title';
   let modal = false;
   /** The settings sheet's switch; on by default (R27). */
@@ -44,7 +44,7 @@ export async function startGame(): Promise<void> {
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
-    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, merchantPlan: MERCHANT });
+    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, cutMoves: CUT_MOVES, merchantPlan: MERCHANT });
     handledLevel = 1;
     rerolls = 0;
     return run;
