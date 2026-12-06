@@ -3,6 +3,8 @@
 import roster from '../../data/card_roster.json';
 import barrage from '../../data/cards_barrage.json';
 import precision from '../../data/cards_precision.json';
+import melee from '../../data/cards_melee.json';
+import element from '../../data/cards_element.json';
 
 export const SCHOOLS = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard', 'functional'] as const;
 export const FAMILIES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'control', 'defense', 'economy', 'utility'] as const;
@@ -17,7 +19,14 @@ export type Family = (typeof FAMILIES)[number];
 export type Template = (typeof TEMPLATES)[number];
 export type Prototype = (typeof PROTOTYPES)[number];
 
-/** The numbers every level row of a template must give. Others may be added. */
+/**
+ * The numbers every level row of a template must give. Others may be added.
+ *
+ * **area template semantics:** two flavors share one template — distinguish by row.duration:
+ *   - duration > 1  → persistent zone (持续区域), tick every (tick) seconds while zone lives
+ *   - duration ≤ 1  → instant hit (瞬发), zone renders as a flash, duration is the flash lifetime, tick is ignored
+ * **summon template:** duration > 1 → unit lives that long; summon unit behaviour lives in integration layer.
+ */
 const NEEDS: Record<Template, readonly string[]> = {
   projectile: ['damage', 'cooldown', 'count', 'speed', 'range', 'pierce', 'homing'],
   melee: ['damage', 'cooldown', 'radius'],
@@ -99,5 +108,5 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
 
 /** Every card that can be played now. A new school file is added here. */
 export function allCards(): Card[] {
-  return [precision, barrage].flatMap(file => readCards(file));
+  return [precision, barrage, melee, element].flatMap(file => readCards(file));
 }
