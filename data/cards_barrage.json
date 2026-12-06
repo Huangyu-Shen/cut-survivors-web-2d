@@ -1,0 +1,16 @@
+{
+  "cards": [
+    {
+      "id": "w_volley", "slot": "attack", "template": "projectile",
+      "text": "向前射出一排直线飞剑",
+      "levels": [
+        { "damage": 12, "cooldown": 0.85, "count": 1, "speed": 460, "range": 600, "pierce": 1, "homing": 0 },
+        { "damage": 14, "cooldown": 0.85, "count": 2, "speed": 480, "range": 620, "pierce": 1, "homing": 0 },
+        { "damage": 16, "cooldown": 0.82, "count": 3, "speed": 500, "range": 650, "pierce": 1, "homing": 0 },
+        { "damage": 19, "cooldown": 0.8, "count": 4, "speed": 520, "range": 680, "pierce": 1, "homing": 0 },
+        { "damage": 22, "cooldown": 0.78, "count": 5, "speed": 540, "range": 700, "pierce": 2, "homing": 0 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 4, "cooldown": 1.6, "warning": 0.8, "damage": 14, "speed": 240, "life": 3 } }
+    }
+  ]
+}

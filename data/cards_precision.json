@@ -1,0 +1,16 @@
+{
+  "cards": [
+    {
+      "id": "w_homing", "slot": "attack", "template": "projectile",
+      "text": "发射会拐弯追最近敌人的飞剑",
+      "levels": [
+        { "damage": 14, "cooldown": 1.1, "count": 1, "speed": 340, "range": 650, "pierce": 1, "homing": 1 },
+        { "damage": 17, "cooldown": 1.1, "count": 1, "speed": 360, "range": 680, "pierce": 1, "homing": 1 },
+        { "damage": 20, "cooldown": 1.05, "count": 2, "speed": 380, "range": 700, "pierce": 1, "homing": 1 },
+        { "damage": 24, "cooldown": 1.0, "count": 2, "speed": 400, "range": 720, "pierce": 2, "homing": 1 },
+        { "damage": 28, "cooldown": 0.95, "count": 3, "speed": 420, "range": 750, "pierce": 2, "homing": 1 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 1, "cooldown": 1.8, "warning": 0.8, "damage": 14, "speed": 180, "life": 2 } }
+    }
+  ]
+}
