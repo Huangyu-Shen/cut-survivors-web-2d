@@ -14,7 +14,8 @@
 
 ```text
 cut-survivors-web-2d/
-├── index.html
+├── index.html           # 游戏页面
+├── stress.html          # 压力测试页面（入口在 src/devtools/）
 ├── src/
 │   ├── main.ts          # 入口，只负责启动 app
 │   ├── hook.ts          # 自动检查用的操作接口（脚手架自带）
@@ -38,7 +39,7 @@ cut-survivors-web-2d/
 │   └── devtools/        # 压力测试、耗时面板、素材预览页（不进朋友版）
 ├── data/                # 数值表（JSON）
 ├── assets/              # sprites/  audio/  fonts/
-├── tools/               # 合图、卡牌表检查、打包脚本
+├── tools/               # 合图、卡牌表检查、打包和压力实测脚本
 ├── tests/
 │   ├── unit/            # 按模块分子目录
 │   └── integration/     # 打开打包后的网页做检查
@@ -80,6 +81,8 @@ data/ ──content 校验──▶ game
 |---|---|---|
 | `npm run dev` | 本机开发页面 | 自己边改边看 |
 | `npm run build` | `dist/` | 以后放到网址上分享 |
+| `npm run build:stress` | `dist-stress/stress.html` | 压力测试页面，单个文件 |
+| `npm run stress` | `production/qa/evidence/horde-stress/` | 在本机两块显卡上实测压力页面，留下结果和截图 |
 | `npm run package` | `release/CutSurvivor-v<版本>-<日期>-<时间>.html` | 发给朋友，电脑浏览器双击即玩 |
 
 `npm run package` 会先跑类型检查和测试，通过后才出文件。

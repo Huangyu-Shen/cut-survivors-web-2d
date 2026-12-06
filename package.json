@@ -17,6 +17,7 @@
     "test:e2e": "npm run build:single && npm run build:stress && npm run test:browser",
     "test:browser": "playwright test",
     "package": "node tools/package.mjs",
+    "stress": "node tools/stress.mjs",
     "smoke": "npm run build:single && playwright test --grep @boot"
   },
   "dependencies": {
