@@ -72,7 +72,7 @@ cut-survivors-web-2d/
 data/ ──content 校验──▶ game
 ```
 
-依赖规则由自动测试检查，违反时指出是哪个文件引了不该引的模块。
+依赖规则由自动测试检查（`tools/boundaries.mjs`，随 `npm run test:unit` 运行），违反时指出是哪个文件引了不该引的模块。
 
 ## 4. 打包与发给朋友
 
