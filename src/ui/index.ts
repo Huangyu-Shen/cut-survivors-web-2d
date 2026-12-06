@@ -9,3 +9,4 @@ export { makeHud, type HudView, type SlotView } from './screens/hud';
 export { showChoice, type Choice, type ChoiceView, type OfferView } from './screens/cards';
 export { showCodex, showDamage, showSettings, type CodexEntry, type CodexTab, type DamageRow, type Setting } from './screens/panels';
 export { banner, showSheet, type SheetCard, type SheetPick, type SheetView } from './screens/sheets';
+export { showStance } from './screens/stance';

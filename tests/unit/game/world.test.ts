@@ -1,20 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { TUNING } from '../../../src/content';
+import { CHARACTERS, LAYERS } from '../../../src/content';
 import { STEP } from '../../../src/core';
-import { FIELD, newState, update } from '../../../src/game';
+import { createRun, stepRun } from '../../../src/game';
 
-describe('update', () => {
-  it('moves the square by its speed in one second', () => {
-    const s = newState(), x0 = s.x;
-    for (let i = 0; i < 60; i++) update(s, { dx: 1, dy: 0 }, TUNING, STEP);
-    expect(s.x - x0).toBeCloseTo(TUNING.speed, 6);
-    expect(s.t).toBeCloseTo(1, 6);
+/** The first stance, moved through the same fixed-step entry as the app. */
+function run() {
+  return createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1 });
+}
+
+describe('stepRun world movement', () => {
+  it('moves the hero by its authored speed in one second', () => {
+    const state = run(), x0 = state.player.x;
+    for (let i = 0; i < 60; i++) stepRun(state, { x: 1, y: 0 }, STEP);
+    expect(state.player.x - x0).toBeCloseTo(state.player.speed, 6);
+    expect(state.t).toBeCloseTo(1, 6);
   });
 
-  it('keeps the square inside the field', () => {
-    const s = newState();
-    for (let i = 0; i < 600; i++) update(s, { dx: -1, dy: 1 }, TUNING, STEP);
-    expect(s.x).toBe(0);
-    expect(s.y).toBe(FIELD.h - FIELD.size);
+  it('has no field boundary: diagonal travel continues past the old rectangle', () => {
+    const state = run();
+    for (let i = 0; i < 600; i++) stepRun(state, { x: -1, y: 1 }, STEP);
+    const distance = 10 * state.player.speed / Math.SQRT2;
+    expect(state.player.x).toBeCloseTo(-distance, 6);
+    expect(state.player.y).toBeCloseTo(distance, 6);
+    expect(Number.isFinite(state.player.x)).toBe(true);
+    expect(Number.isFinite(state.player.y)).toBe(true);
   });
 });

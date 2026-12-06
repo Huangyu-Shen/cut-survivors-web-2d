@@ -1,0 +1,7 @@
+{
+  "layers": [
+    { "id": "outer-rift", "index": 1, "name": "第一层 · 寒渊外廓", "hpMultiplier": 1, "damageMultiplier": 1, "bossCastGap": 1.5, "paper": "#EDE6D6" },
+    { "id": "rift-core", "index": 2, "name": "第二层 · 裂隙中枢", "hpMultiplier": 2, "damageMultiplier": 1.25, "bossCastGap": 1.2, "paper": "#E7E0D2" },
+    { "id": "final-law", "index": 3, "name": "第三层 · 终律核心", "hpMultiplier": 3.2, "damageMultiplier": 1.45, "bossCastGap": 1, "paper": "#E2D9C9" }
+  ]
+}

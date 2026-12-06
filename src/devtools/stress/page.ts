@@ -10,7 +10,7 @@
 import settings from '../../../data/devtools_stress.json';
 import { readHordeTuning } from '../../content';
 import { STEP, makeFixedStep, makeRng } from '../../core';
-import { createHorde, stepHorde, type Horde, type HordeCounts, type HordePart, type Move } from '../../game';
+import { createHorde, stepHorde, type Horde, type HordeCounts, type HordeMove, type HordePart } from '../../game';
 import { install, manual, params, seedFrom } from '../../hook';
 import { createKeyboard } from '../../platform';
 import { createHordeStage } from '../../render';
@@ -49,7 +49,7 @@ const RULES: Rules = {
   hitchMs: settings.pass.hitch_ms, hitches: settings.pass.hitches, longestMs: settings.pass.longest_ms,
 };
 /** The measured route: a square, one leg each way. */
-const LEGS: readonly Move[] = [{ dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 }];
+const LEGS: readonly HordeMove[] = [{ dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 }];
 const LEG_STEPS = Math.round(settings.route.leg_seconds / STEP);
 // Room for every frame of a run, so measuring allocates nothing.
 const ROOM = Math.ceil((RULES.warmupSeconds + RULES.seconds + 5) * settings.frame.per_second);
@@ -90,7 +90,7 @@ export async function startStress(): Promise<void> {
   function step(): void {
     if (keys.pressed('Enter') && phase !== 'measuring') begin();
     if (keys.pressed('KeyS') && verdict) save(verdict);
-    const move: Move = phase === 'measuring'
+    const move: HordeMove = phase === 'measuring'
       ? LEGS[Math.floor(steps / LEG_STEPS) % LEGS.length]!
       : { dx: (keys.held('ArrowRight') ? 1 : 0) - (keys.held('ArrowLeft') ? 1 : 0), dy: (keys.held('ArrowDown') ? 1 : 0) - (keys.held('ArrowUp') ? 1 : 0) };
     mark = performance.now();

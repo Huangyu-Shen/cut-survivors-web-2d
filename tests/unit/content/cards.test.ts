@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readCards } from '../../../src/content';
+import { CHARACTERS, LAYERS, readCards, readCharacters, readLayers } from '../../../src/content';
 import file from '../../../data/cards_precision.json';
+import characterFile from '../../../data/characters.json';
+import layerFile from '../../../data/layers.json';
 
 const broken = (change: (card: Record<string, any>) => void) => {
   const copy = structuredClone(file) as { cards: Record<string, any>[] };
@@ -18,5 +20,22 @@ describe('card files', () => {
     expect(broken(c => delete c.boss)).toThrow('card w_homing: boss version is missing');
     expect(broken(c => { c.boss.params.warning = 0.3; })).toThrow('at least 0.6');
     expect(broken(c => { c.id = 'w_nothing'; })).toThrow('not in data/card_roster.json');
+  });
+});
+
+describe('character and layer files', () => {
+  it('ships exactly the two stances and three ordered floors', () => {
+    expect(CHARACTERS.map(c => c.id)).toEqual(['sword-precision', 'sword-barrage']);
+    expect(LAYERS.map(l => l.index)).toEqual([1, 2, 3]);
+    expect(LAYERS[0]!.name).toContain('寒渊外廓');
+  });
+
+  it('rejects impossible stance values and wrong floor order', () => {
+    const characterCopy = structuredClone(characterFile);
+    characterCopy.characters[0]!.maxHp = 0;
+    expect(() => readCharacters(characterCopy)).toThrow('sword-precision: maxHp');
+    const layerCopy = structuredClone(layerFile);
+    layerCopy.layers[1]!.index = 3;
+    expect(() => readLayers(layerCopy)).toThrow('rift-core: layer index must be 2');
   });
 });
