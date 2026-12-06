@@ -72,7 +72,7 @@ export async function startStress(): Promise<void> {
   const spent = Object.fromEntries(PARTS.map(p => [p, 0])) as Record<Part, number>; // this frame
   let verdict: Result | undefined;
   // The panel's running averages.
-  let panelSeconds = 0, panelFrames = 0, panelLongest = 0;
+  let panelSeconds = 0, panelFrames = 0, panelLongest = 0, panelNow = false;
   const panelSpent = Object.fromEntries(PARTS.map(p => [p, 0])) as Record<Part, number>;
 
   function begin(): void {
@@ -114,7 +114,8 @@ export async function startStress(): Promise<void> {
   function report(seconds: number): void {
     panelSeconds += seconds; panelFrames++; panelLongest = Math.max(panelLongest, seconds);
     for (const p of PARTS) panelSpent[p] += spent[p];
-    if (panelSeconds < PANEL_SECONDS) return;
+    if (panelSeconds < PANEL_SECONDS && !panelNow) return;
+    panelNow = false;
     const lines = [
       `帧数 ${(panelFrames / panelSeconds).toFixed(1)}   最长间隔 ${(panelLongest * 1000).toFixed(1)} 毫秒`,
       ...PARTS.map(p => `${NAMES[p]}  ${(panelSpent[p] / panelFrames).toFixed(2)} 毫秒`),
@@ -163,7 +164,7 @@ export async function startStress(): Promise<void> {
       onField: { ...summary() },
     };
     phase = 'done';
-    panelSeconds = PANEL_SECONDS; // show the verdict on this very frame
+    panelNow = true; // show the verdict on this very frame
     window.stressResult = verdict;
   }
 
