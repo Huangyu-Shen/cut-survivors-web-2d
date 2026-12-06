@@ -39,6 +39,12 @@ when a key is absent from `project.yaml`. It is not imported here: before
 `/setup-engine` runs it is almost entirely `[TO BE CONFIGURED]` placeholders, and
 after it runs `project.yaml` holds the real values.
 
+## Architecture Principles
+
+**严禁硬编码。** 任何 gameplay 值（伤害、冷却、速度、阈值、曲线、警告下限等）都必须从 data JSON（`data/cards_*.json`、`data/bosses*.json`）或 content 模块导出表读取，不能直接写在 game 层 behaviour、combat、run 里。发现 magic number → 立即重构为参数注入或 data 字段。game 层不 import content values（architecture boundary 强制检查），需要值时由 app 层注入预构建表。
+
+**尽可能高内聚低耦合。** 每个模块单一职责；模块间通过 type 接口和显式依赖注入通信，不隐式共享全局可变状态。同一功能的实现只保留一个版本（DRY），重复逻辑抽公共模块，抽取时机是第二次出现时。不要为了"完整"提前实现未设计好的 behaviour（占位 behaviour 如 summon/orbit/trigger/economy 是合法状态，由后续单元逐步填充）。
+
 ## Coordination Rules
 
 @.claude/docs/coordination-rules.md

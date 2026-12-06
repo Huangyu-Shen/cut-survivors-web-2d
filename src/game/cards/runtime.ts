@@ -39,6 +39,8 @@ export function stepRunCards(
   dt: number,
   pendingShots: Shot[],
 ): void {
+  // We own the production lifecycle: clear last step's shots before firing.
+  pendingShots.length = 0;
   const sealedSet = new Set(run.cards.sealed);
   for (const state of states) {
     if (sealedSet.has(state.card.id)) continue;
