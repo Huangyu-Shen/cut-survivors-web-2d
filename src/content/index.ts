@@ -18,3 +18,4 @@ export const VOLUME: number = config.volume.value;
 
 /** The values the rules read, from data/config.json. */
 export const TUNING: Tuning = { speed: config.speed.value };
+export { FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, allCards, readCards, type Card, type Family, type Prototype, type RosterEntry, type Row, type School, type Template } from './cards';

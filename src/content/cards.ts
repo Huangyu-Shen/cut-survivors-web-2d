@@ -1,0 +1,103 @@
+// The card tables (plan KTD5), checked when the game starts. data/card_roster.json
+// says which cards exist; data/cards_<school>.json says how each one plays.
+import roster from '../../data/card_roster.json';
+import barrage from '../../data/cards_barrage.json';
+import precision from '../../data/cards_precision.json';
+
+export const SCHOOLS = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard', 'functional'] as const;
+export const FAMILIES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'control', 'defense', 'economy', 'utility'] as const;
+export const TEMPLATES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'passive', 'trigger', 'economy'] as const;
+export const PROTOTYPES = ['projectile', 'aoe', 'dash', 'summon', 'zone', 'debuff', 'trigger'] as const;
+export const MAX_LEVEL = 5;
+/** The shortest warning any enemy attack may give, in seconds. */
+export const MIN_WARNING = 0.6;
+
+export type School = (typeof SCHOOLS)[number];
+export type Family = (typeof FAMILIES)[number];
+export type Template = (typeof TEMPLATES)[number];
+export type Prototype = (typeof PROTOTYPES)[number];
+
+/** The numbers every level row of a template must give. Others may be added. */
+const NEEDS: Record<Template, readonly string[]> = {
+  projectile: ['damage', 'cooldown', 'count', 'speed', 'range', 'pierce', 'homing'],
+  melee: ['damage', 'cooldown', 'radius'],
+  area: ['damage', 'cooldown', 'radius', 'duration', 'tick'],
+  orbit: ['damage', 'count', 'radius', 'hit_interval'],
+  summon: ['damage', 'cooldown', 'count', 'duration'],
+  passive: [],
+  trigger: ['cooldown'],
+  economy: [],
+};
+
+export type Row = Readonly<Record<string, number>>;
+
+export interface Card {
+  id: string;
+  name: string;
+  school: School;
+  family: Family;
+  /** Attack cards are weapons and summons; every other card is support. */
+  slot: 'attack' | 'support';
+  template: Template;
+  /** What the player reads. */
+  text: string;
+  /** One full row for each level, first level first. */
+  levels: readonly Row[];
+  /** What the BOSS and elites do with this card after it is cut. */
+  boss: { prototype: Prototype; params: Row };
+}
+
+export interface RosterEntry { id: string; name: string; school: School; family: Family; rework: boolean }
+
+export const ROSTER = roster.cards as readonly RosterEntry[];
+
+function numbers(value: unknown, where: string): Row {
+  if (typeof value !== 'object' || value === null) throw new Error(`${where} is missing`);
+  for (const [key, n] of Object.entries(value)) {
+    if (typeof n !== 'number' || !Number.isFinite(n)) throw new Error(`${where}.${key} is not a number`);
+  }
+  return value as Row;
+}
+
+function oneOf<T extends string>(value: unknown, list: readonly T[], where: string): T {
+  if (!list.includes(value as T)) throw new Error(`${where} must be one of ${list.join(', ')}`);
+  return value as T;
+}
+
+/** Checks one card file against the roster; throws naming the card and the field. */
+export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER): Card[] {
+  const list = (raw as { cards?: unknown }).cards;
+  if (!Array.isArray(list)) throw new Error('a card file needs a "cards" list');
+  return list.map((c: Record<string, unknown>) => {
+    const id = String(c.id);
+    const entry = known.find(k => k.id === id);
+    if (!entry) throw new Error(`card ${id} is not in data/card_roster.json`);
+    const template = oneOf(c.template, TEMPLATES, `card ${id}: template`);
+    const slot = oneOf(c.slot, ['attack', 'support'] as const, `card ${id}: slot`);
+    if (typeof c.text !== 'string' || !c.text) throw new Error(`card ${id}: text is missing`);
+    if (!Array.isArray(c.levels) || c.levels.length < 1 || c.levels.length > MAX_LEVEL) {
+      throw new Error(`card ${id}: levels needs 1 to ${MAX_LEVEL} rows`);
+    }
+    const levels = c.levels.map((row, i) => {
+      const values = numbers(row, `card ${id}: levels[${i}]`);
+      for (const key of NEEDS[template]) {
+        if (!(key in values)) throw new Error(`card ${id}: levels[${i}].${key} is missing`);
+      }
+      return values;
+    });
+    const boss = c.boss as { prototype?: unknown; params?: unknown } | undefined;
+    if (!boss) throw new Error(`card ${id}: boss version is missing`);
+    const params = numbers(boss.params, `card ${id}: boss.params`);
+    if (!(params.warning! >= MIN_WARNING)) throw new Error(`card ${id}: boss.params.warning must be at least ${MIN_WARNING}`);
+    if (!(params.cooldown! > 0)) throw new Error(`card ${id}: boss.params.cooldown must be above 0`);
+    return {
+      id, name: entry.name, school: entry.school, family: entry.family, slot, template, text: c.text, levels,
+      boss: { prototype: oneOf(boss.prototype, PROTOTYPES, `card ${id}: boss.prototype`), params },
+    };
+  });
+}
+
+/** Every card that can be played now. A new school file is added here. */
+export function allCards(): Card[] {
+  return [precision, barrage].flatMap(file => readCards(file));
+}
