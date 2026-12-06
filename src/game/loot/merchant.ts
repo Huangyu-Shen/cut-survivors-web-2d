@@ -25,6 +25,11 @@ export interface MerchantState {
   tierPurchases: Record<string, number>;
   /** 本局刷新次数 → 决定刷新价格。 */
   refreshCount: number;
+  /** Where he stands while present or announcing, in world coordinates. */
+  x: number;
+  y: number;
+  /** Index of the next visit in the schedule. */
+  visit: number;
 }
 
 export const MERCHANT_ANNOUNCE_LEAD = 10; // 秒
@@ -33,7 +38,7 @@ export const MERCHANT_PURCHASE_PREMIUM = 1.25; // 每次买同档 × 1.25（60 �
 
 /** 初始化（在 Run 创建后首次商人生成前调用）。 */
 export function createMerchantState(): MerchantState {
-  return { phase: 'absent', countdown: 0, tierPurchases: {}, refreshCount: 0 };
+  return { phase: 'absent', countdown: 0, tierPurchases: {}, refreshCount: 0, x: 0, y: 0, visit: 0 };
 }
 
 /** 基础价：未持有新卡 = 60 金。已持有卡升级 = 40 金。回血 = 30。 */
@@ -92,7 +97,7 @@ export function refreshShelf(run: Run, state: MerchantState, price: number): boo
 export function buyHeal(run: Run, state: MerchantState, price: number, healAmount = 25): boolean {
   if (run.gold < price) return false;
   run.gold -= price;
-  // run.player.hp += healAmount（player 字段后续接）
+  run.player.hp = Math.min(run.player.maxHp, run.player.hp + healAmount);
   state.tierPurchases['heal'] = (state.tierPurchases['heal'] ?? 0) + 1;
   return true;
 }
@@ -140,4 +145,37 @@ export function buildShelf(
     pick(upgrades, 3);
   }
   return { cards: shelf, heal: true };
+}
+
+/** When the merchant comes, how long he stays, the warning lead and how far from the hero he sets up. Injected from content. */
+export interface MerchantPlan {
+  visits: readonly number[];
+  stay: number;
+  notice: number;
+  distance: number;
+}
+
+/**
+ * Moves the merchant through absent → announcing → present → absent along the plan's visit
+ * times. He sets up at a random spot around the hero when he arrives and stays put.
+ */
+export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan, dt: number): void {
+  const at = plan.visits[state.visit];
+  if (state.phase === 'present') {
+    state.countdown -= dt;
+    if (state.countdown <= 0) { state.phase = 'absent'; state.countdown = 0; state.visit += 1; }
+    return;
+  }
+  if (at === undefined) return;
+  const until = at - run.t;
+  if (until <= 0) {
+    const angle = run.rng() * Math.PI * 2;
+    state.phase = 'present';
+    state.countdown = plan.stay;
+    state.x = run.player.x + Math.cos(angle) * plan.distance;
+    state.y = run.player.y + Math.sin(angle) * plan.distance;
+  } else if (until <= plan.notice) {
+    state.phase = 'announcing';
+    state.countdown = until;
+  }
 }

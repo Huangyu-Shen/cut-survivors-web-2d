@@ -5,7 +5,7 @@ import { SHAPES, type ShapeName } from '../core';
 import type { OfferChoice, Run } from '../game';
 import type { OfferView } from '../ui';
 
-const SCHOOL: Readonly<Record<string, string>> = {
+export const SCHOOL: Readonly<Record<string, string>> = {
   precision: '点杀', barrage: '弹幕', melee: '近战', element: '元素', summon: '召唤', guard: '护盾', functional: '通用',
 };
 const PROTOTYPE: Readonly<Record<string, string>> = {
@@ -28,6 +28,12 @@ function changes(from: Row, to: Row): string {
   return parts.length > 0 ? parts.join('、') : '数值不变';
 }
 
+/** What the BOSS does with a card after it is cut, in one line. */
+export function bossLine(card: Card): string {
+  const damage = card.boss.params.damage;
+  return `${PROTOTYPE[card.boss.prototype] ?? card.boss.prototype}${damage === undefined ? '' : `，伤害 ${damage}`}`;
+}
+
 function describe(choice: OfferChoice, run: Run): OfferView {
   if (choice.kind !== 'card') {
     const text = choice.kind === 'heal' ? `回复 ${choice.amount} 点生命` : choice.kind === 'gold' ? `获得 ${choice.amount} 金币` : `获得 ${choice.amount} 点${SCHOOL[choice.school] ?? ''}精华`;
@@ -37,8 +43,6 @@ function describe(choice: OfferChoice, run: Run): OfferView {
   const state = run.cardStates.find(s => s.card.id === card.id);
   const level = state?.level ?? -1;
   const next = card.levels[level + 1];
-  const boss = card.boss;
-  const damage = boss.params.damage;
   return {
     name: card.name,
     kind: `${card.slot === 'attack' ? '攻击' : '辅助'}·${SCHOOL[card.school] ?? card.school}`,
@@ -46,7 +50,7 @@ function describe(choice: OfferChoice, run: Run): OfferView {
     core: card.text,
     next: state ? (next ? changes(card.levels[level]!, next) : '已满级') : (card.levels[1] ? `Lv2：${changes(card.levels[0]!, card.levels[1])}` : '只有一级'),
     shape: cardShape(card.id),
-    boss: `${PROTOTYPE[boss.prototype] ?? boss.prototype}${damage === undefined ? '' : `，伤害 ${damage}`}`,
+    boss: bossLine(card),
     owned: state !== undefined,
   };
 }

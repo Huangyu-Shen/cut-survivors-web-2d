@@ -3,10 +3,10 @@
 import type { Container } from 'pixi.js';
 import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
 import type { Run } from '../game';
-import { createFxStage, cut, makeHero, turn, type FxStage, type Hero } from './fx';
+import { createFxStage, cut, makeHero, makeMerchant, turn, type FxStage, type Hero } from './fx';
 
 /** Which app-level screen is up. */
-export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'pause' | 'settlement';
+export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
 
 /** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {
@@ -43,6 +43,9 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const fx: FxStage = await createFxStage(canvas, W, H);
   const hero: Hero = makeHero();
   fx.above.addChild(hero.view);
+  const merchant = makeMerchant();
+  merchant.view.visible = false;
+  fx.below.addChild(merchant.view);
 
   // Enemy paper pieces are reused: one pool per kind, laid out in order every frame.
   const pools = new Map<string, Container[]>();
@@ -69,6 +72,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     fx.ground.tilePosition.set(-p.x, -p.y);
     hero.view.position.set(p.x, p.y);
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
+    merchant.view.visible = state.merchant.phase === 'present';
+    merchant.view.position.set(state.merchant.x, state.merchant.y);
     used.clear();
     for (const e of state.enemies.enemies) {
       const node = piece(e.kind, e.ai, e.radius);
@@ -102,6 +107,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     fire,
     animate(dt, state) {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
+      if (!frozen) merchant.update(dt);
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
     },
     render() { fx.render(); },
