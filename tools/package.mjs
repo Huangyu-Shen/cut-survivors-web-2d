@@ -12,6 +12,7 @@ const STEPS = [
   { script: 'typecheck', name: '类型检查' },
   { script: 'test:unit', name: '单元测试' },
   { script: 'build:single', name: '构建单个网页文件' },
+  { script: 'build:stress', name: '构建压力页面' },
   { script: 'test:browser', name: '浏览器测试' },
 ];
 

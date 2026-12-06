@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut Survivor 压力测试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; margin: 0 auto; }
+  #panel { position: fixed; left: 12px; top: 12px; margin: 0; padding: 10px 14px; background: #FBF7EC; color: #201B17;
+    border: 2px solid #201B17; font: 14px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre; pointer-events: none; }
+  #panel:empty { display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<pre id="panel"></pre>
+<script type="module" src="./src/devtools/main.ts"></script>
+</body>
+</html>
