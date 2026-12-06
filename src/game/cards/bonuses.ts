@@ -1,5 +1,6 @@
 // What the held passive cards add to every other card (plan U19). Read from the cards' rows
 // each step, so a card the hero cut and sealed keeps adding its share.
+import type { PlayerStats, StatModifier } from '../player/stats';
 import type { CardState } from './behaviour';
 
 /** Shares and flat numbers summed over every passive card in the loadout. */
@@ -13,11 +14,26 @@ export interface Bonuses {
   critChance: number;
   /** Added to the base crit multiplier. */
   critFactor: number;
+  /** Share of the stance's max HP added to it (p_vitality). */
+  maxHpBonus: number;
+  /** Flat armour added to the stance's armour (p_armor). */
+  armorBonus: number;
+  /** Flat shield granted when the card enters the loadout (p_shield). */
+  maxShield: number;
+  /** Chance to ignore a hit entirely (p_evasion), capped by compileStats at 1. */
+  dodgeBonus: number;
+  /** Share of the stance's speed added to it (p_speed). */
+  speedBonus: number;
+  /** Share of max HP healed per second (p_regen). */
+  regenPerSec: number;
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
 export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bonuses {
-  const sum: Bonuses = { damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0 };
+  const sum: Bonuses = {
+    damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0,
+    maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
+  };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
     const row = state.card.levels[state.level]!;
@@ -28,8 +44,29 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     sum.projSpeed += row.projSpeedBonus ?? 0;
     sum.critChance += row.critChance ?? 0;
     sum.critFactor += row.critFactorBonus ?? 0;
+    sum.maxHpBonus += row.maxHpBonus ?? 0;
+    sum.armorBonus += row.armorBonus ?? 0;
+    sum.maxShield += row.maxShield ?? 0;
+    sum.dodgeBonus += row.dodgeBonus ?? 0;
+    sum.speedBonus += row.speedBonus ?? 0;
+    sum.regenPerSec += row.regenPerSec ?? 0;
   }
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
   return sum;
+}
+
+/**
+ * Turns the share-based passive bonuses into flat mods against the stance base.
+ * `p_vitality` and `p_speed` are proportional, so they need the base values;
+ * armour and shield are already flat.
+ */
+export function statModifiers(bonus: Bonuses, base: PlayerStats): StatModifier[] {
+  return [{
+    maxHp: base.maxHp * bonus.maxHpBonus,
+    armor: bonus.armorBonus,
+    speed: base.speed * bonus.speedBonus,
+    maxShield: bonus.maxShield,
+    dodge: bonus.dodgeBonus,
+  }];
 }

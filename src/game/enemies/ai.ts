@@ -4,7 +4,7 @@
 // `phase` and `windup`. Design: docs/brainstorms/not-old-not-new/encounters-characters-2026-12-06.md §2.
 import type { EnemyDef } from '../../content';
 import type { Run } from '../world/run';
-import { HERO_RADIUS, hurtHero, isInvulnerable } from '../combat/hero';
+import { HERO_RADIUS, tryHurtHero } from '../combat/hero';
 import type { EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
@@ -77,7 +77,7 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
       if (e.phase === 'fuse') {
         e.windup -= dt;
         if (e.windup <= 0) {
-          if (Math.hypot(player.x - e.x, player.y - e.y) <= def.blastRadius! + HERO_RADIUS && !isInvulnerable(player)) hurtHero(player, e.damage);
+          if (Math.hypot(player.x - e.x, player.y - e.y) <= def.blastRadius! + HERO_RADIUS) tryHurtHero(run, e.damage);
           e.hp = 0;
         }
         return;
@@ -119,7 +119,7 @@ function stepShots(run: Run, dt: number): void {
     const s = shots[i]!, move = s.speed * dt;
     s.x += s.dx * move; s.y += s.dy * move; s.left -= move;
     const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + HERO_RADIUS) ** 2;
-    if (hit && !isInvulnerable(p)) hurtHero(p, s.damage);
+    if (hit) tryHurtHero(run, s.damage);
     if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }
   }
 }

@@ -1,7 +1,7 @@
 import type { BossDef, BulletTuning, Character, CutMoveTuning, LootTuning, Layer, Card, EnemyDef } from '../../content';
 import { makeRng, type Events } from '../../core';
-import { createPlayer, movePlayer, type Move, type Player } from '../player';
-import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
+import { compileStats, createPlayer, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
+import { buildCardStates, cardBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, spawnEnemy, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
@@ -9,7 +9,7 @@ import { stepEnemies, type EnemyShot } from '../enemies/ai';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { createBossState, stepBoss, stepPortal, type BossState } from '../boss/fight';
-import { enemyContactDamage, grantKillRewards } from '../combat/hero';
+import { enemyContactDamage, grantKillRewards, regenHero } from '../combat/hero';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -38,6 +38,10 @@ export interface Run {
   cards: CardLoadout;
   /** Runtime states for every owned-unsealed card. Built by runtime.buildCardStates. */
   cardStates: CardState[];
+  /** Stance stats before any card share; null when no card table was injected. */
+  baseStats: PlayerStats | null;
+  /** Summed passive bonuses, refreshed whenever the deck changes. */
+  bonuses: Bonuses;
   /** Shots fired this step by card behaviours — combat consumes after stepRun. */
   pendingShots: Shot[];
   /** Enemy runtime — lives here so stepRun can tick it alongside cards. */
@@ -123,6 +127,8 @@ export function createRun(options: RunOptions): Run {
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
     cardStates: [],
+    baseStats: null,
+    bonuses: cardBonuses([]),
     pendingShots: [],
     enemies: createEnemyRuntime(),
     enemyDefs: options.enemies ?? [],
@@ -151,8 +157,33 @@ export function createRun(options: RunOptions): Run {
   if (options.cards) {
     if (!run.cards.owned.includes(run.startingWeapon)) run.cards.owned.unshift(run.startingWeapon);
     run.cardStates = buildCardStates(run.cards.owned, options.cards);
+    run.baseStats = statsFromCharacter(options.character);
+    refreshRunStats(run);
   }
   return run;
+}
+
+/**
+ * Re-sums the passive loadout and rewrites the hero's stats. Called after a
+ * card is picked or levelled; the stance base is fixed for the whole run.
+ * Max-HP and max-shield increases carry the same amount into the current
+ * values, while decreases never drain them (spent shield must stay spent).
+ */
+export function refreshRunStats(run: Run): void {
+  const base = run.baseStats;
+  if (!base) return;
+  const bonus = cardBonuses(run.cardStates, run.bulletTuning?.cooldownCap);
+  const next = compileStats(base, statModifiers(bonus, base));
+  const hpGain = Math.max(0, next.maxHp - run.player.maxHp);
+  const shieldGain = Math.max(0, next.maxShield - run.player.maxShield);
+  run.player.maxHp = next.maxHp;
+  run.player.hp = Math.min(next.maxHp, run.player.hp + hpGain);
+  run.player.armor = next.armor;
+  run.player.speed = next.speed;
+  run.player.maxShield = next.maxShield;
+  run.player.shield = Math.min(next.maxShield, run.player.shield + shieldGain);
+  run.player.dodge = next.dodge;
+  run.bonuses = bonus;
 }
 
 /** How much XP is needed to reach the target level. */
@@ -203,6 +234,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   }
   tickClock(run.clock, dt);
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
+  regenHero(run, dt);
   movePlayer(run.player, move, dt);
 
   if (run.merchantPlan) stepMerchant(run, run.merchant, run.merchantPlan, dt);

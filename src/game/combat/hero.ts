@@ -49,6 +49,27 @@ export function hurtHero(player: Player, damage: number): { shield: number; hp: 
   return { shield: shieldAbsorbed, hp: hpDmg };
 }
 
+/** Heals the passive regeneration share of max HP for this step (p_regen). */
+export function regenHero(run: Run, dt: number): void {
+  const rate = run.bonuses.regenPerSec;
+  if (rate <= 0) return;
+  run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * rate * dt);
+}
+
+/** One incoming hit gated by invulnerability and the hero's dodge chance (p_evasion).
+ *  Every enemy damage path goes through here so the dodge rule has one home. */
+export interface HeroHit {
+  dodged: boolean;
+  shield: number;
+  hp: number;
+}
+
+export function tryHurtHero(run: Run, damage: number): HeroHit {
+  if (isInvulnerable(run.player)) return { dodged: false, shield: 0, hp: 0 };
+  if (run.player.dodge > 0 && run.rng() < run.player.dodge) return { dodged: true, shield: 0, hp: 0 };
+  return { dodged: false, ...hurtHero(run.player, damage) };
+}
+
 /** Collides all living enemies with the hero and applies contact damage.
  *  Invulnerability prevents multi-hit per step — invuln only resets once per
  *  hit, not per collider. */
@@ -61,7 +82,7 @@ export function enemyContactDamage(run: Run): void {
     const dy = e.y - run.player.y;
     const r = e.radius + pr;
     if (dx * dx + dy * dy <= r * r) {
-      hurtHero(run.player, e.damage);
+      tryHurtHero(run, e.damage);
       if (run.player.hp <= 0) return; // dead — stop iterating
     }
   }
