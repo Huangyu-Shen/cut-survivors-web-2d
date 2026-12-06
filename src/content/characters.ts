@@ -30,6 +30,15 @@ export interface Layer {
   damageMultiplier: number;
   bossCastGap: number;
   paper: string;
+  /** Key points for enemy target count: [seconds, targetCount]. Linear between points. */
+  curve: readonly (readonly [number, number])[];
+  rage: {
+    targetIncrement: number;
+    targetInterval: number;
+    targetCap: number;
+    hpPerMinute: number;
+    damagePerMinute: number;
+  };
 }
 
 /** Checks a finite positive number and returns it with its narrow type. */
@@ -72,10 +81,27 @@ export function readLayers(raw: unknown): Layer[] {
     if (row.index !== i + 1) throw new Error(`${id}: layer index must be ${i + 1}`);
     if (typeof row.name !== 'string' || !row.name) throw new Error(`${id}: name is missing`);
     if (typeof row.paper !== 'string' || !/^#[0-9a-f]{6}$/i.test(row.paper)) throw new Error(`${id}: paper must be a six-digit colour`);
+    const curveRaw = row.curve;
+    if (!Array.isArray(curveRaw) || curveRaw.length < 2) throw new Error(`${id}: curve needs at least 2 key points`);
+    const curve: readonly (readonly [number, number])[] = curveRaw.map((p, k) => {
+      if (!Array.isArray(p) || p.length !== 2) throw new Error(`${id}: curve point ${k} must be [seconds, count]`);
+      if (typeof p[0] !== 'number' || typeof p[1] !== 'number') throw new Error(`${id}: curve point ${k} values must be numbers`);
+      return [p[0], p[1]] as const;
+    });
+    const rageRaw = row.rage as Record<string, unknown> | undefined;
+    if (!rageRaw) throw new Error(`${id}: rage is missing`);
+    const rage = {
+      targetIncrement: number(rageRaw, 'targetIncrement', id),
+      targetInterval: number(rageRaw, 'targetInterval', id),
+      targetCap: number(rageRaw, 'targetCap', id),
+      hpPerMinute: number(rageRaw, 'hpPerMinute', id),
+      damagePerMinute: number(rageRaw, 'damagePerMinute', id),
+    };
     return {
       id, index: i + 1, name: row.name, paper: row.paper,
       hpMultiplier: number(row, 'hpMultiplier', id), damageMultiplier: number(row, 'damageMultiplier', id),
       bossCastGap: number(row, 'bossCastGap', id),
+      curve, rage,
     };
   });
 }

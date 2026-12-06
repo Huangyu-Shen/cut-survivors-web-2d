@@ -4,6 +4,7 @@ import config from '../../data/config.json';
 
 export { readHordeTuning, type HordeTuning } from './horde';
 export { CHARACTERS, LAYERS, characterById, readCharacters, readLayers, type Character, type Layer } from './characters';
+export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 
 /** The seed of a run when the address gives none. */
 export const SEED: number = config.seed;
@@ -12,3 +13,4 @@ export const SEED: number = config.seed;
 export const VOLUME: number = config.volume.value;
 
 export { FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, allCards, readCards, type Card, type Family, type Prototype, type RosterEntry, type Row, type School, type Template } from './cards';
+export { SLOT_CAPS, REFRESH_PRICES, XP_CURVE, OFFER_POOL_WEIGHTS, MAIN_ATTACK_GUARANTEE_LEVEL, xpForLevel } from './constants';

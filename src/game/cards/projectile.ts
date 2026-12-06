@@ -1,14 +1,17 @@
-import type { Behaviour } from './behaviour';
+import type { Behaviour, TargetPreference } from './behaviour';
 
 /** Radians between two blades of one cast. */
 const SPREAD = 0.14;
 
-/** Fires a fan of blades at the nearest enemy in range; holds until one is there. */
-export const projectile: Behaviour = (state, row, world, dt) => {
+/**
+ * Fires a fan of blades at the best enemy in range; holds until one is there.
+ * Accepts an optional target preference for stance-trait-specific selection.
+ */
+export const projectile = (pref?: TargetPreference): Behaviour => (state, row, world, dt) => {
   state.wait -= dt;
   if (state.wait > 0) return;
   const { hero } = world;
-  const target = world.nearest(hero, row.range!);
+  const target = world.nearest(hero, row.range!, pref);
   if (!target) return;
   state.wait = row.cooldown!;
   const gx = target.x - hero.x, gy = target.y - hero.y, d = Math.hypot(gx, gy);

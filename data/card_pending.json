@@ -1,8 +1,5 @@
 {
   "pending": [
-    "w_fan",
-    "w_nway",
-    "w_piercethrow",
     "w_boomerang",
     "w_bounce",
     "w_backhammer",
@@ -29,7 +26,6 @@
     "p_area",
     "p_projspeed",
     "p_duration",
-    "p_amount",
     "p_crit",
     "p_luck",
     "p_curse",
@@ -46,7 +42,6 @@
     "p_invuln",
     "p_evasion",
     "p_slowaura",
-    "p_focus",
     "p_greed",
     "e_gamble",
     "e_idle",
@@ -82,7 +77,6 @@
     "w_strike",
     "w_singularity",
     "p_comprehension",
-    "w_verdict",
     "w_swordwave",
     "w_orbitburst"
   ]

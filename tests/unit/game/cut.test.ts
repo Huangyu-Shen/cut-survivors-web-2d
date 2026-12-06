@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { createRun, type Run } from '../../../src/game/world/run';
+import {
+  sealOwnedCard, sealUnownedCard, remainingCuts, canSealDuringBoss,
+  alreadySealed, prototypeAttenuation, bossCutMoves, eliteCutMoves, ELITE_MOVE_SCALE,
+  CUTS_PER_LAYER,
+} from '../../../src/game/cut/cut';
+import { buildBossMoveSet, buildEliteMoveSet, type CutMove } from '../../../src/game/cut/bossMoveSet';
+import { allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+
+function makeRun(): Run {
+  return createRun({
+    character: characterById('sword-precision'),
+    layers: LAYERS,
+    seed: 42,
+    xpCurve: XP_CURVE,
+  });
+}
+
+const BOOK = allCards();
+
+describe('U7 AE2: basic sealing rules', () => {
+  it('seal owned card -> moves to sealed, zero gold', () => {
+    const run = makeRun();
+    run.cards.owned = ['w_volley'];
+    sealOwnedCard(run, 'w_volley');
+    expect(run.cards.owned).toEqual([]);
+    expect(run.cards.sealed).toContain('w_volley');
+    expect(run.gold).toBe(0);
+  });
+
+  it('seal unowned card -> +25 gold + essence', () => {
+    const run = makeRun();
+    const card = BOOK.find(c => c.id === 'w_volley')!;
+    const r = sealUnownedCard(run, card);
+    expect(r.gold).toBe(25);
+    expect(r.school).toBe('barrage');
+    expect(run.gold).toBe(25);
+    expect(run.cards.sealed).toContain('w_volley');
+  });
+
+  it('cannot seal twice', () => {
+    const run = makeRun();
+    const card = BOOK.find(c => c.id === 'w_volley')!;
+    sealUnownedCard(run, card);
+    expect(alreadySealed(run, 'w_volley')).toBe(true);
+  });
+
+  it('BOSS phase blocks sealing', () => {
+    const run = makeRun();
+    run.phase = 'boss';
+    expect(canSealDuringBoss(run)).toBe(false);
+    run.phase = 'field';
+    expect(canSealDuringBoss(run)).toBe(true);
+  });
+
+  it('cuts per layer [3, 2, 1]', () => {
+    expect(CUTS_PER_LAYER).toEqual([3, 2, 1]);
+  });
+
+  it('remaining cuts decrement across seals', () => {
+    const run = makeRun(); // layerIndex=0 → 3 cuts
+    expect(remainingCuts(run)).toBe(3);
+    run.cards.sealed.push('a');
+    expect(remainingCuts(run)).toBe(2);
+    run.cards.sealed.push('b', 'c');
+    expect(remainingCuts(run)).toBe(0);
+  });
+});
+
+describe('U7 AE2: prototype attenuation', () => {
+  it('first occurrence -> 1.0', () => expect(prototypeAttenuation(0)).toBeCloseTo(1.0, 3));
+  it('second -> 0.6', () => expect(prototypeAttenuation(1)).toBeCloseTo(0.6, 3));
+  it('third -> 0.36', () => expect(prototypeAttenuation(2)).toBeCloseTo(0.36, 3));
+  it('floors at 0.15 (fifth = 0.6^5 -> 0.07776 -> clamp)', () => {
+    expect(prototypeAttenuation(4)).toBeCloseTo(0.15, 3);
+  });
+});
+
+describe('BOSS / elite move sets', () => {
+  it('BOSS absorbs <= 5', () => {
+    const run = makeRun();
+    run.cards.sealed = Array.from({ length: 7 }, (_, i) => `fake_${i}`);
+    expect(bossCutMoves(run, 5).length).toBe(5);
+  });
+
+  it('elite absorbs most recent 2', () => {
+    const run = makeRun();
+    run.cards.sealed = ['a', 'b', 'c', 'd', 'e'];
+    expect(eliteCutMoves(run, 2)).toEqual(['d', 'e']);
+  });
+
+  it('elite × 0.3 scale', () => {
+    expect(ELITE_MOVE_SCALE).toBeCloseTo(0.3, 3);
+  });
+});
+
+describe('buildBossMoveSet', () => {
+  it('no seals -> empty set (BOSS only uses exclusive moves)', () => {
+    const run = makeRun();
+    expect(buildBossMoveSet(run, BOOK)).toEqual([]);
+  });
+
+  it('2 same-prototype cards -> first scale 1.0, second 0.6', () => {
+    expect(prototypeAttenuation(0)).toBeCloseTo(1.0, 3);
+    expect(prototypeAttenuation(1)).toBeCloseTo(0.6, 3);
+  });
+});

@@ -35,6 +35,8 @@ export interface Run {
   gold: number;
   cuts: number;
   kills: number;
+  /** XP curve: [level, xpNeededForThatLevel], injected from content layer. */
+  readonly xpCurve: readonly (readonly [number, number])[];
 }
 
 /** Values needed to start a deterministic run from validated content. */
@@ -42,6 +44,8 @@ export interface RunOptions {
   character: Character;
   layers: readonly Layer[];
   seed: number;
+  /** XP lookup: return xp needed to reach level L. */
+  xpCurve: readonly (readonly [number, number])[];
   /** Event storage arrives with combat in U2; absent keeps U1 lightweight. */
   events?: Events;
 }
@@ -65,7 +69,35 @@ export function createRun(options: RunOptions): Run {
     gold: 0,
     cuts: 0,
     kills: 0,
+    xpCurve: options.xpCurve,
   };
+}
+
+/** How much XP is needed to reach the target level. */
+export function xpFor(run: Run, level: number): number {
+  if (level <= 1) return 0;
+  const row = run.xpCurve.find(([lv]) => lv === level);
+  if (row) return row[1];
+  // Extrapolate beyond the curve (rare).
+  const last = run.xpCurve[run.xpCurve.length - 1]!;
+  const extra = level - last[0];
+  return Math.round(last[1] * Math.pow(1.3, extra));
+}
+
+/**
+ * Adds XP to the run. Returns the number of level-ups that occurred
+ * (typically 0 or 1 per call; callers should consume in a loop if
+ * a burst of XP crosses multiple thresholds).
+ */
+export function addXp(run: Run, amount: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  run.xp += amount;
+  let ups = 0;
+  while (run.level < 100 && run.xp >= xpFor(run, run.level + 1)) {
+    run.level += 1;
+    ups += 1;
+  }
+  return ups;
 }
 
 /**
@@ -80,7 +112,6 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     return;
   }
   tickClock(run.clock, dt);
-  // Player invulnerability is decremented here until the damage system owns it.
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   movePlayer(run.player, move, dt);
 }

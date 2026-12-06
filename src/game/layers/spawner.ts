@@ -1,0 +1,73 @@
+// Spawns enemies according to layer curve + rage. Independent of old Horde.
+import type { EnemyDef, Layer } from '../../content';
+
+/** Enemies by id, weighted by natural abundance (plan 起始数值: chaser 最多, special 极少). */
+const ABUNDANCE: Record<string, number> = {
+  chaser: 30, dart: 20, ranged: 15, tank: 10,
+  splitter: 8, charger: 8, warden: 5, bomber: 4,
+};
+
+/** Returns the target enemy count at time t (seconds) in this layer, by linear interpolation. */
+export function targetFromCurve(layer: Layer, t: number): number {
+  const pts = layer.curve;
+  if (t <= pts[0]![0]) return pts[0]![1];
+  if (t >= pts[pts.length - 1]![0]) return pts[pts.length - 1]![1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [t0, v0] = pts[i]!;
+    const [t1, v1] = pts[i + 1]!;
+    if (t >= t0 && t <= t1) {
+      const k = (t - t0) / (t1 - t0);
+      return Math.round(v0 + (v1 - v0) * k);
+    }
+  }
+  return pts[pts.length - 1]![1];
+}
+
+/**
+ * Rage multipliers:
+ *   1. After the curve's last point, add targetIncrement enemies every targetInterval seconds.
+ *   2. Target count caps at targetCap.
+ *   3. Once cap is reached, every additional minute hp scales by hpPerMinute and damage by damagePerMinute.
+ *
+ * hp/damage scaling starts from the moment cap is reached, NOT from the curve's last point.
+ */
+export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: number; targetCount: number } {
+  const lastPt = layer.curve[layer.curve.length - 1]!;
+  const baseCount = lastPt[1];
+  const rageElapsed = Math.max(0, t - lastPt[0]);
+  const rageSteps = Math.floor(rageElapsed / layer.rage.targetInterval);
+  const uncappedCount = baseCount + rageSteps * layer.rage.targetIncrement;
+  const targetCount = Math.min(uncappedCount, layer.rage.targetCap);
+
+  if (targetCount < layer.rage.targetCap) {
+    // Still growing target count — no per-enemy scaling yet.
+    return { hp: 1, damage: 1, targetCount };
+  }
+
+  // Calculate when cap was reached so hp/damage scaling starts there, not from curve end.
+  const stepsToCap = Math.ceil((layer.rage.targetCap - baseCount) / layer.rage.targetIncrement);
+  const tAtCap = lastPt[0] + stepsToCap * layer.rage.targetInterval;
+  const minutesAfterCap = Math.max(0, (t - tAtCap) / 60);
+
+  return {
+    hp: 1 + layer.rage.hpPerMinute * minutesAfterCap,
+    damage: 1 + layer.rage.damagePerMinute * minutesAfterCap,
+    targetCount,
+  };
+}
+
+/** Pick an enemy id from the weighted pool (excluding notSpawned and time-locked ones). */
+export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: number): EnemyDef {
+  const pool = defs.filter(d => {
+    if (d.notSpawned) return false;
+    if (d.layer1OnlyAfter !== undefined && t < d.layer1OnlyAfter) return false;
+    return true;
+  });
+  const totalWeight = pool.reduce((s, d) => s + (ABUNDANCE[d.id] ?? 1), 0);
+  let r = rng() * totalWeight;
+  for (const d of pool) {
+    r -= ABUNDANCE[d.id] ?? 1;
+    if (r <= 0) return d;
+  }
+  return pool[pool.length - 1]!;
+}
