@@ -14,7 +14,7 @@ export interface Stage {
   /** Runs on every frame, before it is drawn, with seconds since the last one. */
   onFrame(run: (seconds: number) => void): void;
   /** Positions the camera, hero, enemies and anything else from the authoritative run state. */
-  show(screen: Screen, state: Run): void;
+  show(screen: Screen, state: Run, cuts?: readonly ShapeName[]): void;
   /** Starts the one-off looks for what the latest step did: attacks, kills, level-ups, hits. */
   fire(state: Run): void;
   /** Advances the hero's paper animation by real frame seconds. */
@@ -51,7 +51,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   portal.view.visible = false;
   fx.below.addChild(portal.view);
   // The BOSS figure is built when its fight starts, sized to the BOSS's own radius.
-  let boss = null as Boss | null, bossRadius = 0, hazardDt = 0;
+  let boss = null as Boss | null, bossRadius = 0, hazardDt = 0, taped = 0;
 
   // Enemy paper pieces are reused: one pool per kind, laid out in order every frame.
   const pools = new Map<string, Container[]>();
@@ -72,7 +72,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     return node;
   }
 
-  function show(_screen: Screen, state: Run): void {
+  function show(_screen: Screen, state: Run, cuts: readonly ShapeName[] = []): void {
     const p = state.player;
     fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
     fx.ground.tilePosition.set(-p.x, -p.y);
@@ -92,7 +92,10 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
           boss = makeBoss(e.radius);
           bossRadius = e.radius;
           fx.above.addChild(boss.view);
+          taped = 0;
         }
+        // Each card the player has cut gets taped on the BOSS, the newest slapping on.
+        for (; taped < cuts.length; taped++) boss.learn(cuts[taped]!, false);
         boss.view.visible = true;
         boss.view.position.set(e.x, e.y);
         if (e.flash > 0) boss.hit();
