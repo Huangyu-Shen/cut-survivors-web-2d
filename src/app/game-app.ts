@@ -3,7 +3,7 @@
 
 import { createSound } from '../audio';
 import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, allCards, ENEMIES, BOSSES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
-import { STEP, makeFixedStep } from '../core';
+import { STEP, makeFixedStep, type ShapeName } from '../core';
 import { bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
@@ -79,6 +79,11 @@ export async function startGame(): Promise<void> {
     return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text, color: 'gold' }];
   }
 
+  /** The shapes of every card cut so far: the BOSS carries these. */
+  function cutShapes(): ShapeName[] {
+    return run.cards.sealed.map(cardShape);
+  }
+
   /** An arrow toward the portal once it has opened. */
   function portalPointer(): NonNullable<HudView['pointers']> {
     const gate = run.boss.portal;
@@ -89,7 +94,7 @@ export async function startGame(): Promise<void> {
   function bossPlate(): HudView['boss'] {
     const foe = bossEnemy(run), def = bossDef(run);
     if (!foe || !def) return undefined;
-    return { name: def.name, hp: Math.max(0, foe.hp / run.boss.maxHp), note: '', cuts: [] };
+    return { name: def.name, hp: Math.max(0, foe.hp / run.boss.maxHp), note: run.cards.sealed.length ? `带着你剪掉的 ${run.cards.sealed.length} 张卡` : '', cuts: cutShapes() };
   }
 
   /** Progress inside the current level, 0 to 1. */
@@ -113,7 +118,7 @@ export async function startGame(): Promise<void> {
     const inRun = scene === 'play' || scene === 'choice' || scene === 'shop' || scene === 'pause' || scene === 'settlement';
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
-    stage?.show(scene, run);
+    stage?.show(scene, run, cutShapes());
   }
 
   /** Removes any leftover sheets when navigation is invalidated. */
@@ -251,7 +256,7 @@ export async function startGame(): Promise<void> {
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: '25 金币 + 精华', bossCuts: [] });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: '25 金币 + 精华', bossCuts: cutShapes() });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }

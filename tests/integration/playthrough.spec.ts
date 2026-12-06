@@ -124,6 +124,7 @@ test('the pause menu opens the codex and the settings', async ({ page }) => {
 test('the portal opens, the BOSS fight starts, warns, and ends in victory', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);
+  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('sword-chase', 'sword-burst'); });
   type R = { clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: unknown[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
   const opened = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
@@ -142,6 +143,7 @@ test('the portal opens, the BOSS fight starts, warns, and ends in victory', asyn
   });
   expect(fight).toEqual({ phase: 'boss', warned: true, boss: true });
   await expect(page.getByText('断律巡狩者')).toBeVisible();
+  await expect(page.getByText('带着你剪掉的 2 张卡')).toBeVisible();
   await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.enemies.enemies.find(e => e.boss)!.hp = 0;
