@@ -1,19 +1,13 @@
 {
   "pending": [
-    "w_aura",
-    "w_wave",
-    "w_icespike",
     "p_projspeed",
     "p_crit",
-    "w_storm",
     "w_tornado",
+    "w_orbitburst",
     "w_blizzard",
-    "w_firework",
-    "w_pillar",
     "w_erase",
-    "w_linger",
-    "w_strike",
     "w_singularity",
-    "w_orbitburst"
+    "w_pillar",
+    "w_strike"
   ]
 }

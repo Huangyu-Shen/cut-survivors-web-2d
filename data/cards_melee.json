@@ -83,6 +83,30 @@
         { "damage": 46, "cooldown": 1.2, "count": 2, "speed": 640, "range": 500, "pierce": 4, "homing": 0 }
       ],
       "boss": { "prototype": "projectile", "params": { "count": 1, "cooldown": 2.0, "warning": 0.6, "damage": 18, "speed": 320, "life": 2 } }
+    },
+    {
+      "id": "w_aura", "slot": "attack", "template": "area",
+      "text": "光环：在身周持续磨出一圈剑气，靠近的敌人会被反复削血",
+      "levels": [
+        { "damage": 10, "cooldown": 1.0, "radius": 100, "duration": 3, "tick": 0.5 },
+        { "damage": 12, "cooldown": 1.0, "radius": 110, "duration": 3.5, "tick": 0.5 },
+        { "damage": 14, "cooldown": 0.95, "radius": 120, "duration": 4, "tick": 0.45 },
+        { "damage": 17, "cooldown": 0.95, "radius": 130, "duration": 4.5, "tick": 0.45 },
+        { "damage": 20, "cooldown": 0.9, "radius": 140, "duration": 5, "tick": 0.4 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.5, "warning": 0.8, "damage": 8, "radius": 120, "duration": 3 } }
+    },
+    {
+      "id": "w_wave", "slot": "attack", "template": "area",
+      "text": "浪涌：从脚边推开一圈冲击波，扫倒近身的敌人",
+      "levels": [
+        { "damage": 16, "cooldown": 1.6, "radius": 90, "duration": 0.35, "tick": 0.2 },
+        { "damage": 19, "cooldown": 1.55, "radius": 100, "duration": 0.35, "tick": 0.2 },
+        { "damage": 22, "cooldown": 1.5, "radius": 110, "duration": 0.4, "tick": 0.2 },
+        { "damage": 26, "cooldown": 1.45, "radius": 120, "duration": 0.4, "tick": 0.2 },
+        { "damage": 30, "cooldown": 1.4, "radius": 130, "duration": 0.45, "tick": 0.2 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.0, "warning": 0.7, "damage": 14, "radius": 110, "duration": 0.4 } }
     }
   ]
 }

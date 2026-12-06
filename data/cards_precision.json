@@ -303,6 +303,23 @@
         "prototype": "projectile",
         "params": { "count": 1, "cooldown": 2.6, "warning": 0.8, "damage": 30, "speed": 400, "life": 2 }
       }
+    },
+    {
+      "id": "w_icespike",
+      "slot": "attack",
+      "template": "area",
+      "text": "冰锥：在身周绽开一圈冰锥，扎伤范围内的敌人",
+      "levels": [
+        { "damage": 20, "cooldown": 1.8, "radius": 80, "duration": 0.4, "tick": 0.2 },
+        { "damage": 24, "cooldown": 1.75, "radius": 90, "duration": 0.4, "tick": 0.2 },
+        { "damage": 28, "cooldown": 1.7, "radius": 100, "duration": 0.45, "tick": 0.2 },
+        { "damage": 33, "cooldown": 1.65, "radius": 110, "duration": 0.45, "tick": 0.2 },
+        { "damage": 38, "cooldown": 1.6, "radius": 120, "duration": 0.5, "tick": 0.2 }
+      ],
+      "boss": {
+        "prototype": "aoe",
+        "params": { "count": 1, "cooldown": 2.2, "warning": 0.7, "damage": 16, "radius": 100, "duration": 0.5 }
+      }
     }
   ]
 }
