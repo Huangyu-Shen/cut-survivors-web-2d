@@ -34,10 +34,9 @@ describe('card runtime', () => {
     run.cards.owned = [projectileCard.id];
     const states = buildCardStates(run.cards.owned, cards);
     const { world: w, shots } = world({ x: 200, y: 0 });
-    // 10 seconds of ticking at 1/60 dt
-    for (let i = 0; i < 600; i++) stepRunCards(run, states, w, 1 / 60, shots);
+    // Single step: wait starts at 0 so first call always fires (cooldown gate passes).
+    stepRunCards(run, states, w, 1 / 60, shots);
     expect(shots.length).toBeGreaterThan(0);
-    // projectile card fires in a fan from hero position
     expect(shots[0]!.x).toBe(0);
     expect(shots[0]!.y).toBe(0);
     expect(shots[0]!.damage).toBe(projectileCard.levels[0]!.damage);
@@ -48,7 +47,7 @@ describe('card runtime', () => {
     run.cards.owned = [meleeCard.id];
     const states = buildCardStates(run.cards.owned, cards);
     const { world: w, shots } = world({ x: 200, y: 0 });
-    for (let i = 0; i < 600; i++) stepRunCards(run, states, w, 1 / 60, shots);
+    stepRunCards(run, states, w, 1 / 60, shots);
     expect(shots.length).toBeGreaterThan(0);
     const meleeShot = shots.find(s => s.speed === 0 && s.range === meleeCard.levels[0]!.radius);
     expect(meleeShot).toBeDefined();
@@ -59,7 +58,7 @@ describe('card runtime', () => {
     run.cards.owned = [passiveCard.id];
     const states = buildCardStates(run.cards.owned, cards);
     const { world: w, shots } = world({ x: 200, y: 0 });
-    for (let i = 0; i < 600; i++) stepRunCards(run, states, w, 1 / 60, shots);
+    stepRunCards(run, states, w, 1 / 60, shots);
     expect(shots).toEqual([]);
   });
 
@@ -69,7 +68,7 @@ describe('card runtime', () => {
     run.cards.sealed = [projectileCard.id];
     const states = buildCardStates(run.cards.owned, cards);
     const { world: w, shots } = world({ x: 200, y: 0 });
-    for (let i = 0; i < 600; i++) stepRunCards(run, states, w, 1 / 60, shots);
+    stepRunCards(run, states, w, 1 / 60, shots);
     expect(shots).toEqual([]);
   });
 
@@ -78,7 +77,7 @@ describe('card runtime', () => {
     run.cards.owned = [projectileCard.id];
     const states = buildCardStates(run.cards.owned, cards);
     const { world: w, shots } = world(null); // no enemy
-    for (let i = 0; i < 600; i++) stepRunCards(run, states, w, 1 / 60, shots);
+    stepRunCards(run, states, w, 1 / 60, shots);
     expect(shots).toEqual([]);
   });
 
@@ -91,6 +90,18 @@ describe('card runtime', () => {
     expect(states.length).toBe(1);
     expect(states[0]!.source).toBe(0); // default source = states.length
     expect(states[0]!.card.id).toBe(projectileCard.id);
+  });
+
+  it('stepRunCards clears pendingShots before firing each step (owns production lifecycle)', () => {
+    const run = createRun({ character: {} as any, layers: [], seed: 7, xpCurve: [] });
+    run.cards.owned = [projectileCard.id];
+    const states = buildCardStates(run.cards.owned, cards);
+    const { world: w, shots } = world({ x: 200, y: 0 });
+    // Pre-populate with stale shots — stepRunCards must wipe these.
+    shots.push({ x: -99, y: -99, vx: 0, vy: 0, speed: 0, damage: 0, radius: 0, life: 0 });
+    stepRunCards(run, states, w, 1 / 60, shots);
+    // Only this step's shots should remain — no stale carryover.
+    expect(shots.every(s => s.x === 0 && s.y === 0)).toBe(true);
   });
 });
 

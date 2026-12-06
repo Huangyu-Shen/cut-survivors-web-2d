@@ -1,6 +1,7 @@
-import type { Character, Layer } from '../../content';
+import type { Character, Layer, Card } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
+import { buildCardStates, stepRunCards, type CardWorld, type Shot } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 
@@ -29,6 +30,8 @@ export interface Run {
   cards: CardLoadout;
   /** Runtime states for every owned-unsealed card. Built by runtime.buildCardStates. */
   cardStates: CardState[];
+  /** Shots fired this step by card behaviours — combat consumes after stepRun. */
+  pendingShots: Shot[];
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
   /** Seconds of active play, read from the single clock. */
@@ -51,11 +54,15 @@ export interface RunOptions {
   xpCurve: readonly (readonly [number, number])[];
   /** Event storage arrives with combat in U2; absent keeps U1 lightweight. */
   events?: Events;
+  /** Pre-built card table — typically allCards() from content. Injected so
+   * this module never imports content values directly (architecture boundary). */
+  cards?: readonly Card[];
 }
 
-/** Creates level one at the world origin, with no cards yet beyond the fixed weapon. */
+/** Creates level one at the world origin. If options.cards is supplied, the
+ * starting weapon is auto-added to owned and cardStates are built. */
 export function createRun(options: RunOptions): Run {
-  return {
+  const run: Run = {
     character: options.character,
     layers: options.layers,
     rng: makeRng(options.seed),
@@ -66,6 +73,7 @@ export function createRun(options: RunOptions): Run {
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
     cardStates: [],
+    pendingShots: [],
     startingWeapon: options.character.startingWeapon,
     get t() { return this.clock.elapsed; },
     xp: 0,
@@ -75,6 +83,12 @@ export function createRun(options: RunOptions): Run {
     kills: 0,
     xpCurve: options.xpCurve,
   };
+  // Auto-inject starting weapon and build card states if caller passed cards.
+  if (options.cards) {
+    if (!run.cards.owned.includes(run.startingWeapon)) run.cards.owned.unshift(run.startingWeapon);
+    run.cardStates = buildCardStates(run.cards.owned, options.cards);
+  }
+  return run;
 }
 
 /** How much XP is needed to reach the target level. */
@@ -105,8 +119,15 @@ export function addXp(run: Run, amount: number): number {
 }
 
 /**
- * Advances one fixed simulation step. The ordered systems from the plan are
- * added by later units; U1 contains clock and movement only.
+ * Advances one fixed simulation step.
+ *
+ * Systems in order: clock → player move → card behaviours (this unit).
+ * Combat (hits on enemies, gold drops) arrives when enemy system is wired in —
+ * pendingShots are collected here but not routed into damage yet.
+ *
+ * nearest() is stubbed until enemy system joins Run. When it does,
+ * behaviours with projectile/melee/area templates will auto-fire against
+ * enemies in range; summon/orbit/trigger/economy/passive remain no-op.
  */
 export function stepRun(run: Run, move: Move, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
@@ -118,6 +139,21 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   tickClock(run.clock, dt);
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   movePlayer(run.player, move, dt);
+
+  const world: CardWorld = {
+    hero: {
+      x: run.player.x,
+      y: run.player.y,
+      faceX: Math.cos(run.player.facing),
+      faceY: Math.sin(run.player.facing),
+    },
+    nearest: () => null, // TODO: enemy system fills this in (returns nearest enemy within range)
+    shoot: () => {},     // stepRunCards overrides with captured → pendingShots.push
+    hasTakenDamage: () => false, // TODO: hit record system
+    markHit: () => {},           // TODO: hit record system
+  };
+
+  stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
 }
 
 /** The current floor; all runs are created with three validated layers. */
