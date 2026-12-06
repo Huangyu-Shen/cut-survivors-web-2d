@@ -1,3 +1,25 @@
 {
-  "combat": { "armor_pen_cap": 0.6, "invuln_seconds": 0.6 }
+  "combat": { "armor_pen_cap": 0.6, "invuln_seconds": 0.6 },
+  "slot_caps": { "attack": 6, "support": 6 },
+  "refresh_prices": [20, 30, 40],
+  "xp_curve": [
+    [1, 30],
+    [2, 50],
+    [3, 80],
+    [4, 120],
+    [5, 180],
+    [6, 260],
+    [7, 360],
+    [8, 480],
+    [9, 620],
+    [10, 800]
+  ],
+  "offer_pool_weights": {
+    "new_same_school_attack": 3,
+    "new_other_school_attack": 1,
+    "new_same_school_support": 2,
+    "new_other_school_support": 1,
+    "upgrade_owned": 2
+  },
+  "main_attack_guarantee_level": 4
 }

@@ -1,0 +1,90 @@
+// Enemy table for a run. Game code receives validated rows; it never opens JSON.
+import enemies from '../../data/enemies.json';
+
+export type EnemyAI = 'chase' | 'ranged' | 'charge' | 'ward' | 'bomb';
+
+/** One enemy template, validated and ready for spawner. */
+export interface EnemyDef {
+  id: string;
+  name: string;
+  hp: number;
+  speed: number;
+  damage: number;
+  radius: number;
+  ai: EnemyAI;
+  tint: number;
+  armor?: number;
+  attackRange?: number;
+  windup?: number;
+  splitInto?: string;
+  splitCount?: number;
+  chargeSpeed?: number;
+  chargeWidth?: number;
+  chargeWindup?: number;
+  auraRadius?: number;
+  auraReduction?: number;
+  blastRadius?: number;
+  detonateRange?: number;
+  /** If set, this enemy only spawns at or after this many seconds into the layer. */
+  layer1OnlyAfter?: number;
+  /** True for enemies that only appear as split products or other special sources. */
+  notSpawned?: boolean;
+}
+
+function num(row: Record<string, unknown>, key: string, id: string): number {
+  const v = row[key];
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`${id}: ${key} must be > 0`);
+  return v;
+}
+
+const VALID_AI: readonly EnemyAI[] = ['chase', 'ranged', 'charge', 'ward', 'bomb'];
+
+/** Reads data/enemies.json, validates every template. */
+export function readEnemies(raw: unknown): EnemyDef[] {
+  const list = (raw as { enemies?: unknown }).enemies;
+  if (!Array.isArray(list) || list.length === 0) throw new Error('enemies needs a non-empty "enemies" list');
+  const defs: EnemyDef[] = [];
+  for (const value of list) {
+    const row = value as Record<string, unknown>;
+    const id = String(row.id);
+    if (typeof row.name !== 'string') throw new Error(`${id}: name missing`);
+    const ai = row.ai;
+    if (!VALID_AI.includes(ai as EnemyAI)) throw new Error(`${id}: ai must be one of ${VALID_AI.join(', ')}`);
+    if (typeof row.tint !== 'number' || !Number.isFinite(row.tint)) throw new Error(`${id}: tint must be a number`);
+    const def: EnemyDef = {
+      id, name: row.name, ai: ai as EnemyAI, tint: row.tint,
+      hp: num(row, 'hp', id), speed: num(row, 'speed', id),
+      damage: num(row, 'damage', id), radius: num(row, 'radius', id),
+    };
+    if (typeof row.armor === 'number' && row.armor >= 0) def.armor = row.armor;
+    if (typeof row.attackRange === 'number') def.attackRange = num(row, 'attackRange', id);
+    if (typeof row.windup === 'number') def.windup = num(row, 'windup', id);
+    if (typeof row.splitInto === 'string') def.splitInto = row.splitInto;
+    if (typeof row.splitCount === 'number') def.splitCount = num(row, 'splitCount', id);
+    if (typeof row.chargeSpeed === 'number') def.chargeSpeed = num(row, 'chargeSpeed', id);
+    if (typeof row.chargeWidth === 'number') def.chargeWidth = num(row, 'chargeWidth', id);
+    if (typeof row.chargeWindup === 'number') def.chargeWindup = num(row, 'chargeWindup', id);
+    if (typeof row.auraRadius === 'number') def.auraRadius = num(row, 'auraRadius', id);
+    if (typeof row.auraReduction === 'number' && row.auraReduction >= 0 && row.auraReduction <= 1) def.auraReduction = row.auraReduction;
+    if (typeof row.blastRadius === 'number') def.blastRadius = num(row, 'blastRadius', id);
+    if (typeof row.detonateRange === 'number') def.detonateRange = num(row, 'detonateRange', id);
+    if (typeof row.layer1OnlyAfter === 'number') def.layer1OnlyAfter = row.layer1OnlyAfter;
+    if (row.notSpawned === true) def.notSpawned = true;
+    defs.push(def);
+  }
+  // Validate splitInto references existing defs.
+  for (const d of defs) {
+    if (d.splitInto && !defs.find(x => x.id === d.splitInto)) throw new Error(`${d.id}: splitInto ${d.splitInto} does not exist`);
+  }
+  return defs;
+}
+
+/** All enemy templates from data/enemies.json, validated at import. */
+export const ENEMIES: readonly EnemyDef[] = readEnemies(enemies);
+
+/** Find by id, or throw. */
+export function enemyById(id: string): EnemyDef {
+  const found = ENEMIES.find(e => e.id === id);
+  if (!found) throw new Error(`unknown enemy ${id}`);
+  return found;
+}

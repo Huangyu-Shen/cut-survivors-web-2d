@@ -6,7 +6,8 @@ import { makeEvents, makeGrid, makePool, type Events, type Grid, type Pool } fro
 import { attack } from '../combat/combat';
 import { moveEnemies, refill } from '../enemies/enemies';
 import { gather } from '../loot/xp';
-import type { Move } from './state';
+/** The sample world's old input shape; U4 replaces this world with Run. */
+export interface HordeMove { dx: number; dy: number }
 
 /** An event: an enemy died at x, y; value is its kind. */
 export const HIT_KILL = 1;
@@ -140,7 +141,7 @@ export function createHorde(tuning: HordeTuning, counts: HordeCounts, rng: () =>
  * One step of battle. mark, when given, is called as each part ends, so the
  * caller can time them with its own clock.
  */
-export function stepHorde(horde: Horde, move: Move, dt: number, mark?: (part: HordePart) => void): void {
+export function stepHorde(horde: Horde, move: HordeMove, dt: number, mark?: (part: HordePart) => void): void {
   const { hero, tuning } = horde;
   horde.t += dt;
   hero.x = Math.max(0, Math.min(tuning.field.width, hero.x + move.dx * tuning.hero.speed * dt));

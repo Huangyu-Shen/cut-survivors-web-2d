@@ -1,82 +1,51 @@
-// The screen, drawn with PixiJS at the field's size; the page scales the canvas.
-// Reads the game's state and never changes it.
+// The battle canvas and its camera. The 1600×900 logical view follows the hero
+// over an unbounded table; the DOM UI layer scales itself independently.
+import type { Run } from '../game';
+import { createFxStage, makeHero, type FxStage, type Hero } from './fx';
 
-import { Application, Container, Graphics, Text } from 'pixi.js';
-import { FIELD, type State } from '../game';
+/** Which app-level screen is up. */
+export type Screen = 'title' | 'stance' | 'play' | 'pause' | 'settlement';
 
-const PIXEL = true; // pixel looks: whole-number scale, no smoothing; set false otherwise
-const FONT = 'sans-serif';
-const DIGITS = 'Consolas, monospace'; // 6, 8 and 0 stay apart at this size
-
-/** Which screen is up. */
-export type Screen = 'title' | 'play' | 'pause';
-
-/** The words on the title screen. */
-export interface Words {
-  title: string;
-  controls: readonly string[];
-  /** Which build this is, small at the bottom. */
-  build: string;
-}
-
-/** The drawn screen and the frame loop PixiJS runs for it. */
+/** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {
-  /** Runs on every frame, before it is drawn, with the seconds since the last one. */
+  /** Runs on every frame, before it is drawn, with seconds since the last one. */
   onFrame(run: (seconds: number) => void): void;
-  /** Puts the screen and state on the stage; the next frame shows them. */
-  show(screen: Screen, state: State): void;
+  /** Positions the camera and hero from the authoritative run state. */
+  show(screen: Screen, state: Run): void;
+  /** Advances the hero's paper animation by real frame seconds. */
+  animate(dt: number, state: Run): void;
   /** Draws now, outside the loop. */
   render(): void;
   /** Starts the frame loop. */
   start(): void;
-  /** Runs one frame, at the given time in milliseconds or now. */
-  frame(time?: number): void;
 }
 
 /**
- * Sets up the canvas. The frame loop stays stopped until start().
- *
- * @example
- * const stage = await createStage(canvas, { title: 'Cut Survivor', controls: ['P: pause'], build: 'dev' });
- * stage.onFrame(() => stage.show('play', state));
- * stage.start();
+ * Sets up the canvas at 1600×900. The frame loop stays stopped until start().
+ * Title, stance and pause screens are DOM UI; this draws the battle table.
  */
-export async function createStage(canvas: HTMLCanvasElement, words: Words): Promise<Stage> {
-  const W = FIELD.w, H = FIELD.h;
-  const app = new Application();
-  await app.init({ canvas, width: W, height: H, background: '#000000', resolution: 1, antialias: !PIXEL, autoStart: false });
-  const label = (x: number, y: number, s: string, size: number, c = '#ffffff', font = FONT): Text => {
-    const t = new Text({ text: s, style: { fontFamily: font, fontSize: size, fill: c } });
-    t.anchor.set(0.5); t.position.set(x, y); return t;
-  };
-  const square = new Graphics().rect(0, 0, FIELD.size, FIELD.size).fill('#44ccff');
-  const score = new Text({ text: '', style: { fontFamily: FONT, fontSize: 8, fill: '#ffffff' } });
-  score.position.set(8, 4);
-  const menu = new Container();
-  menu.addChild(label(W / 2, H / 3, words.title, 16), ...words.controls.map((c, i) => label(W / 2, H / 2 + i * 11, c, 8, '#cccccc')),
-    label(W / 2, H - 26, 'Enter to start', 8), label(W / 2, H - 9, words.build, 10, '#aaaaaa', DIGITS));
-  const paused = label(W / 2, H / 2, 'Paused', 12);
-  app.stage.addChild(square, score, menu, paused);
+export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
+  const W = 1600, H = 900;
+  const fx: FxStage = await createFxStage(canvas, W, H);
+  const hero: Hero = makeHero();
+  fx.above.addChild(hero.view);
 
-  function fit(): void { // fills the window at any size and pixel ratio
-    const k = Math.min(innerWidth / W, innerHeight / H);
-    const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
-    canvas.style.width = `${Math.round(W * s)}px`; canvas.style.height = `${Math.round(H * s)}px`;
-    canvas.style.marginTop = `${Math.max(0, Math.floor((innerHeight - H * s) / 2))}px`;
-    canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
+  function show(_screen: Screen, state: Run): void {
+    const p = state.player;
+    fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
+    fx.ground.tilePosition.set(-p.x, -p.y);
+    hero.view.position.set(p.x, p.y);
+    hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
   }
-  addEventListener('resize', fit); fit();
 
   return {
-    // PixiJS adds its drawing to the same ticker, after the callbacks added here.
-    onFrame(run) { app.ticker.add(t => run(t.deltaMS / 1000)); },
-    show(screen, state) {
-      square.position.set(Math.round(state.x), Math.round(state.y)); square.visible = screen !== 'title';
-      score.text = `${state.score}`; score.visible = screen !== 'title';
-      menu.visible = screen === 'title'; paused.visible = screen === 'pause';
+    onFrame(run) { fx.onFrame(run); },
+    show,
+    animate(dt, state) {
+      const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
+      hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
     },
-    render() { app.render(); },
-    start() { app.ticker.start(); },
-    frame(time) { app.ticker.update(time); },
+    render() { fx.render(); },
+    start() { fx.start(); },
   };
 }

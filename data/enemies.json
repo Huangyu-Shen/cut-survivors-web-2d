@@ -1,0 +1,108 @@
+{
+  "enemies": [
+    {
+      "id": "chaser",
+      "name": "追踪",
+      "hp": 24,
+      "speed": 90,
+      "damage": 8,
+      "radius": 10,
+      "ai": "chase",
+      "tint": 3827661
+    },
+    {
+      "id": "dart",
+      "name": "疾行",
+      "hp": 14,
+      "speed": 160,
+      "damage": 6,
+      "radius": 8,
+      "ai": "chase",
+      "tint": 6262714
+    },
+    {
+      "id": "ranged",
+      "name": "远程",
+      "hp": 20,
+      "speed": 70,
+      "damage": 10,
+      "radius": 10,
+      "ai": "ranged",
+      "attackRange": 320,
+      "windup": 0.45,
+      "tint": 13358841,
+      "layer1OnlyAfter": 120
+    },
+    {
+      "id": "tank",
+      "name": "重装",
+      "hp": 100,
+      "speed": 50,
+      "damage": 14,
+      "radius": 14,
+      "ai": "chase",
+      "armor": 3,
+      "tint": 9011299
+    },
+    {
+      "id": "splitter",
+      "name": "分裂",
+      "hp": 36,
+      "speed": 80,
+      "damage": 8,
+      "radius": 10,
+      "ai": "chase",
+      "splitInto": "shard",
+      "splitCount": 2,
+      "tint": 10514464
+    },
+    {
+      "id": "shard",
+      "name": "碎影",
+      "hp": 12,
+      "speed": 120,
+      "damage": 4,
+      "radius": 6,
+      "ai": "chase",
+      "tint": 13434892,
+      "notSpawned": true
+    },
+    {
+      "id": "charger",
+      "name": "冲锋",
+      "hp": 45,
+      "speed": 70,
+      "damage": 16,
+      "radius": 12,
+      "ai": "charge",
+      "chargeSpeed": 420,
+      "chargeWidth": 24,
+      "chargeWindup": 0.6,
+      "tint": 16753920
+    },
+    {
+      "id": "warden",
+      "name": "护卫",
+      "hp": 90,
+      "speed": 60,
+      "damage": 6,
+      "radius": 14,
+      "ai": "ward",
+      "auraRadius": 180,
+      "auraReduction": 0.25,
+      "tint": 16776960
+    },
+    {
+      "id": "bomber",
+      "name": "自爆",
+      "hp": 24,
+      "speed": 110,
+      "damage": 40,
+      "radius": 10,
+      "ai": "bomb",
+      "blastRadius": 80,
+      "detonateRange": 20,
+      "tint": 16722944
+    }
+  ]
+}

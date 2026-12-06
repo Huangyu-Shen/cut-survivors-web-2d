@@ -3,7 +3,7 @@
 // of effect is a new method here, so the check can see it.
 import type { Card, Row, Template } from '../../content';
 
-export interface Point { x: number; y: number }
+export interface Point { x: number; y: number; kind?: 'elite' | 'ranged' | 'boss' | 'normal' }
 
 export interface Shot {
   x: number; y: number;
@@ -18,11 +18,22 @@ export interface Shot {
   source: number;
 }
 
+/** Target preference for nearest(): lower score = better match. */
+export type TargetPreference = (enemy: Point, distance: number) => number;
+
 export interface CardWorld {
   readonly hero: Readonly<Point & { faceX: number; faceY: number }>;
-  /** The nearest enemy within range of a point, or null. Uses the grid. */
-  nearest(from: Point, range: number): Point | null;
+  /**
+   * The best enemy within range of a point, or null. Uses the grid.
+   * When pref is supplied, prefer enemies with lower score (closer or matching priority);
+   * default is "pure distance".
+   */
+  nearest(from: Point, range: number, pref?: TargetPreference): Point | null;
   shoot(shot: Shot): void;
+  /** Has the hero been hit since the last card check? Lateral stance trait reads this. */
+  hasTakenDamage(): boolean;
+  /** Called when the hero takes a hit during this run; posture traits watch for it. */
+  markHit(): void;
 }
 
 /** One owned card while it is held or sealed. */

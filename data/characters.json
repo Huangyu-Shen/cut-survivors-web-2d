@@ -1,0 +1,32 @@
+{
+  "characters": [
+    {
+      "id": "sword-precision",
+      "character": "sword",
+      "name": "御剑者 · 追锋",
+      "shortName": "追锋",
+      "school": "precision",
+      "startingWeapon": "w_homing",
+      "maxHp": 100,
+      "speed": 200,
+      "armor": 0,
+      "shape": "star",
+      "lines": ["追踪剑起手", "优先打精英和远程", "生命 100 · 移速 200"],
+      "tag": "点杀剑击"
+    },
+    {
+      "id": "sword-barrage",
+      "character": "sword",
+      "name": "御剑者 · 连射",
+      "shortName": "连射",
+      "school": "barrage",
+      "startingWeapon": "w_volley",
+      "maxHp": 90,
+      "speed": 205,
+      "armor": 0,
+      "shape": "arrow",
+      "lines": ["飞剑连射起手", "不挨打就多射一发", "生命 90 · 移速 205"],
+      "tag": "弹幕射击"
+    }
+  ]
+}
