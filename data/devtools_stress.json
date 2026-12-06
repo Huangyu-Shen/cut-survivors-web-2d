@@ -1,0 +1,9 @@
+{
+  "seed": 1,
+  "counts": { "normals": 2000, "elites": 3, "shots": 100, "foe_shots": 150, "xp": 400, "warnings": 3 },
+  "effects": { "scraps": 600, "numbers": 60 },
+  "route": { "leg_seconds": 1.5 },
+  "frame": { "per_second": 60 },
+  "measure": { "warmup_seconds": 5, "seconds": 60 },
+  "pass": { "min_fps": 59, "slow_ms": 20, "slow_share": 0.01, "hitch_ms": 30, "hitches": 3, "longest_ms": 50 }
+}

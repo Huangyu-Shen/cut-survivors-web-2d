@@ -178,5 +178,6 @@ $RECYCLE.BIN/
 # Builds for friends (npm run package)
 release/
 dist-single/
+dist-stress/
 .vitest/
 /playwright-report/

@@ -2,6 +2,8 @@
 // arguments, so rules never read a file themselves.
 import config from '../../data/config.json';
 
+export { readHordeTuning, type HordeTuning } from './horde';
+
 /** The values the rules read. */
 export interface Tuning {
   /** Speed of the player's square, in logical pixels a second. */

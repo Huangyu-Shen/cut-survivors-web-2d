@@ -8,7 +8,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 - **Engine**: Web (Vite 8.3.4, TypeScript 7.0.2, PixiJS 8.22.0)
 - **Language**: TypeScript
 - **Version Control**: Git with trunk-based development
-- **Build System**: Vite — `npm run build` for `dist/`, `npm run build:single` for one self-contained HTML file, `npm run package` for the versioned friend build in `release/`
+- **Build System**: Vite — `npm run build` for `dist/`, `npm run build:single` for one self-contained HTML file, `npm run package` for the versioned friend build in `release/`, `npm run stress` to measure the horde stress page on both graphics cards
 - **Asset Pipeline**: plain files in `assets/`, imported in the code
 
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with

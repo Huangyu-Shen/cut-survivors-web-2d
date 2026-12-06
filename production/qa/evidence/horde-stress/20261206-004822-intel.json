@@ -1,0 +1,65 @@
+{
+  "frames": 3602,
+  "seconds": 60.0321,
+  "fps": 60.00123267385282,
+  "slowFrames": 0,
+  "slowShare": 0,
+  "hitches": 0,
+  "longestMs": 18.30000000000291,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "move": {
+      "average": 1.2548861743935045,
+      "p99": 2.2000000029802322
+    },
+    "attack": {
+      "average": 0.09586340921627423,
+      "p99": 0.4000000059604645
+    },
+    "loot": {
+      "average": 0.041810105503565204,
+      "p99": 0.20000000298023224
+    },
+    "draw": {
+      "average": 0.2708772903805736,
+      "p99": 0.5
+    },
+    "render": {
+      "average": 0.22973348131855284,
+      "p99": 0.5
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50
+  },
+  "kills": 7168,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "shots": 98,
+    "foeShots": 149,
+    "xp": 400,
+    "warnings": 3,
+    "scraps": 333,
+    "numbers": 25
+  },
+  "power": "plugged",
+  "card": "intel",
+  "flag": "--force_low_power_gpu",
+  "time": "2026-12-06T00:48:22.950Z"
+}

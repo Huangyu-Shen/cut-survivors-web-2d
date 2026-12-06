@@ -1,0 +1,65 @@
+{
+  "frames": 3601,
+  "seconds": 60.01540000000001,
+  "fps": 60.001266341638974,
+  "slowFrames": 0,
+  "slowShare": 0,
+  "hitches": 0,
+  "longestMs": 17.799999999999272,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "move": {
+      "average": 1.3251596779516757,
+      "p99": 2.600000001490116
+    },
+    "attack": {
+      "average": 0.0999444597849446,
+      "p99": 0.3999999985098839
+    },
+    "loot": {
+      "average": 0.042460427639948534,
+      "p99": 0.20000000298023224
+    },
+    "draw": {
+      "average": 0.28303249096314265,
+      "p99": 0.6000000014901161
+    },
+    "render": {
+      "average": 0.22549291872061217,
+      "p99": 0.5
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50
+  },
+  "kills": 7140,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "shots": 99,
+    "foeShots": 150,
+    "xp": 400,
+    "warnings": 3,
+    "scraps": 255,
+    "numbers": 20
+  },
+  "power": "plugged",
+  "card": "nvidia",
+  "flag": "--force_high_performance_gpu",
+  "time": "2026-12-06T00:48:22.950Z"
+}
