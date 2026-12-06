@@ -29,8 +29,8 @@ export interface Layer {
   hpMultiplier: number;
   damageMultiplier: number;
   bossCastGap: number;
-  /** The most enemies that may appear per second while the field is below its target. */
-  spawnPerSecond: number;
+  /** Key points [seconds, enemies per second]: the most that may appear per second while the field is below its target. */
+  spawnRate: readonly (readonly [number, number])[];
   paper: string;
   /** Key points for enemy target count: [seconds, targetCount]. Linear between points. */
   curve: readonly (readonly [number, number])[];
@@ -83,13 +83,16 @@ export function readLayers(raw: unknown): Layer[] {
     if (row.index !== i + 1) throw new Error(`${id}: layer index must be ${i + 1}`);
     if (typeof row.name !== 'string' || !row.name) throw new Error(`${id}: name is missing`);
     if (typeof row.paper !== 'string' || !/^#[0-9a-f]{6}$/i.test(row.paper)) throw new Error(`${id}: paper must be a six-digit colour`);
-    const curveRaw = row.curve;
-    if (!Array.isArray(curveRaw) || curveRaw.length < 2) throw new Error(`${id}: curve needs at least 2 key points`);
-    const curve: readonly (readonly [number, number])[] = curveRaw.map((p, k) => {
-      if (!Array.isArray(p) || p.length !== 2) throw new Error(`${id}: curve point ${k} must be [seconds, count]`);
-      if (typeof p[0] !== 'number' || typeof p[1] !== 'number') throw new Error(`${id}: curve point ${k} values must be numbers`);
-      return [p[0], p[1]] as const;
-    });
+    const points = (name: string): readonly (readonly [number, number])[] => {
+      const raw = row[name];
+      if (!Array.isArray(raw) || raw.length < 2) throw new Error(`${id}: ${name} needs at least 2 key points`);
+      return raw.map((p, k) => {
+        if (!Array.isArray(p) || p.length !== 2) throw new Error(`${id}: ${name} point ${k} must be [seconds, value]`);
+        if (typeof p[0] !== 'number' || typeof p[1] !== 'number') throw new Error(`${id}: ${name} point ${k} values must be numbers`);
+        return [p[0], p[1]] as const;
+      });
+    };
+    const curve = points('curve'), spawnRate = points('spawnRate');
     const rageRaw = row.rage as Record<string, unknown> | undefined;
     if (!rageRaw) throw new Error(`${id}: rage is missing`);
     const rage = {
@@ -102,8 +105,8 @@ export function readLayers(raw: unknown): Layer[] {
     return {
       id, index: i + 1, name: row.name, paper: row.paper,
       hpMultiplier: number(row, 'hpMultiplier', id), damageMultiplier: number(row, 'damageMultiplier', id),
-      bossCastGap: number(row, 'bossCastGap', id), spawnPerSecond: number(row, 'spawnPerSecond', id),
-      curve, rage,
+      bossCastGap: number(row, 'bossCastGap', id),
+      curve, spawnRate, rage,
     };
   });
 }

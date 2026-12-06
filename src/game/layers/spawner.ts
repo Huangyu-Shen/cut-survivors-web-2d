@@ -7,20 +7,24 @@ const ABUNDANCE: Record<string, number> = {
   splitter: 8, charger: 8, warden: 5, bomber: 4,
 };
 
-/** Returns the target enemy count at time t (seconds) in this layer, by linear interpolation. */
-export function targetFromCurve(layer: Layer, t: number): number {
-  const pts = layer.curve;
+/** Linear interpolation between key points [t, value]; flat before the first and after the last. */
+function lerpPoints(pts: readonly (readonly [number, number])[], t: number): number {
   if (t <= pts[0]![0]) return pts[0]![1];
-  if (t >= pts[pts.length - 1]![0]) return pts[pts.length - 1]![1];
   for (let i = 0; i < pts.length - 1; i++) {
-    const [t0, v0] = pts[i]!;
-    const [t1, v1] = pts[i + 1]!;
-    if (t >= t0 && t <= t1) {
-      const k = (t - t0) / (t1 - t0);
-      return Math.round(v0 + (v1 - v0) * k);
-    }
+    const [t0, v0] = pts[i]!, [t1, v1] = pts[i + 1]!;
+    if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
   }
   return pts[pts.length - 1]![1];
+}
+
+/** Returns the target enemy count at time t (seconds) in this layer, by linear interpolation. */
+export function targetFromCurve(layer: Layer, t: number): number {
+  return Math.round(lerpPoints(layer.curve, t));
+}
+
+/** The most enemies per second that may appear at time t on this floor. */
+export function spawnRateAt(layer: Layer, t: number): number {
+  return lerpPoints(layer.spawnRate, t);
 }
 
 /**

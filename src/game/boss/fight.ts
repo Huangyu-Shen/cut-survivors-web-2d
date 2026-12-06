@@ -80,7 +80,8 @@ function startFight(run: Run, def: BossDef): void {
   run.enemies.enemies.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
   run.enemies.enemies.length = Math.min(run.enemies.enemies.length, run.enemies.cap - 1);
   const angle = run.rng() * Math.PI * 2;
-  const hp = def.hp * layer.hpMultiplier * levelCorrection(run.level, def.level);
+  // The table gives each BOSS's own health; the floor's crowd multiplier does not apply (numbers doc §4).
+  const hp = def.hp * levelCorrection(run.level, def.level);
   boss.maxHp = hp;
   boss.warnings = [];
   boss.wait = layer.bossCastGap;
@@ -91,7 +92,7 @@ function startFight(run: Run, def: BossDef): void {
   run.enemies.enemies.push({
     kind: def.id, boss: true, ai: 'chase',
     x: x + Math.cos(angle) * def.spawnDistance, y: y + Math.sin(angle) * def.spawnDistance,
-    hp, radius: def.radius, speed: def.speed, damage: def.contactDamage * layer.damageMultiplier, armor: 0, flash: 0, windup: 0, chargeTimer: 0,
+    hp, radius: def.radius, speed: def.speed, damage: def.contactDamage, armor: def.armor, flash: 0, windup: 0, chargeTimer: 0,
   });
 }
 

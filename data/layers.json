@@ -41,7 +41,24 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 2
+      "spawnRate": [
+        [
+          0,
+          2
+        ],
+        [
+          120,
+          3
+        ],
+        [
+          240,
+          6
+        ],
+        [
+          420,
+          12
+        ]
+      ]
     },
     {
       "id": "rift-core",
@@ -76,7 +93,24 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 3
+      "spawnRate": [
+        [
+          0,
+          3
+        ],
+        [
+          120,
+          5
+        ],
+        [
+          240,
+          9
+        ],
+        [
+          420,
+          16
+        ]
+      ]
     },
     {
       "id": "final-law",
@@ -111,7 +145,24 @@
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
       },
-      "spawnPerSecond": 4
+      "spawnRate": [
+        [
+          0,
+          4
+        ],
+        [
+          120,
+          7
+        ],
+        [
+          240,
+          12
+        ],
+        [
+          420,
+          20
+        ]
+      ]
     }
   ]
 }

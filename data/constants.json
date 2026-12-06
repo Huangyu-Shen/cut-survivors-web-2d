@@ -31,7 +31,7 @@
     "distance": 300
   },
   "xp": {
-    "base": 40,
+    "base": 64,
     "growth": 1.15,
     "maxLevel": 100
   },

@@ -4,16 +4,16 @@
       "layer": "outer-rift",
       "id": "hunter",
       "name": "断律巡狩者",
-      "level": 8,
-      "hp": 1200,
+      "level": 10,
+      "hp": 6500,
       "speed": 45,
       "radius": 78,
-      "contactDamage": 14,
+      "contactDamage": 18,
       "hazardDamage": 22,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "portal": {
-        "appearAt": 150,
+        "appearAt": 360,
         "distance": 900,
         "radius": 64
       },
@@ -77,23 +77,24 @@
           ]
         }
       ],
-      "healShare": 0.5
+      "healShare": 0.5,
+      "armor": 3
     },
     {
       "layer": "rift-core",
       "id": "prism",
       "name": "裂隙中枢",
-      "level": 13,
-      "hp": 1500,
+      "level": 15,
+      "hp": 12000,
       "speed": 40,
       "radius": 84,
-      "contactDamage": 16,
+      "contactDamage": 21,
       "hazardDamage": 24,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "enemyCapMax": 200,
       "portal": {
-        "appearAt": 180,
+        "appearAt": 390,
         "distance": 900,
         "radius": 64
       },
@@ -176,23 +177,24 @@
           ]
         }
       ],
-      "healShare": 0.5
+      "healShare": 0.5,
+      "armor": 5
     },
     {
       "layer": "final-law",
       "id": "core",
       "name": "终律核心",
-      "level": 18,
-      "hp": 1800,
+      "level": 20,
+      "hp": 19000,
       "speed": 40,
       "radius": 92,
-      "contactDamage": 18,
+      "contactDamage": 24,
       "hazardDamage": 26,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "enemyCapMax": 200,
       "portal": {
-        "appearAt": 210,
+        "appearAt": 420,
         "distance": 900,
         "radius": 64
       },
@@ -261,7 +263,8 @@
           ]
         }
       ],
-      "healShare": 0.5
+      "healShare": 0.5,
+      "armor": 7
     }
   ],
   "cutMoves": {
