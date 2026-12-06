@@ -34,8 +34,12 @@ async function open(page: Page, query: string): Promise<string[]> {
 
 /** Clicks a stance card in the DOM, as a real player would. */
 async function choose(page: Page, index = 0): Promise<void> {
+  // The title sheet is still sliding out while the stance sheet drops in, and both have
+  // .hit buttons: wait until the stance sheet has settled before clicking one of its cards.
+  await expect(page.getByText('选一种姿态开始这一局')).toBeVisible();
+  await settleInterface(page);
   await page.locator('.screen .hit').nth(index).click();
-  await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 20_000 }).toBe('play');
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
 }
 
 /** Waits for finite UI entrances; infinite paper breathing stays alive. */
@@ -201,7 +205,7 @@ test('P opens pause, freezes the clock and position, and P resumes', async ({ pa
   expect(paused.vx).toBe(0);
   expect(paused.vy).toBe(0);
   await page.evaluate(() => { const g = window.game!; g.press('KeyP'); g.step(); });
-  await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 20_000 }).toBe('play');
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
   await page.evaluate(() => { const g = window.game!; g.hold('ArrowRight', true); g.step(30); });
   expect(await page.evaluate(() => (window.game!.state as { player: { x: number } }).player.x)).toBeGreaterThan(0);
 });
