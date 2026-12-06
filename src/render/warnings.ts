@@ -1,7 +1,7 @@
 // Turns the rules' announced BOSS attacks into the shapes the table draws, so what is
 // shown is the same area the rules then test (plan KTD4).
 import type { Hazard } from '../core';
-import type { ActiveWarning, HazardShapeData } from '../game';
+import type { ActiveWarning, HazardShapeData, Run } from '../game';
 import type { Warning } from './fx';
 
 const TAU = Math.PI * 2;
@@ -25,4 +25,27 @@ function shapeOf(h: HazardShapeData): Hazard {
 /** Every shape of every announced attack, with how far toward striking it is. */
 export function warningShapes(warnings: readonly ActiveWarning[]): Warning[] {
   return warnings.flatMap(w => w.hazards.map(h => ({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning) })));
+}
+
+/**
+ * The wind-ups of ordinary enemies, drawn as the area their attack will cover: a charger's
+ * locked line, a bomber's blast circle, the path of a ranged enemy's coming shot.
+ */
+export function enemyWarnings(run: Run): Warning[] {
+  const out: Warning[] = [];
+  const defs = new Map(run.enemyDefs.map(d => [d.id, d]));
+  for (const e of run.enemies.enemies) {
+    if (e.hp <= 0 || !e.phase || e.phase === 'idle') continue;
+    const def = defs.get(e.kind);
+    if (!def) continue;
+    if (def.ai === 'charge' && e.phase === 'windup') {
+      out.push({ shape: { kind: 'line', x: e.x, y: e.y, angle: Math.atan2(e.dirY!, e.dirX!), length: def.chargeDistance!, width: def.chargeWidth! }, progress: 1 - e.windup / def.chargeWindup! });
+    } else if (def.ai === 'bomb' && e.phase === 'fuse') {
+      out.push({ shape: { kind: 'circle', x: e.x, y: e.y, r: def.blastRadius! }, progress: 1 - e.windup / def.fuse! });
+    } else if (def.ai === 'ranged' && e.phase === 'windup') {
+      const angle = Math.atan2(run.player.y - e.y, run.player.x - e.x);
+      out.push({ shape: { kind: 'line', x: e.x, y: e.y, angle, length: Math.hypot(run.player.x - e.x, run.player.y - e.y), width: def.shotRadius! * 2 }, progress: 1 - e.windup / def.windup! });
+    }
+  }
+  return out;
 }

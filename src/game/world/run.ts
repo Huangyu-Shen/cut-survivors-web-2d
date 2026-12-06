@@ -4,7 +4,8 @@ import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
-import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
+import { createEnemyRuntime, nearestEnemy, spawnEnemy, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
+import { stepEnemies, type EnemyShot } from '../enemies/ai';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { createBossState, stepBoss, stepPortal, type BossState } from '../boss/fight';
@@ -70,6 +71,8 @@ export interface Run {
   readonly bulletTuning: BulletTuning | null;
   /** Blades in the air. */
   bullets: Bullet[];
+  /** Shots enemies fired, still flying. */
+  enemyShots: EnemyShot[];
   /** Reused scratch space for finding enemies. */
   readonly field: Field;
   /** XP curve: [level, xpNeededForThatLevel], injected from content layer. */
@@ -141,6 +144,7 @@ export function createRun(options: RunOptions): Run {
     loot: options.loot ?? null,
     bulletTuning: options.bullets ?? null,
     bullets: [],
+    enemyShots: [],
     field: makeField(),
   };
   // Auto-inject starting weapon and build card states if caller passed cards.
@@ -227,7 +231,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // Enemy step — spawn, then move only (no cleanup yet).
   if (run.enemyDefs.length > 0) {
     stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, dt);
-    stepEnemiesMoveOnly(run.enemies, run.player.x, run.player.y, dt);
+    stepEnemies(run, dt);
   }
 
   // Consume: this step's shots become blades, and every blade in the air flies and hits.
@@ -239,7 +243,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   }
 
   // NOW cleanup dead + record kills — the blades just lowered hp to 0 here.
-  cleanupDead(run.enemies);
+  cleanupDead(run.enemies, run.enemyDefs);
 
   // Kill rewards: xp (with level-ups) + gold.
   grantKillRewards(run);

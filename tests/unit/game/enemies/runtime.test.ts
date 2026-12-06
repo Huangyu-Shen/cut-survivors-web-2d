@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { allCards, BULLETS, ENEMIES, LAYERS, LOOT } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
-import { createEnemyRuntime, nearestEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn } from '../../../../src/game/enemies/runtime';
+import { createEnemyRuntime, nearestEnemy, cleanupDead, stepSpawn } from '../../../../src/game/enemies/runtime';
+import { stepEnemies } from "../../../../src/game";
 import { applyShots } from '../../../../src/game/combat/routing';
 import { buildCardStates } from '../../../../src/game/cards/runtime';
 import type { EnemyDef } from '../../../../src/content';
@@ -33,7 +34,7 @@ describe('enemy runtime', () => {
     expect(run.enemies.enemies.length).toBeGreaterThanOrEqual(1);
     const e = run.enemies.enemies[0]!;
     const beforeX = e.x, beforeY = e.y;
-    stepEnemiesMoveOnly(run.enemies, run.player.x, run.player.y, 0.1);
+    stepEnemies(run, 0.1);
     const dx = run.player.x - e.x;
     const dy = run.player.y - e.y;
     // After moving 0.1s toward hero, e should be closer (dot product positive).

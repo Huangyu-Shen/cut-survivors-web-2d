@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { createRun, type Run } from '../../../src/game';
-import { stepEnemiesMoveOnly } from '../../../src/game/enemies/runtime';
+import { stepEnemies } from "../../../src/game";
 import { buildCardStates, cardBonuses, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 
@@ -105,10 +105,10 @@ describe('area card extras', () => {
     const run = arena(['w_blizzard'], [[100, 0]]);
     hit(run);
     const e = run.enemies.enemies[0]!;
-    stepEnemiesMoveOnly(run.enemies, 0, 0, 1);
+    stepEnemies(run, 1);
     expect(100 - e.x).toBeCloseTo(100 * 0.65 - 0, 0); // moved only 65% of its speed
-    stepEnemiesMoveOnly(run.enemies, 0, 0, 5);
-    const x = e.x; stepEnemiesMoveOnly(run.enemies, 0, 0, 0.1);
+    stepEnemies(run, 5);
+    const x = e.x; stepEnemies(run, 0.1);
     expect(Math.abs(x - e.x)).toBeLessThanOrEqual(10.01);
   });
 

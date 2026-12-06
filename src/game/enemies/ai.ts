@@ -1,114 +1,125 @@
-// Per-enemy AI step: each behaviour reads a shared context and returns
-// movement + actions for that tick. The EnemyState is mutable and stepEnemy
-// advances it, so callers must pass the same reference every tick.
+// What each kind of enemy does every step: chase, shoot after a wind-up, rush along a locked
+// line, shield its neighbours, light a fuse. Every number comes from the enemy's data row, and
+// every attack shows a wind-up (>= MIN_WARNING for the heavy ones) the player can read from
+// `phase` and `windup`. Design: docs/brainstorms/not-old-not-new/encounters-characters-2026-12-06.md §2.
 import type { EnemyDef } from '../../content';
+import type { Run } from '../world/run';
+import { HERO_RADIUS, hurtHero, isInvulnerable } from '../combat/hero';
+import type { EnemyInstance } from './runtime';
 
-/** One enemy's mutable state (the pool holds an array of these). */
-export interface EnemyState {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  hp: number;
-  maxHp: number;
-  def: EnemyDef;
-  /** Semantics per ai:
-   *   ranged   — >0 windup or shoot cooldown remaining; <=0 idle
-   *   charge   — >0 windup or dash remaining; <=0 idle
-   *   others   — unused (may stay 0)
-   */
-  timer: number;
-  /** charge phase: idle → windup → dash → idle. */
-  chargePhase?: 'idle' | 'windup' | 'dash';
-  /** Dash direction captured at windup completion; stays until dash ends. */
-  chargeDx?: number;
-  chargeDy?: number;
-  alive: boolean;
+/** A shot an enemy fired, flying until it hits the hero or runs out of range. */
+export interface EnemyShot {
+  x: number; y: number;
+  dx: number; dy: number;
+  speed: number;
+  /** Distance it may still fly. */
+  left: number;
+  radius: number;
+  damage: number;
 }
 
-/** What the hero publishes for enemy AI to read. */
-export interface HeroView {
-  x: number;
-  y: number;
-  /** True if hero is on-screen; ranged enemies wait to shoot until then. */
-  onScreen: boolean;
+const defsOf = new WeakMap<readonly EnemyDef[], Map<string, EnemyDef>>();
+function defFor(run: Run, kind: string): EnemyDef | undefined {
+  let map = defsOf.get(run.enemyDefs);
+  if (!map) { map = new Map(run.enemyDefs.map(d => [d.id, d])); defsOf.set(run.enemyDefs, map); }
+  return map.get(kind);
 }
 
-/** One behaviour request AI may emit this tick. */
-export type EnemyAction =
-  | { kind: 'shoot'; dx: number; dy: number; damage: number; source: string }
-  | { kind: 'detonate'; damage: number; radius: number }
-  | null;
+function walk(e: EnemyInstance, dx: number, dy: number, d: number, speed: number, dt: number): void {
+  if (d > 0.01) { e.x += (dx / d) * speed * dt; e.y += (dy / d) * speed * dt; }
+}
 
-/** Per-tick AI step: advances mutable enemy state, returns movement + optional action. */
-export function stepEnemy(enemy: EnemyState, hero: HeroView, dt: number): {
-  dx: number; dy: number; action: EnemyAction;
-} {
-  const ddx = hero.x - enemy.x;
-  const ddy = hero.y - enemy.y;
-  const d = Math.hypot(ddx, ddy) || 1;
-  const nx = ddx / d;
-  const ny = ddy / d;
-  const speed = enemy.def.speed;
-
-  switch (enemy.def.ai) {
-    case 'chase':
-      return { dx: nx * speed, dy: ny * speed, action: null };
-
+function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: number, dt: number): void {
+  const { player } = run;
+  const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy);
+  const onScreen = Math.abs(dx) <= run.fieldW / 2 && Math.abs(dy) <= run.fieldH / 2;
+  switch (def?.ai) {
     case 'ranged': {
-      const range = enemy.def.attackRange ?? 320;
-      if (d < range * 0.85) return { dx: -nx * speed, dy: -ny * speed, action: null };
-      if (d > range * 1.15) return { dx: nx * speed, dy: ny * speed, action: null };
-      if (!hero.onScreen) { enemy.timer = 0; return { dx: 0, dy: 0, action: null }; }
-      if (enemy.timer <= 0) enemy.timer = enemy.def.windup ?? 0.45;
-      enemy.timer -= dt;
-      if (enemy.timer <= 0) {
-        enemy.timer = (enemy.def.windup ?? 0.45) + 1.2;
-        return { dx: 0, dy: 0, action: { kind: 'shoot', dx: nx, dy: ny, damage: enemy.def.damage, source: enemy.def.id } };
-      }
-      return { dx: 0, dy: 0, action: null };
-    }
-
-    case 'charge': {
-      if (!enemy.chargePhase || enemy.chargePhase === 'idle') {
-        enemy.chargePhase = 'windup';
-        enemy.timer = enemy.def.chargeWindup ?? 0.6;
-        return { dx: 0, dy: 0, action: null };
-      }
-      if (enemy.chargePhase === 'windup') {
-        enemy.timer -= dt;
-        if (enemy.timer <= 0) {
-          enemy.chargePhase = 'dash';
-          enemy.chargeDx = nx;
-          enemy.chargeDy = ny;
-          enemy.timer = 0.35; // dash duration
+      const range = def.attackRange!;
+      if (e.phase === 'windup') {
+        e.windup -= dt;
+        if (e.windup <= 0) {
+          e.phase = 'idle';
+          e.chargeTimer = def.fireGap!;
+          run.enemyShots.push({ x: e.x, y: e.y, dx: dx / (d || 1), dy: dy / (d || 1), speed: def.shotSpeed!, left: def.shotRange!, radius: def.shotRadius!, damage: e.damage });
         }
-        return { dx: 0, dy: 0, action: null };
+        return;
       }
-      // dash phase
-      enemy.timer -= dt;
-      if (enemy.timer <= 0) {
-        enemy.chargePhase = 'idle';
-        return { dx: 0, dy: 0, action: null };
+      e.chargeTimer = Math.max(0, e.chargeTimer - dt);
+      if (d > range) walk(e, dx, dy, d, speed, dt);
+      else if (d < range * 0.85) walk(e, -dx, -dy, d, speed, dt);
+      if (d <= range * 1.15 && onScreen && e.chargeTimer <= 0) { e.phase = 'windup'; e.windup = def.windup!; }
+      return;
+    }
+    case 'charge': {
+      if (e.phase === 'windup') {
+        e.windup -= dt;
+        if (e.windup <= 0) { e.phase = 'dash'; e.chargeTimer = def.chargeDistance! / def.chargeSpeed!; }
+        return;
       }
-      const dashDx = enemy.chargeDx ?? nx;
-      const dashDy = enemy.chargeDy ?? ny;
-      const dashSpeed = enemy.def.chargeSpeed ?? 420;
-      return { dx: dashDx * dashSpeed, dy: dashDy * dashSpeed, action: null };
+      if (e.phase === 'dash') {
+        e.x += e.dirX! * def.chargeSpeed! * dt; e.y += e.dirY! * def.chargeSpeed! * dt;
+        e.chargeTimer -= dt;
+        if (e.chargeTimer <= 0) { e.phase = 'recover'; e.windup = def.chargeRecover!; }
+        return;
+      }
+      if (e.phase === 'recover') {
+        e.windup -= dt;
+        if (e.windup <= 0) e.phase = 'idle';
+        return;
+      }
+      walk(e, dx, dy, d, speed, dt);
+      // The line is locked when the wind-up starts, so what is drawn is what then hits.
+      if (d <= def.chargeTrigger! && onScreen) { e.phase = 'windup'; e.windup = def.chargeWindup!; e.dirX = dx / d; e.dirY = dy / d; }
+      return;
     }
-
-    case 'ward': {
-      const aura = enemy.def.auraRadius ?? 180;
-      if (d > aura * 0.7) return { dx: nx * speed, dy: ny * speed, action: null };
-      return { dx: 0, dy: 0, action: null };
-    }
-
     case 'bomb': {
-      const detonate = enemy.def.detonateRange ?? 20;
-      if (d <= detonate) {
-        return { dx: 0, dy: 0, action: { kind: 'detonate', damage: enemy.def.damage, radius: enemy.def.blastRadius ?? 80 } };
+      if (e.phase === 'fuse') {
+        e.windup -= dt;
+        if (e.windup <= 0) {
+          if (Math.hypot(player.x - e.x, player.y - e.y) <= def.blastRadius! + HERO_RADIUS && !isInvulnerable(player)) hurtHero(player, e.damage);
+          e.hp = 0;
+        }
+        return;
       }
-      return { dx: nx * speed, dy: ny * speed, action: null };
+      walk(e, dx, dy, d, speed, dt);
+      if (d <= def.fuseRange!) { e.phase = 'fuse'; e.windup = def.fuse!; }
+      return;
     }
+    default:
+      walk(e, dx, dy, d, speed, dt);
+  }
+}
+
+/** Moves and acts for every living enemy this step, then the shots they fired. */
+export function stepEnemies(run: Run, dt: number): void {
+  const list = run.enemies.enemies;
+  // Wardens shield what stands inside their aura; the strongest one counts, they never stack.
+  for (const e of list) e.reduction = 0;
+  for (const w of list) {
+    const def = w.hp > 0 ? defFor(run, w.kind) : undefined;
+    if (def?.ai !== 'ward') continue;
+    for (const e of list) {
+      if (e !== w && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) e.reduction = Math.max(e.reduction!, def.auraReduction!);
+    }
+  }
+  for (const e of list) {
+    e.flash = Math.max(0, e.flash - dt);
+    if (e.hp <= 0) continue; // wait for cleanupDead
+    let speed = e.speed;
+    if (e.slowLeft && e.slowLeft > 0) { e.slowLeft -= dt; speed *= 1 - (e.slowBy ?? 0); }
+    stepOne(run, e, defFor(run, e.kind), speed, dt);
+  }
+  stepShots(run, dt);
+}
+
+function stepShots(run: Run, dt: number): void {
+  const shots = run.enemyShots, p = run.player;
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]!, move = s.speed * dt;
+    s.x += s.dx * move; s.y += s.dy * move; s.left -= move;
+    const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + HERO_RADIUS) ** 2;
+    if (hit && !isInvulnerable(p)) hurtHero(p, s.damage);
+    if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }
   }
 }
