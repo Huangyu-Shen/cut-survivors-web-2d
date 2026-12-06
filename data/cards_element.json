@@ -95,6 +95,42 @@
         { "damage": 26, "cooldown": 1.6, "radius": 140, "duration": 4, "tick": 0.5 }
       ],
       "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.6, "warning": 0.8, "damage": 10, "radius": 120, "duration": 3 } }
+    },
+    {
+      "id": "w_blizzard", "slot": "attack", "template": "area",
+      "text": "暴风雪：身周一大片风雪，伤害并明显减速范围内的敌人",
+      "levels": [
+        { "damage": 9, "cooldown": 2.4, "radius": 230, "duration": 0.5, "tick": 0.25, "slow": 0.35, "slowDuration": 2.0 },
+        { "damage": 11, "cooldown": 2.3, "radius": 240, "duration": 0.5, "tick": 0.25, "slow": 0.4, "slowDuration": 2.2 },
+        { "damage": 13, "cooldown": 2.2, "radius": 250, "duration": 0.5, "tick": 0.25, "slow": 0.45, "slowDuration": 2.4 },
+        { "damage": 15, "cooldown": 2.1, "radius": 260, "duration": 0.5, "tick": 0.25, "slow": 0.5, "slowDuration": 2.6 },
+        { "damage": 18, "cooldown": 2.0, "radius": 270, "duration": 0.5, "tick": 0.25, "slow": 0.55, "slowDuration": 3.0 }
+      ],
+      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 4, "damage": 6, "radius": 220 } }
+    },
+    {
+      "id": "w_singularity", "slot": "attack", "template": "area",
+      "text": "奇点：把四周的敌人猛地拉向主角，拉力有上限，不会卡死",
+      "levels": [
+        { "damage": 12, "cooldown": 5.0, "radius": 280, "duration": 0.3, "tick": 0.1, "pull": 120 },
+        { "damage": 15, "cooldown": 4.8, "radius": 290, "duration": 0.3, "tick": 0.1, "pull": 130 },
+        { "damage": 18, "cooldown": 4.6, "radius": 300, "duration": 0.3, "tick": 0.1, "pull": 140 },
+        { "damage": 22, "cooldown": 4.4, "radius": 310, "duration": 0.3, "tick": 0.1, "pull": 150 },
+        { "damage": 26, "cooldown": 4.2, "radius": 320, "duration": 0.3, "tick": 0.1, "pull": 160 }
+      ],
+      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 5.0, "warning": 1.0, "duration": 3, "radius": 260 } }
+    },
+    {
+      "id": "w_pillar", "slot": "attack", "template": "area",
+      "text": "铸甲柱：在主角脚下升起铸柱，击退周围敌人并给主角补护盾",
+      "levels": [
+        { "damage": 18, "cooldown": 6.0, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 12, "shieldCap": 40 },
+        { "damage": 22, "cooldown": 5.8, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 15, "shieldCap": 50 },
+        { "damage": 26, "cooldown": 5.6, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 18, "shieldCap": 60 },
+        { "damage": 30, "cooldown": 5.4, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 22, "shieldCap": 75 },
+        { "damage": 36, "cooldown": 5.2, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 26, "shieldCap": 90 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "damage": 18, "radius": 120, "duration": 0.4 } }
     }
   ]
 }

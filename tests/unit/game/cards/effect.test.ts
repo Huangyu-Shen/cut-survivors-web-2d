@@ -3,21 +3,26 @@
 // CardWorld so the effect can be seen. Never skip a card.
 import { describe, expect, it } from 'vitest';
 import { ROSTER, allCards, type Card } from '../../../../src/content';
-import { BEHAVIOURS, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
+import { BEHAVIOURS, cardBonuses, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
 import { zhuiFengPref, lianSheTrait } from '../../../../src/game/cards/posture';
 import { projectile } from '../../../../src/game/cards/projectile';
 import pendingFile from '../../../../data/card_pending.json';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
-const PENDING_MAX = 9;
+const PENDING_MAX = 1;
 /** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
-const SKIPPED_LEVELS_MAX = 200;
+const SKIPPED_LEVELS_MAX = 180;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row
  * values and applies the effect at the right time. These are skipped here so
  * vitest reports them as skipped (not absent or failed). */
-const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'summon', 'orbit', 'trigger', 'economy'];
+const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'summon', 'trigger', 'economy'];
+
+/** A passive whose numbers the run really adds to other cards (see cards/bonuses.ts). */
+const wired = (card: Card, level: number): boolean =>
+  card.template === 'passive' && Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0);
+const placeholder = (card: Card, level: number): boolean => PLACEHOLDER_TEMPLATES.includes(card.template) && !wired(card, level);
 
 function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit: () => void = () => {}): CardWorld {
   return {
@@ -59,14 +64,20 @@ describe('card pool', () => {
     expect(pendingFile.pending.length, 'finished a card? lower PENDING_MAX in the same commit').toBe(PENDING_MAX);
   });
   it('only lets the skipped placeholder levels shrink', () => {
-    const skipped = cards.filter(c => PLACEHOLDER_TEMPLATES.includes(c.template)).reduce((n, c) => n + c.levels.length, 0);
+    const skipped = cards.reduce((n, c) => n + c.levels.filter((_, level) => placeholder(c, level)).length, 0);
     expect(skipped, 'a new placeholder card adds skipped levels; give it real behaviour instead').toBeLessThanOrEqual(SKIPPED_LEVELS_MAX);
   });
   for (const card of cards) {
     card.levels.forEach((_, level) => {
       // Passive/summon/orbit/trigger/economy: behaviour is a placeholder.
       // Row values are read by integration layer (damage/stats/combat/run).
-      if (PLACEHOLDER_TEMPLATES.includes(card.template)) {
+      if (wired(card, level)) {
+        it(`${card.id} level ${level + 1} adds its bonus to the other cards`, () => {
+          expect(Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0)).toBe(true);
+        });
+        return;
+      }
+      if (placeholder(card, level)) {
         it.skip(`${card.id} level ${level + 1} (${card.template}: row values asserted separately)`, () => {});
         return;
       }

@@ -320,6 +320,30 @@
         "prototype": "aoe",
         "params": { "count": 1, "cooldown": 2.2, "warning": 0.7, "damage": 16, "radius": 100, "duration": 0.5 }
       }
+    },
+    {
+      "id": "p_crit", "slot": "support", "template": "passive",
+      "text": "暴击：所有攻击 +5% / +8% / +11% / +14% / +18% 暴击率，暴击伤害 +10% / +15% / +20% / +25% / +30%",
+      "levels": [
+        { "critChance": 0.05, "critFactorBonus": 0.10 },
+        { "critChance": 0.08, "critFactorBonus": 0.15 },
+        { "critChance": 0.11, "critFactorBonus": 0.20 },
+        { "critChance": 0.14, "critFactorBonus": 0.25 },
+        { "critChance": 0.18, "critFactorBonus": 0.30 }
+      ],
+      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.5, "warning": 0.8, "duration": 4, "radius": 200 } }
+    },
+    {
+      "id": "w_strike", "slot": "attack", "template": "area",
+      "text": "点杀：锁定最近的敌人，在它脚下炸出一小片高伤害",
+      "levels": [
+        { "damage": 40, "cooldown": 1.6, "radius": 70, "duration": 0.2, "tick": 0.1, "range": 480 },
+        { "damage": 48, "cooldown": 1.55, "radius": 75, "duration": 0.2, "tick": 0.1, "range": 500 },
+        { "damage": 58, "cooldown": 1.5, "radius": 80, "duration": 0.2, "tick": 0.1, "range": 520 },
+        { "damage": 70, "cooldown": 1.45, "radius": 85, "duration": 0.2, "tick": 0.1, "range": 540 },
+        { "damage": 84, "cooldown": 1.4, "radius": 90, "duration": 0.2, "tick": 0.1, "range": 560 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.0, "warning": 0.8, "damage": 30, "radius": 90, "duration": 0.4 } }
     }
   ]
 }

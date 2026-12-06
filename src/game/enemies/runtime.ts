@@ -29,6 +29,9 @@ export interface EnemyInstance {
   ai?: string;
   /** True for the floor's BOSS, which lives among the crowd so cards hit it like any enemy. */
   boss?: boolean;
+  /** A slow in force: the share of speed lost and the seconds it still lasts. */
+  slowBy?: number;
+  slowLeft?: number;
 }
 
 /** One kill to record — for events/UI. */
@@ -104,6 +107,8 @@ export function stepEnemiesMoveOnly(
   for (const e of runtime.enemies) {
     e.flash = Math.max(0, e.flash - dt);
     if (e.hp <= 0) continue; // wait for cleanupDead
+    let speed = e.speed;
+    if (e.slowLeft && e.slowLeft > 0) { e.slowLeft -= dt; speed *= 1 - (e.slowBy ?? 0); }
     const dx = heroX - e.x;
     const dy = heroY - e.y;
     const dist = Math.hypot(dx, dy);
@@ -111,8 +116,8 @@ export function stepEnemiesMoveOnly(
       // Ranged/ward/bomb keep chase movement — their AI modules plug in later.
       const ax = dx / dist;
       const ay = dy / dist;
-      e.x += ax * e.speed * dt;
-      e.y += ay * e.speed * dt;
+      e.x += ax * speed * dt;
+      e.y += ay * speed * dt;
     }
   }
 }

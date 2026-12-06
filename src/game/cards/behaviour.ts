@@ -16,6 +16,14 @@ export interface Shot {
   homing: boolean;
   /** The card's slot in the run, for the damage record. */
   source: number;
+  /** Area shots only: enemies inside slide this far away from the centre (negative pulls them in). */
+  push?: number;
+  /** Area shots only: enemies inside slow down by this share for `slowFor` seconds. */
+  slow?: number;
+  slowFor?: number;
+  /** Area shots only: shield the hero gains, never taking the shield above `shieldCap`. */
+  shield?: number;
+  shieldCap?: number;
 }
 
 /** Target preference for nearest(): lower score = better match. */
@@ -44,6 +52,9 @@ export interface CardState {
   source: number;
   /** Seconds until it acts again. */
   wait: number;
+  /** Orbit cards: how far the blades have turned, and seconds since the card began. */
+  angle?: number;
+  clock?: number;
 }
 
 /** Advances one card by one fixed step. */
