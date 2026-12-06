@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { createRun, refreshRunStats, stepEnemies, stepRun, tryHurtHero, type Run } from '../../../src/game';
+import { createRun, refreshRunStats, stepEnemies, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
+import { hurtEnemy } from '../../../src/game/combat/routing';
 
 const CARDS = allCards();
 const def = ENEMIES[0]!;
@@ -193,6 +194,66 @@ describe('stat passives reach the hero', () => {
     capped.player.hp = capped.player.maxHp;
     for (let i = 0; i < 60; i++) stepRun(capped, { x: 0, y: 0 }, 1 / 60);
     expect(capped.player.hp).toBe(capped.player.maxHp);
+  });
+});
+
+describe('survival passives', () => {
+  it('p_revive restores the row HP once at level 1, then the run ends', () => {
+    const run = bare(['p_revive']);
+    run.player.hp = 0;
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.player.hp).toBe(200);
+    expect(run.result).toBeNull();
+
+    run.player.hp = 0;
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.result).toBe('defeat');
+  });
+
+  it('p_revive level 5 gives two revives at full HP', () => {
+    const run = bare(['p_revive']);
+    run.cardStates[0]!.level = 4;
+    refreshRunStats(run);
+    for (let i = 0; i < 2; i++) {
+      run.player.hp = 0;
+      stepRun(run, { x: 0, y: 0 }, 1 / 60);
+      expect(run.player.hp).toBe(200);
+    }
+    run.player.hp = 0;
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.result).toBe('defeat');
+  });
+
+  it('p_invuln opens a window every period, from the card row', () => {
+    const run = bare(['p_invuln']);
+    tickPassiveInvuln(run, 20);
+    expect(run.player.safeFor).toBeCloseTo(1.5);
+
+    run.cardStates[0]!.level = 4;
+    refreshRunStats(run);
+    run.player.safeFor = 0;
+    tickPassiveInvuln(run, 15);
+    expect(run.player.safeFor).toBeCloseTo(3.5);
+  });
+
+  it('p_lifesteal heals the share of the damage a blade deals', () => {
+    const run = arena(['w_homing', 'p_lifesteal'], [[300, 0]]);
+    run.player.hp = 100;
+    const shots = play(run, 0.1).filter(s => s.speed > 0);
+    expect(shots.length).toBeGreaterThan(0);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, shots.slice(0, 1));
+    for (let i = 0; i < 120; i++) stepBullets(run, run.field, BULLETS, 1 / 60);
+    expect(run.player.hp).toBeCloseTo(100 + shots[0]!.damage * 0.03);
+  });
+
+  it('p_focus ignores the card share of enemy armour, up to the cap', () => {
+    const run = arena(['p_focus']);
+    expect(run.bonuses.armorPen).toBeCloseTo(0.15);
+    const dummy = () => ({ hp: 1000, armor: 10, flash: 0, reduction: 0 });
+    expect(hurtEnemy(dummy(), 20)).toBeCloseTo(10);
+    expect(hurtEnemy(dummy(), 20, run.bonuses.armorPen, BULLETS.armorPenCap)).toBeCloseTo(20 - 10 * 0.85);
+    expect(hurtEnemy(dummy(), 20, 0.9, BULLETS.armorPenCap)).toBeCloseTo(20 - 10 * 0.4);
   });
 });
 

@@ -56,6 +56,32 @@ export function regenHero(run: Run, dt: number): void {
   run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * rate * dt);
 }
 
+/** Revives the hero on death while the loadout still has a charge (p_revive). */
+export function tryRevive(run: Run): boolean {
+  if (run.revivesUsed >= run.bonuses.reviveCount) return false;
+  run.revivesUsed += 1;
+  run.player.hp = Math.max(1, Math.round(run.player.maxHp * run.bonuses.reviveHpPercent));
+  return true;
+}
+
+/** Grants a periodic invulnerability window from the loadout (p_invuln). */
+export function tickPassiveInvuln(run: Run, dt: number): void {
+  const { invulnPeriod, invulnDuration } = run.bonuses;
+  if (invulnPeriod <= 0) return;
+  run.invulnClock += dt;
+  while (run.invulnClock >= invulnPeriod) {
+    run.invulnClock -= invulnPeriod;
+    run.player.safeFor = Math.max(run.player.safeFor, invulnDuration);
+  }
+}
+
+/** Heals the lifesteal share of a hit the hero just landed (p_lifesteal). */
+export function healFromDamage(run: Run, dealt: number): void {
+  const share = run.bonuses.lifesteal;
+  if (share <= 0 || dealt <= 0) return;
+  run.player.hp = Math.min(run.player.maxHp, run.player.hp + dealt * share);
+}
+
 /** One incoming hit gated by invulnerability and the hero's dodge chance (p_evasion).
  *  Every enemy damage path goes through here so the dodge rule has one home. */
 export interface HeroHit {

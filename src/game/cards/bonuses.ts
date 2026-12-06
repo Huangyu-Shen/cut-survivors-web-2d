@@ -26,6 +26,16 @@ export interface Bonuses {
   speedBonus: number;
   /** Share of max HP healed per second (p_regen). */
   regenPerSec: number;
+  /** Deaths survived and the HP share restored on each (p_revive). */
+  reviveCount: number;
+  reviveHpPercent: number;
+  /** Share of dealt damage healed back (p_lifesteal). */
+  lifesteal: number;
+  /** Seconds between invulnerability windows and how long each lasts (p_invuln). */
+  invulnPeriod: number;
+  invulnDuration: number;
+  /** Share of enemy armour the hero's hits ignore (p_focus). */
+  armorPen: number;
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
@@ -33,6 +43,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
   const sum: Bonuses = {
     damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0,
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
+    reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
   };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
@@ -50,6 +61,12 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     sum.dodgeBonus += row.dodgeBonus ?? 0;
     sum.speedBonus += row.speedBonus ?? 0;
     sum.regenPerSec += row.regenPerSec ?? 0;
+    sum.reviveCount += row.reviveCount ?? 0;
+    sum.reviveHpPercent += row.reviveHpPercent ?? 0;
+    sum.lifesteal += row.lifestealPercent ?? 0;
+    sum.invulnPeriod += row.invulnPeriod ?? 0;
+    sum.invulnDuration += row.invulnDuration ?? 0;
+    sum.armorPen += row.armorPenBonus ?? 0;
   }
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
