@@ -127,17 +127,26 @@ function xpFace(curve: LootTuning['xpTime'], t: number): number {
 }
 
 /** Processes all kills recorded this step: grants xp (with level-ups) and gold.
- *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it. */
+ *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it.
+ *  Passive shares scale both rewards and count kills toward leftover summons. */
 export function grantKillRewards(run: Run): number {
   const loot = run.loot;
   if (!loot || run.enemies.killsThisStep.length === 0) return 0;
   const face = xpFace(loot.xpTime, layerTime(run));
+  const bonus = run.bonuses;
   let xp = 0;
   for (const kill of run.enemies.killsThisStep) {
     const def = run.enemyDefs.find(d => d.id === kill.kind);
     xp += face * (def?.xpFactor ?? 1);
-    if (def?.goldAlways) run.gold += loot.goldGuaranteed;
-    else if (run.rng() < loot.goldChance) run.gold += loot.goldAmount;
+    if (def?.goldAlways) run.gold += Math.round(loot.goldGuaranteed * (1 + bonus.goldBonus));
+    else if (run.rng() < loot.goldChance) run.gold += Math.round(loot.goldAmount * (1 + bonus.goldBonus));
+    if (bonus.enemiesPerSummon > 0) {
+      run.leftoverKills += 1;
+      while (run.leftoverKills >= bonus.enemiesPerSummon) {
+        run.leftoverKills -= bonus.enemiesPerSummon;
+        run.summonCredits += bonus.summonCount;
+      }
+    }
   }
-  return addXp(run, Math.round(xp * 100) / 100);
+  return addXp(run, Math.round(xp * (1 + bonus.xpBonus) * 100) / 100);
 }

@@ -47,6 +47,14 @@ export interface Bonuses {
   slowAmount: number;
   /** Extra damage from summon cards (p_curse). */
   summonDamage: number;
+  /** Shares added to kill XP and gold (p_growth, p_greed). */
+  xpBonus: number;
+  goldBonus: number;
+  /** Chance that a card pick also raises that card one level (p_comprehension). */
+  autoLevelUpChance: number;
+  /** Kills needed per summon credit and credits granted each time (p_leftover). */
+  enemiesPerSummon: number;
+  summonCount: number;
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
@@ -56,6 +64,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
     reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
     resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0,
+    xpBonus: 0, goldBonus: 0, autoLevelUpChance: 0, enemiesPerSummon: 0, summonCount: 0,
   };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
@@ -85,6 +94,11 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     sum.maxStacks = Math.max(sum.maxStacks, row.maxStacks ?? 0);
     sum.slowRadius = Math.max(sum.slowRadius, row.slowRadius ?? 0);
     sum.slowAmount = Math.max(sum.slowAmount, row.slowAmount ?? 0);
+    sum.xpBonus += row.xpBonus ?? 0;
+    sum.goldBonus += row.goldBonus ?? 0;
+    sum.autoLevelUpChance += row.autoLevelUpChance ?? 0;
+    sum.enemiesPerSummon += row.enemiesPerSummon ?? 0;
+    sum.summonCount += row.summonCount ?? 0;
   }
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
