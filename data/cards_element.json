@@ -1,0 +1,76 @@
+{
+  "cards": [
+    {
+      "id": "w_gas", "slot": "attack", "template": "area",
+      "text": "毒气：在主角前方释放毒气云，持续造成伤害并减速",
+      "levels": [
+        { "damage": 6, "cooldown": 1.6, "radius": 140, "duration": 3, "tick": 0.5, "slow": 0.25 },
+        { "damage": 8, "cooldown": 1.55, "radius": 150, "duration": 3.5, "tick": 0.45, "slow": 0.3 },
+        { "damage": 10, "cooldown": 1.5, "radius": 160, "duration": 4, "tick": 0.4, "slow": 0.35 },
+        { "damage": 12, "cooldown": 1.45, "radius": 170, "duration": 4.5, "tick": 0.4, "slow": 0.4 },
+        { "damage": 15, "cooldown": 1.4, "radius": 180, "duration": 5, "tick": 0.35, "slow": 0.45 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.0, "warning": 1.0, "damage": 6, "radius": 160, "duration": 2.5 } }
+    },
+    {
+      "id": "w_firepool", "slot": "attack", "template": "area",
+      "text": "火池：在主角周围形成火焰区域，持续灼烧",
+      "levels": [
+        { "damage": 9, "cooldown": 2.0, "radius": 150, "duration": 3, "tick": 0.5 },
+        { "damage": 11, "cooldown": 1.95, "radius": 155, "duration": 3.5, "tick": 0.45 },
+        { "damage": 14, "cooldown": 1.9, "radius": 160, "duration": 4, "tick": 0.4 },
+        { "damage": 17, "cooldown": 1.85, "radius": 165, "duration": 4.5, "tick": 0.4 },
+        { "damage": 20, "cooldown": 1.8, "radius": 170, "duration": 5, "tick": 0.35 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.5, "warning": 0.9, "damage": 9, "radius": 160, "duration": 2 } }
+    },
+    {
+      "id": "w_icearray", "slot": "attack", "template": "area",
+      "text": "冰阵：在前方区域生成冰柱阵列，造成伤害并大幅减速",
+      "levels": [
+        { "damage": 22, "cooldown": 2.5, "radius": 170, "duration": 0.1, "tick": 0.1, "slow": 0.5, "slowDuration": 2 },
+        { "damage": 26, "cooldown": 2.4, "radius": 180, "duration": 0.1, "tick": 0.1, "slow": 0.55, "slowDuration": 2.2 },
+        { "damage": 30, "cooldown": 2.3, "radius": 190, "duration": 0.1, "tick": 0.1, "slow": 0.6, "slowDuration": 2.5 },
+        { "damage": 35, "cooldown": 2.2, "radius": 200, "duration": 0.1, "tick": 0.1, "slow": 0.65, "slowDuration": 2.8 },
+        { "damage": 40, "cooldown": 2.1, "radius": 210, "duration": 0.1, "tick": 0.1, "slow": 0.7, "slowDuration": 3 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.5, "warning": 1.2, "damage": 22, "radius": 180 } }
+    },
+    {
+      "id": "w_lightbeam", "slot": "attack", "template": "projectile",
+      "text": "光束：发射高速直线光束，穿透所有敌人",
+      "levels": [
+        { "damage": 26, "cooldown": 1.2, "count": 1, "speed": 900, "range": 1200, "pierce": 10, "homing": 0, "width": 24 },
+        { "damage": 30, "cooldown": 1.15, "count": 1, "speed": 950, "range": 1300, "pierce": 10, "homing": 0, "width": 24 },
+        { "damage": 35, "cooldown": 1.1, "count": 1, "speed": 1000, "range": 1400, "pierce": 15, "homing": 0, "width": 28 },
+        { "damage": 40, "cooldown": 1.05, "count": 2, "speed": 1050, "range": 1500, "pierce": 15, "homing": 0, "width": 28 },
+        { "damage": 46, "cooldown": 1.0, "count": 2, "speed": 1100, "range": 1600, "pierce": 20, "homing": 0, "width": 32 }
+      ],
+      "boss": { "prototype": "projectile", "params": { "count": 1, "cooldown": 2.0, "warning": 0.6, "damage": 26, "speed": 500, "life": 3, "pierce": 6 } }
+    },
+    {
+      "id": "p_duration", "slot": "support", "template": "passive",
+      "text": "延续：所有持续效果时长 +10% / +15% / +20%",
+      "levels": [
+        { "durationBonus": 0.1 },
+        { "durationBonus": 0.125 },
+        { "durationBonus": 0.15 },
+        { "durationBonus": 0.175 },
+        { "durationBonus": 0.2 }
+      ],
+      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.5, "warning": 0.8, "duration": 5, "radius": 200 } }
+    },
+    {
+      "id": "p_slowaura", "slot": "support", "template": "passive",
+      "text": "减速光环：主角周围的敌人移速 -15% / -20% / -25%",
+      "levels": [
+        { "slowRadius": 120, "slowAmount": 0.15 },
+        { "slowRadius": 130, "slowAmount": 0.18 },
+        { "slowRadius": 140, "slowAmount": 0.2 },
+        { "slowRadius": 150, "slowAmount": 0.22 },
+        { "slowRadius": 160, "slowAmount": 0.25 }
+      ],
+      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.0, "warning": 0.8, "duration": 4, "radius": 180 } }
+    }
+  ]
+}

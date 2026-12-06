@@ -84,11 +84,8 @@ describe('U8 AE3: shelf logic — slot full → upgrades only', () => {
 
   it('both slots full → shelf shows only upgrades (no new cards)', () => {
     const run = makeRun();
-    // Own every attack AND support card → both slots full
-    run.cards.owned = [
-      'w_piercethrow', 'w_verdict', 'w_volley', 'w_nway', 'w_fan',  // 5 attack + startingWeapon w_homing = 6
-      'p_focus', 'p_amount',                                       // 2 support
-    ];
+    // Own every currently-implemented card → both slots full → shelf only upgrades
+    run.cards.owned = BOOK.map(c => c.id);
     const s = createMerchantState();
     const shelf = buildShelf(run, s, BOOK);
     // All shelf cards must be owned (both slots full → no new cards available)

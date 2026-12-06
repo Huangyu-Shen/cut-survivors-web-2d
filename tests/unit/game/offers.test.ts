@@ -85,11 +85,7 @@ describe('U5 AE3: empty pool falls back to heal/gold/essence', () => {
   it('all attack and support slots full → fallback choices', () => {
     const run = makeRun();
     // Own every currently-implemented card to fill both slots → pool empty → fallback
-    run.cards.owned = [
-      'w_homing', 'w_piercethrow', 'w_verdict',
-      'w_volley', 'w_nway', 'w_fan',
-      'p_focus', 'p_amount',
-    ];
+    run.cards.owned = BOOK.map(c => c.id);
     const pool = buildOfferPool(run, SLOT_CAPS, BOOK);
     expect(isPoolEmpty(pool)).toBe(true);
 
