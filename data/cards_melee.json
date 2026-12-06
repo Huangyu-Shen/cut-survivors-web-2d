@@ -124,11 +124,11 @@
       "id": "w_orbitburst", "slot": "attack", "template": "orbit",
       "text": "万刃归一：剑刃先向主角收拢，再向外炸开，炸开时伤害翻倍",
       "levels": [
-        { "damage": 9, "count": 4, "radius": 55, "distance": 150, "spin": 4, "hit_interval": 0.3, "period": 3.0, "burstFactor": 2.0 },
-        { "damage": 11, "count": 5, "radius": 55, "distance": 155, "spin": 4, "hit_interval": 0.3, "period": 2.8, "burstFactor": 2.0 },
-        { "damage": 13, "count": 5, "radius": 55, "distance": 160, "spin": 4, "hit_interval": 0.3, "period": 2.6, "burstFactor": 2.2 },
-        { "damage": 16, "count": 6, "radius": 55, "distance": 165, "spin": 4, "hit_interval": 0.3, "period": 2.4, "burstFactor": 2.2 },
-        { "damage": 20, "count": 6, "radius": 55, "distance": 170, "spin": 4, "hit_interval": 0.3, "period": 2.2, "burstFactor": 2.5 }
+        { "damage": 9, "count": 4, "radius": 55, "distance": 150, "spin": 4, "hit_interval": 0.3, "period": 3.0, "inner": 0.25, "burstFactor": 2.0 },
+        { "damage": 11, "count": 5, "radius": 55, "distance": 155, "spin": 4, "hit_interval": 0.3, "period": 2.8, "inner": 0.25, "burstFactor": 2.0 },
+        { "damage": 13, "count": 5, "radius": 55, "distance": 160, "spin": 4, "hit_interval": 0.3, "period": 2.6, "inner": 0.25, "burstFactor": 2.2 },
+        { "damage": 16, "count": 6, "radius": 55, "distance": 165, "spin": 4, "hit_interval": 0.3, "period": 2.4, "inner": 0.25, "burstFactor": 2.2 },
+        { "damage": 20, "count": 6, "radius": 55, "distance": 170, "spin": 4, "hit_interval": 0.3, "period": 2.2, "inner": 0.25, "burstFactor": 2.5 }
       ],
       "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.5, "warning": 0.8, "duration": 3, "damage": 9, "radius": 170 } }
     }

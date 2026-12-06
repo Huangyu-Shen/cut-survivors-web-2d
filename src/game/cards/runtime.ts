@@ -42,7 +42,7 @@ export function stepRunCards(
 ): void {
   // We own the production lifecycle: clear last step's shots before firing.
   pendingShots.length = 0;
-  const bonus = cardBonuses(states), critBase = run.bulletTuning?.critBase ?? 1;
+  const bonus = cardBonuses(states, run.bulletTuning?.cooldownCap), critBase = run.bulletTuning?.critBase ?? 1;
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
     const behaviour = BEHAVIOURS[state.card.template];

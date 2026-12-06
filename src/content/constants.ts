@@ -20,7 +20,7 @@ function buildXpCurve(): (readonly [number, number])[] {
 export const XP_CURVE: readonly (readonly [number, number])[] = buildXpCurve();
 
 /** How blades fly: hit radius, how fast homing ones turn (radians per second), and how far they look for a target. */
-export interface BulletTuning { radius: number; turnRate: number; homingReach: number; /** Damage multiplier of a crit before any bonus. */ critBase: number }
+export interface BulletTuning { radius: number; turnRate: number; homingReach: number; /** Damage multiplier of a crit before any bonus. */ critBase: number; /** The most cooldown the passives may remove together. */ cooldownCap: number }
 export const BULLETS: BulletTuning = constants.bullets;
 
 /** What a kill gives: XP face value falls with time on the floor (key points [seconds, multiplier]); gold drops by chance. */

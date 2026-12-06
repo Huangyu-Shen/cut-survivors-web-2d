@@ -3,7 +3,7 @@ import type { Behaviour } from './behaviour';
 /**
  * Orbit: row.count blades circle the hero at row.distance, turning row.spin radians a second.
  * Every row.hit_interval each blade lands a hit of row.radius where it is.
- * With row.period the blades breathe: in for half the period, then out, and the outward half hits
+ * With row.period (and row.inner, the share of the ring they close to) the blades breathe: in for half the period, then out, and the outward half hits
  * for row.burstFactor times the damage.
  */
 export const orbit = (): Behaviour => (state, row, world, dt) => {
@@ -15,8 +15,9 @@ export const orbit = (): Behaviour => (state, row, world, dt) => {
   let distance = row.distance ?? row.radius!, damage = row.damage!;
   if (row.period) {
     const phase = (state.clock % row.period) / row.period;
-    // Inward from the full ring to a quarter of it, then back out.
-    const open = phase < 0.5 ? 1 - phase * 2 * 0.75 : 0.25 + (phase - 0.5) * 2 * 0.75;
+    // Inward from the full ring to row.inner of it, then back out.
+    const inner = row.inner ?? 1, half = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+    const open = 1 - half * (1 - inner);
     distance *= open;
     if (phase >= 0.5) damage *= row.burstFactor ?? 1;
   }

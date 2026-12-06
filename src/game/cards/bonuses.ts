@@ -15,11 +15,8 @@ export interface Bonuses {
   critFactor: number;
 }
 
-/** The most cooldown the passives may remove. */
-const COOLDOWN_CAP = 0.6;
-
-/** Sums the passive rows of `states`. */
-export function cardBonuses(states: readonly CardState[]): Bonuses {
+/** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
+export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bonuses {
   const sum: Bonuses = { damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0 };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
@@ -32,7 +29,7 @@ export function cardBonuses(states: readonly CardState[]): Bonuses {
     sum.critChance += row.critChance ?? 0;
     sum.critFactor += row.critFactorBonus ?? 0;
   }
-  sum.cooldown = Math.min(COOLDOWN_CAP, sum.cooldown);
+  sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
   return sum;
 }
