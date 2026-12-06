@@ -86,9 +86,9 @@ async function measureInChrome(card) {
     const page = await (await browser.newContext({ viewport: null })).newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    const window_ = await page.context().newCDPSession(page);
-    const { windowId } = await window_.send('Browser.getWindowForTarget');
-    await window_.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } });
+    const devtools = await page.context().newCDPSession(page);
+    const { windowId } = await devtools.send('Browser.getWindowForTarget');
+    await devtools.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } });
     await page.waitForFunction(() => innerWidth === screen.width && innerHeight === screen.height, null, { timeout: 10000 });
     await page.bringToFront();
     await page.goto(`${pathToFileURL(resolve('dist-stress', 'stress.html')).href}?run=1&expect=${card.name}`);

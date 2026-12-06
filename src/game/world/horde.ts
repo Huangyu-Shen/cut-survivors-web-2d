@@ -10,8 +10,10 @@ import type { Move } from './state';
 
 /** An event: an enemy died at x, y; value is its kind. */
 export const HIT_KILL = 1;
-/** An event: a damage number to show at x, y; value is the damage. */
+/** An event: a damage number to show at x, y for a critical hit; value is the damage. */
 export const HIT_NUMBER = 2;
+/** An event: the same for a hit on an elite, the one that kills it included. */
+export const HIT_ELITE = 3;
 
 /** Enemy kinds 0 to 3 are the normal shapes; this one is an elite. */
 export const ELITE = 4;

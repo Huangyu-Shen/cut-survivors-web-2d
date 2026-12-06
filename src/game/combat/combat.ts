@@ -1,6 +1,6 @@
 // Blasts and bullets from the hero kill; enemy bullets and warning zones are
 // only on the field, since the hero cannot die.
-import { ELITE, HIT_KILL, HIT_NUMBER, type Bullets, type Horde } from '../world/horde';
+import { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, type Bullets, type Horde } from '../world/horde';
 import { drop } from '../loot/xp';
 
 /** The most bullets of one side that appear in a step, so they spread out in time. */
@@ -96,7 +96,7 @@ function hurt(horde: Horde, i: number, damage: number): void {
   const dealt = critical ? damage * tuning.crit.factor : damage;
   e.hp[i]! -= dealt;
   e.flash[i] = tuning.enemy.flashSeconds;
-  if (elite || critical) events.push(HIT_NUMBER, e.x[i]!, e.y[i]!, dealt);
+  if (elite || critical) events.push(elite ? HIT_ELITE : HIT_NUMBER, e.x[i]!, e.y[i]!, dealt);
   if (e.hp[i]! > 0) return;
   events.push(HIT_KILL, e.x[i]!, e.y[i]!, e.kind[i]!);
   drop(horde, e.x[i]!, e.y[i]!, elite ? tuning.elite.xp : tuning.xp.value);

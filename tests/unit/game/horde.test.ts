@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readHordeTuning, type HordeTuning } from '../../../src/content';
 import { STEP, makeRng } from '../../../src/core';
-import { HIT_NUMBER, createHorde, stepHorde, type Horde, type HordeCounts, type Move } from '../../../src/game';
+import { HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Horde, type HordeCounts, type Move } from '../../../src/game';
 
 const COUNTS: HordeCounts = { normals: 2000, elites: 3, shots: 100, foeShots: 150, xp: 400, warnings: 3 };
 const STILL: Move = { dx: 0, dy: 0 };
@@ -82,7 +82,7 @@ describe('stepHorde', () => {
     const never = { ...base, crit: { ...base.crit, chance: 0 } };
     const numbers = (h: Horde): number => {
       let n = 0;
-      run(h, 600, () => STILL, () => { for (let i = 0; i < h.events.length; i++) if (h.events.kind[i] === HIT_NUMBER) n++; });
+      run(h, 600, () => STILL, () => { for (let i = 0; i < h.events.length; i++) if (h.events.kind[i] === HIT_NUMBER || h.events.kind[i] === HIT_ELITE) n++; });
       return n;
     };
     const plain = horde({ elites: 0 }, never);
@@ -90,6 +90,14 @@ describe('stepHorde', () => {
     expect(plain.kills).toBeGreaterThan(0);
     expect(numbers(horde({}, never))).toBeGreaterThan(0);
     expect(numbers(horde({ elites: 0 }, { ...base, crit: { ...base.crit, chance: 1 } }))).toBeGreaterThan(0);
+  });
+
+  it('reports the hit that kills an elite as a hit on an elite', () => {
+    const base = readHordeTuning();
+    const h = horde({ normals: 0, elites: 1, shots: 0, foeShots: 0, warnings: 0 }, { ...base, area: { interval: STEP, radius: 2000, reach: 0, damage: 10000 } });
+    stepHorde(h, STILL, STEP);
+    const kinds = Array.from(h.events.kind.subarray(0, h.events.length));
+    expect(kinds).toEqual([HIT_ELITE, HIT_KILL]);
   });
 
   it('pushes two enemies on the same spot apart', () => {

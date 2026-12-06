@@ -2,7 +2,7 @@
 // Both have a fixed ceiling.
 import type { Particle } from 'pixi.js';
 import { makePool, makeRng } from '../../core';
-import { ELITE, HIT_KILL, HIT_NUMBER, type Horde } from '../../game';
+import { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, type Horde } from '../../game';
 import type { Atlas } from './atlas';
 import { sheet, type Sheet } from './particles';
 
@@ -63,15 +63,6 @@ export function makeEffects(atlas: Atlas, limits: EffectLimits, scale: number): 
     x[i] = px; y[i] = py; value[i] = damage; age[i] = 0; onElite[i] = elite ? 1 : 0;
   }
 
-  /** Whether the number at (px, py) is a hit on an elite. */
-  function nearElite(horde: Horde, px: number, py: number): boolean {
-    const e = horde.enemies;
-    for (let i = 0; i < e.pool.end; i++) {
-      if (e.pool.alive[i] && e.kind[i] === ELITE && Math.abs(e.x[i]! - px) < 1 && Math.abs(e.y[i]! - py) < 1) return true;
-    }
-    return false;
-  }
-
   function digits(i: number): void {
     const text = Math.min(value[i]!, 10 ** DIGITS - 1);
     const length = text < 10 ? 1 : text < 100 ? 2 : text < 1000 ? 3 : 4;
@@ -93,7 +84,7 @@ export function makeEffects(atlas: Atlas, limits: EffectLimits, scale: number): 
       const events = horde.events;
       for (let i = 0; i < events.length; i++) {
         if (events.kind[i] === HIT_KILL) scatter(events.x[i]!, events.y[i]!, events.value[i]!);
-        else if (events.kind[i] === HIT_NUMBER) count(events.x[i]!, events.y[i]!, events.value[i]!, nearElite(horde, events.x[i]!, events.y[i]!));
+        else if (events.kind[i] === HIT_NUMBER || events.kind[i] === HIT_ELITE) count(events.x[i]!, events.y[i]!, events.value[i]!, events.kind[i] === HIT_ELITE);
       }
       for (let i = 0; i < bits.end; i++) {
         if (!bits.alive[i]) continue;
