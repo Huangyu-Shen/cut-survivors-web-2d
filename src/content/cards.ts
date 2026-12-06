@@ -5,6 +5,9 @@ import barrage from '../../data/cards_barrage.json';
 import precision from '../../data/cards_precision.json';
 import melee from '../../data/cards_melee.json';
 import element from '../../data/cards_element.json';
+import summon from '../../data/cards_summon.json';
+import guard from '../../data/cards_guard.json';
+import functional from '../../data/cards_functional.json';
 
 export const SCHOOLS = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard', 'functional'] as const;
 export const FAMILIES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'control', 'defense', 'economy', 'utility'] as const;
@@ -108,5 +111,5 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
 
 /** Every card that can be played now. A new school file is added here. */
 export function allCards(): Card[] {
-  return [precision, barrage, melee, element].flatMap(file => readCards(file));
+  return [precision, barrage, melee, element, summon, guard, functional].flatMap(file => readCards(file));
 }
