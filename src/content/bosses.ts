@@ -19,6 +19,8 @@ export interface BossDef {
   spawnDistance: number;
   /** The share of the usual crowd that stays during the fight. */
   enemyCapFactor: number;
+  /** The crowd during the fight never exceeds this many. */
+  enemyCapMax: number;
   portal: { appearAt: number; distance: number; radius: number };
 }
 
@@ -62,7 +64,7 @@ export function readBosses(raw: unknown): BossDef[] {
       layer: row.layer, id, name: row.name,
       level: positive(row, 'level', id), hp: positive(row, 'hp', id), speed: positive(row, 'speed', id), radius: positive(row, 'radius', id),
       contactDamage: positive(row, 'contactDamage', id), hazardDamage: positive(row, 'hazardDamage', id),
-      spawnDistance: positive(row, 'spawnDistance', id), enemyCapFactor: positive(row, 'enemyCapFactor', id),
+      spawnDistance: positive(row, 'spawnDistance', id), enemyCapFactor: positive(row, 'enemyCapFactor', id), enemyCapMax: positive(row, 'enemyCapMax', id),
       portal: { appearAt: positive(portal, 'appearAt', id), distance: positive(portal, 'distance', id), radius: positive(portal, 'radius', id) },
     };
   });

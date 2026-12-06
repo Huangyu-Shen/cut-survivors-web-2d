@@ -1,6 +1,6 @@
 // Hero damage pipeline + loot from kills.
 import { describe, expect, it } from 'vitest';
-import { allCards, ENEMIES } from '../../../../src/content';
+import { allCards, ENEMIES, LAYERS } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
 import { createEnemyRuntime, stepSpawn } from '../../../../src/game/enemies/runtime';
 import { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable } from '../../../../src/game/combat/hero';
@@ -14,7 +14,7 @@ function makeRunWithXpCurve(seed = 1, enemies: readonly EnemyDef[] = ENEMIES): R
       maxHp: 100, armor: 0, speed: 200,
       startingWeapon: 'w_dart',
     } as any,
-    layers: [],
+    layers: LAYERS,
     seed,
     xpCurve: [[2, 15], [3, 35], [4, 70]] as const,
     cards: allCards(),

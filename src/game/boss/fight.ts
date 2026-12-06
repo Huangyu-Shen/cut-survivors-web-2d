@@ -29,6 +29,8 @@ export interface BossState {
   /** One-shot moves already used. */
   used: Set<string>;
   maxHp: number;
+  /** The most enemies the crowd may hold during this fight. */
+  cap: number;
   /** The BOSS's moves this fight: its own plus one per cut card. */
   moves: BossMove[];
   /** Card table and cut-card tuning, injected so this module reads no content values. */
@@ -37,7 +39,7 @@ export interface BossState {
 }
 
 export function createBossState(defs: readonly BossDef[], cards: readonly Card[] = [], tuning: CutMoveTuning | null = null): BossState {
-  return { defs, portal: null, warnings: [], wait: 0, next: 0, used: new Set(), maxHp: 0, moves: [...BOSS1_MOVES], cards, tuning };
+  return { defs, portal: null, warnings: [], wait: 0, next: 0, used: new Set(), maxHp: 0, cap: 0, moves: [...BOSS1_MOVES], cards, tuning };
 }
 
 /** The BOSS of the current floor, if it has one. */
@@ -70,7 +72,8 @@ function startFight(run: Run, def: BossDef): void {
   run.phase = 'boss';
   bossKickMerchant(run, run.merchant);
   // The crowd shrinks to its share, keeping the nearest.
-  run.enemies.cap = Math.max(1, Math.floor(run.enemies.cap * def.enemyCapFactor));
+  boss.cap = Math.max(1, Math.min(def.enemyCapMax, Math.floor(run.enemies.cap * def.enemyCapFactor)));
+  run.enemies.cap = boss.cap;
   const { x, y } = run.player;
   run.enemies.enemies.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
   run.enemies.enemies.length = Math.min(run.enemies.enemies.length, run.enemies.cap - 1);

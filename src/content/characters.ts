@@ -29,6 +29,8 @@ export interface Layer {
   hpMultiplier: number;
   damageMultiplier: number;
   bossCastGap: number;
+  /** The most enemies that may appear per second while the field is below its target. */
+  spawnPerSecond: number;
   paper: string;
   /** Key points for enemy target count: [seconds, targetCount]. Linear between points. */
   curve: readonly (readonly [number, number])[];
@@ -100,7 +102,7 @@ export function readLayers(raw: unknown): Layer[] {
     return {
       id, index: i + 1, name: row.name, paper: row.paper,
       hpMultiplier: number(row, 'hpMultiplier', id), damageMultiplier: number(row, 'damageMultiplier', id),
-      bossCastGap: number(row, 'bossCastGap', id),
+      bossCastGap: number(row, 'bossCastGap', id), spawnPerSecond: number(row, 'spawnPerSecond', id),
       curve, rage,
     };
   });

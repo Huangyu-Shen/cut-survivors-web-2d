@@ -7,7 +7,8 @@
 // content. The caller (app) passes defs at createRun time so we never import
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
-import type { Run } from '../world/run';
+import { currentLayer, layerTime, type Run } from '../world/run';
+import { pickEnemy, rageMultipliers } from '../layers/spawner';
 
 /** One living enemy on the field. kind is EnemyDef.id from content. */
 export interface EnemyInstance {
@@ -54,15 +55,6 @@ export function createEnemyRuntime(): EnemyRuntime {
     cap: 24,
     killsThisStep: [],
   };
-}
-
-/** Pick which enemy to spawn next. Simplified: first entry that passes all
- *  gates; weights + rarity live in content layer later. */
-function pickKind(rng: () => number, defs: readonly EnemyDef[], t: number): EnemyDef {
-  // Filter by layer1OnlyAfter (notSpawned excluded by caller if desired).
-  const available = defs.filter(d => !d.notSpawned && (d.layer1OnlyAfter ?? 0) <= t);
-  const list = available.length > 0 ? available : defs.filter(d => !d.notSpawned);
-  return list[Math.floor(rng() * list.length)]!;
 }
 
 /** Creates one enemy at the field edge, facing in. Field size from tuning. */
@@ -147,11 +139,16 @@ export function stepSpawn(
   fieldH: number,
   dt: number,
 ): void {
-  runtime.spawnTimer += dt;
-  while (runtime.spawnTimer >= runtime.spawnInterval && runtime.enemies.length < runtime.cap) {
-    runtime.spawnTimer -= runtime.spawnInterval;
-    const def = pickKind(run.rng, defs, run.t);
-    spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y);
+  const layer = currentLayer(run), t = layerTime(run), rage = rageMultipliers(layer, t);
+  // The floor's curve sets how many should be out; during the BOSS fight a fixed share does.
+  runtime.cap = run.phase === 'boss' ? run.boss.cap : rage.targetCount;
+  runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * layer.spawnPerSecond, layer.spawnPerSecond);
+  while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
+    runtime.spawnTimer -= 1;
+    const def = pickEnemy(defs, run.rng, t);
+    const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y);
+    e.hp *= layer.hpMultiplier * rage.hp;
+    e.damage *= layer.damageMultiplier * rage.damage;
   }
 }
 

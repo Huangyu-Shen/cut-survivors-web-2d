@@ -4,7 +4,7 @@
 // clock → move → card behaviours → enemy step → combat routing.
 // Cards find enemies via CardWorld.nearest (now wired to nearestEnemy).
 import { describe, expect, it } from 'vitest';
-import { allCards, ENEMIES } from '../../../../src/content';
+import { allCards, ENEMIES, LAYERS } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
 import { createEnemyRuntime, nearestEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn } from '../../../../src/game/enemies/runtime';
 import { applyShots } from '../../../../src/game/combat/routing';
@@ -18,7 +18,7 @@ const chaser = ENEMIES.find(e => e.id === 'chaser')!;
 function makeRun(seed: number, enemies: readonly EnemyDef[] = ENEMIES): ReturnType<typeof createRun> {
   return createRun({
     character: {} as any,
-    layers: [],
+    layers: LAYERS,
     seed,
     xpCurve: [],
     cards: allCards(),

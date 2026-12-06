@@ -16,7 +16,8 @@
         "appearAt": 150,
         "distance": 900,
         "radius": 64
-      }
+      },
+      "enemyCapMax": 200
     }
   ],
   "cutMoves": {

@@ -9,10 +9,30 @@
       "bossCastGap": 1.5,
       "paper": "#EDE6D6",
       "curve": [
-        [0, 200],
-        [120, 500],
-        [300, 1000],
-        [420, 1200]
+        [
+          0,
+          30
+        ],
+        [
+          60,
+          80
+        ],
+        [
+          120,
+          180
+        ],
+        [
+          240,
+          400
+        ],
+        [
+          300,
+          550
+        ],
+        [
+          420,
+          800
+        ]
       ],
       "rage": {
         "targetIncrement": 120,
@@ -20,7 +40,8 @@
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
-      }
+      },
+      "spawnPerSecond": 40
     },
     {
       "id": "rift-core",
@@ -31,10 +52,22 @@
       "bossCastGap": 1.2,
       "paper": "#E7E0D2",
       "curve": [
-        [0, 300],
-        [120, 700],
-        [300, 1300],
-        [420, 1600]
+        [
+          0,
+          150
+        ],
+        [
+          120,
+          450
+        ],
+        [
+          300,
+          900
+        ],
+        [
+          420,
+          1200
+        ]
       ],
       "rage": {
         "targetIncrement": 120,
@@ -42,7 +75,8 @@
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
-      }
+      },
+      "spawnPerSecond": 60
     },
     {
       "id": "final-law",
@@ -53,10 +87,22 @@
       "bossCastGap": 1,
       "paper": "#E2D9C9",
       "curve": [
-        [0, 400],
-        [120, 900],
-        [300, 1500],
-        [420, 1800]
+        [
+          0,
+          250
+        ],
+        [
+          120,
+          700
+        ],
+        [
+          300,
+          1300
+        ],
+        [
+          420,
+          1600
+        ]
       ],
       "rage": {
         "targetIncrement": 120,
@@ -64,7 +110,8 @@
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06
-      }
+      },
+      "spawnPerSecond": 80
     }
   ]
 }

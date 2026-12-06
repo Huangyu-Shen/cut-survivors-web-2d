@@ -42,13 +42,14 @@ describe('the portal and the BOSS fight', () => {
 
   it('shrinks the crowd to its share when the fight starts', () => {
     const run = makeRun();
-    const cap = run.enemies.cap;
     run.clock.elapsed = def.portal.appearAt;
     advance(run, 1);
+    const cap = run.enemies.cap;
     run.player.x = run.boss.portal!.x;
     run.player.y = run.boss.portal!.y;
     advance(run, 1);
-    expect(run.enemies.cap).toBe(Math.floor(cap * def.enemyCapFactor));
+    expect(run.enemies.cap).toBe(Math.min(def.enemyCapMax, Math.floor(cap * def.enemyCapFactor)));
+    expect(run.enemies.cap).toBeLessThan(cap);
   });
 
   it('warns before it strikes, and a hit on the hero lands only after the warning', () => {
