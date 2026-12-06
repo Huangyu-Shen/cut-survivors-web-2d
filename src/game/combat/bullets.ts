@@ -8,6 +8,7 @@ import type { Shot } from '../cards';
 import type { EnemyInstance, EnemyRuntime } from '../enemies/runtime';
 import type { Run } from '../world/run';
 import { hurtEnemy } from './routing';
+import { healFromDamage } from './hero';
 
 /** One blade in the air. */
 export interface Bullet {
@@ -61,7 +62,7 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
       for (let k = 0; k < n; k++) {
         const e = list[field.near[k]!];
         if (!e || e.hp <= 0) continue;
-        hurtEnemy(e, shot.damage);
+        healFromDamage(run, hurtEnemy(e, shot.damage, run.bonuses.armorPen, run.bulletTuning?.armorPenCap));
         if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? 1; }
         if (shot.push) {
           const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
@@ -118,7 +119,7 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
       const reach = e.radius + tuning.radius;
       if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > reach * reach) continue;
       b.hit.add(e);
-      hurtEnemy(e, b.damage);
+      healFromDamage(run, hurtEnemy(e, b.damage, run.bonuses.armorPen, tuning.armorPenCap));
       b.pierce -= 1;
     }
     if (b.pierce <= 0 || b.left <= 0) { bullets[i] = bullets[bullets.length - 1]!; bullets.pop(); }

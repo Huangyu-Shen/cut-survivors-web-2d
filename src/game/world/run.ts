@@ -9,7 +9,7 @@ import { stepEnemies, type EnemyShot } from '../enemies/ai';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { createBossState, stepBoss, stepPortal, type BossState } from '../boss/fight';
-import { enemyContactDamage, grantKillRewards, regenHero } from '../combat/hero';
+import { enemyContactDamage, grantKillRewards, regenHero, tickPassiveInvuln, tryRevive } from '../combat/hero';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -69,6 +69,10 @@ export interface Run {
   kills: number;
   /** Kills of the latest step only, for drawing; replaced every step. */
   killEvents: KillEvent[];
+  /** Revive charges already spent this run (p_revive). */
+  revivesUsed: number;
+  /** Seconds accumulated toward the next passive invulnerability window (p_invuln). */
+  invulnClock: number;
   /** What kills drop; absent means kills give nothing. */
   readonly loot: LootTuning | null;
   /** How blades fly; needed whenever there are enemies. */
@@ -146,6 +150,8 @@ export function createRun(options: RunOptions): Run {
     cuts: 0,
     kills: 0,
     killEvents: [],
+    revivesUsed: 0,
+    invulnClock: 0,
     xpCurve: options.xpCurve,
     loot: options.loot ?? null,
     bulletTuning: options.bullets ?? null,
@@ -235,6 +241,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   tickClock(run.clock, dt);
   run.player.safeFor = Math.max(0, run.player.safeFor - dt);
   regenHero(run, dt);
+  tickPassiveInvuln(run, dt);
   movePlayer(run.player, move, dt);
 
   if (run.merchantPlan) stepMerchant(run, run.merchant, run.merchantPlan, dt);
@@ -290,10 +297,12 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   run.kills += run.killEvents.length;
   run.enemies.killsThisStep.length = 0;
 
-  // Game over — hero drops to 0.
+  // Game over — hero drops to 0. A revive charge keeps the run going.
   if (run.player.hp <= 0 && (run.phase === 'field' || run.phase === 'boss')) {
-    run.phase = 'settlement';
-    run.result = 'defeat';
+    if (!tryRevive(run)) {
+      run.phase = 'settlement';
+      run.result = 'defeat';
+    }
   }
 }
 

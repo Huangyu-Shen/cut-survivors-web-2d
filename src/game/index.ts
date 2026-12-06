@@ -7,7 +7,7 @@ export { createEnemyRuntime, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, 
 export { applyShots } from './combat/routing';
 export type { Bullet } from './combat/bullets';
 export { stepEnemies, type EnemyShot } from './enemies/ai';
-export { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable, tryHurtHero, type HeroHit } from './combat/hero';
+export { enemyContactDamage, grantKillRewards, healFromDamage, hurtHero, isInvulnerable, regenHero, tickPassiveInvuln, tryHurtHero, tryRevive, type HeroHit } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';
 export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
 export { applyOffer } from './cards/apply';
