@@ -16,10 +16,14 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
   state.wait = row.cooldown!;
   const gx = target.x - hero.x, gy = target.y - hero.y, d = Math.hypot(gx, gy);
   // An enemy on the hero's centre still gets hit: shoot where the hero faces.
-  const aim = d > 0 ? Math.atan2(gy, gx) : Math.atan2(hero.faceY, hero.faceX);
+  let aim = d > 0 ? Math.atan2(gy, gx) : Math.atan2(hero.faceY, hero.faceX);
+  // A backward strike leaves away from where the hero looks, for enemies at his back.
+  if ((row.backward ?? 0) > 0) aim += Math.PI;
   const count = row.count!;
+  // `spread` is the whole fan in radians; without it each gap keeps the old default.
+  const gap = count > 1 ? (row.spread ?? SPREAD * (count - 1)) / (count - 1) : 0;
   for (let i = 0; i < count; i++) {
-    const angle = aim + (i - (count - 1) / 2) * SPREAD;
+    const angle = aim + (i - (count - 1) / 2) * gap;
     world.shoot({
       x: hero.x, y: hero.y, dx: Math.cos(angle), dy: Math.sin(angle),
       speed: row.speed!, range: row.range!, damage: row.damage!, pierce: row.pierce!, homing: row.homing! > 0, source: state.source,
