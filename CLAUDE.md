@@ -45,6 +45,8 @@ after it runs `project.yaml` holds the real values.
 
 **尽可能高内聚低耦合。** 每个模块单一职责；模块间通过 type 接口和显式依赖注入通信，不隐式共享全局可变状态。同一功能的实现只保留一个版本（DRY），重复逻辑抽公共模块，抽取时机是第二次出现时。不要为了"完整"提前实现未设计好的 behaviour（占位 behaviour 如 summon/orbit/trigger/economy 是合法状态，由后续单元逐步填充）。
 
+**每帧系统编排顺序严格固定。** 每步 stepRun 内各阶段必须按"spawn → move → produce → consume → cleanup+record"顺序执行，严禁跨阶段交叉。具体：(1) 生成新实体（spawn enemies, summon cards）；(2) 所有实体位置更新（hero move, enemy chase）；(3) 所有 behaviour 产生输出（stepRunCards → pendingShots）；(4) 消费伤害（applyShots → enemy.hp--）；(5) 清理已死实体 + 记录 kill + 掉落 loot/xp。违反这个顺序会导致：伤害在同 step 内不被记录（kill 永远 0）、spawn 的实体在同 step 内不被 behaviour 发现、loot 在 applyShots 之前掉落、boss warning zone 标记的敌人还没被 draw 渲染就消失。教训实例：U14 初始代码把 enemy 清理（hp<=0 → killsThisStep.push）放在 applyShots 之前执行，导致本 step 被射掉 hp 的敌人静默消失；修复方式是把 stepEnemies 拆成 stepEnemiesMoveOnly（只动 + flash）和 cleanupDead（最后清理 + 记 kill）两个函数。
+
 ## Coordination Rules
 
 @.claude/docs/coordination-rules.md
