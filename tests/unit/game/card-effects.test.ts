@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { createRun, type Run } from '../../../src/game';
-import { stepEnemies } from "../../../src/game";
+import { createRun, refreshRunStats, stepEnemies, stepRun, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 
@@ -11,8 +10,22 @@ const def = ENEMIES[0]!;
 function arena(held: string[], enemies: [number, number][] = []): Run {
   const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT });
   run.cardStates = buildCardStates(held, CARDS);
+  refreshRunStats(run);
   for (const [x, y] of enemies) run.enemies.enemies.push({ kind: def.id, ai: def.ai, x, y, hp: 1000, radius: 12, speed: 100, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
   return run;
+}
+
+/** A run with cards but no enemies, so passive timers can be stepped in isolation. */
+function bare(held: string[]): Run {
+  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: CARDS });
+  run.cardStates = buildCardStates(held, CARDS);
+  refreshRunStats(run);
+  return run;
+}
+
+/** Replaces the run's RNG so dodge rolls are deterministic. */
+function forceRng(run: Run, value: number): void {
+  (run as unknown as { rng: () => number }).rng = () => value;
 }
 
 function world(run: Run): CardWorld {
@@ -124,6 +137,62 @@ describe('area card extras', () => {
     for (let i = 0; i < 5; i++) { run.cardStates[0]!.wait = 0; hit(run); }
     expect(run.player.shield).toBe(40);
     expect(run.enemies.enemies[0]!.x).toBeGreaterThan(60);
+  });
+});
+
+describe('stat passives reach the hero', () => {
+  it('p_vitality raises max hp and adds the same share to current hp once', () => {
+    const run = arena(['p_vitality']);
+    expect(run.player.maxHp).toBeCloseTo(230);
+    expect(run.player.hp).toBeCloseTo(230);
+    refreshRunStats(run);
+    expect(run.player.hp).toBeCloseTo(230);
+  });
+
+  it('p_armor raises armour', () => {
+    expect(arena(['p_armor']).player.armor).toBe(3);
+  });
+
+  it('p_speed raises speed by the stance share', () => {
+    expect(arena(['p_speed']).player.speed).toBeCloseTo(220);
+  });
+
+  it('p_shield grants the shield once and never refills it', () => {
+    const run = arena(['p_shield']);
+    expect(run.player.shield).toBe(30);
+    tryHurtHero(run, 10);
+    expect(run.player.shield).toBe(20);
+    refreshRunStats(run);
+    expect(run.player.shield).toBe(20);
+  });
+
+  it('p_evasion dodges the hit that rolls under the card share', () => {
+    const dodged = arena(['p_evasion']);
+    forceRng(dodged, 0);
+    expect(tryHurtHero(dodged, 10).dodged).toBe(true);
+    expect(dodged.player.hp).toBe(200);
+
+    const hit = arena(['p_evasion']);
+    forceRng(hit, 0.99);
+    expect(tryHurtHero(hit, 10).dodged).toBe(false);
+    expect(hit.player.hp).toBe(190);
+  });
+
+  it('p_regen heals the card share of max hp each second and stops at the cap', () => {
+    const run = bare(['p_regen']);
+    run.player.hp = 100;
+    for (let i = 0; i < 60; i++) stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.player.hp).toBeCloseTo(103);
+
+    const plain = bare([]);
+    plain.player.hp = 100;
+    for (let i = 0; i < 60; i++) stepRun(plain, { x: 0, y: 0 }, 1 / 60);
+    expect(plain.player.hp).toBe(100);
+
+    const capped = bare(['p_regen']);
+    capped.player.hp = capped.player.maxHp;
+    for (let i = 0; i < 60; i++) stepRun(capped, { x: 0, y: 0 }, 1 / 60);
+    expect(capped.player.hp).toBe(capped.player.maxHp);
   });
 });
 

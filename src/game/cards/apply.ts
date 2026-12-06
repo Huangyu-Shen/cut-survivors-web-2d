@@ -1,6 +1,6 @@
 // Puts a taken level-up offer into the run: a new card, a card's next level, or a fallback reward.
 import type { Card } from '../../content';
-import type { Run } from '../world/run';
+import { refreshRunStats, type Run } from '../world/run';
 import type { OfferChoice } from './offers';
 import { addOwnedCard } from './runtime';
 
@@ -16,5 +16,6 @@ export function applyOffer(run: Run, choice: OfferChoice, book: readonly Card[])
     const state = run.cardStates.find(s => s.card.id === choice.card.id);
     if (state) state.level = Math.min(state.card.levels.length - 1, state.level + 1);
     else addOwnedCard(run, choice.card.id, book, run.cardStates);
+    refreshRunStats(run);
   }
 }

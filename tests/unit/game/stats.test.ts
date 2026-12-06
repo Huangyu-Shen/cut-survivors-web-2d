@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileStats, statsFromCharacter, type PlayerStats, type StatModifier } from '../../../src/game/player/stats';
+import { cardBonuses, statModifiers } from '../../../src/game/cards/bonuses';
 import type { Character } from '../../../src/content';
 
 /** 最小化测试用 Character，从 characters.json 已知姿态数值摘取。 */
@@ -87,5 +88,27 @@ describe('compileStats', () => {
     expect(result.armor).toBe(0);
     expect(result.critChance).toBe(0);
     expect(result.dodge).toBe(0);
+  });
+});
+
+describe('statModifiers', () => {
+  it('比例类按姿态基础换算，固定类直接相加', () => {
+    const bonus = {
+      ...cardBonuses([]),
+      maxHpBonus: 0.15, armorBonus: 3, speedBonus: 0.1, maxShield: 30, dodgeBonus: 0.05,
+    };
+    const base = baseStats();
+    const result = compileStats(base, statModifiers(bonus, base));
+    expect(result.maxHp).toBeCloseTo(115);
+    expect(result.armor).toBe(3);
+    expect(result.speed).toBeCloseTo(220);
+    expect(result.maxShield).toBe(30);
+    expect(result.dodge).toBeCloseTo(0.05);
+  });
+
+  it('没有卡牌加成时保持姿态基础', () => {
+    const base = baseStats();
+    const result = compileStats(base, statModifiers(cardBonuses([]), base));
+    expect(result).toEqual(base);
   });
 });

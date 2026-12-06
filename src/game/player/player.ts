@@ -11,8 +11,12 @@ export interface Player {
   maxHp: number;
   /** Ready for the damage pipeline in U2; U1 has no hits yet. */
   shield: number;
+  /** Shield cap granted by the loadout; shield never refills by itself. */
+  maxShield: number;
   armor: number;
   speed: number;
+  /** Chance to ignore a hit entirely, 0 to 1. */
+  dodge: number;
   facing: number;
   /** Seconds remaining of post-hit invulnerability. */
   safeFor: number;
@@ -31,7 +35,7 @@ export function createPlayer(character: Character): Player {
   return {
     x: 0, y: 0, vx: 0, vy: 0,
     hp: character.maxHp, maxHp: character.maxHp,
-    shield: 0, armor: character.armor, speed: character.speed,
+    shield: 0, maxShield: 0, armor: character.armor, speed: character.speed, dodge: 0,
     facing: 0, safeFor: 0,
   };
 }
