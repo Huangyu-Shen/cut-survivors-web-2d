@@ -8,7 +8,8 @@
       "damage": 8,
       "radius": 10,
       "ai": "chase",
-      "tint": 3827661
+      "tint": 3827661,
+      "xpFactor": 1
     },
     {
       "id": "dart",
@@ -18,7 +19,8 @@
       "damage": 6,
       "radius": 8,
       "ai": "chase",
-      "tint": 6262714
+      "tint": 6262714,
+      "xpFactor": 1
     },
     {
       "id": "ranged",
@@ -31,7 +33,8 @@
       "attackRange": 320,
       "windup": 0.45,
       "tint": 13358841,
-      "layer1OnlyAfter": 120
+      "layer1OnlyAfter": 120,
+      "xpFactor": 2
     },
     {
       "id": "tank",
@@ -42,7 +45,9 @@
       "radius": 14,
       "ai": "chase",
       "armor": 3,
-      "tint": 9011299
+      "tint": 9011299,
+      "xpFactor": 3,
+      "goldAlways": true
     },
     {
       "id": "splitter",
@@ -55,7 +60,8 @@
       "splitInto": "shard",
       "splitCount": 2,
       "tint": 10514464,
-      "fromLayer": 2
+      "fromLayer": 2,
+      "xpFactor": 2
     },
     {
       "id": "shard",
@@ -66,7 +72,8 @@
       "radius": 6,
       "ai": "chase",
       "tint": 13434892,
-      "notSpawned": true
+      "notSpawned": true,
+      "xpFactor": 0.5
     },
     {
       "id": "charger",
@@ -80,7 +87,9 @@
       "chargeWidth": 24,
       "chargeWindup": 0.6,
       "tint": 16753920,
-      "fromLayer": 2
+      "fromLayer": 2,
+      "xpFactor": 3,
+      "goldAlways": true
     },
     {
       "id": "warden",
@@ -93,7 +102,9 @@
       "auraRadius": 180,
       "auraReduction": 0.25,
       "tint": 16776960,
-      "fromLayer": 3
+      "fromLayer": 3,
+      "xpFactor": 5,
+      "goldAlways": true
     },
     {
       "id": "bomber",
@@ -106,7 +117,8 @@
       "blastRadius": 80,
       "detonateRange": 20,
       "tint": 16722944,
-      "fromLayer": 3
+      "fromLayer": 3,
+      "xpFactor": 3
     }
   ]
 }

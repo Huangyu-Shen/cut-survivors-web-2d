@@ -78,7 +78,10 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
   // How long a naive back-away bot lives is balance (U15); this only rules out dying at once.
   expect(end.t, 'the hero lives through the opening seconds').toBeGreaterThan(10);
   if (end.scene === 'settlement') await expect(page.getByText('这一局先到这里')).toBeVisible();
-  else await expect(page.locator('.hud')).toBeVisible();
+  else {
+    // A level-up on the last step swaps the HUD for the choice sheet; either way the player sees a screen.
+    await expect.poll(() => page.evaluate(() => window.game!.scene === 'choice' || getComputedStyle(document.querySelector('.hud')!).visibility === 'visible')).toBe(true);
+  }
   const output = testInfo.outputPath('playthrough');
   mkdirSync(output, { recursive: true });
   await page.screenshot({ path: resolve(output, 'minute.png') });

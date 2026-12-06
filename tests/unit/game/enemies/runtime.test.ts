@@ -4,7 +4,7 @@
 // clock → move → card behaviours → enemy step → combat routing.
 // Cards find enemies via CardWorld.nearest (now wired to nearestEnemy).
 import { describe, expect, it } from 'vitest';
-import { allCards, ENEMIES, LAYERS } from '../../../../src/content';
+import { allCards, BULLETS, ENEMIES, LAYERS, LOOT } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
 import { createEnemyRuntime, nearestEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn } from '../../../../src/game/enemies/runtime';
 import { applyShots } from '../../../../src/game/combat/routing';
@@ -22,7 +22,7 @@ function makeRun(seed: number, enemies: readonly EnemyDef[] = ENEMIES): ReturnTy
     seed,
     xpCurve: [],
     cards: allCards(),
-    enemies,
+    enemies, bullets: BULLETS, loot: LOOT,
   });
 }
 

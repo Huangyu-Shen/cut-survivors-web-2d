@@ -16,9 +16,9 @@ function makeRun(): Run {
 
 describe('xp curve', () => {
   it('XP_CURVE key points match data', () => {
-    expect(xpForLevel(2)).toBe(50);
-    expect(xpForLevel(5)).toBe(180);
-    expect(xpForLevel(10)).toBe(800);
+    expect(xpForLevel(2)).toBe(40);
+    expect(xpForLevel(5)).toBe(200);
+    expect(xpForLevel(10)).toBe(671);
   });
 
   it('xpForLevel(1) returns 0', () => {

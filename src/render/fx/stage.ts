@@ -24,6 +24,8 @@ export interface FxStage {
   camera: Camera;
   /** Calls run on every frame with the seconds passed, before drawing. */
   onFrame(run: (seconds: number) => void): void;
+  /** Paints a display object once into a texture, so a crowd can share it as sprites. */
+  bake(node: Container): Texture;
   /** Draws the current scene immediately. */
   render(): void;
   /** Starts Pixi's ticker after manual stepping is finished. */
@@ -67,6 +69,7 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
         camera.update(world, dt);
       });
     },
+    bake(node) { return app.renderer.generateTexture({ target: node, resolution: 2, antialias: true }); },
     render() { app.render(); },
     start() { app.ticker.start(); },
   };

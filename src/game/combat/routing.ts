@@ -46,7 +46,7 @@ export function applyShots(runtime: EnemyRuntime, shots: readonly Shot[]): void 
 /** Reduces an enemy's HP by damage (minus armor, floored at 1 per hit minimum).
  *  Flash ticks so draw code can show a brief tint. Caller records kill when HP
  *  drops to 0 or below. */
-function hurtEnemy(e: { hp: number; armor: number; flash: number }, damage: number): void {
+export function hurtEnemy(e: { hp: number; armor: number; flash: number }, damage: number): void {
   const dealt = Math.max(1, damage - e.armor);
   e.hp -= dealt;
   e.flash = 0.15; // brief — draw reads this

@@ -1,11 +1,11 @@
-import type { BossDef, Character, CutMoveTuning, Layer, Card, EnemyDef } from '../../content';
+import type { BossDef, BulletTuning, Character, CutMoveTuning, LootTuning, Layer, Card, EnemyDef } from '../../content';
 import { makeRng, type Events } from '../../core';
 import { createPlayer, movePlayer, type Move, type Player } from '../player';
 import { buildCardStates, stepRunCards, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, spawnEnemy, stepEnemiesMoveOnly, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
-import { applyShots } from '../combat/routing';
+import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { createBossState, stepBoss, stepPortal, type BossState } from '../boss/fight';
 import { enemyContactDamage, grantKillRewards } from '../combat/hero';
@@ -64,6 +64,14 @@ export interface Run {
   kills: number;
   /** Kills of the latest step only, for drawing; replaced every step. */
   killEvents: KillEvent[];
+  /** What kills drop; absent means kills give nothing. */
+  readonly loot: LootTuning | null;
+  /** How blades fly; needed whenever there are enemies. */
+  readonly bulletTuning: BulletTuning | null;
+  /** Blades in the air. */
+  bullets: Bullet[];
+  /** Reused scratch space for finding enemies. */
+  readonly field: Field;
   /** XP curve: [level, xpNeededForThatLevel], injected from content layer. */
   readonly xpCurve: readonly (readonly [number, number])[];
 }
@@ -82,6 +90,10 @@ export interface RunOptions {
   cards?: readonly Card[];
   /** Pre-built enemy table — typically ENEMIES from content. Same injection rule. */
   enemies?: readonly EnemyDef[];
+  /** What kills drop. */
+  loot?: LootTuning;
+  /** How blades fly. */
+  bullets?: BulletTuning;
   /** The BOSS table; a floor with no row has no portal. */
   bossDefs?: readonly BossDef[];
   /** How cut cards become BOSS attacks; absent means the BOSS uses only its own moves. */
@@ -126,6 +138,10 @@ export function createRun(options: RunOptions): Run {
     kills: 0,
     killEvents: [],
     xpCurve: options.xpCurve,
+    loot: options.loot ?? null,
+    bulletTuning: options.bullets ?? null,
+    bullets: [],
+    field: makeField(),
   };
   // Auto-inject starting weapon and build card states if caller passed cards.
   if (options.cards) {
@@ -214,10 +230,15 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepEnemiesMoveOnly(run.enemies, run.player.x, run.player.y, dt);
   }
 
-  // Apply card shots to enemies (simplified instant-hit routing).
-  applyShots(run.enemies, run.pendingShots);
+  // Consume: this step's shots become blades, and every blade in the air flies and hits.
+  if (run.enemyDefs.length > 0) {
+    if (!run.bulletTuning) throw new Error('createRun needs `bullets` tuning when it has enemies');
+    fillField(run.field, run.enemies, run.player.x, run.player.y);
+    launch(run, run.field, run.pendingShots);
+    stepBullets(run, run.field, run.bulletTuning, dt);
+  }
 
-  // NOW cleanup dead + record kills — applyShots just lowered hp to 0 here.
+  // NOW cleanup dead + record kills — the blades just lowered hp to 0 here.
   cleanupDead(run.enemies);
 
   // Kill rewards: xp (with level-ups) + gold.

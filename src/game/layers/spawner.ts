@@ -56,6 +56,12 @@ export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: 
   };
 }
 
+/** How many enemies should be out at time t on this floor: the curve first, then rage takes over. */
+export function targetCount(layer: Layer, t: number): number {
+  const lastT = layer.curve[layer.curve.length - 1]![0];
+  return t < lastT ? targetFromCurve(layer, t) : rageMultipliers(layer, t).targetCount;
+}
+
 /** Pick an enemy id from the weighted pool (excluding notSpawned and time-locked ones). */
 export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: number, floor = 1): EnemyDef {
   const pool = defs.filter(d => {
