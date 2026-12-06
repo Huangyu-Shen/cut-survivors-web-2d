@@ -8,8 +8,11 @@ import { join } from 'node:path';
 // The browser every check uses is the one .claude/scripts/page-shot.sh finds:
 // PAGE_SHOT_BROWSER, then Chrome, Edge or Chromium, then a headless shell.
 // Without the script, PAGE_SHOT_BROWSER as it is; with neither, Playwright's
-// own browser (npx playwright install chromium-headless-shell).
+// own browser (npx playwright install chromium-headless-shell). In CI it is
+// always Playwright's own unless PAGE_SHOT_BROWSER names one, so a result does
+// not depend on what the runner has installed.
 function checkBrowser(): string | undefined {
+  if (process.env.CI) return process.env.PAGE_SHOT_BROWSER || undefined;
   const script = '.claude/scripts/page-shot.sh';
   if (!existsSync(script)) return process.env.PAGE_SHOT_BROWSER || undefined;
   const r = spawnSync(bash(), [script, '--which'], { encoding: 'utf8' });

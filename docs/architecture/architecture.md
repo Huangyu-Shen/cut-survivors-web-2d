@@ -63,7 +63,7 @@ cut-survivors-web-2d/
 | `app` | 以上全部 |
 | `devtools` | 全部；正式模块不得引用它 |
 
-只有 `render` 能引用 PixiJS。`core` 和 `game` 不使用浏览器接口。
+只有 `render` 能引用 PixiJS。`core`、`content` 和 `game` 不使用浏览器接口（`tsconfig.core.json` 的类型检查保证）。
 
 数据流向：
 
@@ -80,10 +80,11 @@ data/ ──content 校验──▶ game
 |---|---|---|
 | `npm run dev` | 本机开发页面 | 自己边改边看 |
 | `npm run build` | `dist/` | 以后放到网址上分享 |
-| `npm run package`（待加） | `release/CutSurvivor-<版本>-<日期>.html` | 发给朋友，电脑浏览器双击即玩 |
+| `npm run package` | `release/CutSurvivor-v<版本>-<日期>-<时间>.html` | 发给朋友，电脑浏览器双击即玩 |
 
 `npm run package` 会先跑类型检查和测试，通过后才出文件。
-标题画面显示版本号和日期，朋友反馈时能对上是哪一版。
+标题画面显示版本号、日期和时间，朋友反馈时能对上是哪一版；版本号在 `package.json` 里改。
+推送到 `main` 和发起合并请求时，GitHub 上自动跑类型检查和测试。
 朋友版不含压力测试和预览页。
 
 为保证单文件离线可玩：素材和数据一律在代码里引入（打包时内嵌），不从网络或旁边的文件夹读取。
