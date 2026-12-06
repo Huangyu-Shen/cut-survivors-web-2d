@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'single' || mode === 'stress' ? [viteSingleFile()] : [],
   // The game's pages only: other pages in the project (one-shots in prototypes/)
   // are not scanned for packages.
-  optimizeDeps: { entries: ['index.html', 'stress.html', 'gallery.html'] },
+  optimizeDeps: { entries: ['index.html', 'stress.html', 'gallery.html', 'fx.html'] },
   build: {
     outDir: mode === 'single' ? 'dist-single' : mode === 'stress' ? 'dist-stress' : 'dist',
     rolldownOptions: mode === 'stress' ? { input: 'stress.html' } : {},
