@@ -1,0 +1,113 @@
+[
+  {
+    "seed": 1,
+    "result": "defeat",
+    "t": 1527.1833333322732,
+    "floor": 2,
+    "level": 11,
+    "kills": 2327,
+    "cards": [
+      "w_homing:1",
+      "s_bull:3",
+      "p_focus:1",
+      "w_piercethrow:2",
+      "w_verdict:1",
+      "w_icespike:1",
+      "e_gamble:1",
+      "p_speed:1"
+    ],
+    "bossSeconds": [
+      173.5333333331755
+    ],
+    "diedIn": "field"
+  },
+  {
+    "seed": 2,
+    "result": "defeat",
+    "t": 427.59999999993977,
+    "floor": 1,
+    "level": 12,
+    "kills": 2405,
+    "cards": [
+      "w_homing:5",
+      "w_piercethrow:3",
+      "w_fireball:2",
+      "p_revive:1",
+      "w_critshot:1"
+    ],
+    "bossSeconds": [
+      53.99999999995089
+    ],
+    "diedIn": "field"
+  },
+  {
+    "seed": 3,
+    "result": "defeat",
+    "t": 405.0499999999603,
+    "floor": 1,
+    "level": 12,
+    "kills": 2120,
+    "cards": [
+      "w_homing:5",
+      "w_icespike:4",
+      "e_banknote:1",
+      "w_sweep:2"
+    ],
+    "bossSeconds": [],
+    "diedIn": "field"
+  },
+  {
+    "seed": 4,
+    "result": "defeat",
+    "t": 1396.8333333323917,
+    "floor": 2,
+    "level": 12,
+    "kills": 2580,
+    "cards": [
+      "w_homing:2",
+      "w_firepool:2",
+      "w_piercethrow:3",
+      "w_critshot:2",
+      "w_linger:2",
+      "p_duration:1"
+    ],
+    "bossSeconds": [
+      87.59999999992033
+    ],
+    "diedIn": "field"
+  },
+  {
+    "seed": 5,
+    "result": "defeat",
+    "t": 576.9499999998039,
+    "floor": 1,
+    "level": 10,
+    "kills": 2271,
+    "cards": [
+      "w_homing:4",
+      "w_piercethrow:2",
+      "p_focus:1",
+      "w_verdict:1",
+      "w_backhammer:1",
+      "s_bull:1"
+    ],
+    "bossSeconds": [],
+    "diedIn": "field"
+  },
+  {
+    "seed": 6,
+    "result": "defeat",
+    "t": 519.5166666665228,
+    "floor": 1,
+    "level": 12,
+    "kills": 2921,
+    "cards": [
+      "w_homing:5",
+      "w_firework:5",
+      "w_icespike:1",
+      "w_critshot:1"
+    ],
+    "bossSeconds": [],
+    "diedIn": "field"
+  }
+]

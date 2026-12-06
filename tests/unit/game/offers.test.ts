@@ -16,9 +16,9 @@ function makeRun(): Run {
 
 describe('xp curve', () => {
   it('XP_CURVE key points match data', () => {
-    expect(xpForLevel(2)).toBe(40);
-    expect(xpForLevel(5)).toBe(200);
-    expect(xpForLevel(10)).toBe(671);
+    expect(xpForLevel(2)).toBe(64);
+    expect(xpForLevel(5)).toBe(320);
+    expect(xpForLevel(10)).toBe(1074);
   });
 
   it('xpForLevel(1) returns 0', () => {
@@ -28,11 +28,10 @@ describe('xp curve', () => {
   it('addXp crosses multiple thresholds in one burst', () => {
     const run = makeRun();
     expect(run.level).toBe(1);
-    expect(addXp(run, 50)).toBe(1); // level 1 → 2, xp=50
+    expect(addXp(run, xpForLevel(2))).toBe(1); // level 1 → 2
     expect(run.level).toBe(2);
-    // level 3 needs 80 (diff 30), level 4 needs 120 (diff 70 more), level 5 needs 180 (diff 60 more)
-    // So 30 + 70 + 60 = 160 would cross all three. 200 gives 3 level-ups.
-    expect(addXp(run, 200)).toBe(3);
+    // The rest of the way to level 5 crosses levels 3, 4 and 5 in one burst.
+    expect(addXp(run, xpForLevel(5) - xpForLevel(2))).toBe(3);
     expect(run.level).toBe(5);
   });
 });

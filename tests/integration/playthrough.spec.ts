@@ -134,7 +134,7 @@ test('the portal opens, the BOSS fight starts, warns, and beating it leads to fl
   type R = { cardStates: unknown[]; clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: { move: { id: string } }[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
   const opened = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
-    r.clock.elapsed = 149; r.cardStates.length = 0; // no kills, so no level-up pauses the fight
+    r.clock.elapsed = 359; r.cardStates.length = 0; // no kills, so no level-up pauses the fight
     r.player.hp = r.player.maxHp = 100000;
     g.step(90, true);
     return r.boss.portal !== null;
@@ -170,7 +170,7 @@ test('a run goes through all three floors and ends in victory', async ({ page })
     const start = await page.evaluate(() => {
       const g = window.game!, r = g.state as R;
       r.player.hp = r.player.maxHp = 100000; r.cardStates.length = 0;
-      r.clock.elapsed = r.layerStart + 400; // far past the portal's time on any floor
+      r.clock.elapsed = r.layerStart + 500; // far past the portal's time on any floor
       g.step(2, true);
       r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
       g.step(2, true);

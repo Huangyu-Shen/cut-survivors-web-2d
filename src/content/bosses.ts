@@ -36,6 +36,8 @@ export interface BossDef {
   speed: number;
   radius: number;
   contactDamage: number;
+  /** Flat damage taken off every hit. */
+  armor: number;
   /** What one warned attack deals when it lands. */
   hazardDamage: number;
   /** How far from the hero it appears, in world units. */
@@ -108,7 +110,7 @@ export function readBosses(raw: unknown): BossDef[] {
     return {
       layer: row.layer, id, name: row.name,
       level: positive(row, 'level', id), hp: positive(row, 'hp', id), speed: positive(row, 'speed', id), radius: positive(row, 'radius', id),
-      contactDamage: positive(row, 'contactDamage', id), hazardDamage: positive(row, 'hazardDamage', id),
+      contactDamage: positive(row, 'contactDamage', id), armor: positive(row, 'armor', id), hazardDamage: positive(row, 'hazardDamage', id),
       spawnDistance: positive(row, 'spawnDistance', id), enemyCapFactor: positive(row, 'enemyCapFactor', id), enemyCapMax: positive(row, 'enemyCapMax', id), healShare: positive(row, 'healShare', id),
       portal: { appearAt: positive(portal, 'appearAt', id), distance: positive(portal, 'distance', id), radius: positive(portal, 'radius', id) },
       moves,

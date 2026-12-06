@@ -18,6 +18,7 @@
     "test:browser": "playwright test",
     "package": "node tools/package.mjs",
     "stress": "node tools/stress.mjs",
+    "balance": "vitest run -c vitest.balance.config.ts",
     "smoke": "npm run build:single && playwright test --grep @boot"
   },
   "dependencies": {

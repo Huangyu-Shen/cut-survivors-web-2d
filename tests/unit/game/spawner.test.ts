@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, ENEMIES } from '../../../src/content';
-import { targetFromCurve, rageMultipliers, pickEnemy } from '../../../src/game/layers/spawner';
+import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { createRun } from '../../../src/game';
+import { stepSpawn } from '../../../src/game/enemies/runtime';
+import { targetFromCurve, rageMultipliers, pickEnemy, spawnRateAt } from '../../../src/game/layers/spawner';
 
 describe('spawner — curve interpolation', () => {
   const L1 = LAYERS[0]!; // outer-rift
@@ -94,5 +96,25 @@ describe('spawner — pickEnemy time gates', () => {
       return true;
     });
     expect(allSpawnable.find(e => e.id === 'shard')).toBeUndefined();
+  });
+});
+
+describe('spawner — how fast the crowd fills', () => {
+  it('speeds up along the floor and later floors start faster', () => {
+    const [f1, f2, f3] = LAYERS as [typeof LAYERS[0], typeof LAYERS[0], typeof LAYERS[0]];
+    expect(spawnRateAt(f1, 0)).toBeLessThan(spawnRateAt(f1, 240));
+    expect(spawnRateAt(f1, 240)).toBeLessThan(spawnRateAt(f1, 420));
+    expect(spawnRateAt(f1, 0)).toBeLessThan(spawnRateAt(f2, 0));
+    expect(spawnRateAt(f2, 0)).toBeLessThan(spawnRateAt(f3, 0));
+    expect(spawnRateAt(f1, 60)).toBeCloseTo((spawnRateAt(f1, 0) + spawnRateAt(f1, 120)) / 2);
+  });
+
+  it('keeps up with the floor curve when nothing is killed', () => {
+    const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT });
+    run.player.hp = run.player.maxHp = 1e9;
+    for (const checkAt of [60, 120, 240]) {
+      while (run.clock.elapsed < checkAt) { run.clock.elapsed += 1 / 60; stepSpawn(run.enemies, run, ENEMIES, 1600, 900, 1 / 60); }
+      expect(run.enemies.enemies.length, `crowd at ${checkAt}s`).toBeGreaterThanOrEqual(targetFromCurve(LAYERS[0]!, checkAt) * 0.9);
+    }
   });
 });
