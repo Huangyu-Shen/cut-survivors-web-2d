@@ -122,9 +122,18 @@ export function spawnKillPickups(run: Run): void {
     }
 
     if (pt) {
-      if (run.rng() < pt.healDropChance) spawnPickup(run, 'heal', kill.x, kill.y, pt.healFraction);
-      if (run.rng() < pt.magnetDropChance) spawnPickup(run, 'magnet', kill.x, kill.y, 1);
-      if (run.rng() < pt.bombDropChance) spawnPickup(run, 'bomb', kill.x, kill.y, pt.bombEliteHpFraction);
+      if (kill.isElite) {
+        const drops = def?.eliteDrops;
+        if (drops && drops.length > 0) {
+          const picked = drops[Math.floor(run.rng() * drops.length)]!;
+          const val = picked === 'heal' ? pt.healFraction : picked === 'bomb' ? pt.bombEliteHpFraction : 1;
+          spawnPickup(run, picked, kill.x, kill.y, val);
+        }
+      } else {
+        if (run.rng() < pt.healDropChance) spawnPickup(run, 'heal', kill.x, kill.y, pt.healFraction);
+        if (run.rng() < pt.magnetDropChance) spawnPickup(run, 'magnet', kill.x, kill.y, 1);
+        if (run.rng() < pt.bombDropChance) spawnPickup(run, 'bomb', kill.x, kill.y, pt.bombEliteHpFraction);
+      }
     }
 
     if (bonus.enemiesPerSummon > 0) {
@@ -145,7 +154,7 @@ function applyBomb(run: Run, eliteHpFraction: number): void {
       const dmg = Math.round((e.maxHp ?? e.hp) * eliteHpFraction);
       e.hp = Math.max(0, e.hp - dmg);
       if (flash > 0) e.flash = flash;
-    } else {
+    } else if (!e.immuneToExecute) {
       e.hp = 0;
     }
   }

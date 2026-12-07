@@ -7,6 +7,9 @@
 // content. The caller (app) passes defs at createRun time so we never import
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
+import type { BossMove } from '../boss/boss1';
+import type { TargetPreference } from '../cards/behaviour';
+import type { HazardShapeData } from '../combat/hazard';
 import { currentLayer, layerTime, type Run } from '../world/run';
 import { pickEnemy, rageMultipliers, spawnRateAt, targetCount } from '../layers/spawner';
 
@@ -43,6 +46,36 @@ export interface EnemyInstance {
   elite?: 'hunter' | 'warden';
   /** Original spawned max HP for percentage/HP-bar calculations. */
   maxHp?: number;
+  /** True when immune to instant execution / percentage maxHp one-shots. */
+  immuneToExecute?: boolean;
+  /** Warden elite aura active state & phase timer. */
+  wardActive?: boolean;
+  wardTimer?: number;
+  /** Hunter elite periodic dash cooldown. */
+  huntCooldown?: number;
+  /** Inherited 0.3x cut moves and schedule state for elites. */
+  eliteMoves?: BossMove[];
+  cutWait?: number;
+  cutNext?: number;
+  cutSpawnTime?: number;
+  cutHasCast?: boolean;
+}
+
+export interface PendingSplit {
+  kind: string;
+  x: number;
+  y: number;
+  count: number;
+  delay: number;
+  hpMult: number;
+  dmgMult: number;
+}
+
+export interface EliteWarning {
+  owner: EnemyInstance;
+  move: BossMove;
+  hazards: HazardShapeData[];
+  t: number;
 }
 
 /** One kill to record — for events/UI. */
@@ -59,6 +92,12 @@ export interface EnemyRuntime {
   /** Max enemies alive at once. */
   cap: number;
   killsThisStep: KillEvent[];
+  pendingSplits: PendingSplit[];
+  wavesTriggered: Set<number>;
+  elitesSpawned: Set<number>;
+  elitesCancelled: boolean;
+  eliteWarnings: EliteWarning[];
+  rageMiniElitesSpawned: number;
 }
 
 export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
@@ -68,6 +107,12 @@ export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
     spawnInterval,
     cap,
     killsThisStep: [],
+    pendingSplits: [],
+    wavesTriggered: new Set(),
+    elitesSpawned: new Set(),
+    elitesCancelled: false,
+    eliteWarnings: [],
+    rageMiniElitesSpawned: 0,
   };
 }
 
@@ -92,16 +137,18 @@ export function spawnEnemy(
   return placeEnemy(runtime, def, x, y);
 }
 
-/** Puts one enemy of `def` at a point. */
-export function placeEnemy(runtime: EnemyRuntime, def: EnemyDef, x: number, y: number): EnemyInstance {
+/** Creates one enemy of `def` at `(x, y)` with floor-specific armor. */
+export function placeEnemy(runtime: EnemyRuntime, def: EnemyDef, x: number, y: number, floor = 1): EnemyInstance {
+  const armor = def.armorByLayer?.[floor - 1] ?? def.armor ?? 0;
   const e: EnemyInstance = {
     kind: def.id,
     x, y,
     hp: def.hp,
+    maxHp: def.hp,
     radius: def.radius,
     speed: def.speed,
     damage: def.damage,
-    armor: def.armor ?? 0,
+    armor,
     flash: 0,
     windup: 0,
     chargeTimer: 0,
@@ -111,9 +158,23 @@ export function placeEnemy(runtime: EnemyRuntime, def: EnemyDef, x: number, y: n
   return e;
 }
 
-/** Removes enemies with hp<=0 and records KillEvent for each. Call this AFTER
- *  combat (applyShots) so this step's kills are counted in killsThisStep. */
-export function cleanupDead(runtime: EnemyRuntime, defs: readonly EnemyDef[] = []): void {
+/** Counts currently living enemies by template id (excluding bosses & elites). */
+export function countEnemiesByKind(enemies: readonly EnemyInstance[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const e of enemies) {
+    if (e.hp <= 0 || e.boss || e.elite) continue;
+    counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Removes enemies with hp<=0 and records KillEvent for each; enqueues delayed splits. */
+export function cleanupDead(
+  runtime: EnemyRuntime,
+  defs: readonly EnemyDef[] = [],
+  splitHpMult = 1,
+  splitDmgMult = 1,
+): void {
   const born: [EnemyDef, number, number][] = [];
   for (let i = runtime.enemies.length - 1; i >= 0; i--) {
     const e = runtime.enemies[i]!;
@@ -126,15 +187,50 @@ export function cleanupDead(runtime: EnemyRuntime, defs: readonly EnemyDef[] = [
         isElite: e.elite !== undefined,
       });
       runtime.enemies.splice(i, 1);
-      // A splitter leaves its pieces where it fell, unless it blew itself up or was never in the table.
+      // A splitter leaves its pieces where it fell; delayed shells enqueue into pendingSplits.
       const def = defs.find(d => d.id === e.kind), into = def?.splitInto && defs.find(d => d.id === def.splitInto);
-      if (def && into) for (let k = 0; k < (def.splitCount ?? 1); k++) born.push([into, e.x, e.y]);
+      if (def && into) {
+        if (def.splitDelay && def.splitDelay > 0) {
+          runtime.pendingSplits.push({
+            kind: into.id,
+            x: e.x,
+            y: e.y,
+            count: def.splitCount ?? 1,
+            delay: def.splitDelay,
+            hpMult: splitHpMult,
+            dmgMult: splitDmgMult,
+          });
+        } else {
+          for (let k = 0; k < (def.splitCount ?? 1); k++) born.push([into, e.x, e.y]);
+        }
+      }
     }
   }
   for (const [into, x, y] of born) placeEnemy(runtime, into, x, y);
 }
-/** Spawns enemies from edges if below cap and timer elapses. Defs come from
- *  content; caller filters notSpawned / layer1OnlyBefore as needed. */
+
+/** Spawns delayed split children once their shell break delay expires (Spawn phase). */
+export function stepPendingSplits(run: Run, dt: number): void {
+  const splits = run.enemies.pendingSplits;
+  if (splits.length === 0) return;
+  for (let i = splits.length - 1; i >= 0; i--) {
+    const ps = splits[i]!;
+    ps.delay -= dt;
+    if (ps.delay > 0) continue;
+    splits.splice(i, 1);
+    const def = run.enemyDefs.find(d => d.id === ps.kind);
+    if (!def) continue;
+    for (let k = 0; k < ps.count; k++) {
+      const piece = placeEnemy(run.enemies, def, ps.x, ps.y, run.layerIndex + 1);
+      piece.hp *= ps.hpMult;
+      piece.maxHp = piece.hp;
+      piece.damage *= ps.dmgMult;
+      piece.armor = 0;
+    }
+  }
+}
+
+/** Spawns enemies from edges (curve + horde waves) respecting per-kind caps. */
 export function stepSpawn(
   runtime: EnemyRuntime,
   run: Run,
@@ -144,30 +240,70 @@ export function stepSpawn(
   dt: number,
 ): void {
   const layer = currentLayer(run), t = layerTime(run), rage = rageMultipliers(layer, t);
+  const floor = layer.index;
   // The floor's curve sets how many should be out; during the BOSS fight a fixed share does.
   runtime.cap = run.phase === 'boss' ? run.boss.cap : targetCount(layer, t);
   const rate = spawnRateAt(layer, t);
   const margin = run.fieldTuning?.spawnMargin ?? 0;
+  const counts = countEnemiesByKind(runtime.enemies);
+  const spawnOne = () => {
+    const def = pickEnemy(defs, run.rng, t, floor, counts);
+    const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y, margin);
+    e.armor = def.armorByLayer?.[floor - 1] ?? def.armor ?? 0;
+    e.hp *= layer.hpMultiplier * rage.hp;
+    e.maxHp = e.hp;
+    e.damage *= layer.damageMultiplier * rage.damage;
+    counts.set(def.id, (counts.get(def.id) ?? 0) + 1);
+  };
+
+  if (run.phase === 'field' && layer.hordeWaves) {
+    for (let idx = 0; idx < layer.hordeWaves.length; idx++) {
+      const wave = layer.hordeWaves[idx]!;
+      if (t >= wave.at && !runtime.wavesTriggered.has(idx)) {
+        runtime.wavesTriggered.add(idx);
+        for (let k = 0; k < wave.count; k++) spawnOne();
+      }
+    }
+  }
+
   runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * rate, rate);
   while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
     runtime.spawnTimer -= 1;
-    const def = pickEnemy(defs, run.rng, t, layer.index);
-    const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y, margin);
-    e.hp *= layer.hpMultiplier * rage.hp;
-    e.damage *= layer.damageMultiplier * rage.damage;
+    spawnOne();
   }
 }
 
-/** Find enemy closest to a point, within range. Returns {x,y,kind} or null. */
-export function nearestEnemy(runtime: EnemyRuntime, from: { x: number; y: number }, range: number): EnemyInstance | null {
+/** Maps a live enemy instance to its tactical target category for CardWorld.nearest(). */
+export function enemyTargetKind(e: EnemyInstance): 'boss' | 'elite' | 'ranged' | 'normal' {
+  if (e.boss) return 'boss';
+  if (e.elite !== undefined) return 'elite';
+  if (e.ai === 'ranged') return 'ranged';
+  return 'normal';
+}
+
+/** Finds best living enemy within `range` of `from` (lowest `pref` score if supplied, else closest). */
+export function nearestEnemy(
+  runtime: EnemyRuntime,
+  from: { x: number; y: number },
+  range: number,
+  pref?: TargetPreference,
+): EnemyInstance | null {
   let best: EnemyInstance | null = null;
-  let bestD = range * range;
+  let bestScore = Number.POSITIVE_INFINITY;
+  const maxD2 = range * range;
   for (const e of runtime.enemies) {
     if (e.hp <= 0) continue;
     const dx = e.x - from.x;
     const dy = e.y - from.y;
     const d2 = dx * dx + dy * dy;
-    if (d2 < bestD) { bestD = d2; best = e; }
+    if (d2 >= maxD2) continue;
+    if (!pref) {
+      if (d2 < bestScore) { bestScore = d2; best = e; }
+    } else {
+      const dist = Math.sqrt(d2);
+      const score = pref({ x: e.x, y: e.y, kind: enemyTargetKind(e) }, dist);
+      if (score < bestScore) { bestScore = score; best = e; }
+    }
   }
   return best;
 }

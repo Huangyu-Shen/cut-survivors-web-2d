@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { cleanupDead, createRun, enemyContactDamage, placeEnemy, stepEnemies, type Run } from '../../../src/game';
+import { cleanupDead, createRun, enemyContactDamage, placeEnemy, stepEnemies, stepPendingSplits, type Run } from '../../../src/game';
 
 import { hurtEnemy } from '../../../src/game/combat/routing';
 
@@ -127,14 +127,17 @@ describe('wardens', () => {
 });
 
 describe('splitters', () => {
-  it('leave their pieces where they fell, and the pieces do not split again', () => {
+  it('leave their pieces where they fell after splitDelay, and the pieces do not split again', () => {
     const run = arena(), s = def('splitter');
     const e = placeEnemy(run.enemies, s, 400, 300);
     e.hp = 0;
     cleanupDead(run.enemies, run.enemyDefs);
+    expect(run.enemies.enemies).toHaveLength(0);
+    expect(run.enemies.pendingSplits).toHaveLength(1);
+    for (let i = 0; i < Math.ceil((s.splitDelay ?? 0.35) * 60) + 1; i++) stepPendingSplits(run, 1 / 60);
     const pieces = run.enemies.enemies;
     expect(pieces).toHaveLength(s.splitCount!);
-    expect(pieces.every(p => p.kind === s.splitInto && p.x === 400 && p.y === 300)).toBe(true);
+    expect(pieces.every(p => p.kind === s.splitInto && p.x === 400 && p.y === 300 && p.armor === 0)).toBe(true);
     pieces.forEach(p => { p.hp = 0; });
     cleanupDead(run.enemies, run.enemyDefs);
     expect(run.enemies.enemies).toHaveLength(0);
