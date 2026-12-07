@@ -140,9 +140,15 @@ test('the portal opens, the BOSS fight starts, warns, and beating it leads to fl
     return r.boss.portal !== null;
   });
   expect(opened, 'the portal opens at its time').toBe(true);
-  const fight = await page.evaluate(() => {
+  await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
+    g.step(2, true);
+  });
+  await page.getByRole('button', { name: '立即挑战' }).click();
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+  const fight = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
     let warned = false, cutAttack = false;
     for (let i = 0; i < 60 * 90 && !cutAttack; i++) { g.step(1, false); warned ||= r.boss.warnings.length > 0; cutAttack = r.boss.warnings.some(w => w.move.id.startsWith('cut:')); }
     return { phase: r.phase, warned, cutAttack, boss: r.enemies.enemies.some(e => e.boss) };
@@ -167,13 +173,18 @@ test('a run goes through all three floors and ends in victory', async ({ page })
   type R = { clock: { elapsed: number }; layerIndex: number; layerStart: number; phase: string; result: string | null; cardStates: unknown[]; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: unknown[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
   const names = ['第二层 · 裂隙中枢', '第三层 · 终律核心'];
   for (let floor = 0; floor < 3; floor++) {
-    const start = await page.evaluate(() => {
+    await page.evaluate(() => {
       const g = window.game!, r = g.state as R;
       r.player.hp = r.player.maxHp = 100000; r.cardStates.length = 0;
       r.clock.elapsed = r.layerStart + 500; // far past the portal's time on any floor
       g.step(2, true);
       r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
       g.step(2, true);
+    });
+    await page.getByRole('button', { name: '立即挑战' }).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    const start = await page.evaluate(() => {
+      const g = window.game!, r = g.state as R;
       let warned = false;
       for (let i = 0; i < 60 * 30 && !warned; i++) { g.step(1, false); warned = r.boss.warnings.length > 0; }
       r.enemies.enemies.find(e => e.boss)!.hp = 0;

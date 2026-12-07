@@ -4,7 +4,7 @@
 // `phase` and `windup`. Design: docs/brainstorms/not-old-not-new/encounters-characters-2026-12-06.md §2.
 import type { EnemyDef } from '../../content';
 import type { Run } from '../world/run';
-import { HERO_RADIUS, tryHurtHero } from '../combat/hero';
+import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import type { EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
@@ -31,6 +31,9 @@ function walk(e: EnemyInstance, dx: number, dy: number, d: number, speed: number
 
 function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: number, dt: number): void {
   const { player } = run;
+  const heroRadius = run.combat?.heroRadius ?? 0;
+  const retreatFactor = run.ai?.rangedRetreatFactor ?? 1;
+  const triggerFactor = run.ai?.rangedTriggerFactor ?? 1;
   const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy);
   const onScreen = Math.abs(dx) <= run.fieldW / 2 && Math.abs(dy) <= run.fieldH / 2;
   switch (def?.ai) {
@@ -47,8 +50,8 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
       }
       e.chargeTimer = Math.max(0, e.chargeTimer - dt);
       if (d > range) walk(e, dx, dy, d, speed, dt);
-      else if (d < range * 0.85) walk(e, -dx, -dy, d, speed, dt);
-      if (d <= range * 1.15 && onScreen && e.chargeTimer <= 0) { e.phase = 'windup'; e.windup = def.windup!; }
+      else if (d < range * retreatFactor) walk(e, -dx, -dy, d, speed, dt);
+      if (d <= range * triggerFactor && onScreen && e.chargeTimer <= 0) { e.phase = 'windup'; e.windup = def.windup!; }
       return;
     }
     case 'charge': {
@@ -77,7 +80,9 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
       if (e.phase === 'fuse') {
         e.windup -= dt;
         if (e.windup <= 0) {
-          if (Math.hypot(player.x - e.x, player.y - e.y) <= def.blastRadius! + HERO_RADIUS) tryHurtHero(run, e.damage);
+          if (Math.hypot(player.x - e.x, player.y - e.y) <= def.blastRadius! + heroRadius) {
+            queueHeroHit(run, e.damage, 'bomber', 0, e.kind);
+          }
           e.hp = 0;
         }
         return;
@@ -91,8 +96,8 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
   }
 }
 
-/** Moves and acts for every living enemy this step, then the shots they fired. */
-export function stepEnemies(run: Run, dt: number): void {
+/** Moves living enemies and enemy projectiles, queueing hits without applying damage mid-step (KTD2). */
+export function stepEnemiesMoveOnly(run: Run, dt: number): void {
   const list = run.enemies.enemies;
   // Wardens shield what stands inside their aura; the strongest one counts, they never stack.
   for (const e of list) e.reduction = 0;
@@ -121,13 +126,20 @@ export function stepEnemies(run: Run, dt: number): void {
   stepShots(run, dt);
 }
 
+/** Standalone helper for tests/callers outside stepRun: moves enemies and resolves queued hits immediately. */
+export function stepEnemies(run: Run, dt: number): void {
+  stepEnemiesMoveOnly(run, dt);
+  resolveHeroStepHit(run);
+}
+
 function stepShots(run: Run, dt: number): void {
   const shots = run.enemyShots, p = run.player;
+  const heroRadius = run.combat?.heroRadius ?? 0;
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]!, move = s.speed * dt;
     s.x += s.dx * move; s.y += s.dy * move; s.left -= move;
-    const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + HERO_RADIUS) ** 2;
-    if (hit) tryHurtHero(run, s.damage);
+    const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + heroRadius) ** 2;
+    if (hit) queueHeroHit(run, s.damage, 'enemy_shot');
     if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }
   }
 }

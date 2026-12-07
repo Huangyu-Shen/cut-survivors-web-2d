@@ -18,10 +18,14 @@ export interface PoolResult {
   supportCap: number;
 }
 
-/** Counts attack/support cards in the loadout. */
+/** Counts attack/support cards in the loadout without double-counting the starting weapon. */
 export function slotFull(run: Run, caps: SlotCapConfig, book: readonly Card[]): { attackFull: boolean; supportFull: boolean } {
-  const attackCount = run.cards.owned.filter(id => book.find(b => b.id === id)?.slot === 'attack').length
-    + (run.startingWeapon ? (book.find(b => b.id === run.startingWeapon)?.slot === 'attack' ? 1 : 0) : 0);
+  const ownedSet = new Set(run.cards.owned);
+  const sealedSet = new Set(run.cards.sealed);
+  // Only add startingWeapon if it hasn't been injected into owned and hasn't been sealed to free its slot.
+  const extraStartAttack = run.startingWeapon && !ownedSet.has(run.startingWeapon) && !sealedSet.has(run.startingWeapon)
+    && book.find(b => b.id === run.startingWeapon)?.slot === 'attack' ? 1 : 0;
+  const attackCount = run.cards.owned.filter(id => book.find(b => b.id === id)?.slot === 'attack').length + extraStartAttack;
   const supportCount = run.cards.owned.filter(id => book.find(b => b.id === id)?.slot === 'support').length;
   return { attackFull: attackCount >= caps.attack, supportFull: supportCount >= caps.support };
 }

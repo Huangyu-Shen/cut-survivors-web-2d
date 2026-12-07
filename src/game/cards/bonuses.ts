@@ -45,8 +45,9 @@ export interface Bonuses {
   /** Enemies inside this radius move slower by `slowAmount` (p_slowaura). */
   slowRadius: number;
   slowAmount: number;
-  /** Extra damage from summon cards (p_curse). */
+  /** Extra damage from summon cards (p_curse) and extra duration (p_duration). */
   summonDamage: number;
+  durationBonus: number;
   /** Shares added to kill XP and gold (p_growth, p_greed). */
   xpBonus: number;
   goldBonus: number;
@@ -58,12 +59,12 @@ export interface Bonuses {
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
-export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bonuses {
+export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonuses {
   const sum: Bonuses = {
     damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0,
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
     reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
-    resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0,
+    resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0, durationBonus: 0,
     xpBonus: 0, goldBonus: 0, autoLevelUpChance: 0, enemiesPerSummon: 0, summonCount: 0,
   };
   for (const state of states) {
@@ -91,6 +92,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 0.6): Bo
     sum.resonanceBonus += row.resonanceBonus ?? 0;
     sum.rangeBonus += row.rangeBonus ?? 0;
     sum.summonDamage += row.summonDamageBonus ?? 0;
+    sum.durationBonus += row.durationBonus ?? 0;
     sum.maxStacks = Math.max(sum.maxStacks, row.maxStacks ?? 0);
     sum.slowRadius = Math.max(sum.slowRadius, row.slowRadius ?? 0);
     sum.slowAmount = Math.max(sum.slowAmount, row.slowAmount ?? 0);

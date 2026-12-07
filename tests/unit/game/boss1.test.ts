@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../../src/content';
+import { BOSSES, BOSS_SCALING } from '../../../src/content';
 import { levelCorrection, bossBounty } from '../../../src/game/boss/boss1';
 import { ownMoves } from '../../../src/game/boss/moves';
 
@@ -7,27 +7,26 @@ const BOSS1_MOVES = ownMoves(BOSSES[0]!.moves);
 const AT_HERO = { x: 0, y: 0 };
 
 describe('U6 level-correction multiplier', () => {
-  it('player same level as BOSS → 1.0', () => expect(levelCorrection(5, 5)).toBeCloseTo(1.0, 3));
-  it('player 8 levels over → 1.56', () => expect(levelCorrection(13, 5)).toBeCloseTo(1.56, 3));
-  it('player 10 levels under → 0.65', () => expect(levelCorrection(0, 10)).toBeCloseTo(0.65, 3));
+  it('player same level as BOSS → 1.0', () => expect(levelCorrection(5, 5, BOSS_SCALING)).toBeCloseTo(1.0, 3));
+  it('player 8 levels over → 1.56', () => expect(levelCorrection(13, 5, BOSS_SCALING)).toBeCloseTo(1.56, 3));
+  it('player 10 levels under → 0.65', () => expect(levelCorrection(0, 10, BOSS_SCALING)).toBeCloseTo(0.65, 3));
   it('player 4 levels over → 1.28 (interpolated)', () => {
-    // delta=4, between (0,1) and (8,1.56): 0.56/8*4 = 0.28 → 1.28
-    expect(levelCorrection(9, 5)).toBeCloseTo(1.28, 3);
+    expect(levelCorrection(9, 5, BOSS_SCALING)).toBeCloseTo(1.28, 3);
   });
 });
 
 describe('U6 BOSS time-bonus bounty', () => {
   it('0:00 → gold 90', () => {
-    const b = bossBounty(0);
+    const b = bossBounty(0, BOSS_SCALING);
     expect(b.gold).toBe(90);
     expect(b.xp).toBe(90);
   });
   it('7:00 → gold 45', () => {
-    const b = bossBounty(420);
+    const b = bossBounty(420, BOSS_SCALING);
     expect(b.gold).toBe(45);
   });
   it('14:00 → gold ~22 (floor 0.5)', () => {
-    const b = bossBounty(840);
+    const b = bossBounty(840, BOSS_SCALING);
     expect(b.gold).toBeGreaterThanOrEqual(20);
     expect(b.gold).toBeLessThanOrEqual(25);
   });

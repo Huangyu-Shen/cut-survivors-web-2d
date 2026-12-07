@@ -1,0 +1,103 @@
+// Frozen cross-party contracts shared between game rules, external AI, render, UI, and audio (plan U1, KTD1).
+import type { School } from '../../content';
+import type { Run } from './run';
+
+/** Active summon entity owned by the hero (or fromCut=true when spawned by BOSS/elite). */
+export interface SummonInstance {
+  id: number;
+  kind: string;
+  cardId: string;
+  source: number;
+  x: number;
+  y: number;
+  facing: number;
+  hp: number;
+  maxHp: number;
+  radius: number;
+  timeLeft: number;
+  maxTime: number;
+  cooldownLeft: number;
+  damage: number;
+  fromCut?: boolean;
+  /** Internal state for charge/hop/split summons. */
+  phase?: 'idle' | 'charge' | 'hop' | 'recover';
+  dirX?: number;
+  dirY?: number;
+  hopZ?: number;
+  splitDone?: boolean;
+}
+
+export type PickupKind = 'xp' | 'gold' | 'heal' | 'magnet' | 'bomb';
+
+/** Ground pickup entity collected when entering hero pickup radius or pulled by magnet. */
+export interface PickupInstance {
+  id: number;
+  kind: PickupKind;
+  x: number;
+  y: number;
+  value: number;
+  magnetized?: boolean;
+}
+
+/** Persistent ground area/wall zone spawned by area cards or BOSS hazards. */
+export interface ActiveZone {
+  id: number;
+  cardId: string;
+  source: number;
+  x: number;
+  y: number;
+  radius: number;
+  damage: number;
+  tickInterval: number;
+  tickLeft: number;
+  timeLeft: number;
+  /** Remaining enemy projectiles this zone can block (s_wall). */
+  blockLeft?: number;
+  /** Optional slow / gold-per-hit / shield-break parameters from card row. */
+  slow?: number;
+  slowFor?: number;
+  goldPerHit?: number;
+  shieldBreakThreshold?: number;
+  fromEnemy?: boolean;
+}
+
+export interface CutHistoryEntry {
+  cardId: string;
+  school: School;
+  layerIndex: number;
+  levelAtCut: number;
+  owned: boolean;
+}
+
+export interface LayerTelemetry {
+  layerIndex: number;
+  enteredAt: number;
+  bossSummonedAt?: number;
+  bossClearedAt?: number;
+  frenzied?: boolean;
+}
+
+export interface DeathSource {
+  phase: string;
+  kind: string;
+  sourceId?: string;
+}
+
+export interface RunTelemetry {
+  levelUps: number;
+  cutsHistory: CutHistoryEntry[];
+  layerStats: LayerTelemetry[];
+  damageTaken: number;
+  lastHitSource: DeathSource | null;
+}
+
+/** Highest incoming hit queued during one fixed simulation step (KTD2 / KTD3). */
+export interface PendingHeroHit {
+  raw: number;
+  source: number;
+  kind: string;
+  sourceId?: string;
+}
+
+/** Hook fired when the hero actually loses HP (after shield and dodge); used by w_retaliate. */
+export type HeroDamageHook = (run: Run, hpLost: number, source: PendingHeroHit) => void;

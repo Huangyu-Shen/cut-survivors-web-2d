@@ -1,63 +1,55 @@
-// Routes pendingShots from card behaviours into enemy damage.
-//
-// U14 simplification: shots are instant-hit — no bullet flight, no grid.
-// projectiles aim at nearest enemy within range (see nearestEnemy).
-// melee/area apply damage to all enemies within radius from the hero / area centre.
-//
-// Real bullet flight + hit-cooldown + grid join in later units when we need
-// bullet visuals and multi-hit pierce semantics.
-import type { Shot } from '../cards';
-import type { EnemyRuntime } from '../enemies/runtime';
-
-/** Apply damage to enemies from this step's card shots. Adds KillEvent entries
- *  to runtime.killsThisStep for every enemy that drops to or below 0.
- *
- *  Shot semantics: projectile has speed>0 (instant-hit approximated), melee/area
- *  have speed=0 and carry their zone radius in shot.range. */
-export function applyShots(runtime: EnemyRuntime, shots: readonly Shot[]): void {
-  for (const shot of shots) {
-    if (shot.speed === 0 && shot.range > 0) {
-      // Area / melee zone — damage all enemies within range of (shot.x, shot.y).
-      const r2 = shot.range * shot.range;
-      for (const e of runtime.enemies) {
-        if (e.hp <= 0) continue;
-        const dx = e.x - shot.x;
-        const dy = e.y - shot.y;
-        if (dx * dx + dy * dy <= r2) hurtEnemy(e, shot.damage);
-      }
-    } else {
-      // Projectile — instant hit. Find nearest enemy within shot.range from hero.
-      const reach = shot.range > 0 ? shot.range : 120;
-      const reach2 = reach * reach;
-      let best: typeof runtime.enemies[number] | null = null;
-      let bestD = reach2;
-      for (const e of runtime.enemies) {
-        if (e.hp <= 0) continue;
-        const dx = e.x - shot.x;
-        const dy = e.y - shot.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < bestD) { bestD = d2; best = e; }
-      }
-      if (best) hurtEnemy(best, shot.damage);
-    }
-  }
-}
+// Unified enemy damage entry point (KTD3): merges hitEnemy, DamageRecord, lifesteal, and combat events.
+import type { EnemyInstance } from '../enemies/runtime';
+import type { Run } from '../world/run';
+import { hitEnemy, type EnemyHit } from './damage';
+import { EVT_CRIT, EVT_HIT } from './events';
+import { healFromDamage } from './hero';
+import { recordHit } from './record';
 
 /** Reduces an enemy's HP by damage (minus armour after penetration, floored at 1 per hit).
- *  `penShare` ignores that share of the armour (p_focus); `penCap` is the injected ceiling.
- *  Returns the damage actually dealt so lifesteal can heal from it.
- *  Flash ticks so draw code can show a brief tint. Caller records kill when HP
- *  drops to 0 or below. */
+ *  Retained for isolated enemy-behaviour unit tests without a full Run damage pipeline. */
 export function hurtEnemy(
   e: { hp: number; armor: number; flash: number; reduction?: number },
   damage: number,
   penShare = 0,
   penCap = 1,
+  flashSeconds = 0,
 ): number {
   const pen = Math.min(Math.max(0, penShare), penCap);
-  // A warden's aura takes its share off what armour lets through.
   const dealt = Math.max(1, (damage - e.armor * (1 - pen)) * (1 - (e.reduction ?? 0)));
   e.hp -= dealt;
-  e.flash = 0.15; // brief — draw reads this
+  e.flash = flashSeconds;
   return dealt;
+}
+
+/** Single canonical enemy damage path during a Run: computes armour pen + warden aura,
+ *  records effective/overkill damage per source card, heals lifesteal, and emits EVT_HIT/EVT_CRIT. */
+export function damageEnemy(
+  run: Run,
+  e: EnemyInstance,
+  rawDamage: number,
+  sourceSlot: number,
+  extraPen = 0,
+  crit = false,
+): EnemyHit {
+  const penCap = run.combat?.armorPenCap ?? run.bulletTuning?.armorPenCap ?? 1;
+  const invulnSeconds = run.combat?.invulnSeconds ?? 0;
+  const baseHit = hitEnemy(rawDamage, e.armor, [run.bonuses.armorPen, extraPen], e.hp, { armorPenCap: penCap, invulnSeconds });
+  const reduction = e.reduction ?? 0;
+  const dealt = reduction > 0 ? Math.max(1, Math.round(baseHit.dealt * (1 - reduction))) : baseHit.dealt;
+  const effective = Math.min(dealt, Math.max(0, e.hp));
+  const hit: EnemyHit = {
+    dealt,
+    effective,
+    overkill: Math.max(0, dealt - effective),
+    killed: dealt >= e.hp,
+  };
+  e.hp -= hit.dealt;
+  e.flash = run.combat?.enemyFlashSeconds ?? 0;
+  if (sourceSlot >= 0 && sourceSlot < run.damageRecord.effective.length) {
+    recordHit(run.damageRecord, sourceSlot, hit);
+  }
+  healFromDamage(run, hit.dealt);
+  run.events.push(crit ? EVT_CRIT : EVT_HIT, e.x, e.y, Math.round(hit.dealt));
+  return hit;
 }

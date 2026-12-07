@@ -1,6 +1,6 @@
 // Three-of-a-kind offer pool for level-up. Respects slot caps,
 // school bias, and guarantees from the plan.
-import type { Card } from '../../content';
+import type { Card, OfferTuning } from '../../content';
 import type { Run } from '../world/run';
 import { buildOfferPool, isPoolEmpty, type PoolResult, type SlotCapConfig } from './pool';
 
@@ -15,6 +15,7 @@ export interface OfferConfig {
   slotCaps: SlotCapConfig;
   mainAttackGuaranteeLevel: number;
   mainSchool: string;
+  tuning?: OfferTuning;
 }
 
 /** How many level-ups consumed so far. */
@@ -37,6 +38,7 @@ function weightedPick(
   rng: () => number,
   mainSchool: string,
   excludedIds: Set<string>,
+  weights: OfferTuning['poolWeights'],
 ): Card | null {
   const buckets: { cards: Card[]; weight: number }[] = [];
   const newCards = pool.availableNewCards.filter(c => !excludedIds.has(c.id));
@@ -47,11 +49,11 @@ function weightedPick(
   const sameSupport = newCards.filter(c => c.school === mainSchool && c.slot === 'support');
   const otherSupport = newCards.filter(c => c.school !== mainSchool && c.slot === 'support');
 
-  if (sameAttack.length) buckets.push({ cards: sameAttack, weight: 3 });
-  if (otherAttack.length) buckets.push({ cards: otherAttack, weight: 1 });
-  if (sameSupport.length) buckets.push({ cards: sameSupport, weight: 2 });
-  if (otherSupport.length) buckets.push({ cards: otherSupport, weight: 1 });
-  if (upgrades.length) buckets.push({ cards: upgrades, weight: 2 });
+  if (sameAttack.length) buckets.push({ cards: sameAttack, weight: weights.newSameSchoolAttack });
+  if (otherAttack.length) buckets.push({ cards: otherAttack, weight: weights.newOtherSchoolAttack });
+  if (sameSupport.length) buckets.push({ cards: sameSupport, weight: weights.newSameSchoolSupport });
+  if (otherSupport.length) buckets.push({ cards: otherSupport, weight: weights.newOtherSchoolSupport });
+  if (upgrades.length) buckets.push({ cards: upgrades, weight: weights.upgradeOwned });
 
   if (buckets.length === 0) return null;
   const total = buckets.reduce((s, b) => s + b.weight, 0);
@@ -64,18 +66,12 @@ function weightedPick(
 }
 
 /**
- * Build three choices for the next level-up.
+ * Build offer choices for the next level-up.
  *
  * Rules:
  *   1. Respect slot caps — if attack full, offers no new attack cards.
- *   2. Early-game guarantee: level-up count ≤ 3 always includes main-school attack.
- *      Also guarantee if < guarantee level AND we don't have a main attack yet.
- *   3. If pool is empty, offer heal/gold/essence.
- *
- * @param run Current run state.
- * @param config Offer weights and thresholds.
- * @param rng Deterministic RNG (usually run.rng).
- * @param book Full card table (injected from content layer).
+ *   2. Early-game guarantee: level-up count ≤ earlyGuaranteeUps always includes main-school attack.
+ *   3. If pool is empty, offer heal/gold/main-school essence (R28).
  */
 export function buildOffers(
   run: Run,
@@ -83,18 +79,19 @@ export function buildOffers(
   rng: () => number,
   book: readonly Card[],
 ): OfferChoice[] {
+  const tuning = config.tuning ?? run.offerTuning;
+  if (!tuning) throw new Error('offerTuning is required on Run or OfferConfig');
+  const offerCount = tuning.count;
   const pool = buildOfferPool(run, config.slotCaps, book);
 
-  if (isPoolEmpty(pool)) return buildFallbackOffers(rng);
+  if (isPoolEmpty(pool)) return buildFallbackOffers(config.mainSchool, tuning);
 
   const excluded = new Set<string>();
   const choices: OfferChoice[] = [];
 
   const ups = levelUpCount(run);
   const hasMainAttack = hasMainSchoolAttack(run, config.mainSchool, book);
-  // Early-game guarantee: only enforce if we don't already own a main-school attack.
-  // The guarantee-level check still applies even into mid-game.
-  const mustIncludeMainAttack = (!hasMainAttack && ups <= 3) || (!hasMainAttack && ups < config.mainAttackGuaranteeLevel);
+  const mustIncludeMainAttack = (!hasMainAttack && ups <= tuning.earlyGuaranteeUps) || (!hasMainAttack && ups < config.mainAttackGuaranteeLevel);
 
   if (mustIncludeMainAttack) {
     const candidates = pool.availableNewCards.filter(
@@ -114,29 +111,29 @@ export function buildOffers(
     }
   }
 
-  while (choices.length < 3) {
-    const pick = weightedPick(pool, rng, config.mainSchool, excluded);
+  while (choices.length < offerCount) {
+    const pick = weightedPick(pool, rng, config.mainSchool, excluded, tuning.poolWeights);
     if (!pick) break;
     excluded.add(pick.id);
     choices.push({ kind: 'card', card: pick, isUpgrade: pool.availableUpgrades.includes(pick) });
   }
 
-  while (choices.length < 3) choices.push(buildFallbackChoice(rng));
+  while (choices.length < offerCount) choices.push(buildFallbackChoice(rng, config.mainSchool, tuning));
   return choices;
 }
 
-function buildFallbackOffers(rng: () => number): OfferChoice[] {
-  const schools = ['precision', 'barrage'];
+function buildFallbackOffers(mainSchool: string, tuning: OfferTuning): OfferChoice[] {
   return [
-    { kind: 'heal', amount: 15 },
-    { kind: 'gold', amount: 25 },
-    { kind: 'essence', school: schools[Math.floor(rng() * schools.length)]!, amount: 10 },
+    { kind: 'heal', amount: tuning.fallbackHeal },
+    { kind: 'gold', amount: tuning.fallbackGold },
+    { kind: 'essence', school: mainSchool, amount: tuning.fallbackEssence },
   ];
 }
 
-function buildFallbackChoice(rng: () => number): OfferChoice {
+function buildFallbackChoice(rng: () => number, mainSchool: string, tuning: OfferTuning): OfferChoice {
+  const [wHeal, wGold] = tuning.fallbackWeights;
   const r = rng();
-  if (r < 0.4) return { kind: 'heal', amount: 15 };
-  if (r < 0.75) return { kind: 'gold', amount: 25 };
-  return { kind: 'essence', school: 'precision', amount: 10 };
+  if (r < wHeal) return { kind: 'heal', amount: tuning.fallbackHeal };
+  if (r < wGold) return { kind: 'gold', amount: tuning.fallbackGold };
+  return { kind: 'essence', school: mainSchool, amount: tuning.fallbackEssence };
 }

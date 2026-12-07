@@ -4,11 +4,8 @@ import {
   createMerchantState, cardPrice, refreshPrice, healPrice,
   buyCard, refreshShelf, buyHeal, bossKickMerchant, tierPrice, tierKey,
   buildShelf,
-  CARD_BASE_PRICE_NEW, CARD_BASE_PRICE_UPGRADE, HEAL_BASE_PRICE,
-  MERCHANT_PURCHASE_PREMIUM,
-  MERCHANT_ANNOUNCE_LEAD, MERCHANT_PRESENT_DURATION,
 } from '../../../src/game/loot/merchant';
-import { REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
+import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
 import { allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
 
 function makeRun(): Run {
@@ -17,21 +14,22 @@ function makeRun(): Run {
     layers: LAYERS,
     seed: 42,
     xpCurve: XP_CURVE,
+    merchantPrices: MERCHANT_PRICES,
+    merchantPlan: MERCHANT,
   });
 }
 
 const BOOK = allCards();
 
 describe('U8: merchant presence windows', () => {
-  it('announce lead = 10s', () => expect(MERCHANT_ANNOUNCE_LEAD).toBe(10));
-  it('present duration = 45s', () => expect(MERCHANT_PRESENT_DURATION).toBe(45));
+  it('announce lead = 10s', () => expect(MERCHANT.notice).toBe(10));
+  it('present duration = 45s', () => expect(MERCHANT.stay).toBe(45));
 });
 
 describe('U8 AE1: card price escalation', () => {
   it('first buy of new B-tier card = 60', () => {
     const state = createMerchantState();
     const run = makeRun();
-    // Find w_volley (barrage, attack, unowned by sword-precision starting)
     const card = BOOK.find(c => c.id === 'w_volley')!;
     expect(cardPrice(run, card, state)).toBe(60);
   });
@@ -42,14 +40,12 @@ describe('U8 AE1: card price escalation', () => {
     const card = BOOK.find(c => c.id === 'w_volley')!;
     const price = cardPrice(run, card, state);
     buyCard(run, card, state, price);
-    // Same tierKey → times = 1
-    expect(tierPrice(CARD_BASE_PRICE_NEW, 1)).toBeCloseTo(75, 1);
+    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBeCloseTo(75, 1);
   });
 
   it('upgrade card price = 40 base, escalates separately', () => {
     const state = createMerchantState();
     const run = makeRun();
-    // w_homing is starting weapon → owned
     const card = BOOK.find(c => c.id === 'w_homing')!;
     expect(cardPrice(run, card, state)).toBe(40);
   });
@@ -63,7 +59,7 @@ describe('U8 AE2: refresh price schedule', () => {
   });
   it('third refresh = 40', () => {
     const s = createMerchantState();
-    s.refreshCount = 2; // third refresh (0-indexed)
+    s.refreshCount = 2;
     expect(refreshPrice(s, REFRESH_PRICES)).toBe(40);
   });
   it('fourth refresh stays at 40 (capped)', () => {
@@ -77,18 +73,16 @@ describe('U8 AE3: shelf logic — slot full → upgrades only', () => {
   it('normal shelf has new + upgrade cards', () => {
     const run = makeRun();
     const s = createMerchantState();
-    const shelf = buildShelf(run, s, BOOK);
+    const shelf = buildShelf(run, s, BOOK, SLOT_CAPS);
     expect(shelf.cards.length).toBeGreaterThan(0);
     expect(shelf.heal).toBe(true);
   });
 
   it('both slots full → shelf shows only upgrades (no new cards)', () => {
     const run = makeRun();
-    // Own every currently-implemented card → both slots full → shelf only upgrades
     run.cards.owned = BOOK.map(c => c.id);
     const s = createMerchantState();
-    const shelf = buildShelf(run, s, BOOK);
-    // All shelf cards must be owned (both slots full → no new cards available)
+    const shelf = buildShelf(run, s, BOOK, SLOT_CAPS);
     for (const c of shelf.cards) {
       expect(run.cards.owned.includes(c.id) || run.startingWeapon === c.id).toBe(true);
     }
@@ -120,9 +114,9 @@ describe('U8 AE4: boss kick merchant', () => {
 describe('U8 heal', () => {
   it('heal base 30, ×1.25 per purchase', () => {
     const s = createMerchantState();
-    expect(healPrice(s)).toBe(30);
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(30);
     s.tierPurchases['heal'] = 1;
-    expect(healPrice(s)).toBe(38);
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(38);
   });
 });
 

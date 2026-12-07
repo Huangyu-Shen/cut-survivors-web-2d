@@ -1,21 +1,8 @@
-// Hero damage + loot drops.
-//
-// Part of stepRun's consume phase, AFTER card damage (applyShots) and AFTER
-// cleanupDead records kills. This ordering is required by Rule 3 of
-// Architecture Principles: every step must be spawn→move→produce→consume→cleanup+record
-// with no cross-phase.
-
+// Hero damage resolution, single-highest-hit queuing, and kill reward hooks.
 import type { Player } from '../player';
-import type { EnemyRuntime } from '../enemies/runtime';
 import type { LootTuning } from '../../content';
 import { addXp, layerTime, type Run } from '../world/run';
-
-// --- Hero damage ---
-
-/** Base invulnerability window after a hit, in seconds. Tunable later. */
-const INVULN_TIME = 1.2;
-/** Hero hit radius for collision detection (enemy.radius + heroRadius). */
-export const HERO_RADIUS = 14;
+import { EVT_BLOCK, EVT_DODGE, EVT_HERO_HURT, EVT_LEVEL_UP, EVT_SHIELD_BREAK } from './events';
 
 /** Returns true if the hero is currently invulnerable. */
 export function isInvulnerable(player: Player): boolean {
@@ -23,9 +10,8 @@ export function isInvulnerable(player: Player): boolean {
 }
 
 /** Hits the hero for `damage` points, respecting shield → armor → invuln gate.
- *  Returns the actual hp damage dealt (0 if invulnerable or fully shielded).
- *  Does NOT tick safeFor — caller handles dt. */
-export function hurtHero(player: Player, damage: number): { shield: number; hp: number } {
+ *  Caller supplies `invulnSeconds` from CombatTuning. */
+export function hurtHero(player: Player, damage: number, invulnSeconds: number): { shield: number; hp: number } {
   if (!Number.isFinite(damage) || damage <= 0) return { shield: 0, hp: 0 };
   if (isInvulnerable(player)) return { shield: 0, hp: 0 };
   let dmg = damage;
@@ -45,7 +31,7 @@ export function hurtHero(player: Player, damage: number): { shield: number; hp: 
     player.hp -= hpDmg;
   }
   // Trigger invulnerability window.
-  player.safeFor = INVULN_TIME;
+  player.safeFor = invulnSeconds;
   return { shield: shieldAbsorbed, hp: hpDmg };
 }
 
@@ -82,8 +68,7 @@ export function healFromDamage(run: Run, dealt: number): void {
   run.player.hp = Math.min(run.player.maxHp, run.player.hp + dealt * share);
 }
 
-/** One incoming hit gated by invulnerability and the hero's dodge chance (p_evasion).
- *  Every enemy damage path goes through here so the dodge rule has one home. */
+/** One incoming hit gated by invulnerability and the hero's dodge chance (p_evasion). */
 export interface HeroHit {
   dodged: boolean;
   shield: number;
@@ -93,25 +78,64 @@ export interface HeroHit {
 export function tryHurtHero(run: Run, damage: number): HeroHit {
   if (isInvulnerable(run.player)) return { dodged: false, shield: 0, hp: 0 };
   if (run.player.dodge > 0 && run.rng() < run.player.dodge) return { dodged: true, shield: 0, hp: 0 };
-  return { dodged: false, ...hurtHero(run.player, damage) };
+  const invuln = run.combat?.invulnSeconds ?? 0;
+  return { dodged: false, ...hurtHero(run.player, damage, invuln) };
 }
 
-/** Collides all living enemies with the hero and applies contact damage.
- *  Invulnerability prevents multi-hit per step — invuln only resets once per
- *  hit, not per collider. */
-export function enemyContactDamage(run: Run): void {
+/** Queues an incoming hit for this step; only the highest raw hit resolves at Consume (KTD3). */
+export function queueHeroHit(run: Run, damage: number, kind: string, source = 0, sourceId?: string): void {
+  if (!Number.isFinite(damage) || damage <= 0) return;
+  if (!run.pendingHeroHit || damage > run.pendingHeroHit.raw) {
+    run.pendingHeroHit = { raw: damage, source, kind, sourceId };
+  }
+}
+
+/** Resolves the highest queued hit of the step once, emitting events, telemetry, and retaliate hook. */
+export function resolveHeroStepHit(run: Run): HeroHit {
+  const pending = run.pendingHeroHit;
+  run.pendingHeroHit = null;
+  if (!pending || pending.raw <= 0) return { dodged: false, shield: 0, hp: 0 };
+  const shieldBefore = run.player.shield;
+  const hit = tryHurtHero(run, pending.raw);
+  if (hit.dodged) {
+    run.events.push(EVT_DODGE, run.player.x, run.player.y, 0);
+    return hit;
+  }
+  if (hit.shield > 0) {
+    run.events.push(EVT_BLOCK, run.player.x, run.player.y, Math.round(hit.shield));
+    if (shieldBefore > 0 && run.player.shield <= 0) {
+      run.events.push(EVT_SHIELD_BREAK, run.player.x, run.player.y, 0);
+    }
+  }
+  if (hit.hp > 0) {
+    run.tookDamageThisStep = true;
+    run.telemetry.damageTaken += hit.hp;
+    run.telemetry.lastHitSource = { phase: run.phase, kind: pending.kind, sourceId: pending.sourceId };
+    run.events.push(EVT_HERO_HURT, run.player.x, run.player.y, Math.round(hit.hp));
+    run.onHeroHpDamage?.(run, hit.hp, pending);
+  }
+  return hit;
+}
+
+/** Queues enemy→hero contact hits during Consume phase. */
+export function collectContactHits(run: Run): void {
   if (isInvulnerable(run.player)) return;
-  const pr = HERO_RADIUS;
+  const pr = run.combat?.heroRadius ?? 0;
   for (const e of run.enemies.enemies) {
     if (e.hp <= 0) continue;
     const dx = e.x - run.player.x;
     const dy = e.y - run.player.y;
     const r = e.radius + pr;
     if (dx * dx + dy * dy <= r * r) {
-      tryHurtHero(run, e.damage);
-      if (run.player.hp <= 0) return; // dead — stop iterating
+      queueHeroHit(run, e.damage, e.boss ? 'boss_contact' : 'enemy_contact', 0, e.kind);
     }
   }
+}
+
+/** Standalone contact damage helper (queues and resolves immediately for direct callers/tests). */
+export function enemyContactDamage(run: Run): void {
+  collectContactHits(run);
+  resolveHeroStepHit(run);
 }
 
 // --- Loot from kills ---
@@ -127,8 +151,7 @@ function xpFace(curve: LootTuning['xpTime'], t: number): number {
 }
 
 /** Processes all kills recorded this step: grants xp (with level-ups) and gold.
- *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it.
- *  Passive shares scale both rewards and count kills toward leftover summons. */
+ *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it. */
 export function grantKillRewards(run: Run): number {
   const loot = run.loot;
   if (!loot || run.enemies.killsThisStep.length === 0) return 0;
@@ -148,5 +171,10 @@ export function grantKillRewards(run: Run): number {
       }
     }
   }
-  return addXp(run, Math.round(xp * (1 + bonus.xpBonus) * 100) / 100);
+  const ups = addXp(run, Math.round(xp * (1 + bonus.xpBonus) * 100) / 100);
+  if (ups > 0) {
+    run.telemetry.levelUps += ups;
+    run.events.push(EVT_LEVEL_UP, run.player.x, run.player.y, run.level);
+  }
+  return ups;
 }

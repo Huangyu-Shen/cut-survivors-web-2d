@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createRun, type Run } from '../../../src/game/world/run';
 import {
   sealOwnedCard, sealUnownedCard, remainingCuts, canSealDuringBoss,
-  alreadySealed, prototypeAttenuation, bossCutMoves, eliteCutMoves, ELITE_MOVE_SCALE,
-  CUTS_PER_LAYER,
+  alreadySealed, prototypeAttenuation, bossCutMoves, eliteCutMoves,
 } from '../../../src/game/cut/cut';
-import { buildBossMoveSet, buildEliteMoveSet, type CutMove } from '../../../src/game/cut/bossMoveSet';
-import { allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { cutMoves } from '../../../src/game/boss/cutmoves';
+import { CUT_MOVES, CUT_TUNING, allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
 
 function makeRun(): Run {
   return createRun({
@@ -14,6 +13,7 @@ function makeRun(): Run {
     layers: LAYERS,
     seed: 42,
     xpCurve: XP_CURVE,
+    cutTuning: CUT_TUNING,
   });
 }
 
@@ -55,7 +55,7 @@ describe('U7 AE2: basic sealing rules', () => {
   });
 
   it('cuts per layer [3, 2, 1]', () => {
-    expect(CUTS_PER_LAYER).toEqual([3, 2, 1]);
+    expect(CUT_TUNING.cutsPerLayer).toEqual([3, 2, 1]);
   });
 
   it('remaining cuts decrement across seals', () => {
@@ -78,31 +78,32 @@ describe('U7 AE2: prototype attenuation', () => {
 });
 
 describe('BOSS / elite move sets', () => {
-  it('BOSS absorbs <= 5', () => {
+  it('BOSS absorbs up to maxCutsInBoss (6)', () => {
     const run = makeRun();
     run.cards.sealed = Array.from({ length: 7 }, (_, i) => `fake_${i}`);
-    expect(bossCutMoves(run, 5).length).toBe(5);
+    expect(bossCutMoves(run).length).toBe(CUT_TUNING.maxCutsInBoss);
   });
 
   it('elite absorbs most recent 2', () => {
     const run = makeRun();
     run.cards.sealed = ['a', 'b', 'c', 'd', 'e'];
-    expect(eliteCutMoves(run, 2)).toEqual(['d', 'e']);
+    expect(eliteCutMoves(run)).toEqual(['d', 'e']);
   });
 
-  it('elite × 0.3 scale', () => {
-    expect(ELITE_MOVE_SCALE).toBeCloseTo(0.3, 3);
+  it('elite × 0.3 scale from CUT_TUNING', () => {
+    expect(CUT_TUNING.eliteMoveScale).toBeCloseTo(0.3, 3);
   });
 });
 
-describe('buildBossMoveSet', () => {
+describe('canonical cutMoves', () => {
   it('no seals -> empty set (BOSS only uses exclusive moves)', () => {
-    const run = makeRun();
-    expect(buildBossMoveSet(run, BOOK)).toEqual([]);
+    expect(cutMoves([], BOOK, CUT_MOVES)).toEqual([]);
   });
 
-  it('2 same-prototype cards -> first scale 1.0, second 0.6', () => {
-    expect(prototypeAttenuation(0)).toBeCloseTo(1.0, 3);
-    expect(prototypeAttenuation(1)).toBeCloseTo(0.6, 3);
+  it('2 same-prototype cards -> attenuates damage', () => {
+    const moves = cutMoves(['w_volley', 'w_nway'], BOOK, CUT_MOVES);
+    expect(moves.length).toBe(2);
+    const rawNway = BOOK.find(c => c.id === 'w_nway')!.boss.params.damage!;
+    expect(moves[1]!.damage).toBeCloseTo(rawNway * CUT_MOVES.decay);
   });
 });

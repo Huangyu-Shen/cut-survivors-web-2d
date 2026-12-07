@@ -9,7 +9,8 @@
       "radius": 10,
       "ai": "chase",
       "tint": 3827661,
-      "xpFactor": 1
+      "xpFactor": 1,
+      "weight": 30
     },
     {
       "id": "dart",
@@ -20,7 +21,8 @@
       "radius": 8,
       "ai": "chase",
       "tint": 6262714,
-      "xpFactor": 1
+      "xpFactor": 1,
+      "weight": 20
     },
     {
       "id": "ranged",
@@ -38,7 +40,8 @@
       "shotSpeed": 200,
       "shotRange": 640,
       "shotRadius": 6,
-      "fireGap": 1.5
+      "fireGap": 1.5,
+      "weight": 15
     },
     {
       "id": "tank",
@@ -51,7 +54,8 @@
       "armor": 3,
       "tint": 9011299,
       "xpFactor": 3,
-      "goldAlways": true
+      "goldAlways": true,
+      "weight": 10
     },
     {
       "id": "splitter",
@@ -65,7 +69,8 @@
       "splitCount": 2,
       "tint": 10514464,
       "fromLayer": 2,
-      "xpFactor": 2
+      "xpFactor": 2,
+      "weight": 8
     },
     {
       "id": "shard",
@@ -94,9 +99,11 @@
       "fromLayer": 2,
       "xpFactor": 3,
       "goldAlways": true,
+      "weight": 10,
       "chargeTrigger": 260,
       "chargeDistance": 300,
-      "chargeRecover": 0.8
+      "chargeRecover": 0.8,
+      "weight": 8
     },
     {
       "id": "warden",
@@ -111,7 +118,8 @@
       "tint": 16776960,
       "fromLayer": 3,
       "xpFactor": 5,
-      "goldAlways": true
+      "goldAlways": true,
+      "weight": 5
     },
     {
       "id": "bomber",
@@ -126,7 +134,8 @@
       "fromLayer": 3,
       "xpFactor": 3,
       "fuseRange": 52,
-      "fuse": 0.65
+      "fuse": 0.65,
+      "weight": 4
     }
   ]
 }

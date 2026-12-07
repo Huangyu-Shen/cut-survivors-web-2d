@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { cleanupDead, createRun, enemyContactDamage, placeEnemy, stepEnemies, type Run } from '../../../src/game';
 
 import { hurtEnemy } from '../../../src/game/combat/routing';
@@ -7,7 +7,10 @@ import { hurtEnemy } from '../../../src/game/combat/routing';
 const def = (id: string) => ENEMIES.find(d => d.id === id)!;
 
 function arena(): Run {
-  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT });
+  const run = createRun({
+    character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(),
+    enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
+  });
   run.player.hp = run.player.maxHp = 1000;
   return run;
 }

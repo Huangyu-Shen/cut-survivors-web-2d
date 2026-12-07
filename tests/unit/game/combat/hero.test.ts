@@ -1,8 +1,8 @@
 // Hero damage pipeline + loot from kills.
 import { describe, expect, it } from 'vitest';
-import { allCards, BULLETS, ENEMIES, LAYERS, LOOT } from '../../../../src/content';
+import { allCards, BULLETS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
-import { createEnemyRuntime, stepSpawn } from '../../../../src/game/enemies/runtime';
+import { stepSpawn } from '../../../../src/game/enemies/runtime';
 import { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable } from '../../../../src/game/combat/hero';
 import type { EnemyDef } from '../../../../src/content';
 
@@ -18,7 +18,7 @@ function makeRunWithXpCurve(seed = 1, enemies: readonly EnemyDef[] = ENEMIES): R
     seed,
     xpCurve: [[2, 15], [3, 35], [4, 70]] as const,
     cards: allCards(),
-    enemies, bullets: BULLETS, loot: LOOT,
+    enemies, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
   });
 }
 
@@ -26,7 +26,7 @@ describe('hero damage pipeline', () => {
   it('hurtHero applies armor reduction and triggers invuln', () => {
     const run = makeRunWithXpCurve();
     run.player.armor = 3;
-    hurtHero(run.player, 10);
+    hurtHero(run.player, 10, COMBAT_TUNING.invulnSeconds);
     // armor 3 → dealt = max(1, 10 - 3) = 7.
     expect(run.player.maxHp - run.player.hp).toBe(7);
     expect(isInvulnerable(run.player)).toBe(true);
@@ -36,7 +36,7 @@ describe('hero damage pipeline', () => {
     const run = makeRunWithXpCurve();
     run.player.armor = 0;
     run.player.shield = 5;
-    hurtHero(run.player, 8);
+    hurtHero(run.player, 8, COMBAT_TUNING.invulnSeconds);
     // shield 5 absorbs 5, remaining 3 goes to hp (armor 0 → 3 hp damage).
     expect(run.player.shield).toBe(0);
     expect(run.player.maxHp - run.player.hp).toBe(3);
@@ -44,19 +44,18 @@ describe('hero damage pipeline', () => {
 
   it('hurtHero returns 0 while invulnerable', () => {
     const run = makeRunWithXpCurve();
-    hurtHero(run.player, 50); // first hit
+    hurtHero(run.player, 50, COMBAT_TUNING.invulnSeconds); // first hit
     expect(isInvulnerable(run.player)).toBe(true);
     const hpAfterFirst = run.player.hp;
-    hurtHero(run.player, 50); // second hit — invuln
+    hurtHero(run.player, 50, COMBAT_TUNING.invulnSeconds); // second hit — invuln
     expect(run.player.hp).toBe(hpAfterFirst); // unchanged
   });
 
   it('enemyContactDamage hits hero when enemy is in range', () => {
     const run = makeRunWithXpCurve(42, [chaser]);
-    // Clear runtime and push enemy directly on top of hero (0,0) so collision fires.
     run.enemies.enemies.length = 0;
     run.enemies.enemies.push({
-      kind: 'chaser', x: 5, y: 0, // 5px off from hero — within chaser.radius + HERO_RADIUS
+      kind: 'chaser', x: 5, y: 0,
       hp: 24, radius: chaser.radius, speed: 90, damage: chaser.damage,
       armor: chaser.armor ?? 0, flash: 0, windup: 0, chargeTimer: 0,
     });
@@ -69,7 +68,7 @@ describe('hero damage pipeline', () => {
     const run = makeRunWithXpCurve(42, [chaser]);
     run.enemies.enemies.length = 0;
     stepSpawn(run.enemies, run, [chaser], run.fieldW, run.fieldH, 100);
-    hurtHero(run.player, 10); // trigger invuln
+    hurtHero(run.player, 10, COMBAT_TUNING.invulnSeconds); // trigger invuln
     const heroHp = run.player.hp;
     enemyContactDamage(run);
     expect(run.player.hp).toBe(heroHp);

@@ -3,6 +3,9 @@ import constants from '../../data/constants.json';
 
 export const SLOT_CAPS: { attack: number; support: number } = constants.slot_caps;
 export const REFRESH_PRICES: readonly number[] = constants.refresh_prices;
+export const MAX_LEVEL_CAP: number = constants.xp.maxLevel;
+export const XP_EXTRAPOLATION: number = constants.xp.extrapolation_growth;
+
 /**
  * XP needed to reach each level, [level, total]: going from level L to L+1 costs
  * base × growth^(L-1), so the totals are those costs added up.
@@ -19,8 +22,54 @@ function buildXpCurve(): (readonly [number, number])[] {
 }
 export const XP_CURVE: readonly (readonly [number, number])[] = buildXpCurve();
 
+export interface CombatTuning {
+  armorPenCap: number;
+  invulnSeconds: number;
+  heroRadius: number;
+  enemyFlashSeconds: number;
+  defaultSlowSeconds: number;
+  bulletReachPad: number;
+  critFactor: number;
+}
+
+export const COMBAT_TUNING: CombatTuning = {
+  armorPenCap: constants.combat.armor_pen_cap,
+  invulnSeconds: constants.combat.invuln_seconds,
+  heroRadius: constants.combat.hero_radius,
+  enemyFlashSeconds: constants.combat.enemy_flash_seconds,
+  defaultSlowSeconds: constants.combat.default_slow_seconds,
+  bulletReachPad: constants.combat.bullet_reach_pad,
+  critFactor: constants.combat.crit_factor,
+};
+
+export interface FieldTuning {
+  width: number;
+  height: number;
+  spawnMargin: number;
+  merchantReach: number;
+}
+
+export const FIELD_TUNING: FieldTuning = {
+  width: constants.field.width,
+  height: constants.field.height,
+  spawnMargin: constants.field.spawn_margin,
+  merchantReach: constants.field.merchant_reach,
+};
+
 /** How blades fly: hit radius, how fast homing ones turn (radians per second), and how far they look for a target. */
-export interface BulletTuning { radius: number; turnRate: number; homingReach: number; /** Damage multiplier of a crit before any bonus. */ critBase: number; /** The most cooldown the passives may remove together. */ cooldownCap: number; /** The most enemy armour any hit may ignore. */ armorPenCap: number }
+export interface BulletTuning {
+  radius: number;
+  turnRate: number;
+  homingReach: number;
+  /** Damage multiplier of a crit before any bonus. */
+  critBase: number;
+  /** The most cooldown the passives may remove together. */
+  cooldownCap: number;
+  /** The most enemy armour any hit may ignore. */
+  armorPenCap: number;
+  /** Default radians between multi-blade spread when card row omits spread. */
+  spread: number;
+}
 export const BULLETS: BulletTuning = { ...constants.bullets, armorPenCap: constants.combat.armor_pen_cap };
 
 /** What a kill gives: XP face value falls with time on the floor (key points [seconds, multiplier]); gold drops by chance. */
@@ -32,10 +81,156 @@ export interface LootTuning {
   goldGuaranteed: number;
 }
 export const LOOT: LootTuning = { xpTime: constants.xp_time as unknown as LootTuning['xpTime'], ...constants.loot };
+
+export interface OfferPoolWeights {
+  newSameSchoolAttack: number;
+  newOtherSchoolAttack: number;
+  newSameSchoolSupport: number;
+  newOtherSchoolSupport: number;
+  upgradeOwned: number;
+}
+
 export const OFFER_POOL_WEIGHTS = constants.offer_pool_weights;
-/** When the merchant comes (seconds into the run), how long he stays, the warning lead and how far from the hero he sets up. */
-export const MERCHANT: { visits: readonly number[]; stay: number; notice: number; distance: number } = constants.merchant;
+export const OFFER_POOL_WEIGHT_VALUES: OfferPoolWeights = {
+  newSameSchoolAttack: constants.offer_pool_weights.new_same_school_attack,
+  newOtherSchoolAttack: constants.offer_pool_weights.new_other_school_attack,
+  newSameSchoolSupport: constants.offer_pool_weights.new_same_school_support,
+  newOtherSchoolSupport: constants.offer_pool_weights.new_other_school_support,
+  upgradeOwned: constants.offer_pool_weights.upgrade_owned,
+};
+
+export interface OfferTuning {
+  count: number;
+  earlyGuaranteeUps: number;
+  fallbackHeal: number;
+  fallbackGold: number;
+  fallbackEssence: number;
+  fallbackWeights: readonly [number, number];
+  poolWeights: OfferPoolWeights;
+}
+
+export const OFFER_TUNING: OfferTuning = {
+  count: constants.offers.count,
+  earlyGuaranteeUps: constants.offers.early_guarantee_ups,
+  fallbackHeal: constants.offers.fallback_heal,
+  fallbackGold: constants.offers.fallback_gold,
+  fallbackEssence: constants.offers.fallback_essence,
+  fallbackWeights: constants.offers.fallback_weights as unknown as readonly [number, number],
+  poolWeights: OFFER_POOL_WEIGHT_VALUES,
+};
+
+export interface CutTuning {
+  cutsPerLayer: readonly number[];
+  unownedGold: number;
+  unownedEssence: number;
+  attenuation: number;
+  attenuationFloor: number;
+  maxCutsInBoss: number;
+  eliteRecent: number;
+  eliteMoveScale: number;
+}
+
+export const CUT_TUNING: CutTuning = {
+  cutsPerLayer: constants.cut.cuts_per_layer,
+  unownedGold: constants.cut.unowned_gold,
+  unownedEssence: constants.cut.unowned_essence,
+  attenuation: constants.cut.attenuation,
+  attenuationFloor: constants.cut.attenuation_floor,
+  maxCutsInBoss: constants.cut.max_cuts_in_boss,
+  eliteRecent: constants.cut.elite_recent,
+  eliteMoveScale: constants.cut.elite_move_scale,
+};
+
+export interface MerchantPriceTuning {
+  purchasePremium: number;
+  cardBasePriceNew: number;
+  cardBasePriceUpgrade: number;
+  healBasePrice: number;
+  healAmount: number;
+}
+
+export const MERCHANT_PRICES: MerchantPriceTuning = {
+  purchasePremium: constants.merchant.purchase_premium,
+  cardBasePriceNew: constants.merchant.card_base_price_new,
+  cardBasePriceUpgrade: constants.merchant.card_base_price_upgrade,
+  healBasePrice: constants.merchant.heal_base_price,
+  healAmount: constants.merchant.heal_amount,
+};
+
+/** When the merchant comes, how long he stays, the warning lead and how far from the hero he sets up. */
+export const MERCHANT: { visits: readonly number[]; stay: number; notice: number; distance: number } = {
+  visits: constants.merchant.visits,
+  stay: constants.merchant.stay,
+  notice: constants.merchant.notice,
+  distance: constants.merchant.distance,
+};
 export const MAIN_ATTACK_GUARANTEE_LEVEL: number = constants.main_attack_guarantee_level;
+
+export interface AiTuning {
+  rangedRetreatFactor: number;
+  rangedTriggerFactor: number;
+}
+
+export const AI_TUNING: AiTuning = {
+  rangedRetreatFactor: constants.ai.ranged_retreat_factor,
+  rangedTriggerFactor: constants.ai.ranged_trigger_factor,
+};
+
+export interface BossScalingTuning {
+  anchors: readonly (readonly [number, number])[];
+  bountyBase: number;
+  bountyEarlyMult: number;
+  bountyMidMinutes: number;
+  bountyLateFloor: number;
+  bountyMinCoeff: number;
+}
+
+export const BOSS_SCALING: BossScalingTuning = {
+  anchors: constants.boss_scaling.anchors as unknown as readonly (readonly [number, number])[],
+  bountyBase: constants.boss_scaling.bounty_base,
+  bountyEarlyMult: constants.boss_scaling.bounty_early_mult,
+  bountyMidMinutes: constants.boss_scaling.bounty_mid_minutes,
+  bountyLateFloor: constants.boss_scaling.bounty_late_floor,
+  bountyMinCoeff: constants.boss_scaling.bounty_min_coeff,
+};
+
+export interface SummonTuning {
+  maxTotal: number;
+  maxPerKind: number;
+  defaultHp: number;
+  defaultRadius: number;
+  aggroRadius: number;
+}
+
+export const SUMMON_TUNING: SummonTuning = {
+  maxTotal: constants.summons.max_total,
+  maxPerKind: constants.summons.max_per_kind,
+  defaultHp: constants.summons.default_hp,
+  defaultRadius: constants.summons.default_radius,
+  aggroRadius: constants.summons.aggro_radius,
+};
+
+export interface PickupTuning {
+  poolCapacity: number;
+  basePickupRadius: number;
+  magnetSpeed: number;
+  healDropChance: number;
+  magnetDropChance: number;
+  bombDropChance: number;
+  healFraction: number;
+  bombEliteHpFraction: number;
+}
+
+export const PICKUP_TUNING: PickupTuning = {
+  poolCapacity: constants.pickups.pool_capacity,
+  basePickupRadius: constants.pickups.base_pickup_radius,
+  magnetSpeed: constants.pickups.magnet_speed,
+  healDropChance: constants.pickups.heal_drop_chance,
+  magnetDropChance: constants.pickups.magnet_drop_chance,
+  bombDropChance: constants.pickups.bomb_drop_chance,
+  healFraction: constants.pickups.heal_fraction,
+  bombEliteHpFraction: constants.pickups.bomb_elite_hp_fraction,
+};
 
 /** Returns the XP needed to reach level `level` (1-based). */
 export function xpForLevel(level: number): number {
@@ -43,10 +238,10 @@ export function xpForLevel(level: number): number {
   // Find the row where level matches. Curve is [[level, xp], ...].
   const row = XP_CURVE.find(([lv]) => lv === level);
   if (!row) {
-    // Extrapolate beyond the curve (rare). Use last row and a 30% growth factor.
+    // Extrapolate beyond the curve (rare).
     const last = XP_CURVE[XP_CURVE.length - 1]!;
     const extra = level - last[0];
-    return Math.round(last[1] * Math.pow(1.3, extra));
+    return Math.round(last[1] * Math.pow(XP_EXTRAPOLATION, extra));
   }
   return row[1];
 }

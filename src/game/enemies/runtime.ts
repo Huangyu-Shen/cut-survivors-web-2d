@@ -39,10 +39,14 @@ export interface EnemyInstance {
   dirY?: number;
   /** Share of damage a nearby warden takes off, 0 to 1. */
   reduction?: number;
+  /** Elite classification when spawned as a 3:00 hunter or 5:00 warden elite. */
+  elite?: 'hunter' | 'warden';
+  /** Original spawned max HP for percentage/HP-bar calculations. */
+  maxHp?: number;
 }
 
 /** One kill to record — for events/UI. */
-export interface KillEvent { kind: string; x: number; y: number; }
+export interface KillEvent { kind: string; x: number; y: number; isBoss?: boolean; isElite?: boolean }
 
 /** Enemies are spawned from edges every spawnInterval seconds (starts short,
  *  grows as run.level rises). spawn table is one EnemyDef list (all enemies
@@ -57,17 +61,17 @@ export interface EnemyRuntime {
   killsThisStep: KillEvent[];
 }
 
-export function createEnemyRuntime(): EnemyRuntime {
+export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
   return {
     enemies: [],
     spawnTimer: 0,
-    spawnInterval: 1.2,
-    cap: 24,
+    spawnInterval,
+    cap,
     killsThisStep: [],
   };
 }
 
-/** Creates one enemy at the field edge, facing in. Field size from tuning. */
+/** Creates one enemy at the field edge, facing in. Field size and margin from tuning. */
 export function spawnEnemy(
   runtime: EnemyRuntime,
   def: EnemyDef,
@@ -76,9 +80,8 @@ export function spawnEnemy(
   rng: () => number,
   startX: number,
   startY: number,
+  margin = 0,
 ): EnemyInstance {
-  // Just outside the view: fieldW×fieldH is the screen, centred on the hero.
-  const margin = 60;
   const hw = fieldW / 2 + margin, hh = fieldH / 2 + margin;
   const side = Math.floor(rng() * 4);
   let x = startX, y = startY;
@@ -115,7 +118,13 @@ export function cleanupDead(runtime: EnemyRuntime, defs: readonly EnemyDef[] = [
   for (let i = runtime.enemies.length - 1; i >= 0; i--) {
     const e = runtime.enemies[i]!;
     if (e.hp <= 0) {
-      runtime.killsThisStep.push({ kind: e.kind, x: e.x, y: e.y });
+      runtime.killsThisStep.push({
+        kind: e.kind,
+        x: e.x,
+        y: e.y,
+        isBoss: e.boss === true,
+        isElite: e.elite !== undefined,
+      });
       runtime.enemies.splice(i, 1);
       // A splitter leaves its pieces where it fell, unless it blew itself up or was never in the table.
       const def = defs.find(d => d.id === e.kind), into = def?.splitInto && defs.find(d => d.id === def.splitInto);
@@ -138,11 +147,12 @@ export function stepSpawn(
   // The floor's curve sets how many should be out; during the BOSS fight a fixed share does.
   runtime.cap = run.phase === 'boss' ? run.boss.cap : targetCount(layer, t);
   const rate = spawnRateAt(layer, t);
+  const margin = run.fieldTuning?.spawnMargin ?? 0;
   runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * rate, rate);
   while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
     runtime.spawnTimer -= 1;
     const def = pickEnemy(defs, run.rng, t, layer.index);
-    const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y);
+    const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y, margin);
     e.hp *= layer.hpMultiplier * rage.hp;
     e.damage *= layer.damageMultiplier * rage.damage;
   }

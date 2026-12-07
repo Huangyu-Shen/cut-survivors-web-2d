@@ -1,8 +1,7 @@
-// The BOSS fight: a portal appears after the hero has built up, stepping into it starts the
-// fight, the BOSS attacks through warned hazards, and its death ends the run in victory.
-// The BOSS is an enemy in the crowd (so cards hit it like any enemy) flagged as the boss.
+// The BOSS fight: portal confirmation, warned hazards, and floor transitions.
 import type { BossDef, Card, CutMoveTuning } from '../../content';
-import { hurtHero } from '../combat/hero';
+import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_VICTORY } from '../combat/events';
+import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { isInside, type HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
@@ -17,12 +16,18 @@ export interface ActiveWarning {
   hazards: HazardShapeData[];
   /** Seconds since it was announced. */
   t: number;
+  /** Optional inward pull applied during warning window (BOSS 3 collapse). */
+  pull?: { cx: number; cy: number; radius: number; strength: number };
 }
 
 /** Everything about the BOSS and portal of the current floor. */
 export interface BossState {
   defs: readonly BossDef[];
   portal: { x: number; y: number } | null;
+  /** True while the hero is at the portal awaiting challenge confirmation. */
+  portalPrompt: boolean;
+  /** Prevents re-opening the confirmation prompt until the hero walks away. */
+  portalDismissed: boolean;
   warnings: ActiveWarning[];
   /** Seconds until the next attack may be announced. */
   wait: number;
@@ -41,7 +46,21 @@ export interface BossState {
 }
 
 export function createBossState(defs: readonly BossDef[], cards: readonly Card[] = [], tuning: CutMoveTuning | null = null): BossState {
-  return { defs, portal: null, warnings: [], wait: 0, next: 0, used: new Set(), maxHp: 0, cap: 0, moves: [], cards, tuning };
+  return {
+    defs,
+    portal: null,
+    portalPrompt: false,
+    portalDismissed: false,
+    warnings: [],
+    wait: 0,
+    next: 0,
+    used: new Set(),
+    maxHp: 0,
+    cap: 0,
+    moves: [],
+    cards,
+    tuning,
+  };
 }
 
 /** The BOSS of the current floor, if it has one. */
@@ -55,7 +74,7 @@ export function bossEnemy(run: Run) {
   return run.enemies.enemies.find(enemy => enemy.boss === true && enemy.hp > 0);
 }
 
-/** Spawn phase: the portal appears on time; stepping into it starts the fight. */
+/** Spawn phase: the portal appears on time; stepping into it opens confirmation instead of ambushing. */
 export function stepPortal(run: Run): void {
   const def = bossDef(run), boss = run.boss;
   if (!def || run.phase !== 'field') return;
@@ -63,10 +82,33 @@ export function stepPortal(run: Run): void {
     const angle = run.rng() * Math.PI * 2;
     boss.portal = { x: run.player.x + Math.cos(angle) * def.portal.distance, y: run.player.y + Math.sin(angle) * def.portal.distance };
   }
-  if (boss.portal && Math.hypot(boss.portal.x - run.player.x, boss.portal.y - run.player.y) <= def.portal.radius) {
-    boss.portal = null;
-    startFight(run, def);
+  if (!boss.portal) return;
+  const dist = Math.hypot(boss.portal.x - run.player.x, boss.portal.y - run.player.y);
+  if (dist <= def.portal.radius) {
+    if (!boss.portalDismissed) boss.portalPrompt = true;
+  } else if (dist > def.portal.radius * 1.5) {
+    boss.portalDismissed = false;
+    boss.portalPrompt = false;
   }
+}
+
+/** Confirms entering the portal and begins the floor's BOSS encounter. */
+export function enterPortal(run: Run): boolean {
+  const def = bossDef(run), boss = run.boss;
+  if (!def || !boss.portal || run.phase !== 'field') return false;
+  boss.portal = null;
+  boss.portalPrompt = false;
+  boss.portalDismissed = false;
+  const stat = run.telemetry.layerStats.find(s => s.layerIndex === run.layerIndex);
+  if (stat) stat.bossSummonedAt = run.t;
+  startFight(run, def);
+  return true;
+}
+
+/** Player chose to keep farming; suppresses prompt until stepping away from the portal. */
+export function dismissPortal(run: Run): void {
+  run.boss.portalPrompt = false;
+  run.boss.portalDismissed = true;
 }
 
 function startFight(run: Run, def: BossDef): void {
@@ -80,17 +122,18 @@ function startFight(run: Run, def: BossDef): void {
   run.enemies.enemies.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
   run.enemies.enemies.length = Math.min(run.enemies.enemies.length, run.enemies.cap - 1);
   const angle = run.rng() * Math.PI * 2;
-  // The table gives each BOSS's own health; the floor's crowd multiplier does not apply (numbers doc §4).
-  const hp = def.hp * levelCorrection(run.level, def.level);
+  const mult = run.bossScaling ? levelCorrection(run.level, def.level, run.bossScaling) : 1;
+  const hp = def.hp * mult;
   boss.maxHp = hp;
   boss.warnings = [];
   boss.wait = layer.bossCastGap;
   boss.next = 0;
   boss.used.clear();
-  // Cuts cannot happen mid-fight, so the moves are fixed here: its own plus the cut cards.
-  boss.moves = [...ownMoves(def.moves), ...(boss.tuning ? cutMoves(run.cards.sealed, boss.cards, boss.tuning) : [])];
+  const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
+  const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
+  boss.moves = [...ownMoves(def.moves), ...(boss.tuning ? cutMoves(sealedForBoss, boss.cards, boss.tuning) : [])];
   run.enemies.enemies.push({
-    kind: def.id, boss: true, ai: 'chase',
+    kind: def.id, boss: true, maxHp: hp, ai: 'chase',
     x: x + Math.cos(angle) * def.spawnDistance, y: y + Math.sin(angle) * def.spawnDistance,
     hp, radius: def.radius, speed: def.speed, damage: def.contactDamage, armor: def.armor, flash: 0, windup: 0, chargeTimer: 0,
   });
@@ -106,35 +149,67 @@ function pickMove(run: Run, hpShare: number): BossMove {
   return move;
 }
 
-/** Damage phase: announce attacks, let them land, and end the run when the BOSS is dead. */
-export function stepBoss(run: Run, dt: number): void {
+/** Produce phase: announces the next BOSS move when no warning is active. */
+export function stepBossProduce(run: Run, dt: number): void {
   const def = bossDef(run), boss = run.boss;
   if (!def || run.phase !== 'boss') return;
   const enemy = bossEnemy(run);
-  if (!enemy) {
-    const bounty = bossBounty(layerTime(run));
-    run.gold += bounty.gold;
-    addXp(run, bounty.xp);
-    boss.warnings = [];
-    if (hasNextLayer(run)) { advanceLayer(run, def); return; }
-    run.phase = 'settlement';
-    run.result = 'victory';
-    return;
-  }
+  if (!enemy) return;
   const layer = currentLayer(run);
-  for (const warning of boss.warnings) warning.t += dt;
-  for (let i = boss.warnings.length - 1; i >= 0; i--) {
-    const warning = boss.warnings[i]!;
-    if (warning.t < warning.move.warning) continue;
-    if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) hurtHero(run.player, (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier);
-    boss.wait = warning.move.cooldown + layer.bossCastGap;
-    boss.warnings.splice(i, 1);
-  }
   if (boss.warnings.length === 0) {
     boss.wait -= dt;
     if (boss.wait <= 0) {
       const move = pickMove(run, enemy.hp / boss.maxHp);
       boss.warnings.push({ move, hazards: move.hazards(enemy.x, enemy.y, run.rng, run.player), t: 0 });
+      run.events.push(EVT_BOSS_WARN, enemy.x, enemy.y, 0);
     }
   }
+  void layer;
+}
+
+/** Consume phase: ticks active warnings and queues hero hit on expiry without direct damage. */
+export function stepBossConsume(run: Run, dt: number): void {
+  const def = bossDef(run), boss = run.boss;
+  if (!def || run.phase !== 'boss') return;
+  const layer = currentLayer(run);
+  for (const warning of boss.warnings) warning.t += dt;
+  for (let i = boss.warnings.length - 1; i >= 0; i--) {
+    const warning = boss.warnings[i]!;
+    if (warning.t < warning.move.warning) continue;
+    if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) {
+      const dmg = (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier;
+      queueHeroHit(run, dmg, 'boss_hazard', 0, warning.move.id);
+      run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
+    }
+    boss.wait = warning.move.cooldown + layer.bossCastGap;
+    boss.warnings.splice(i, 1);
+  }
+}
+
+/** Cleanup + Record phase: pays bounty, advances floor or completes run when BOSS falls. */
+export function stepBossLifecycle(run: Run): void {
+  const def = bossDef(run), boss = run.boss;
+  if (!def || run.phase !== 'boss') return;
+  if (bossEnemy(run)) return;
+  const stat = run.telemetry.layerStats.find(s => s.layerIndex === run.layerIndex);
+  if (stat) stat.bossClearedAt = run.t;
+  if (run.bossScaling) {
+    const bounty = bossBounty(layerTime(run), run.bossScaling);
+    run.gold += bounty.gold;
+    addXp(run, bounty.xp);
+  }
+  boss.warnings = [];
+  if (hasNextLayer(run)) { advanceLayer(run, def); return; }
+  run.phase = 'settlement';
+  run.result = 'victory';
+  run.events.push(EVT_VICTORY, run.player.x, run.player.y, run.level);
+}
+
+/** Standalone helper for tests calling stepBoss directly. */
+export function stepBoss(run: Run, dt: number): void {
+  stepBossLifecycle(run);
+  if (run.phase !== 'boss') return;
+  stepBossConsume(run, dt);
+  resolveHeroStepHit(run);
+  stepBossProduce(run, dt);
 }

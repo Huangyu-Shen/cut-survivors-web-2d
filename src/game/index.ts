@@ -2,17 +2,20 @@
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
 export { createRun, currentLayer, refreshRunStats, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
+export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
 export { createPlayer, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepSpawn, type EnemyInstance, type EnemyRuntime, type KillEvent } from './enemies/runtime';
-export { applyShots } from './combat/routing';
+export { damageEnemy } from './combat/routing';
 export type { Bullet } from './combat/bullets';
-export { stepEnemies, type EnemyShot } from './enemies/ai';
-export { enemyContactDamage, grantKillRewards, healFromDamage, hurtHero, isInvulnerable, regenHero, tickPassiveInvuln, tryHurtHero, tryRevive, type HeroHit } from './combat/hero';
+export { makeRecord, recordHit, type DamageRecord } from './combat/record';
+export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';
+export { stepEnemies, stepEnemiesMoveOnly, type EnemyShot } from './enemies/ai';
+export { collectContactHits, enemyContactDamage, grantKillRewards, healFromDamage, hurtHero, isInvulnerable, queueHeroHit, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryHurtHero, tryRevive, type HeroHit } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';
 export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
 export { buildShelf, buyCard, buyHeal, cardPrice, healPrice, refreshPrice, refreshShelf, type MerchantPlan, type MerchantState } from './loot/merchant';
 export { hasNextLayer } from './layers/transition';
-export { bossDef, bossEnemy, type ActiveWarning, type BossState } from './boss/fight';
+export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
 export { isInside, type HazardShapeData } from './combat/hazard';

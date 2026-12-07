@@ -2,9 +2,18 @@
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
 import { createSound } from '../audio';
-import { CHARACTERS, LAYERS, SEED, VOLUME, XP_CURVE, LOOT, BULLETS, allCards, ENEMIES, BOSSES, CUT_MOVES, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT, REFRESH_PRICES, SCHOOLS, SLOT_CAPS } from '../content';
+import {
+  AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
+  ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT,
+  MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
+  SUMMON_TUNING, VOLUME, XP_CURVE, XP_EXTRAPOLATION, allCards,
+} from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
-import { bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun, healPrice, refreshPrice, refreshShelf, currentLayer, remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run } from '../game';
+import {
+  EVT_CUT, bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
+  cardPrice, createRun, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run,
+} from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { createKeyboard, createPointerMove } from '../platform';
 import { createStage, type Screen } from '../render';
@@ -15,7 +24,7 @@ import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const CARDS_TABLE = allCards();
 /** How close the hero must come for the stall to open, in world units. */
-const MERCHANT_REACH = 110;
+const MERCHANT_REACH = FIELD_TUNING.merchantReach;
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -30,7 +39,31 @@ export async function startGame(): Promise<void> {
   hud.root.style.display = 'none';
 
   const seed = seedFrom(SEED);
-  let run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, cutMoves: CUT_MOVES, merchantPlan: MERCHANT });
+  const runConfig = {
+    layers: LAYERS,
+    seed,
+    xpCurve: XP_CURVE,
+    cards: CARDS_TABLE,
+    enemies: ENEMIES,
+    schools: SCHOOLS,
+    bossDefs: BOSSES,
+    bullets: BULLETS,
+    loot: LOOT,
+    combat: COMBAT_TUNING,
+    fieldTuning: FIELD_TUNING,
+    offerTuning: OFFER_TUNING,
+    cutTuning: CUT_TUNING,
+    merchantPrices: MERCHANT_PRICES,
+    ai: AI_TUNING,
+    bossScaling: BOSS_SCALING,
+    summonTuning: SUMMON_TUNING,
+    pickupTuning: PICKUP_TUNING,
+    xpExtrapolation: XP_EXTRAPOLATION,
+    maxLevelCap: MAX_LEVEL_CAP,
+    cutMoves: CUT_MOVES,
+    merchantPlan: MERCHANT,
+  };
+  let run = createRun({ character: CHARACTERS[0]!, ...runConfig });
   let scene: Screen = 'title';
   let modal = false;
   /** The settings sheet's switch; on by default (R27). */
@@ -45,7 +78,7 @@ export async function startGame(): Promise<void> {
   let generation = 0;
 
   function newRun(character = CHARACTERS[0]!): Run {
-    run = createRun({ character, layers: LAYERS, seed, xpCurve: XP_CURVE, cards: CARDS_TABLE, enemies: ENEMIES, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, cutMoves: CUT_MOVES, merchantPlan: MERCHANT });
+    run = createRun({ character, ...runConfig });
     handledLevel = 1;
     handledLayer = 0;
     rerolls = 0;
@@ -282,9 +315,9 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     while (run.level > handledLevel) {
-      const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school }, run.rng, CARDS_TABLE);
+      const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: '25 金币 + 精华', bossCuts: cutShapes() });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: `${CUT_TUNING.unownedGold} 金币 + 精华`, bossCuts: cutShapes() });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -293,8 +326,18 @@ export async function startGame(): Promise<void> {
       const choice = choices[pick.index]!;
       if (pick.kind === 'cut') {
         if (choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
-          if (run.cardStates.some(state => state.card.id === choice.card.id)) sealOwnedCard(run, choice.card.id);
-          else sealUnownedCard(run, choice.card);
+          const owned = run.cardStates.some(state => state.card.id === choice.card.id);
+          if (owned) sealOwnedCard(run, choice.card.id);
+          else sealUnownedCard(run, choice.card, CUT_TUNING);
+          run.telemetry.cutsHistory.push({
+            cardId: choice.card.id,
+            school: choice.card.school,
+            layerIndex: run.layerIndex,
+            levelAtCut: run.level,
+            owned,
+          });
+          run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
+          handledLevel += 1;
         }
         continue;
       }
@@ -327,13 +370,13 @@ export async function startGame(): Promise<void> {
         for (let i = book.length - 1; i > 0; i--) { const j = Math.floor(run.rng() * (i + 1)); [book[i], book[j]] = [book[j]!, book[i]!]; }
         shelf = buildShelf(run, merchant, book, SLOT_CAPS);
       }
-      const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant);
+      const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
       const cards = shelf.cards.map(card => {
-        const price = cardPrice(run, card, merchant), state = run.cardStates.find(s => s.card.id === card.id);
+        const price = cardPrice(run, card, merchant, MERCHANT_PRICES), state = run.cardStates.find(s => s.card.id === card.id);
         const maxed = state !== undefined && state.level >= card.levels.length - 1;
         return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: maxed ? '已满级' : `${price} 金`, shape: cardShape(card.id), disabled: maxed || run.gold < price };
       });
-      cards.push({ title: '回血', lines: ['回复 25 点生命'], tag: `${heal} 金`, shape: 'plus', disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
+      cards.push({ title: '回血', lines: [`回复 ${MERCHANT_PRICES.healAmount} 点生命`], tag: `${heal} 金`, shape: 'plus', disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
       const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
       if (ticket !== generation) return;
       if ('button' in pick) {
@@ -341,14 +384,42 @@ export async function startGame(): Promise<void> {
         if (refreshShelf(run, merchant, refresh)) shelf = null;
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
-        if (buyCard(run, card, merchant, cardPrice(run, card, merchant))) applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
-      } else buyHeal(run, merchant, heal);
+        if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
+      } else buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount);
     }
     modal = false;
     scene = 'play';
     shopLatch = true;
     run.clock.paused = false;
     pointer.release();
+    draw();
+  }
+
+  /** Confirms whether to enter the portal and summon the floor's BOSS. */
+  async function portalConfirm(): Promise<void> {
+    if (scene !== 'play' || modal || !run.boss.portalPrompt) return;
+    const def = bossDef(run);
+    const ticket = ++generation;
+    scene = 'pause';
+    modal = true;
+    run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
+    pointer.release();
+    draw();
+    const pick = await showSheet(ui.root, {
+      title: '传送门已开启',
+      subtitle: def ? `挑战本层守卫：${def.name}` : '是否进入 BOSS 战？',
+      buttons: ['立即挑战', '继续发育'],
+      rows: [['当前等级', String(run.level)], ['剩余剪刀', String(remainingCuts(run))], ['已剪卡牌', String(run.cards.sealed.length)]],
+    });
+    if (ticket !== generation) return;
+    modal = false;
+    scene = 'play';
+    run.clock.paused = false;
+    pointer.release();
+    if ('button' in pick && pick.button === 0) enterPortal(run);
+    else dismissPortal(run);
     draw();
   }
 
@@ -378,9 +449,11 @@ export async function startGame(): Promise<void> {
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
       stage?.fire(run);
+      run.events.clear();
       if (run.phase === 'settlement') endRun(); // the hero fell
       else if (run.layerIndex > handledLayer) void nextFloor();
       else if (run.level > handledLevel) void levelUp();
+      else if (run.boss.portalPrompt) void portalConfirm();
       else nearMerchant();
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
       keys.endStep();

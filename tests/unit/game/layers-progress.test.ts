@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT, allCards } from '../../../src/content';
-import { bossEnemy, createRun, hasNextLayer, remainingCuts, stepRun, type Run } from '../../../src/game';
+import { BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { bossEnemy, createRun, enterPortal, hasNextLayer, remainingCuts, stepRun, type Run } from '../../../src/game';
 import { layerTime } from '../../../src/game/world/run';
 import { ownMoves } from '../../../src/game/boss/moves';
 
@@ -8,7 +8,11 @@ const NO_INPUT = { vx: 0, vy: 0 };
 const STEP = 1 / 60;
 
 function makeRun(): Run {
-  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 5, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES });
+  const run = createRun({
+    character: CHARACTERS[0]!, layers: LAYERS, seed: 5, xpCurve: XP_CURVE, cards: allCards(),
+    enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES,
+    combat: COMBAT_TUNING, cutTuning: CUT_TUNING, bossScaling: BOSS_SCALING,
+  });
   run.player.maxHp = run.player.hp = 100000;
   return run;
 }
@@ -18,13 +22,14 @@ function tick(run: Run, steps = 1): void {
   for (let i = 0; i < steps; i++) { run.enemies.enemies = run.enemies.enemies.filter(e => e.boss); stepRun(run, NO_INPUT, STEP); }
 }
 
-/** Plays the cheat route: wait for the portal, walk in, and kill the BOSS. */
+/** Plays the cheat route: wait for the portal, walk in, confirm, and kill the BOSS. */
 function beatFloor(run: Run): void {
   const def = BOSSES[run.layerIndex]!;
   run.clock.elapsed = run.layerStart + def.portal.appearAt;
   tick(run);
   run.player.x = run.boss.portal!.x; run.player.y = run.boss.portal!.y;
   tick(run);
+  enterPortal(run);
   bossEnemy(run)!.hp = 0;
   tick(run);
 }
@@ -79,6 +84,7 @@ describe('moving through the floors', () => {
       tick(run);
       run.player.x = run.boss.portal!.x; run.player.y = run.boss.portal!.y;
       tick(run);
+      enterPortal(run);
       hp.push(run.boss.maxHp);
       bossEnemy(run)!.hp = 0;
       tick(run);
