@@ -3,8 +3,9 @@
 // every attack shows a wind-up (>= MIN_WARNING for the heavy ones) the player can read from
 // `phase` and `windup`. Design: docs/brainstorms/not-old-not-new/encounters-characters-2026-12-06.md §2.
 import type { EnemyDef } from '../../content';
-import type { Run } from '../world/run';
+import { currentLayer, type Run } from '../world/run';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
+import { fillField } from '../combat/bullets';
 import type { EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
@@ -39,12 +40,15 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
   switch (def?.ai) {
     case 'ranged': {
       const range = def.attackRange!;
+      const maxShots = run.enemyDefs.length > 0 ? currentLayer(run).maxEnemyShots : undefined;
       if (e.phase === 'windup') {
         e.windup -= dt;
         if (e.windup <= 0) {
           e.phase = 'idle';
           e.chargeTimer = def.fireGap!;
-          run.enemyShots.push({ x: e.x, y: e.y, dx: dx / (d || 1), dy: dy / (d || 1), speed: def.shotSpeed!, left: def.shotRange!, radius: def.shotRadius!, damage: e.damage });
+          if (maxShots === undefined || run.enemyShots.length < maxShots) {
+            run.enemyShots.push({ x: e.x, y: e.y, dx: dx / (d || 1), dy: dy / (d || 1), speed: def.shotSpeed!, left: def.shotRange!, radius: def.shotRadius!, damage: e.damage });
+          }
         }
         return;
       }
@@ -96,20 +100,35 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
   }
 }
 
-/** Moves living enemies and enemy projectiles, queueing hits without applying damage mid-step (KTD2). */
+/** Resolves warden & elite_warden non-stacking damage reduction rings and updates movement. */
 export function stepEnemiesMoveOnly(run: Run, dt: number): void {
   const list = run.enemies.enemies;
-  // Wardens shield what stands inside their aura; the strongest one counts, they never stack.
+  // Wardens (normal & elite) shield allies inside their aura; strongest reduction wins cleanly (never stacks).
   for (const e of list) e.reduction = 0;
   for (const w of list) {
-    const def = w.hp > 0 ? defFor(run, w.kind) : undefined;
-    if (def?.ai !== 'ward') continue;
+    if (w.hp <= 0) continue;
+    const def = defFor(run, w.kind);
+    if (w.elite === 'warden' && w.wardActive && def) {
+      const rSq = (def.wardRadius ?? 0) ** 2;
+      const red = def.wardReduction ?? 0;
+      w.reduction = Math.max(w.reduction!, red);
+      for (const e of list) {
+        if (e !== w && !e.boss && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= rSq) {
+          e.reduction = Math.max(e.reduction!, red);
+        }
+      }
+      continue;
+    }
+    if (def?.ai !== 'ward' || w.elite) continue;
     for (const e of list) {
-      if (e !== w && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) e.reduction = Math.max(e.reduction!, def.auraReduction!);
+      if (e !== w && !e.boss && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) {
+        e.reduction = Math.max(e.reduction!, def.auraReduction!);
+      }
     }
   }
   const aura = run.bonuses;
   for (const e of list) {
+    if (e.elite) continue;
     e.flash = Math.max(0, e.flash - dt);
     if (e.hp <= 0) continue; // wait for cleanupDead
     if (aura.slowAmount > 0) {
@@ -123,7 +142,39 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
     if (e.slowLeft && e.slowLeft > 0) { e.slowLeft -= dt; speed *= 1 - (e.slowBy ?? 0); }
     stepOne(run, e, defFor(run, e.kind), speed, dt);
   }
+  separateCrowd(run, dt);
   stepShots(run, dt);
+}
+
+/** Lightweight grid-backed overlap separation so dense crowds spread smoothly around the hero. */
+function separateCrowd(run: Run, dt: number): void {
+  const list = run.enemies.enemies;
+  if (list.length < 2) return;
+  fillField(run.field, run.enemies, run.player.x, run.player.y);
+  const { grid, near, ox, oy } = run.field;
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i]!;
+    if (a.hp <= 0 || a.boss || a.elite || a.phase === 'dash') continue;
+    const hit = grid.query(a.x - ox, a.y - oy, a.radius * 2, near);
+    for (let k = 0; k < hit; k++) {
+      const j = near[k]!;
+      if (j <= i || j >= list.length) continue;
+      const b = list[j]!;
+      if (b.hp <= 0 || b.boss || b.elite || b.phase === 'dash') continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const minSep = a.radius + b.radius;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= minSep * minSep) continue;
+      const d = Math.sqrt(d2);
+      const push = d > 0.001
+        ? Math.min((minSep - d) * 0.5, a.speed * dt, b.speed * dt)
+        : Math.min(minSep * 0.5, a.speed * dt);
+      const nx = d > 0.001 ? dx / d : 1;
+      const ny = d > 0.001 ? dy / d : 0;
+      a.x -= nx * push; a.y -= ny * push;
+      b.x += nx * push; b.y += ny * push;
+    }
+  }
 }
 
 /** Standalone helper for tests/callers outside stepRun: moves enemies and resolves queued hits immediately. */

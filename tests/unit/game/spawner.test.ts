@@ -67,22 +67,25 @@ describe('spawner — rage multipliers', () => {
 describe('spawner — pickEnemy time gates', () => {
   const rng = () => 0; // deterministic: always picks first weighted
 
-  it('ranged has layer1OnlyAfter=120 → not picked at 1:59 (119s), picked at 2:00', () => {
-    const defs = ENEMIES.filter(e => !e.notSpawned);
-    // weight deterministic test is tricky; just verify gate logic via direct check.
-    const gated = defs.filter(d => {
-      if (d.notSpawned) return false;
-      if (d.layer1OnlyAfter !== undefined && 119 < d.layer1OnlyAfter) return false;
-      return true;
-    });
-    const after = defs.filter(d => {
-      if (d.notSpawned) return false;
-      if (d.layer1OnlyAfter !== undefined && 120 < d.layer1OnlyAfter) return false;
-      return true;
-    });
-    // 'ranged' has layer1OnlyAfter=120 → should be in 'after' but not in 'gated' at 119
-    expect(gated.find(e => e.id === 'ranged')).toBeUndefined();
-    expect(after.find(e => e.id === 'ranged')).toBeDefined();
+  it('ranged has layer1OnlyAfter=120 → only blocks L1 before 120s, never L2/L3; charger/bomber respect minLayerTime=90', () => {
+    for (let i = 0; i < 60; i++) {
+      const f1Early = pickEnemy(ENEMIES, () => (i + 0.5) / 60, 119, 1);
+      expect(f1Early.id).not.toBe('ranged');
+      expect(f1Early.id).not.toBe('tank');
+      const f2Early = pickEnemy(ENEMIES, () => (i + 0.5) / 60, 30, 2);
+      expect(f2Early.id).not.toBe('charger');
+      const f3Early = pickEnemy(ENEMIES, () => (i + 0.5) / 60, 30, 3);
+      expect(f3Early.id).not.toBe('bomber');
+    }
+    const f2RangedAllowed = ENEMIES.filter(d => !d.notSpawned && (d.fromLayer ?? 1) <= 2 && !(2 === 1 && d.layer1OnlyAfter !== undefined && 10 < d.layer1OnlyAfter));
+    expect(f2RangedAllowed.some(d => d.id === 'ranged')).toBe(true);
+  });
+
+  it('respects per-kind maxOnScreen caps when live counts reach limit', () => {
+    const live = new Map<string, number>([['warden', ENEMIES.find(e => e.id === 'warden')!.maxOnScreen!]]);
+    for (let i = 0; i < 60; i++) {
+      expect(pickEnemy(ENEMIES, () => (i + 0.5) / 60, 300, 3, live).id).not.toBe('warden');
+    }
   });
 
   it('pickEnemy never returns a notSpawned enemy (shard)', () => {

@@ -21,6 +21,16 @@ export interface Character {
   tag: string;
 }
 
+export interface EliteScheduleSlot {
+  kind: 'hunter' | 'warden';
+  at: number;
+}
+
+export interface HordeWaveSlot {
+  at: number;
+  count: number;
+}
+
 /** One floor's shared multipliers and presentation data. */
 export interface Layer {
   id: string;
@@ -40,7 +50,11 @@ export interface Layer {
     targetCap: number;
     hpPerMinute: number;
     damagePerMinute: number;
+    miniEliteInterval?: number;
   };
+  maxEnemyShots?: number;
+  elites?: readonly EliteScheduleSlot[];
+  hordeWaves?: readonly HordeWaveSlot[];
 }
 
 /** Checks a finite positive number and returns it with its narrow type. */
@@ -101,12 +115,23 @@ export function readLayers(raw: unknown): Layer[] {
       targetCap: number(rageRaw, 'targetCap', id),
       hpPerMinute: number(rageRaw, 'hpPerMinute', id),
       damagePerMinute: number(rageRaw, 'damagePerMinute', id),
+      ...(typeof rageRaw.miniEliteInterval === 'number' ? { miniEliteInterval: number(rageRaw, 'miniEliteInterval', id) } : {}),
     };
+    const elites = Array.isArray(row.elites)
+      ? row.elites.map(s => ({ kind: (s as { kind: 'hunter' | 'warden' }).kind, at: Number((s as { at: number }).at) }))
+      : undefined;
+    const hordeWaves = Array.isArray(row.hordeWaves)
+      ? row.hordeWaves.map(w => ({ at: Number((w as { at: number }).at), count: Number((w as { count: number }).count) }))
+      : undefined;
+    const maxEnemyShots = typeof row.maxEnemyShots === 'number' ? number(row, 'maxEnemyShots', id) : undefined;
     return {
       id, index: i + 1, name: row.name, paper: row.paper,
       hpMultiplier: number(row, 'hpMultiplier', id), damageMultiplier: number(row, 'damageMultiplier', id),
       bossCastGap: number(row, 'bossCastGap', id),
       curve, spawnRate, rage,
+      ...(maxEnemyShots !== undefined ? { maxEnemyShots } : {}),
+      ...(elites ? { elites } : {}),
+      ...(hordeWaves ? { hordeWaves } : {}),
     };
   });
 }

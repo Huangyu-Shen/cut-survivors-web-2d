@@ -8,8 +8,10 @@ import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFrom
 import { applyEssenceBonuses, buildCardStates, cardBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
-import { createEnemyRuntime, nearestEnemy, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
+import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { stepEnemiesMoveOnly, type EnemyShot } from '../enemies/ai';
+import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
+import { rageMultipliers } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
@@ -356,6 +358,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   if (run.merchantPlan) stepMerchant(run, run.merchant, run.merchantPlan, dt);
   stepPortal(run);
   if (run.enemyDefs.length > 0) {
+    stepPendingSplits(run, dt);
+    stepElitesSpawn(run, dt);
     stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, dt);
   }
 
@@ -363,6 +367,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   movePlayer(run.player, move, dt);
   if (run.enemyDefs.length > 0) {
     stepEnemiesMoveOnly(run, dt);
+    stepElitesMove(run, dt);
   }
   stepPickups(run, dt);
 
@@ -377,10 +382,10 @@ export function stepRun(run: Run, move: Move, dt: number): void {
       faceX: Math.cos(run.player.facing),
       faceY: Math.sin(run.player.facing),
     },
-    nearest: (from: Point, range: number) => {
-      const nearest = nearestEnemy(run.enemies, from, range);
+    nearest: (from: Point, range: number, pref) => {
+      const nearest = nearestEnemy(run.enemies, from, range, pref);
       if (!nearest) return null;
-      return { x: nearest.x, y: nearest.y, kind: 'normal' };
+      return { x: nearest.x, y: nearest.y, kind: enemyTargetKind(nearest) };
     },
     defaultSpread: run.bulletTuning?.spread,
     shoot: () => {}, // replaced by stepRunCards' captured closure
@@ -388,6 +393,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     markHit: () => { run.tookDamageThisStep = false; },
   };
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
+  stepElitesProduce(run, dt);
   stepBossProduce(run, dt);
 
   // 4. Consume
@@ -397,11 +403,14 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepBullets(run, run.field, run.bulletTuning, dt);
     collectContactHits(run);
   }
+  stepElitesConsume(run, dt);
   stepBossConsume(run, dt);
   resolveHeroStepHit(run);
 
   // 5. Cleanup + Record
-  cleanupDead(run.enemies, run.enemyDefs);
+  const layer = currentLayer(run);
+  const rage = rageMultipliers(layer, layerTime(run));
+  cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
   for (const k of run.enemies.killsThisStep) {
     run.events.push(k.isBoss ? EVT_BOSS_DEATH : EVT_KILL, k.x, k.y, 0);
   }

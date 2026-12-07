@@ -17,6 +17,12 @@ export function advanceLayer(run: Run, beaten: BossDef): void {
   run.phase = 'field';
   run.enemies.enemies.length = 0;
   run.enemies.spawnTimer = 0;
+  run.enemies.pendingSplits.length = 0;
+  run.enemies.wavesTriggered.clear();
+  run.enemies.elitesSpawned.clear();
+  run.enemies.elitesCancelled = false;
+  run.enemies.eliteWarnings.length = 0;
+  run.enemies.rageMiniElitesSpawned = 0;
   run.pendingShots.length = 0;
   run.boss = createBossState(run.boss.defs, run.boss.cards, run.boss.tuning);
   run.merchant = createMerchantState();

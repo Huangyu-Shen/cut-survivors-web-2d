@@ -39,8 +39,18 @@
         "targetInterval": 20,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
-        "damagePerMinute": 0.06
+        "damagePerMinute": 0.06,
+        "miniEliteInterval": 90
       },
+      "maxEnemyShots": 150,
+      "elites": [
+        { "kind": "hunter", "at": 180 },
+        { "kind": "warden", "at": 300 }
+      ],
+      "hordeWaves": [
+        { "at": 120, "count": 24 },
+        { "at": 240, "count": 36 }
+      ],
       "spawnRate": [
         [
           0,
@@ -91,8 +101,18 @@
         "targetInterval": 20,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
-        "damagePerMinute": 0.06
+        "damagePerMinute": 0.06,
+        "miniEliteInterval": 90
       },
+      "maxEnemyShots": 150,
+      "elites": [
+        { "kind": "hunter", "at": 180 },
+        { "kind": "warden", "at": 300 }
+      ],
+      "hordeWaves": [
+        { "at": 120, "count": 24 },
+        { "at": 240, "count": 36 }
+      ],
       "spawnRate": [
         [
           0,
@@ -143,8 +163,18 @@
         "targetInterval": 20,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
-        "damagePerMinute": 0.06
+        "damagePerMinute": 0.06,
+        "miniEliteInterval": 90
       },
+      "maxEnemyShots": 150,
+      "elites": [
+        { "kind": "hunter", "at": 180 },
+        { "kind": "warden", "at": 300 }
+      ],
+      "hordeWaves": [
+        { "at": 120, "count": 24 },
+        { "at": 240, "count": 36 }
+      ],
       "spawnRate": [
         [
           0,

@@ -48,6 +48,30 @@ export interface EnemyDef {
   notSpawned?: boolean;
   /** Natural spawn abundance weight. */
   weight?: number;
+  /** Per-floor armor overrides [L1, L2, L3]. */
+  armorByLayer?: readonly number[];
+  /** Minimum elapsed seconds on `fromLayer` before this enemy may spawn. */
+  minLayerTime?: number;
+  /** Maximum live count of this enemy kind on field. */
+  maxOnScreen?: number;
+  /** Seconds after death before split children spawn. */
+  splitDelay?: number;
+  /** Elite specialization and per-layer stats when this row defines an elite. */
+  eliteKind?: 'hunter' | 'warden';
+  hpByLayer?: readonly number[];
+  damageByLayer?: readonly number[];
+  refLevelByLayer?: readonly number[];
+  wardDuration?: number;
+  wardCooldown?: number;
+  wardRadius?: number;
+  wardReduction?: number;
+  wardMoveFactor?: number;
+  huntCooldown?: number;
+  cutCastInterval?: number;
+  cutFirstDelay?: number;
+  cutGuaranteeWindow?: number;
+  cutCastMargin?: number;
+  eliteDrops?: readonly ('heal' | 'magnet' | 'bomb')[];
 }
 
 function num(row: Record<string, unknown>, key: string, id: string): number {
@@ -95,6 +119,21 @@ export function readEnemies(raw: unknown): EnemyDef[] {
     if (row.goldAlways === true) def.goldAlways = true;
     if (row.notSpawned === true) def.notSpawned = true;
     if (typeof row.weight === 'number') def.weight = num(row, 'weight', id);
+    if (Array.isArray(row.armorByLayer)) def.armorByLayer = row.armorByLayer.map(v => Number(v));
+    if (typeof row.minLayerTime === 'number') def.minLayerTime = row.minLayerTime;
+    if (typeof row.maxOnScreen === 'number') def.maxOnScreen = num(row, 'maxOnScreen', id);
+    if (typeof row.splitDelay === 'number') def.splitDelay = num(row, 'splitDelay', id);
+    if (row.eliteKind === 'hunter' || row.eliteKind === 'warden') def.eliteKind = row.eliteKind;
+    for (const arrKey of ['hpByLayer', 'damageByLayer', 'refLevelByLayer'] as const) {
+      if (Array.isArray(row[arrKey])) def[arrKey] = (row[arrKey] as unknown[]).map(v => Number(v));
+    }
+    for (const k of ['wardDuration', 'wardCooldown', 'wardRadius', 'wardMoveFactor', 'huntCooldown', 'cutCastInterval', 'cutFirstDelay', 'cutGuaranteeWindow', 'cutCastMargin'] as const) {
+      if (typeof row[k] === 'number') def[k] = num(row, k, id);
+    }
+    if (typeof row.wardReduction === 'number' && row.wardReduction >= 0 && row.wardReduction <= 1) def.wardReduction = row.wardReduction;
+    if (Array.isArray(row.eliteDrops)) {
+      def.eliteDrops = (row.eliteDrops as unknown[]).filter((v): v is 'heal' | 'magnet' | 'bomb' => v === 'heal' || v === 'magnet' || v === 'bomb');
+    }
     defs.push(def);
   }
   // Validate splitInto references existing defs.

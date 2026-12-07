@@ -60,14 +60,25 @@ export function targetCount(layer: Layer, t: number): number {
   return t < lastT ? targetFromCurve(layer, t) : rageMultipliers(layer, t).targetCount;
 }
 
-/** Pick an enemy id from the weighted pool (excluding notSpawned and time-locked ones). */
-export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: number, floor = 1): EnemyDef {
-  const pool = defs.filter(d => {
+/** Picks an enemy def from the weighted pool respecting layer, layer-specific time locks, and live caps. */
+export function pickEnemy(
+  defs: readonly EnemyDef[],
+  rng: () => number,
+  t: number,
+  floor = 1,
+  liveCounts?: ReadonlyMap<string, number>,
+): EnemyDef {
+  const eligible = defs.filter(d => {
     if (d.notSpawned) return false;
     if ((d.fromLayer ?? 1) > floor) return false;
-    if (d.layer1OnlyAfter !== undefined && t < d.layer1OnlyAfter) return false;
+    if (floor === 1 && d.layer1OnlyAfter !== undefined && t < d.layer1OnlyAfter) return false;
+    if (floor === (d.fromLayer ?? 1) && d.minLayerTime !== undefined && t < d.minLayerTime) return false;
     return true;
   });
+  const uncapped = liveCounts
+    ? eligible.filter(d => d.maxOnScreen === undefined || (liveCounts.get(d.id) ?? 0) < d.maxOnScreen)
+    : eligible;
+  const pool = uncapped.length > 0 ? uncapped : eligible;
   const totalWeight = pool.reduce((s, d) => s + (d.weight ?? 1), 0);
   let r = rng() * totalWeight;
   for (const d of pool) {

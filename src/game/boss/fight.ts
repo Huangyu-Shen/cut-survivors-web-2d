@@ -115,6 +115,8 @@ export function dismissPortal(run: Run): void {
 function startFight(run: Run, def: BossDef): void {
   const layer = currentLayer(run), boss = run.boss;
   run.phase = 'boss';
+  run.enemies.elitesCancelled = true;
+  run.enemies.eliteWarnings.length = 0;
   bossKickMerchant(run, run.merchant);
   // The crowd shrinks to its share, keeping the nearest.
   boss.cap = Math.max(1, Math.min(def.enemyCapMax, Math.floor(run.enemies.cap * def.enemyCapFactor)));
