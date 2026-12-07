@@ -12,7 +12,7 @@ ce-brainstorm（Antigravity/Gemini + 自有子代理）
 ce-plan（Claude Code Sonnet 读取需求文档，新建独立计划文档 docs/plans/YYYY-MM-DD-HHMM-<type>-<topic>-plan.md）
   → Antigravity 核验计划并产出完整国模开发 Prompt
 ce-work（第三方开发 AI 单人按里程碑顺序实现，每段完成即停）
-  → Antigravity + Claude Code 双模型独立 ce-code-review + 本地全量门禁复核
+  → Claude Code 独立只读 ce-code-review + 本地全量门禁复核（Antigravity 仅调度与汇总，不自审代码、不派自有子代理重复审）
   → 0 阻断后快进合入本地 main（最多 2 轮未收敛呈报用户拍板）
 ce-compound（Antigravity 沉淀经验至 docs/solutions/）
 ```
@@ -24,12 +24,12 @@ ce-compound（Antigravity 沉淀经验至 docs/solutions/）
 - 用户确认综合范围后，将纯需求（WHAT，含 `artifact_type: requirements`）写入 `docs/brainstorms/YYYY-MM-DD-<topic>-requirements.md`；**严禁向 `docs/plans/` 写入 `requirements-only` 文档**。
 - 调度 Claude Code 基于该需求文档运行 `ce-plan`，在 `docs/plans/` 下**新建**独立 `implementation-ready` 计划文档，并核验计划事实与可行性。
 - 为第三方开发 AI 组装**完整、自包含的里程碑开发 Prompt**（必须强制通读需求、计划、相关源码/数据/测试及 `docs/solutions/`）。
-- 每段交付后组织独立双模型 `ce-code-review`（含 Claude Code 只读复核 + 自有独立只读子 Agent）及本地全量门禁实跑（`typecheck`、`test:unit`、`build:single`、`test:e2e`、视觉截图核验）；0 阻断后快进合入本地 `main` 并清理特性分支。
+- 每段交付后仅负责调度 Claude Code 执行唯一独立只读 `ce-code-review`（**Antigravity 不亲自审代码，也不派自有只读子 Agent 做双模型重复审查**，以节省额度），结合本地全量门禁实跑（`typecheck`、`test:unit`、`build:single`、`test:e2e`、视觉截图核验）汇总结论或组装返修 Prompt；0 阻断后快进合入本地 `main` 并清理特性分支。
 - 阶段收官后运行 `ce-compound`，把关键坑点与防回归规则沉淀到 `docs/solutions/`。
 
-### B. Claude Code（仅负责 `ce-plan` 计划编写与跨模型只读 `ce-code-review`）
+### B. Claude Code（负责 `ce-plan` 计划编写与唯一独立只读 `ce-code-review`）
 - **计划阶段**：以只读方式读取已确认的 `docs/brainstorms/*-requirements.md`（作为 `origin`），运行 `ce-plan`（`--model sonnet`），在 `docs/plans/YYYY-MM-DD-HHMM-<type>-<topic>-plan.md` **新建**独立 `implementation-ready` 计划文件（frontmatter 写明 `origin:` 与 `artifact_readiness: implementation-ready`）；**严禁改写上游需求文档，也严禁修改任何 `src/`、`data/`、`tests/` 或 `tools/` 文件**。
-- **审查阶段**：在每个里程碑交付后，以严格只读权限（`--permission-mode plan --disallowedTools "Write,Edit,NotebookEdit"`）执行跨模型独立 `ce-code-review`，只产出分级结论（Blocking P0/P1 与 Advisory P2/P3）与复现路径。
+- **审查阶段（唯一代码审查方）**：在每个里程碑交付后，作为唯一独立代码审查方，以严格只读权限（`--permission-mode plan --disallowedTools "Write,Edit,NotebookEdit"`）执行完整 `ce-code-review`（对照需求/计划、审查 diff、核查门禁与架构红线），产出分级结论（Blocking P0/P1 与 Advisory P2/P3）及明确 `file:line` 触发路径。
 - **禁止越界**：除非用户明确临时授权，否则**不得参与 `ce-brainstorm` 构思，也不得与第三方开发 AI 同时写业务代码**。
 
 ### C. 第三方开发 AI（如 Qwen4，唯一代码实现方，由用户分发）

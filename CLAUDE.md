@@ -57,7 +57,7 @@ All collaboration in this repository follows [AGENTS.md](./AGENTS.md) (`ce-brain
 
 **Claude Code strict role boundary (unless the user explicitly overrides):**
 - **Planning (`ce-plan`)**: Read confirmed requirements from `docs/brainstorms/*-requirements.md` as read-only `origin` and create a NEW standalone `implementation-ready` plan file under `docs/plans/YYYY-MM-DD-HHMM-<type>-<topic>-plan.md` (with `origin:` in frontmatter); NEVER edit the upstream requirements doc and NEVER touch `src/`, `data/`, `tests/`, or `tools/`.
-- **Independent Review (`ce-code-review`)**: Run strictly read-only cross-model reviews (`--permission-mode plan --disallowedTools "Write,Edit,NotebookEdit"`) after each milestone delivered by the single coding agent (`ce-work`), classifying findings cleanly into Blocking (`P0`/`P1` with `file:line` trigger path) and Advisory (`P2`/`P3`).
+- **Sole Independent Review (`ce-code-review`)**: Serve as the sole independent code reviewer after each milestone delivered by the single coding agent (`ce-work`), running strictly read-only reviews (`--permission-mode plan --disallowedTools "Write,Edit,NotebookEdit"`) against the requirements, plan, diff, and architecture guardrails, and classifying findings cleanly into Blocking (`P0`/`P1` with `file:line` trigger path) and Advisory (`P2`/`P3`). Antigravity only dispatches and synthesizes the review rather than running a duplicate review.
 - **Off-limits by default**: Do NOT join `ce-brainstorm` ideation and do NOT implement game source code concurrently alongside the external coding model.
 
 ## Coordination Rules
