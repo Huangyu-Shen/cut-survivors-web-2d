@@ -81,7 +81,8 @@ export function buildOffers(
 ): OfferChoice[] {
   const tuning = config.tuning ?? run.offerTuning;
   if (!tuning) throw new Error('offerTuning is required on Run or OfferConfig');
-  const offerCount = tuning.count;
+  // Luck widens the roll, capped so the choice screen never overflows its layout.
+  const offerCount = Math.min(tuning.maxCount, tuning.count + run.bonuses.offerBonus);
   const pool = buildOfferPool(run, config.slotCaps, book);
 
   if (isPoolEmpty(pool)) return buildFallbackOffers(config.mainSchool, tuning);

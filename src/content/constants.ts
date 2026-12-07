@@ -101,6 +101,8 @@ export const OFFER_POOL_WEIGHT_VALUES: OfferPoolWeights = {
 
 export interface OfferTuning {
   count: number;
+  /** Hard ceiling on choices after luck widens the roll. */
+  maxCount: number;
   earlyGuaranteeUps: number;
   fallbackHeal: number;
   fallbackGold: number;
@@ -111,6 +113,7 @@ export interface OfferTuning {
 
 export const OFFER_TUNING: OfferTuning = {
   count: constants.offers.count,
+  maxCount: constants.offers.max_count,
   earlyGuaranteeUps: constants.offers.early_guarantee_ups,
   fallbackHeal: constants.offers.fallback_heal,
   fallbackGold: constants.offers.fallback_gold,

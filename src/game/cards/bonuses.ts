@@ -56,6 +56,8 @@ export interface Bonuses {
   /** Kills needed per summon credit and credits granted each time (p_leftover). */
   enemiesPerSummon: number;
   summonCount: number;
+  /** Extra level-up choices offered on top of the base count (p_luck). */
+  offerBonus: number;
 }
 
 /** Sums the passive rows of `states`; together they remove at most `cooldownCap` of a cooldown. */
@@ -65,7 +67,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
     reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
     resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0, durationBonus: 0,
-    xpBonus: 0, goldBonus: 0, autoLevelUpChance: 0, enemiesPerSummon: 0, summonCount: 0,
+    xpBonus: 0, goldBonus: 0, autoLevelUpChance: 0, enemiesPerSummon: 0, summonCount: 0, offerBonus: 0,
   };
   for (const state of states) {
     if (state.card.template !== 'passive') continue;
@@ -101,6 +103,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
     sum.autoLevelUpChance += row.autoLevelUpChance ?? 0;
     sum.enemiesPerSummon += row.enemiesPerSummon ?? 0;
     sum.summonCount += row.summonCount ?? 0;
+    sum.offerBonus += row.offerBonus ?? 0;
   }
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);

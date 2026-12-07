@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createRun, addXp, type Run } from '../../../src/game/world/run';
+import { createRun, addXp, refreshRunStats, type Run } from '../../../src/game/world/run';
 import { buildOfferPool, isPoolEmpty, slotFull } from '../../../src/game/cards/pool';
 import { buildOffers, type OfferConfig, type OfferChoice } from '../../../src/game/cards/offers';
+import { buildCardStates, cardBonuses } from '../../../src/game/cards';
 import { XP_CURVE, SLOT_CAPS, MAIN_ATTACK_GUARANTEE_LEVEL, OFFER_TUNING, xpForLevel, allCards, characterById, LAYERS } from '../../../src/content';
 
 const rng = () => 0;
@@ -117,5 +118,60 @@ describe('U5 AE3: empty pool falls back to heal/gold/main-school essence', () =>
 describe('refresh prices', () => {
   it('refresh price schedule is 20, 30, 40', () => {
     expect([20, 30, 40]).toEqual([20, 30, 40]);
+  });
+});
+
+describe('luck widens the level-up choice (Covers AE6.)', () => {
+  const cfg: OfferConfig = {
+    slotCaps: SLOT_CAPS,
+    mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL,
+    mainSchool: 'precision',
+    tuning: OFFER_TUNING,
+  };
+  const luck = BOOK.find(c => c.id === 'p_luck')!;
+
+  /** A run holding p_luck at `level`, with passive bonuses refreshed. */
+  function luckRun(level: number): Run {
+    const run = makeRun(true);
+    run.cardStates = buildCardStates([run.startingWeapon, 'p_luck'], BOOK);
+    run.cardStates.find(s => s.card.id === 'p_luck')!.level = level;
+    refreshRunStats(run);
+    return run;
+  }
+
+  it('cardBonuses sums offerBonus 1 / 1 / 2 / 2 / 3 across the five luck levels', () => {
+    const sums = [0, 1, 2, 3, 4].map(level =>
+      cardBonuses([{ card: luck, level, source: 0, wait: 0 }]).offerBonus);
+    expect(sums).toEqual([1, 1, 2, 2, 3]);
+  });
+
+  it('p_luck levels 1–5 yield 4 / 4 / 5 / 5 / 6 choices when the pool is large', () => {
+    const counts = [0, 1, 2, 3, 4].map(level => buildOffers(luckRun(level), cfg, rng, BOOK).length);
+    expect(counts).toEqual([4, 4, 5, 5, 6]);
+  });
+
+  it('never exceeds maxCount even when several rows add offerBonus', () => {
+    const run = makeRun(true);
+    run.cardStates = buildCardStates([run.startingWeapon, 'p_luck', 'p_luck'], BOOK);
+    run.cardStates.filter(s => s.card.id === 'p_luck').forEach(s => { s.level = 4; });
+    refreshRunStats(run);
+    expect(run.bonuses.offerBonus).toBe(6);
+    expect(buildOffers(run, cfg, rng, BOOK).length).toBe(OFFER_TUNING.maxCount);
+  });
+
+  it('fills the widened count with fallback choices when only two new cards remain', () => {
+    const run = makeRun(true);
+    const smallBook = BOOK.filter(c => ['w_homing', 'p_luck', 'w_fireball', 'w_chain'].includes(c.id));
+    run.cardStates = buildCardStates([run.startingWeapon, 'p_luck'], smallBook);
+    run.cardStates.find(s => s.card.id === 'p_luck')!.level = 4;
+    refreshRunStats(run);
+    const offers = buildOffers(run, cfg, rng, smallBook);
+    expect(offers.length).toBe(6);
+    expect(offers.some(o => o.kind !== 'card')).toBe(true);
+  });
+
+  it('without luck the choice count stays at tuning.count', () => {
+    const run = makeRun(true);
+    expect(buildOffers(run, cfg, rng, BOOK).length).toBe(OFFER_TUNING.count);
   });
 });

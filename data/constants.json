@@ -32,6 +32,7 @@
   },
   "offers": {
     "count": 3,
+    "max_count": 6,
     "early_guarantee_ups": 3,
     "fallback_heal": 15,
     "fallback_gold": 25,
