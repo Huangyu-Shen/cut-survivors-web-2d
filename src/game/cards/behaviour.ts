@@ -46,6 +46,8 @@ export interface CardWorld {
   hasTakenDamage(): boolean;
   /** Called when the hero takes a hit during this run; posture traits watch for it. */
   markHit(): void;
+  /** Deploys one summon unit near (x, y); returns false when the field or kind cap is full. */
+  summon?(req: { cardId: string; source: number; x: number; y: number; facing: number }): boolean;
 }
 
 /** One owned card while it is held or sealed. */

@@ -19,3 +19,4 @@ export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, effect
 export { hasNextLayer } from './layers/transition';
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
 export { isInside, type HazardShapeData } from './combat/hazard';
+export { applySummonContactDamage, cleanupSummons, spawnSummon, stepSummons, type SummonRequest } from './summons';

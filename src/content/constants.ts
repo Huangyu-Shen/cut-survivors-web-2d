@@ -200,6 +200,14 @@ export interface SummonTuning {
   defaultHp: number;
   defaultRadius: number;
   aggroRadius: number;
+  /** Bullet speed for summon shots whose card row omits bulletSpeed. */
+  defaultBulletSpeed: number;
+  /** Chase speed for mobile summons whose row omits moveSpeed. */
+  defaultMoveSpeed: number;
+  /** Targeting range for summons whose row omits range. */
+  defaultRange: number;
+  /** Radius of a melee/frost burst centred on a summon or its target. */
+  meleeReach: number;
 }
 
 export const SUMMON_TUNING: SummonTuning = {
@@ -208,6 +216,10 @@ export const SUMMON_TUNING: SummonTuning = {
   defaultHp: constants.summons.default_hp,
   defaultRadius: constants.summons.default_radius,
   aggroRadius: constants.summons.aggro_radius,
+  defaultBulletSpeed: constants.summons.default_bullet_speed,
+  defaultMoveSpeed: constants.summons.default_move_speed,
+  defaultRange: constants.summons.default_range,
+  meleeReach: constants.summons.melee_reach,
 };
 
 export interface PickupTuning {

@@ -15,6 +15,7 @@ import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { stepPickups } from '../loot/pickups';
+import { applySummonContactDamage, cleanupSummons, spawnSummon, stepSummons } from '../summons';
 import { createBossState, stepBossConsume, stepBossLifecycle, stepBossProduce, stepPortal, type BossState } from '../boss/fight';
 import { collectContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
 import type { ActiveZone, HeroDamageHook, PendingHeroHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
@@ -386,8 +387,10 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     shoot: () => {}, // replaced by stepRunCards' captured closure
     hasTakenDamage: () => run.tookDamageThisStep,
     markHit: () => { run.tookDamageThisStep = false; },
+    summon: req => spawnSummon(run, req),
   };
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
+  stepSummons(run, dt);
   stepBossProduce(run, dt);
 
   // 4. Consume
@@ -396,12 +399,14 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     launch(run, run.field, run.pendingShots);
     stepBullets(run, run.field, run.bulletTuning, dt);
     collectContactHits(run);
+    applySummonContactDamage(run, dt);
   }
   stepBossConsume(run, dt);
   resolveHeroStepHit(run);
 
   // 5. Cleanup + Record
   cleanupDead(run.enemies, run.enemyDefs);
+  cleanupSummons(run);
   for (const k of run.enemies.killsThisStep) {
     run.events.push(k.isBoss ? EVT_BOSS_DEATH : EVT_KILL, k.x, k.y, 0);
   }

@@ -138,7 +138,11 @@
     "max_per_kind": 6,
     "default_hp": 40,
     "default_radius": 12,
-    "aggro_radius": 140
+    "aggro_radius": 140,
+    "default_bullet_speed": 480,
+    "default_move_speed": 200,
+    "default_range": 320,
+    "melee_reach": 36
   },
   "pickups": {
     "pool_capacity": 400,

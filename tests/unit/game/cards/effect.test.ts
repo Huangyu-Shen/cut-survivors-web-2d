@@ -11,7 +11,7 @@ import pendingFile from '../../../../data/card_pending.json';
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
 const PENDING_MAX = 1;
 /** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
-const SKIPPED_LEVELS_MAX = 90;
+const SKIPPED_LEVELS_MAX = 60;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row
@@ -19,10 +19,15 @@ const SKIPPED_LEVELS_MAX = 90;
  * vitest reports them as skipped (not absent or failed). */
 const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'summon', 'trigger', 'economy'];
 
+/** Summon cards whose unit AI is already live; removed from the placeholder debt batch by batch. */
+const IMPLEMENTED_SUMMONS: ReadonlySet<string> = new Set(['w_drone', 'w_turret', 's_mistletoe', 's_boar', 's_cerberus']);
+
 /** A passive whose numbers the run really adds to other cards (see cards/bonuses.ts). */
 const wired = (card: Card, level: number): boolean =>
   card.template === 'passive' && Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0);
-const placeholder = (card: Card, level: number): boolean => PLACEHOLDER_TEMPLATES.includes(card.template) && !wired(card, level);
+const placeholder = (card: Card, level: number): boolean =>
+  PLACEHOLDER_TEMPLATES.includes(card.template) && !wired(card, level)
+  && !(card.template === 'summon' && IMPLEMENTED_SUMMONS.has(card.id));
 
 function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit: () => void = () => {}): CardWorld {
   return {
@@ -41,17 +46,19 @@ function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit
 }
 
 /** Plays one level for some seconds against one enemy and returns what happened. */
-function play(card: Card, level: number, enemy: Point, behaviours: Behaviours = BEHAVIOURS, hits = () => false): Shot[] {
+function play(card: Card, level: number, enemy: Point, behaviours: Behaviours = BEHAVIOURS, hits = () => false): { shots: Shot[]; summons: number } {
   const behaviour = behaviours[card.template];
   if (!behaviour) throw new Error(`card ${card.id}: template "${card.template}" has no behaviour in src/game/cards`);
   const shots: Shot[] = [];
+  let summons = 0;
   const world: CardWorld = {
     ...makeWorld(enemy, hits),
     shoot: shot => { shots.push(shot); },
+    summon: () => { summons += 1; return true; },
   };
   const state = { card, level, source: 0, wait: 0 };
   for (let i = 0; i < 600; i++) behaviour(state, card.levels[level]!, world, 1 / 60);
-  return shots;
+  return { shots, summons };
 }
 
 describe('card pool', () => {
@@ -82,13 +89,15 @@ describe('card pool', () => {
         return;
       }
       it(`${card.id} level ${level + 1} acts against a distant and a touching enemy`, () => {
-        expect(play(card, level, { x: 200, y: 0 }).length).toBeGreaterThan(0);
-        expect(play(card, level, { x: 0, y: 0 }).length).toBeGreaterThan(0);
+        const far = play(card, level, { x: 200, y: 0 });
+        const near = play(card, level, { x: 0, y: 0 });
+        expect(far.shots.length + far.summons).toBeGreaterThan(0);
+        expect(near.shots.length + near.summons).toBeGreaterThan(0);
       });
     });
   }
   it('fails a card whose behaviour does nothing', () => {
-    expect(play(cards[0]!, 0, { x: 200, y: 0 }, { projectile: () => {} })).toHaveLength(0);
+    expect(play(cards[0]!, 0, { x: 200, y: 0 }, { projectile: () => {} }).shots).toHaveLength(0);
   });
 });
 

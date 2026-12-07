@@ -29,6 +29,21 @@ function walk(e: EnemyInstance, dx: number, dy: number, d: number, speed: number
   if (d > 0.01) { e.x += (dx / d) * speed * dt; e.y += (dy / d) * speed * dt; }
 }
 
+/** 默认追击敌人的目标：aggroRadius 内比英雄更近的召唤物优先；无召唤物时仍是英雄（零回归）。 */
+function chaseTarget(run: Run, e: EnemyInstance): { x: number; y: number } {
+  const p = run.player;
+  let bestX = p.x, bestY = p.y, bestD = Math.hypot(p.x - e.x, p.y - e.y);
+  const aggro = run.summonTuning?.aggroRadius ?? 0;
+  if (aggro > 0) {
+    for (const s of run.summons) {
+      if (s.hp <= 0) continue;
+      const d = Math.hypot(s.x - e.x, s.y - e.y);
+      if (d <= aggro && d < bestD) { bestD = d; bestX = s.x; bestY = s.y; }
+    }
+  }
+  return { x: bestX, y: bestY };
+}
+
 function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: number, dt: number): void {
   const { player } = run;
   const heroRadius = run.combat?.heroRadius ?? 0;
@@ -91,8 +106,11 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
       if (d <= def.fuseRange!) { e.phase = 'fuse'; e.windup = def.fuse!; }
       return;
     }
-    default:
-      walk(e, dx, dy, d, speed, dt);
+    default: {
+      const t = chaseTarget(run, e);
+      const tx = t.x - e.x, ty = t.y - e.y;
+      walk(e, tx, ty, Math.hypot(tx, ty), speed, dt);
+    }
   }
 }
 
