@@ -3,20 +3,25 @@
 import type { BossDef, Card, CutMoveTuning } from '../../content';
 import { EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_LEVEL_UP, EVT_VICTORY } from '../combat/events';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
-import { isInside, type HazardShapeData } from '../combat/hazard';
+import type { HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { cutHazards, cutMoves, type CutCast, type CutMove } from './cutmoves';
 import { resolveCutAction, type CutContext } from './cutexec';
-import { canPlaceCut, isLethalCut } from './safety';
+import { canPlaceCut, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
 import { isAttachment } from '../enemies/runtime';
 import type { BossDash, DashRewarn } from './dash';
+import { casterDashBusy } from './dash';
 import type { TriggerWindow } from './windows';
 import { advanceLayer, hasNextLayer } from '../layers/transition';
 import { ownMoves } from './moves';
 import { bossBounty, levelCorrection, type BossMove } from './boss1';
+import {
+  attachWarningEffects, ownActionActive, prepareOwnWarning, settleOwnAction,
+  stepOwnActionsConsume, stepOwnActionsProduce, type OwnAction,
+} from './actions';
 
 /** Which schedule a cast belongs to: the BOSS's own loop or the sealed-card loop. */
 export type BossTrackKey = 'own' | 'cut';
@@ -58,6 +63,11 @@ export interface ActiveWarning {
   originY?: number;
   /** Optional inward pull applied during warning window (BOSS 3 collapse). */
   pull?: { cx: number; cy: number; radius: number; strength: number };
+  /** Per-shape hazard groups frozen at cast time; a `sequence` move settles them in order. */
+  groups?: HazardShapeData[][];
+  /** A later group that is still withheld from the drawing until its own re-warning; it
+   *  already threatens the field, so cut placement must count it (M2 review B6). */
+  pending?: HazardShapeData[];
   /** Whether the warning itself deals real damage; only those block later safe-spot checks. */
   lethal?: boolean;
   /** A warned dash pins the caster so its corridor origin is the real start (KTD11). */
@@ -97,6 +107,10 @@ export interface BossState {
   dashRewarns?: DashRewarn[];
   /** Open trigger windows. */
   windows?: TriggerWindow[];
+  /** Live own-action states (sweeping rings, judged legs, helix volleys, the entry). */
+  actives: OwnAction[];
+  /** How many times each own move has been cast, for per-cast offsets (sword-ring gapStep). */
+  castCounts: Record<string, number>;
   /** Sum of cut-card bounties, paid once when the BOSS dies. */
   cutBountyTotal: number;
 }
@@ -125,6 +139,8 @@ export function createBossState(defs: readonly BossDef[], cards: readonly Card[]
     dashes: [],
     dashRewarns: [],
     windows: [],
+    actives: [],
+    castCounts: {},
     cutBountyTotal: 0,
   };
 }
@@ -149,6 +165,7 @@ export function isCastActive(run: Run, castId: string): boolean {
   if (run.enemyShots.some(shot => shot.castId === castId)) return true;
   if (run.boss.dashes?.some(dash => dash.castId === castId)) return true;
   if (run.boss.windows?.some(window => window.castId === castId)) return true;
+  if (ownActionActive(run, castId)) return true;
   return false;
 }
 
@@ -224,6 +241,8 @@ function startFight(run: Run, def: BossDef): void {
   boss.dashes = [];
   boss.dashRewarns = [];
   boss.windows = [];
+  boss.actives = [];
+  boss.castCounts = {};
   // Trigger payouts are capped per BOSS battle, not per run (KTD8).
   run.triggerPayouts = {};
   boss.tracks = {
@@ -267,6 +286,8 @@ export function stepBossProduce(run: Run, dt: number): void {
   if (!def || run.phase !== 'boss') return;
   const enemy = bossEnemy(run);
   if (!enemy) return;
+  // The helix's later volleys are Produce-phase output, so every new shot waits for Spawn.
+  stepOwnActionsProduce(run, dt);
   const layer = currentLayer(run);
   // Chained dash segments re-warn before any new cast is scheduled.
   if (boss.dashRewarns && boss.dashRewarns.length > 0) {
@@ -291,7 +312,8 @@ export function stepBossProduce(run: Run, dt: number): void {
   if (boss.gapLeft > 0) return;
   const ready = keys.filter(key => {
     const track = boss.tracks[key];
-    return track.activeCastId === null && track.wait <= 0 && track.moves.length > 0;
+    // An entry-only track may still serve its one-shot entry before the loop exists.
+    return track.activeCastId === null && track.wait <= 0 && (track.moves.length > 0 || track.entry.length > 0);
   });
   if (ready.length === 0) return;
   // The track that has been ready the longest starts; a tie favours the own track (KTD3).
@@ -305,6 +327,13 @@ export function stepBossProduce(run: Run, dt: number): void {
       if (servingEntry) track.entry.shift();
       else track.next += 1;
     };
+    // A charge owns the caster's body for its whole lifecycle. When either track already
+    // holds one (warning lock, live dash or a pending dash segment), the other track waits
+    // without advancing its cursor, so the move is retried instead of dropped (M2 review B2).
+    const wantsDash = key === 'cut'
+      ? (move as CutMove).cast?.action.kind === 'dash'
+      : move.action === 'charge';
+    if (wantsDash && casterDashBusy(run, boss.casterId)) continue;
     const casts = (move as CutMove).cast;
     if (key === 'cut' && casts) {
       if (!boss.tuning) continue;
@@ -329,10 +358,31 @@ export function stepBossProduce(run: Run, dt: number): void {
     }
     const castId = `cast:${move.id}:${boss.castSeq}`;
     boss.castSeq += 1;
-    boss.warnings.push({
-      move, hazards: move.hazards(enemy.x, enemy.y, run.rng, run.player),
-      t: 0, track: key, castId, casterId: boss.casterId, lethal: true,
-    });
+    const groups = move.shapeGroups
+      ? move.shapeGroups(enemy.x, enemy.y, run.rng, run.player)
+      : [move.hazards(enemy.x, enemy.y, run.rng, run.player)];
+    // A re-warned sequence shows only its first group now; the next group is revealed by
+    // its own 0→1 progress warning once the first has settled (M2 review B6).
+    const rewarns = move.action === 'sequence' && (move.params?.rewarn ?? 0) > 0;
+    const hazards = (rewarns ? (groups[0] ?? []) : groups.flat()).slice();
+    const pending = rewarns ? groups.slice(1).flat() : [];
+    if (move.action === 'charge') {
+      // The drawn corridor includes the caster's body edge, exactly like cut dashes (KTD11).
+      for (const h of hazards) if (h.shape === 'line') h.halfWidth = Math.max(h.halfWidth, enemy.radius);
+    }
+    const castIndex = boss.castCounts[move.id] ?? 0;
+    boss.castCounts[move.id] = castIndex + 1;
+    prepareOwnWarning(move, hazards, castIndex);
+    const warning: ActiveWarning = {
+      move, hazards, t: 0, track: key, castId, casterId: boss.casterId,
+      lethal: move.action !== 'rearrange',
+      lockCaster: move.action === 'charge',
+      groups,
+      ...(pending.length > 0 ? { pending } : {}),
+      targetX: run.player.x, targetY: run.player.y, originX: enemy.x, originY: enemy.y,
+    };
+    attachWarningEffects(run, warning);
+    boss.warnings.push(warning);
     advance();
     track.activeCastId = castId;
     track.cooldownAfter = move.cooldown;
@@ -351,6 +401,7 @@ export function stepBossConsume(run: Run, dt: number): void {
   if (!enemy) { boss.warnings = []; return; }
   const layer = currentLayer(run);
   boss.noticeLeft = Math.max(0, boss.noticeLeft - dt);
+  stepOwnActionsConsume(run, dt);
   for (const warning of boss.warnings) warning.t += dt;
   for (let i = boss.warnings.length - 1; i >= 0; i--) {
     const warning = boss.warnings[i]!;
@@ -367,7 +418,10 @@ export function stepBossConsume(run: Run, dt: number): void {
         dashLeft: warning.dashLeft,
       };
       resolveCutAction(run, casts, ctx);
-    } else if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) {
+    } else if (warning.move.action !== undefined && warning.move.action !== 'shapes') {
+      // Non-instant own move: the live action state or the one-shot settlement owns it.
+      settleOwnAction(run, warning, enemy, def);
+    } else if (warning.hazards.some(h => hazardContainsCircle(h, run.player.x, run.player.y, run.combat?.heroRadius ?? 0))) {
       const dmg = (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier;
       queueHeroHit(run, dmg, 'boss_hazard', 0, warning.move.id);
       run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
@@ -390,6 +444,8 @@ export function stepBossLifecycle(run: Run): void {
       boss.tracks.own.moves = ownMoves(def.critical.moves);
       boss.tracks.own.entry = ownMoves(def.critical.entry);
       boss.tracks.own.next = 0;
+      // The critical sword-ring counts its own gapStep offsets from the first critical cast.
+      boss.castCounts = {};
       run.events.push(EVT_BOSS_PHASE, enemy.x, enemy.y, 0);
     }
     return;

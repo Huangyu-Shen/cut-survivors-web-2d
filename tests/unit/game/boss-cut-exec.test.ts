@@ -95,7 +95,7 @@ describe('U3 projectile cuts', () => {
     const run = makeRun(['w_nway']);
     startFight(run); pinBoss(run, -400);
     advance(run, 1.2);
-    const fired = run.enemyShots.filter(s => s.castId !== undefined).length;
+    const fired = run.enemyShots.filter(s => s.fromCut === true).length;
     expect(fired).toBeGreaterThan(0);
     expect(fired).toBeLessThanOrEqual(CUT_MOVES.caps.shotsPerCast);
 
@@ -103,7 +103,8 @@ describe('U3 projectile cuts', () => {
     const other = makeRun([]);
     for (let i = 0; i < 50; i++) {
       enqueueEnemyShot(other, {
-        x: 5000, y: 5000, dx: 1, dy: 0, speed: 0, range: 10, radius: 4, damage: 1, castId: 'cap', casterId: 9,
+        x: 5000, y: 5000, dx: 1, dy: 0, speed: 0, range: 10, radius: 4, damage: 1,
+        castId: 'cap', casterId: 9, fromCut: true,
       });
     }
     stepRun(other, ZERO, STEP);

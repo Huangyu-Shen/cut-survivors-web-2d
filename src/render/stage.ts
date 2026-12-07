@@ -8,7 +8,7 @@ import {
   type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type PickupKind, type Thing,
 } from './fx';
 import { HEAVY_KINDS, enemyShape, summonShape } from './looks';
-import { enemyWarnings, pullFlows, warningShapes } from './warnings';
+import { actionWarnings, enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
@@ -225,7 +225,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     }
     for (const [kind, pool] of pickupPools) for (let i = pickupUsed.get(kind) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
     fx.pulls.draw(pullFlows(state.boss.warnings), hazardDt);
-    fx.hazards.draw([...warningShapes(state.boss.warnings), ...enemyWarnings(state)], hazardDt);
+    fx.hazards.draw([...warningShapes(state.boss.warnings), ...enemyWarnings(state), ...actionWarnings(state.boss.actives)], hazardDt);
     shotTexture ??= fx.bake(cut(outline('diamond', 12), RED, 0, 0.4));
     state.enemyShots.forEach((s, i) => {
       let sprite = shotPool[i];

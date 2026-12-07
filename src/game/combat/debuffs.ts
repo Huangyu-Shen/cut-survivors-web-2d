@@ -107,3 +107,21 @@ export function applyPull(run: Run, dt: number): void {
   run.player.x += (dx / d) * step;
   run.player.y += (dy / d) * step;
 }
+
+/**
+ * Move phase: every warned collapse drags the hero inward while its warning is up.
+ * Reuses the same "never cross the centre" rule as debuff pulls; a hero standing outside
+ * the announced reach is not touched.
+ */
+export function applyWarningPulls(run: Run, dt: number): void {
+  for (const w of run.boss.warnings) {
+    const pull = w.pull;
+    if (!pull || pull.strength <= 0) continue;
+    const dx = pull.cx - run.player.x, dy = pull.cy - run.player.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= 1e-9 || d > pull.radius) continue;
+    const step = Math.min(pull.strength * dt, d);
+    run.player.x += (dx / d) * step;
+    run.player.y += (dy / d) * step;
+  }
+}

@@ -11,7 +11,8 @@ export type ShapeDef =
   | { kind: 'rays'; count: number; length: number; halfWidth: number }
   | { kind: 'refract'; aim: 'hero' | 'random'; legs: number; length: number; bend: number; halfWidth: number }
   | { kind: 'ring'; inner: number; outer: number; gaps: number; gapShare: number }
-  | { kind: 'cones'; aim?: 'hero' | 'random'; count: number; halfAngle: number; radius: number };
+  | { kind: 'cones'; aim?: 'hero' | 'random'; count: number; halfAngle: number; radius: number }
+  | { kind: 'cross'; length: number; halfWidth: number; rotate?: number };
 
 /** Actions a BOSS's own move may run. The whitelist is closed on purpose: no action
  *  spawns ordinary enemies, so a BOSS move can never break R5 by dropping loot mobs. */
@@ -29,6 +30,8 @@ export interface BossMoveDef {
   cooldown: number;
   /** Optional action vocabulary; `shapes` is the default instant resolution. */
   action?: BossAction;
+  /** Numeric action tuning, copied verbatim; every action reads only the keys it names. */
+  params?: Readonly<Record<string, number>>;
   shapes: ShapeDef[];
 }
 
@@ -153,7 +156,78 @@ function positive(row: Record<string, unknown>, key: string, id: string): number
   return v;
 }
 
-const SHAPE_KINDS = ['circles', 'line', 'fan', 'rays', 'refract', 'ring', 'cones'];
+const SHAPE_KINDS = ['circles', 'line', 'fan', 'rays', 'refract', 'ring', 'cones', 'cross'];
+
+/** Every numeric key an action may read from `params`, and the keys it must provide. */
+const ACTION_PARAMS: Record<BossAction, readonly string[]> = {
+  shapes: [],
+  expandingRing: ['band', 'expand', 'gapStep'],
+  sequence: ['legInterval', 'rewarn'],
+  charge: ['distance', 'speed', 'halfWidth', 'stop', 'returnSpeed'],
+  volley: ['speed', 'flight', 'radius'],
+  zones: ['duration', 'tickInterval'],
+  helix: ['arms', 'angleStep', 'interval', 'duration', 'speed', 'radius'],
+  collapse: ['pull', 'centerOffset', 'burstRadius'],
+  rearrange: [
+    'link', 'rotate', 'volleyWarning', 'volleyCount', 'volleyGap', 'volleySpeed', 'volleyRange', 'volleyRadius',
+  ],
+};
+const ACTION_REQUIRED: Partial<Record<BossAction, readonly string[]>> = {
+  expandingRing: ['band', 'expand'],
+  charge: ['distance', 'speed', 'halfWidth', 'stop', 'returnSpeed'],
+  volley: ['speed', 'flight', 'radius'],
+  zones: ['duration', 'tickInterval'],
+  helix: ['arms', 'angleStep', 'interval', 'duration', 'speed', 'radius'],
+  collapse: ['pull', 'centerOffset', 'burstRadius'],
+  rearrange: [
+    'link', 'rotate', 'volleyWarning', 'volleyCount', 'volleyGap', 'volleySpeed', 'volleyRange', 'volleyRadius',
+  ],
+};
+/** Dividers and loop steps that must be strictly positive so a move can never stall or spin. */
+const ACTION_POSITIVE: Partial<Record<BossAction, readonly string[]>> = {
+  expandingRing: ['band', 'expand'],
+  charge: ['distance', 'speed'],
+  volley: ['flight'],
+  zones: ['duration', 'tickInterval'],
+  helix: ['arms', 'angleStep', 'interval', 'duration'],
+  rearrange: ['link', 'volleyWarning', 'volleyCount', 'volleySpeed', 'volleyRange'],
+};
+
+/** Checks one move's action parameters: only known keys, all finite, every required key present. */
+function readMoveParams(row: Record<string, unknown>, id: string, name: string, action: BossAction | undefined): void {
+  const params = row.params;
+  if (params === undefined) {
+    if (action === 'sequence') throw new Error(`boss ${id}: move ${name} needs legInterval or rewarn`);
+    if (action !== undefined && action !== 'shapes' && ACTION_REQUIRED[action]!.length > 0) {
+      throw new Error(`boss ${id}: move ${name} needs params for ${action}`);
+    }
+    return;
+  }
+  if (typeof params !== 'object' || params === null || Array.isArray(params)) {
+    throw new Error(`boss ${id}: move ${name} params must be an object`);
+  }
+  const allowed = ACTION_PARAMS[action ?? 'shapes'];
+  for (const [key, value] of Object.entries(params)) {
+    if (!allowed.includes(key)) throw new Error(`boss ${id}: move ${name} has an unknown param ${key}`);
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      throw new Error(`boss ${id}: move ${name} param ${key} must be a finite number >= 0`);
+    }
+  }
+  for (const key of ACTION_REQUIRED[action ?? 'shapes'] ?? []) {
+    if (!(key in params)) throw new Error(`boss ${id}: move ${name} is missing param ${key}`);
+  }
+  for (const key of ACTION_POSITIVE[action ?? 'shapes'] ?? []) {
+    if (key in params && !(Number((params as Record<string, unknown>)[key]) > 0)) {
+      throw new Error(`boss ${id}: move ${name} param ${key} must be > 0`);
+    }
+  }
+  if (action === 'sequence') {
+    const legs = 'legInterval' in params, rewarn = 'rewarn' in params;
+    if (legs === rewarn) throw new Error(`boss ${id}: move ${name} needs exactly one of legInterval and rewarn`);
+    if (legs && !(Number(params.legInterval) > 0)) throw new Error(`boss ${id}: move ${name} legInterval must be > 0`);
+    if (rewarn && !(Number(params.rewarn) > 0)) throw new Error(`boss ${id}: move ${name} rewarn must be > 0`);
+  }
+}
 
 /** Checks a list of BOSS moves: every move warns long enough and uses only known shapes/actions. */
 function readMoveList(raw: unknown, id: string, where: string, allowEmpty: boolean): BossMoveDef[] {
@@ -166,6 +240,7 @@ function readMoveList(raw: unknown, id: string, where: string, allowEmpty: boole
     if (!Array.isArray(row.shapes) || row.shapes.length === 0) throw new Error(`boss ${id}: move ${name} has no shapes`);
     for (const shape of row.shapes) if (!SHAPE_KINDS.includes(String((shape as { kind?: unknown }).kind))) throw new Error(`boss ${id}: move ${name} has an unknown shape`);
     if (row.action !== undefined && !BOSS_ACTIONS.includes(row.action as BossAction)) throw new Error(`boss ${id}: move ${name} has an unknown action`);
+    readMoveParams(row, id, name, row.action as BossAction | undefined);
     return row as unknown as BossMoveDef;
   });
 }

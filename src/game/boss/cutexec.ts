@@ -56,7 +56,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
           dx: Math.cos(angle), dy: Math.sin(angle),
           speed: a.speed, range: a.range, radius: a.radius,
           damage: a.damage * layerDamage(run),
-          castId: ctx.castId, casterId: ctx.casterId,
+          castId: ctx.castId, casterId: ctx.casterId, fromCut: true,
         });
       }
       return;

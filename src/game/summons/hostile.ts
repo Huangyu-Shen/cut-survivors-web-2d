@@ -8,6 +8,7 @@ import { enqueueEnemyShot } from '../enemies/ai';
 import { queueHeroHit } from '../combat/hero';
 import { clearDashes } from '../boss/dash';
 import { clearTriggerWindows } from '../boss/windows';
+import { clearOwnActions } from '../boss/actions';
 import { clearDebuffs } from '../combat/debuffs';
 
 export { isAttachment };
@@ -55,7 +56,7 @@ export function stepHostileSummonsMove(run: Run, dt: number): void {
         enqueueEnemyShot(run, {
           x: s.x, y: s.y, dx: nx, dy: ny,
           speed: shotSpeed, range, radius: bulletRadius,
-          damage: s.damage, castId: s.castId, casterId: s.casterId,
+          damage: s.damage, castId: s.castId, casterId: s.casterId, fromCut: true,
         });
       }
     } else if (archetype === 'melee') {
@@ -107,6 +108,7 @@ export function purgeCasterArtifacts(run: Run, casterId: number): void {
   clearDashes(run, casterId);
   if (run.boss.dashRewarns) run.boss.dashRewarns = run.boss.dashRewarns.filter(r => r.casterId !== casterId);
   clearTriggerWindows(run, casterId);
+  clearOwnActions(run, casterId);
   if (run.debuffs) run.debuffs = run.debuffs.filter(d => d.casterId !== casterId);
 }
 
@@ -123,6 +125,7 @@ export function clearHostileArtifacts(run: Run): void {
   clearDashes(run);
   if (run.boss.dashRewarns) run.boss.dashRewarns = [];
   clearTriggerWindows(run);
+  clearOwnActions(run);
   clearDebuffs(run);
   run.enemies.eliteWarnings.length = 0;
 }

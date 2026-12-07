@@ -197,32 +197,31 @@ describe('B2 cut-track liveness', () => {
 // --- B3: critical entry is one-shot ------------------------------------------------
 
 describe('B3 one-shot critical entry', () => {
-  it('plays each layer entry exactly once across 60 seconds past the 50% flip', () => {
-    const entries = BOSSES.map(def => def.critical.entry.map(m => m.id));
-    for (let layer = 0; layer < BOSSES.length; layer++) {
-      const run = makeRun();
-      startFight(run, layer);
-      const boss = pinBoss(run, -400, true);
-      boss.speed = 0;
-      boss.hp = run.boss.maxHp * 0.49;
+  it('plays the core entry exactly once across 60 seconds past the 50% flip', () => {
+    const layer = 2;
+    const entryId = BOSSES[layer]!.critical.entry[0]!.id;
+    expect(entryId).toBe('entry');
+    const run = makeRun();
+    startFight(run, layer);
+    const boss = pinBoss(run, -400, true);
+    boss.speed = 0;
+    boss.hp = run.boss.maxHp * 0.49;
+    stepRun(run, ZERO, STEP);
+    expect(run.boss.critical, `layer ${layer}`).toBe(true);
+    const entryCasts = new Set<string>();
+    const loopCasts = new Set<string>();
+    for (let i = 0; i < Math.round(60 / STEP); i++) {
+      run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
       stepRun(run, ZERO, STEP);
-      expect(run.boss.critical, `layer ${layer}`).toBe(true);
-      const entryId = entries[layer]![0]!;
-      const entryCasts = new Set<string>();
-      const loopCasts = new Set<string>();
-      for (let i = 0; i < Math.round(60 / STEP); i++) {
-        run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
-        stepRun(run, ZERO, STEP);
-        for (const w of run.boss.warnings) {
-          if (w.track !== 'own') continue;
-          if (w.move.id === entryId) entryCasts.add(w.castId);
-          else loopCasts.add(w.castId);
-        }
+      for (const w of run.boss.warnings) {
+        if (w.track !== 'own') continue;
+        if (w.move.id === entryId) entryCasts.add(w.castId);
+        else loopCasts.add(w.castId);
       }
-      expect(entryCasts.size, `layer ${layer} entry casts`).toBe(1);
-      expect(loopCasts.size, `layer ${layer} loops`).toBeGreaterThan(0);
-      expect(run.boss.tracks.own.entry).toHaveLength(0);
     }
+    expect(entryCasts.size, 'entry casts').toBe(1);
+    expect(loopCasts.size, 'loops').toBeGreaterThan(0);
+    expect(run.boss.tracks.own.entry).toHaveLength(0);
   }, 120_000);
 });
 
@@ -293,26 +292,30 @@ describe('B4 dash fairness', () => {
 // --- B5: attachments never mint gold ----------------------------------------------
 
 describe('B5 attachment gold is impossible', () => {
-  it('drops no gold from a real e_banknote area hit', () => {
+  it('drops no gold from a real e_banknote area hit and the attachment still bleeds', () => {
     const run = makeRun();
     const bank = CARDS.find(c => c.id === 'e_banknote')!;
     run.cardStates = [{ card: bank, level: 0, source: 0, wait: 0 }];
-    attachment(run, run.player.x, run.player.y);
+    const body = attachment(run, run.player.x, run.player.y);
+    const hp = body.hp;
     const gold = run.gold;
     advance(run, 3, ZERO, e => e.proxyOf !== undefined);
+    expect(body.hp, 'the area really hits the attachment').toBeLessThan(hp);
     expect(run.pickups.filter(p => p.kind === 'gold')).toHaveLength(0);
     expect(run.gold).toBe(gold);
   });
 
-  it('drops no gold from a ticking area zone carrying goldPerHit', () => {
+  it('drops no gold from a ticking area zone carrying goldPerHit and the attachment still bleeds', () => {
     const run = makeRun();
-    attachment(run, run.player.x, run.player.y);
+    const body = attachment(run, run.player.x, run.player.y);
+    const hp = body.hp;
     run.zones.push({
       id: 1, cardId: 'e_banknote', source: 0, x: run.player.x, y: run.player.y,
       radius: 80, damage: 1, tickInterval: 0.2, tickLeft: 0, timeLeft: 1, goldPerHit: 3,
     });
     const gold = run.gold;
     advance(run, 1.2, ZERO, e => e.proxyOf !== undefined);
+    expect(body.hp, 'the zone really ticks the attachment').toBeLessThan(hp);
     expect(run.pickups.filter(p => p.kind === 'gold')).toHaveLength(0);
     expect(run.gold).toBe(gold);
   });
@@ -321,17 +324,40 @@ describe('B5 attachment gold is impossible', () => {
 // --- B6: s_boar damage + slow -----------------------------------------------------
 
 describe('B6 s_boar lands damage and slow together', () => {
+  function waitForDamage(run: Run, before: number): void {
+    for (let i = 0; i < Math.round(12 / STEP); i++) {
+      if (run.player.hp < before) return;
+      run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
+      stepRun(run, ZERO, STEP);
+    }
+  }
+
   it('deals 8 real HP damage and applies the slow', () => {
     const run = makeRun(['s_boar']);
     startFight(run);
     pinBoss(run, -400);
     const hp = run.player.hp;
-    for (let i = 0; i < Math.round(5 / STEP) && !run.debuffs.some(d => d.kind === 'slow'); i++) {
-      run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
-      stepRun(run, ZERO, STEP);
-    }
+    waitForDamage(run, hp);
     expect(run.debuffs.some(d => d.kind === 'slow')).toBe(true);
     expect(hp - run.player.hp).toBe(8);
+  });
+
+  it('decays after a same-class cut and scales with the layer damage multiplier', () => {
+    const decayed = makeRun(['p_vitality', 's_boar']);
+    startFight(decayed);
+    pinBoss(decayed, -400);
+    const hp0 = decayed.player.hp;
+    waitForDamage(decayed, hp0);
+    expect(decayed.debuffs.some(d => d.kind === 'slow')).toBe(true);
+    expect(hp0 - decayed.player.hp).toBeCloseTo(8 * CUT_MOVES.decay, 6);
+
+    const layered = makeRun(['s_boar']);
+    startFight(layered, 1);
+    pinBoss(layered, -400);
+    const hp1 = layered.player.hp;
+    waitForDamage(layered, hp1);
+    expect(layered.debuffs.some(d => d.kind === 'slow')).toBe(true);
+    expect(hp1 - layered.player.hp).toBeCloseTo(8 * 1.25, 6);
   });
 });
 

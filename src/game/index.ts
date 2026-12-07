@@ -26,4 +26,5 @@ export {
   splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonRoom, type SummonArchetype,
 } from './summons';
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
+export type { ExpandingRingAction, HelixAction, OwnAction, RearrangeAction, SequenceAction } from './boss/actions';
 export { isInside, type HazardShapeData } from './combat/hazard';

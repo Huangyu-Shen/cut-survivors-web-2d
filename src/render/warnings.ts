@@ -1,7 +1,7 @@
 // Turns the rules' announced BOSS attacks into the shapes the table draws, so what is
 // shown is the same area the rules then test (plan KTD4).
 import type { Hazard } from '../core';
-import type { ActiveWarning, HazardShapeData, Run } from '../game';
+import type { ActiveWarning, HazardShapeData, OwnAction, Run } from '../game';
 import type { PullFlow, Warning } from './fx';
 
 const TAU = Math.PI * 2;
@@ -56,4 +56,56 @@ export function enemyWarnings(run: Run): Warning[] {
  */
 export function pullFlows(warnings: readonly ActiveWarning[]): PullFlow[] {
   return warnings.flatMap(w => (w.pull ? [{ cx: w.pull.cx, cy: w.pull.cy, radius: w.pull.radius, strength: w.pull.strength, progress: Math.min(1, w.t / w.move.warning) }] : []));
+}
+
+/**
+ * Live own-action geometry that outlives its warning: the sweeping sword ring, the legs still
+ * due, the twice-warned second cross, and the entry's link lines and final barrage spokes.
+ */
+export function actionWarnings(actives: readonly OwnAction[]): Warning[] {
+  const out: Warning[] = [];
+  for (const a of actives) {
+    switch (a.kind) {
+      case 'expandingRing': {
+        const p = Math.min(1, a.elapsed / Math.max(a.expand, 1e-9));
+        const mid = a.inner + (a.outer - a.inner) * p;
+        out.push({
+          shape: {
+            kind: 'ring', x: a.cx, y: a.cy, r: mid, width: a.band,
+            gaps: Array.from({ length: a.gaps }, (_, i): readonly [number, number] => [a.gapOffset + (TAU * i) / a.gaps, a.gapWidth]),
+          },
+          progress: p,
+        });
+        break;
+      }
+      case 'sequence': {
+        const due = a.mode === 'legs' ? a.legs.slice(a.stage) : (a.groups[a.stage] ?? []);
+        const progress = a.mode === 'legs' ? 1 : Math.min(1, a.elapsed / Math.max(a.rewarn, 1e-9));
+        for (const h of due) out.push({ shape: shapeOf(h), progress });
+        break;
+      }
+      case 'rearrange': {
+        if (a.stage === 'link') {
+          for (let i = 0; i < a.centers.length; i++) {
+            const from = a.centers[i]!, to = a.rotated[i]!;
+            out.push({
+              shape: { kind: 'line', x: from.x, y: from.y, angle: Math.atan2(to.y - from.y, to.x - from.x), length: Math.hypot(to.x - from.x, to.y - from.y), width: 4 },
+              progress: 1 - a.stageLeft / Math.max(a.link, 1e-9),
+            });
+          }
+        } else {
+          for (const angle of a.volleyAngles) {
+            out.push({
+              shape: { kind: 'line', x: a.origin.x, y: a.origin.y, angle, length: a.volleyRange, width: a.volleyRadius * 2 },
+              progress: 1 - a.stageLeft / Math.max(a.volleyWarning, 1e-9),
+            });
+          }
+        }
+        break;
+      }
+      case 'helix':
+        break;
+    }
+  }
+  return out;
 }

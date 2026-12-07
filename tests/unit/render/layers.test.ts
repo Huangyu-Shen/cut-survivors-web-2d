@@ -5,7 +5,8 @@ import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION,
 import { EVENT_LOOK, LAYER_ORDER, dispatchEvents, makeLayers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
 import { enemyShape } from '../../../src/render/looks';
 import { ACTOR_ORDER } from '../../../src/render/stage';
-import { pullFlows } from '../../../src/render/warnings';
+import { actionWarnings, pullFlows } from '../../../src/render/warnings';
+import type { ExpandingRingAction, RearrangeAction } from '../../../src/game';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers', () => {
@@ -177,5 +178,35 @@ describe('what the render reads from the rules', () => {
     const warning = { move: { warning: 2 }, hazards: [], t: 1, pull: { cx: 10, cy: 20, radius: 300, strength: 90 } } as unknown as ActiveWarning;
     const plain = { move: { warning: 2 }, hazards: [], t: 1 } as unknown as ActiveWarning;
     expect(pullFlows([plain, warning])).toEqual([{ cx: 10, cy: 20, radius: 300, strength: 90, progress: 0.5 }]);
+  });
+
+  it('draws live action geometry: the sweeping ring, the next cross and the entry links/spokes', () => {
+    const ring = {
+      kind: 'expandingRing', castId: 'c', casterId: 1, moveId: 'sword-ring', origin: { x: 0, y: 0 }, target: { x: 0, y: 0 },
+      hazards: [], damage: 1, heroRadius: 14, cx: 100, cy: 50, inner: 60, outer: 420, band: 40, expand: 1.2,
+      gaps: 3, gapWidth: 1.257, gapOffset: 0.5, elapsed: 0.6, hit: false,
+    } as unknown as ExpandingRingAction;
+    const ringShapes = actionWarnings([ring]);
+    expect(ringShapes).toHaveLength(1);
+    const shape = ringShapes[0]!.shape;
+    if (shape.kind !== 'ring') throw new Error('ring');
+    expect(shape.x).toBe(100);
+    expect(shape.r).toBeCloseTo(240, 6);
+    expect(shape.width).toBe(40);
+    expect(shape.gaps).toHaveLength(3);
+    expect(shape.gaps[0]![0]).toBeCloseTo(0.5, 6);
+
+    const link = {
+      kind: 'rearrange', castId: 'e', casterId: 1, moveId: 'entry', origin: { x: 0, y: 0 }, target: { x: 10, y: 0 },
+      hazards: [], damage: 1, heroRadius: 14, stage: 'link', stageLeft: 0.6, link: 1.2, rotateArc: 1.047,
+      centers: [{ x: 0, y: 10 }, { x: 10, y: 0 }], rotated: [{ x: -10, y: 0 }, { x: 0, y: 10 }],
+      volleyWarning: 1, volleyAngles: [0, 1], volleySpeed: 220, volleyRange: 640, volleyRadius: 10,
+    } as unknown as RearrangeAction;
+    expect(actionWarnings([link])).toHaveLength(2);
+    const volley = { ...link, stage: 'volley', stageLeft: 0.5 } as unknown as RearrangeAction;
+    const spokes = actionWarnings([volley]);
+    expect(spokes).toHaveLength(2);
+    expect(spokes[0]!.shape.kind).toBe('line');
+    expect(spokes.map(w => (w.shape.kind === 'line' ? w.shape.angle : NaN))).toEqual([0, 1]);
   });
 });

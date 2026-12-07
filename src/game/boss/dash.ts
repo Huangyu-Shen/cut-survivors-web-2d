@@ -26,6 +26,12 @@ export interface BossDash {
   segmentsLeft: number;
   /** Seconds the next segment's warning shows. */
   warning: number;
+  /** Seconds to stand still at the far end before returning (M2 rebound charge). */
+  pause: number;
+  pauseLeft: number;
+  /** Speed of the return leg; 0 means the dash finishes at the far end. */
+  returnSpeed: number;
+  phase: 'out' | 'pause' | 'back';
   /** Compiled cut for re-warning; absent for BOSS/elite own dashes. */
   cast?: CutCast;
 }
@@ -52,12 +58,24 @@ export interface DashSpec {
   damage: number;
   segments: number;
   warning: number;
+  /** Seconds to stand at the far end before returning (0 = finish there). */
+  pause?: number;
+  /** Return speed back to the start; 0 = no return leg. */
+  returnSpeed?: number;
   cast?: CutCast;
 }
 
+/** True while any dash lifecycle owns this caster's body: a charge warning locking it in
+ *  place, an outbound/pause/return dash, or a multi-segment dash waiting to re-warn.
+ *  One body may only ever run one of these at a time (M2 review B2). */
+export function casterDashBusy(run: Run, casterId: number): boolean {
+  if (run.boss.dashes?.some(d => d.casterId === casterId)) return true;
+  if (run.boss.dashRewarns?.some(d => d.casterId === casterId)) return true;
+  return run.boss.warnings.some(w => w.casterId === casterId && w.lockCaster === true);
+}
+
 /** Starts a warned dash; the call lands after the warning, never before. */
-export function startDash(run: Run, spec: DashSpec): void {
-  const body = spec.body;
+export function startDash(run: Run, spec: DashSpec): void {  const body = spec.body;
   body.dashing = true;
   const len = Math.hypot(spec.dirX, spec.dirY);
   const dirX = len > 1e-9 ? spec.dirX / len : 1;
@@ -77,6 +95,10 @@ export function startDash(run: Run, spec: DashSpec): void {
     hasHit: false,
     segmentsLeft: Math.max(1, Math.floor(spec.segments)),
     warning: Math.max(0, spec.warning),
+    pause: Math.max(0, spec.pause ?? 0),
+    pauseLeft: 0,
+    returnSpeed: Math.max(0, spec.returnSpeed ?? 0),
+    phase: 'out',
     cast: spec.cast,
   });
 }
@@ -86,12 +108,42 @@ export function stepDashes(run: Run, dt: number): void {
   const list = run.boss.dashes;
   if (!list || list.length === 0) return;
   const heroRadius = run.combat?.heroRadius ?? 0;
+  const finish = (d: BossDash, i: number): void => {
+    d.body.dashing = false;
+    if (d.segmentsLeft > 1 && d.cast) {
+      (run.boss.dashRewarns ??= []).push({
+        castId: d.castId, casterId: d.casterId, body: d.body,
+        cast: d.cast, dashLeft: d.segmentsLeft - 1, warning: d.warning,
+      });
+    }
+    list[i] = list[list.length - 1]!;
+    list.pop();
+  };
   for (let i = list.length - 1; i >= 0; i--) {
     const d = list[i]!;
     if (d.body.hp <= 0) {
       d.body.dashing = false;
       list[i] = list[list.length - 1]!;
       list.pop();
+      continue;
+    }
+    if (d.phase === 'pause') {
+      d.pauseLeft -= dt;
+      if (d.pauseLeft > 1e-9) continue;
+      if (d.returnSpeed > 0) { d.phase = 'back'; continue; }
+      finish(d, i);
+      continue;
+    }
+    if (d.phase === 'back') {
+      // The return leg never deals charge damage; it only carries the body home.
+      const step = Math.min(d.returnSpeed * dt, Math.max(0, d.travelled));
+      d.travelled -= step;
+      d.body.x -= d.dirX * step;
+      d.body.y -= d.dirY * step;
+      if (d.travelled <= 1e-9) {
+        d.body.x = d.startX; d.body.y = d.startY;
+        finish(d, i);
+      }
       continue;
     }
     const prevX = d.body.x, prevY = d.body.y;
@@ -109,15 +161,9 @@ export function stepDashes(run: Run, dt: number): void {
       }
     }
     if (d.travelled >= d.distance - 1e-9) {
-      d.body.dashing = false;
-      if (d.segmentsLeft > 1 && d.cast) {
-        (run.boss.dashRewarns ??= []).push({
-          castId: d.castId, casterId: d.casterId, body: d.body,
-          cast: d.cast, dashLeft: d.segmentsLeft - 1, warning: d.warning,
-        });
-      }
-      list[i] = list[list.length - 1]!;
-      list.pop();
+      if (d.pause > 0) { d.phase = 'pause'; d.pauseLeft = d.pause; continue; }
+      if (d.returnSpeed > 0) { d.phase = 'back'; continue; }
+      finish(d, i);
     }
   }
 }

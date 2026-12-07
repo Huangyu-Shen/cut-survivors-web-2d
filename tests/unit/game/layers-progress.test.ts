@@ -143,16 +143,17 @@ describe('every BOSS move', () => {
     }
   });
 
-  it('warns at least the minimum, with scheduled moves and a distinct critical entry', () => {
+  it('warns at least the minimum, with scheduled moves and one core critical entry', () => {
     for (const def of BOSSES) {
       const moves = ownMoves(def.moves);
       const critical = ownMoves(def.critical.moves);
       expect(moves.every(m => m.warning >= 0.6), def.id).toBe(true);
       expect(critical.every(m => m.warning >= 0.6), def.id).toBe(true);
-      expect(def.critical.entry, def.id).toHaveLength(1);
-      expect(moves.length, def.id).toBeGreaterThanOrEqual(3);
-      expect(critical.length, def.id).toBeGreaterThanOrEqual(3);
+      expect(def.critical.entry.length, def.id).toBeLessThanOrEqual(1);
+      expect(moves.length, def.id).toBeGreaterThanOrEqual(2);
+      expect(critical.length, def.id).toBeGreaterThanOrEqual(2);
     }
+    expect(BOSSES.map(def => def.critical.entry.length)).toEqual([0, 0, 1]);
   });
 
   it('aims the second floor charge at the hero and keeps the barrage rays apart', () => {

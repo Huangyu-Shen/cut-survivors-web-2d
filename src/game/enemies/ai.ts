@@ -24,6 +24,8 @@ export interface EnemyShot {
   castId?: string;
   /** The caster entity that fired it (KTD10). */
   casterId?: number;
+  /** True only for sealed-cut projectiles and their attachments (shared 40-shot budget). */
+  fromCut?: boolean;
 }
 
 /** A shot request queued this step and landed in the next Spawn phase (KTD10). */
@@ -36,6 +38,8 @@ export interface EnemyShotRequest {
   damage: number;
   castId?: string;
   casterId?: number;
+  /** True only for sealed-cut projectiles and their attachments (shared 40-shot budget). */
+  fromCut?: boolean;
 }
 
 /** Queues an enemy shot; cut projectiles use this so every new entity lands next Spawn. */
@@ -49,15 +53,15 @@ export function materializeEnemyShots(run: Run): void {
   if (!queue || queue.length === 0) return;
   const layer = currentLayer(run);
   const cutCaps = run.boss.tuning?.caps;
-  let cutLive = run.enemyShots.reduce((n, s) => n + (s.castId !== undefined ? 1 : 0), 0);
+  let cutLive = run.enemyShots.reduce((n, s) => n + (s.fromCut === true ? 1 : 0), 0);
   for (const req of queue) {
     if (run.enemyShots.length >= (layer.maxEnemyShots ?? Infinity)) break;
-    const isCut = req.castId !== undefined;
+    const isCut = req.fromCut === true;
     if (isCut && cutCaps && cutLive >= cutCaps.shotsOnScreen) continue;
     run.enemyShots.push({
       x: req.x, y: req.y, dx: req.dx, dy: req.dy, speed: req.speed,
       left: req.range, radius: req.radius, damage: req.damage,
-      castId: req.castId, casterId: req.casterId,
+      castId: req.castId, casterId: req.casterId, fromCut: req.fromCut,
     });
     if (isCut) cutLive += 1;
   }
@@ -182,10 +186,12 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
   const aura = run.bonuses;
   for (const e of list) {
     if (e.elite) continue;
+    // Fade the hit flash even while a warned dash pins the BOSS or its body is dashing,
+    // so the highlight never sticks through a charge warning.
+    e.flash = Math.max(0, e.flash - dt);
     // A warned dash locks the caster in place, so the corridor's origin is the real start (KTD11).
     if (e.boss && run.boss.warnings.some(w => w.lockCaster === true && w.casterId === run.boss.casterId)) continue;
     if (isAttachment(e) || e.dashing) continue; // hostile hands own their body / attack path
-    e.flash = Math.max(0, e.flash - dt);
     if (e.hp <= 0) continue; // wait for cleanupDead
     if (aura.slowAmount > 0) {
       const dx = e.x - run.player.x, dy = e.y - run.player.y;

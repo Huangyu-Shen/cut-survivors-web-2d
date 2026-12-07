@@ -20,42 +20,33 @@
       "enemyCapMax": 200,
       "moves": [
         {
-          "id": "sword-rain",
-          "warning": 1.2,
-          "cooldown": 2.5,
+          "id": "cross-lines",
+          "warning": 0.75,
+          "cooldown": 3,
+          "action": "shapes",
           "shapes": [
             {
-              "kind": "circles",
-              "around": "boss",
-              "count": 5,
-              "distance": 200,
-              "radius": 30
-            }
-          ]
-        },
-        {
-          "id": "piercing-line",
-          "warning": 0.8,
-          "cooldown": 2,
-          "shapes": [
-            {
-              "kind": "line",
-              "aim": "random",
-              "through": true,
-              "length": 300,
-              "halfWidth": 20
+              "kind": "cross",
+              "length": 1400,
+              "halfWidth": 26
             }
           ]
         },
         {
           "id": "sword-ring",
-          "warning": 0.9,
-          "cooldown": 3,
+          "warning": 0.85,
+          "cooldown": 4,
+          "action": "expandingRing",
+          "params": {
+            "band": 40,
+            "expand": 1.2,
+            "gapStep": 0
+          },
           "shapes": [
             {
               "kind": "ring",
               "inner": 60,
-              "outer": 80,
+              "outer": 420,
               "gaps": 3,
               "gapShare": 0.6
             }
@@ -65,59 +56,45 @@
       "critical": {
         "threshold": 0.5,
         "notice": 1,
-        "entry": [
-          {
-            "id": "double-cut",
-            "warning": 1,
-            "cooldown": 3.5,
-            "shapes": [
-              {
-                "kind": "cones",
-                "count": 2,
-                "halfAngle": 0.3927,
-                "radius": 300
-              }
-            ]
-          }
-        ],
+        "entry": [],
         "moves": [
           {
-            "id": "sword-rain",
-            "warning": 1.2,
-            "cooldown": 2.5,
+            "id": "cross-lines-twin",
+            "warning": 0.75,
+            "cooldown": 3,
+            "action": "sequence",
+            "params": {
+              "rewarn": 0.75
+            },
             "shapes": [
               {
-                "kind": "circles",
-                "around": "boss",
-                "count": 5,
-                "distance": 200,
-                "radius": 30
-              }
-            ]
-          },
-          {
-            "id": "piercing-line",
-            "warning": 0.8,
-            "cooldown": 2,
-            "shapes": [
+                "kind": "cross",
+                "length": 1400,
+                "halfWidth": 26
+              },
               {
-                "kind": "line",
-                "aim": "random",
-                "through": true,
-                "length": 300,
-                "halfWidth": 20
+                "kind": "cross",
+                "length": 1400,
+                "halfWidth": 26,
+                "rotate": 0.7854
               }
             ]
           },
           {
             "id": "sword-ring",
-            "warning": 0.9,
-            "cooldown": 3,
+            "warning": 0.85,
+            "cooldown": 4,
+            "action": "expandingRing",
+            "params": {
+              "band": 40,
+              "expand": 1.2,
+              "gapStep": 0.5236
+            },
             "shapes": [
               {
                 "kind": "ring",
                 "inner": 60,
-                "outer": 80,
+                "outer": 420,
                 "gaps": 3,
                 "gapShare": 0.6
               }
@@ -151,18 +128,14 @@
           "id": "prism-cross",
           "warning": 0.8,
           "cooldown": 3,
+          "action": "sequence",
+          "params": {
+            "legInterval": 0.25
+          },
           "shapes": [
             {
               "kind": "refract",
               "aim": "hero",
-              "legs": 2,
-              "length": 320,
-              "bend": 0.9,
-              "halfWidth": 22
-            },
-            {
-              "kind": "refract",
-              "aim": "random",
               "legs": 2,
               "length": 320,
               "bend": 0.9,
@@ -173,12 +146,19 @@
         {
           "id": "rebound-charge",
           "warning": 0.8,
-          "cooldown": 4.2,
+          "cooldown": 5,
+          "action": "charge",
+          "params": {
+            "distance": 520,
+            "speed": 700,
+            "halfWidth": 26,
+            "stop": 0.6,
+            "returnSpeed": 220
+          },
           "shapes": [
             {
               "kind": "line",
               "aim": "hero",
-              "through": true,
               "length": 520,
               "halfWidth": 26
             }
@@ -188,13 +168,19 @@
           "id": "prism-barrage",
           "warning": 0.9,
           "cooldown": 3,
+          "action": "volley",
+          "params": {
+            "speed": 260,
+            "flight": 3,
+            "radius": 10
+          },
           "shapes": [
             {
               "kind": "fan",
               "aim": "hero",
               "count": 5,
               "step": 0.32,
-              "length": 620,
+              "length": 780,
               "halfWidth": 18
             }
           ]
@@ -203,49 +189,21 @@
       "critical": {
         "threshold": 0.5,
         "notice": 1,
-        "entry": [
-          {
-            "id": "refraction",
-            "warning": 1,
-            "cooldown": 3.5,
-            "shapes": [
-              {
-                "kind": "refract",
-                "aim": "hero",
-                "legs": 3,
-                "length": 300,
-                "bend": 0.9,
-                "halfWidth": 22
-              },
-              {
-                "kind": "refract",
-                "aim": "random",
-                "legs": 3,
-                "length": 300,
-                "bend": 0.9,
-                "halfWidth": 22
-              }
-            ]
-          }
-        ],
+        "entry": [],
         "moves": [
           {
             "id": "prism-cross",
             "warning": 0.8,
             "cooldown": 3,
+            "action": "sequence",
+            "params": {
+              "legInterval": 0.25
+            },
             "shapes": [
               {
                 "kind": "refract",
                 "aim": "hero",
-                "legs": 2,
-                "length": 320,
-                "bend": 0.9,
-                "halfWidth": 22
-              },
-              {
-                "kind": "refract",
-                "aim": "random",
-                "legs": 2,
+                "legs": 3,
                 "length": 320,
                 "bend": 0.9,
                 "halfWidth": 22
@@ -255,12 +213,19 @@
           {
             "id": "rebound-charge",
             "warning": 0.8,
-            "cooldown": 4.2,
+            "cooldown": 5,
+            "action": "charge",
+            "params": {
+              "distance": 520,
+              "speed": 700,
+              "halfWidth": 26,
+              "stop": 0.9,
+              "returnSpeed": 160
+            },
             "shapes": [
               {
                 "kind": "line",
                 "aim": "hero",
-                "through": true,
                 "length": 520,
                 "halfWidth": 26
               }
@@ -270,13 +235,19 @@
             "id": "prism-barrage",
             "warning": 0.9,
             "cooldown": 3,
+            "action": "volley",
+            "params": {
+              "speed": 260,
+              "flight": 3,
+              "radius": 10
+            },
             "shapes": [
               {
                 "kind": "fan",
                 "aim": "hero",
-                "count": 5,
+                "count": 6,
                 "step": 0.32,
-                "length": 620,
+                "length": 780,
                 "halfWidth": 18
               }
             ]
@@ -309,6 +280,11 @@
           "id": "grid-judgement",
           "warning": 0.9,
           "cooldown": 4,
+          "action": "zones",
+          "params": {
+            "duration": 3.2,
+            "tickInterval": 0.8
+          },
           "shapes": [
             {
               "kind": "circles",
@@ -323,10 +299,19 @@
           "id": "double-helix",
           "warning": 0.85,
           "cooldown": 3,
+          "action": "helix",
+          "params": {
+            "arms": 2,
+            "angleStep": 0.3,
+            "interval": 0.15,
+            "duration": 1.2,
+            "speed": 220,
+            "radius": 10
+          },
           "shapes": [
             {
               "kind": "rays",
-              "count": 8,
+              "count": 4,
               "length": 640,
               "halfWidth": 22
             }
@@ -336,6 +321,12 @@
           "id": "collapse",
           "warning": 1,
           "cooldown": 7,
+          "action": "collapse",
+          "params": {
+            "pull": 70,
+            "centerOffset": 90,
+            "burstRadius": 80
+          },
           "shapes": [
             {
               "kind": "circles",
@@ -352,9 +343,20 @@
         "notice": 1,
         "entry": [
           {
-            "id": "final-verdict",
-            "warning": 1.2,
-            "cooldown": 3.5,
+            "id": "entry",
+            "warning": 1,
+            "cooldown": 4,
+            "action": "rearrange",
+            "params": {
+              "link": 1.2,
+              "rotate": 1.047,
+              "volleyWarning": 1,
+              "volleyCount": 14,
+              "volleyGap": 0.7,
+              "volleySpeed": 220,
+              "volleyRange": 640,
+              "volleyRadius": 10
+            },
             "shapes": [
               {
                 "kind": "circles",
@@ -362,12 +364,6 @@
                 "count": 3,
                 "distance": 150,
                 "radius": 110
-              },
-              {
-                "kind": "rays",
-                "count": 6,
-                "length": 700,
-                "halfWidth": 20
               }
             ]
           }
@@ -377,6 +373,11 @@
             "id": "grid-judgement",
             "warning": 0.9,
             "cooldown": 4,
+            "action": "zones",
+            "params": {
+              "duration": 3.2,
+              "tickInterval": 0.8
+            },
             "shapes": [
               {
                 "kind": "circles",
@@ -391,10 +392,19 @@
             "id": "double-helix",
             "warning": 0.85,
             "cooldown": 3,
+            "action": "helix",
+            "params": {
+              "arms": 2,
+              "angleStep": 0.3,
+              "interval": 0.15,
+              "duration": 1.2,
+              "speed": 220,
+              "radius": 10
+            },
             "shapes": [
               {
                 "kind": "rays",
-                "count": 8,
+                "count": 4,
                 "length": 640,
                 "halfWidth": 22
               }
@@ -404,6 +414,12 @@
             "id": "collapse",
             "warning": 1,
             "cooldown": 7,
+            "action": "collapse",
+            "params": {
+              "pull": 70,
+              "centerOffset": 90,
+              "burstRadius": 80
+            },
             "shapes": [
               {
                 "kind": "circles",

@@ -15,7 +15,7 @@ import { rageMultipliers } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
-import { applyPull, heroAttackClockScale, heroMoveSpeed, tickDebuffs } from '../combat/debuffs';
+import { applyPull, applyWarningPulls, heroAttackClockScale, heroMoveSpeed, tickDebuffs } from '../combat/debuffs';
 import { stepDashes } from '../boss/dash';
 import { stepTriggerWindows } from '../boss/windows';
 import { stepHostileSummonsMove, syncHostileSummons } from '../summons/hostile';
@@ -429,6 +429,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   tickDebuffs(run, dt);
   movePlayer(run.player, move, dt, heroMoveSpeed(run) / (run.player.speed || 1));
   applyPull(run, dt);
+  applyWarningPulls(run, dt);
   if (run.enemyDefs.length > 0) {
     stepEnemiesMoveOnly(run, dt);
     stepElitesMove(run, dt);

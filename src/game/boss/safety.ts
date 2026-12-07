@@ -58,7 +58,13 @@ function isClear(list: readonly HazardShapeData[], x: number, y: number, r: numb
  *  summon warnings never block a later cut (KTD6). */
 export function existingHazards(run: Run): HazardShapeData[] {
   const out: HazardShapeData[] = [];
-  for (const w of run.boss.warnings) if (w.lethal !== false) out.push(...w.hazards);
+  for (const w of run.boss.warnings) {
+    if (w.lethal === false) continue;
+    out.push(...w.hazards);
+    // A sequence's later group is not drawn yet but will land, so it already rules out
+    // any safe spot a cut might otherwise claim (M2 review B6).
+    if (w.pending) out.push(...w.pending);
+  }
   for (const w of run.enemies.eliteWarnings) out.push(...w.hazards);
   for (const z of run.zones) if (z.fromEnemy && z.damage > 0) out.push({ shape: 'circle', cx: z.x, cy: z.y, radius: z.radius });
   for (const d of run.boss.dashes ?? []) {

@@ -52,13 +52,32 @@ describe('U1 cut-card data contract', () => {
     expect(() => readBosses(copy)).toThrow('unknown action');
   });
 
-  it('ships a critical phase for every BOSS with the old once-move as its entry', () => {
+  it('ships the M2 critical phase: only the core has a one-shot entry', () => {
     expect(BOSSES.map(b => b.critical.threshold)).toEqual([0.5, 0.5, 0.5]);
-    expect(BOSSES.map(b => b.critical.entry.map(m => m.id))).toEqual([['double-cut'], ['refraction'], ['final-verdict']]);
+    expect(BOSSES.map(b => b.critical.entry.map(m => m.id))).toEqual([[], [], ['entry']]);
+    expect(BOSSES[2]!.critical.entry[0]!.action).toBe('rearrange');
     expect(BOSSES.every(b => b.critical.moves.length === b.moves.length)).toBe(true);
     const raw = JSON.stringify(bossesFile);
+    expect(raw).not.toContain('sword-rain');
     expect(raw).not.toContain('"once"');
     expect(raw).not.toContain('"hpTrigger"');
+    expect(raw).not.toContain('piercing-line');
+    expect(raw).not.toContain('double-cut');
+  });
+
+  it('rejects an action without its required params and an unknown param key', () => {
+    const copy = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
+    delete copy.bosses[1]!.moves[1]!.params!.stop;
+    expect(() => readBosses(copy)).toThrow('missing param stop');
+    const extra = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
+    extra.bosses[1]!.moves[1]!.params!.teleport = 1;
+    expect(() => readBosses(extra)).toThrow('unknown param teleport');
+    const noSequenceChoice = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
+    delete noSequenceChoice.bosses[1]!.moves[0]!.params!.legInterval;
+    expect(() => readBosses(noSequenceChoice)).toThrow('legInterval');
+    const zeroInterval = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
+    zeroInterval.bosses[2]!.moves[1]!.params!.interval = 0;
+    expect(() => readBosses(zeroInterval)).toThrow('interval must be > 0');
   });
 
   it('maps 28 debuff cards to exactly one semantic field each: 7 / 9 / 8 / 4', () => {

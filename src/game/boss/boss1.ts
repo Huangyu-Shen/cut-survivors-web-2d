@@ -1,6 +1,6 @@
 // What a BOSS move is, plus the level correction and bounty shared by every BOSS.
 // The moves themselves are data (data/bosses.json, built by ./moves); scaling comes from data/constants.json.
-import type { BossScalingTuning } from '../../content';
+import type { BossAction, BossScalingTuning } from '../../content';
 import type { HazardShapeData } from '../combat/hazard';
 import type { CutCast } from './cutmoves';
 
@@ -12,6 +12,12 @@ export interface BossMove {
   cooldown: number;
   /** Which hazard this move spawns (shape + params). */
   hazards: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[];
+  /** The same hazards grouped per shape; a `sequence` move settles one group at a time. */
+  shapeGroups?: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[][];
+  /** Which settlement vocabulary the move uses; absent means instant `shapes`. */
+  action?: BossAction;
+  /** Numeric action tuning copied from data/bosses.json. */
+  params?: Readonly<Record<string, number>>;
   /** What the move deals when it lands; absent means the BOSS's own hazard damage. */
   damage?: number;
   /** Present on cut-card moves: the compiled action the executor settles. */

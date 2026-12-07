@@ -64,7 +64,35 @@ function build(shape: ShapeDef, c: Context): HazardShapeData[] {
         shape: 'cone', cx: boss.x, cy: boss.y, angle: start + (TAU * i) / shape.count, halfAngle: shape.halfAngle, radius: shape.radius,
       }));
     }
+    case 'cross': {
+      // Two long perpendicular lines through the hero's cast-time spot; `rotate` turns the pair.
+      const base = heading('hero', c) + (shape.rotate ?? 0), half = shape.length / 2;
+      return [0, Math.PI / 2].map((offset): HazardShapeData => {
+        const a = base + offset, cs = Math.cos(a) * half, sn = Math.sin(a) * half;
+        return { shape: 'line', x1: hero.x - cs, y1: hero.y - sn, x2: hero.x + cs, y2: hero.y + sn, halfWidth: shape.halfWidth };
+      });
+    }
   }
+}
+
+/** Collapse is the one move whose warning circle is pushed out along the BOSS→hero line. */
+function offsetCollapse(groups: HazardShapeData[][], cx: number, cy: number, target: Where, offset: number): void {
+  if (offset === 0) return;
+  const dx = target.x - cx, dy = target.y - cy, d = Math.hypot(dx, dy);
+  const ux = d > 1e-9 ? dx / d : 1, uy = d > 1e-9 ? dy / d : 0;
+  for (const group of groups) {
+    for (const h of group) {
+      if (h.shape !== 'circle') continue;
+      h.cx += ux * offset;
+      h.cy += uy * offset;
+    }
+  }
+}
+
+function groupsFor(def: BossMoveDef, cx: number, cy: number, rng: () => number, target: Where): HazardShapeData[][] {
+  const groups = def.shapes.map(shape => build(shape, { boss: { x: cx, y: cy }, hero: target, rng }));
+  if (def.action === 'collapse') offsetCollapse(groups, cx, cy, target, def.params?.centerOffset ?? 0);
+  return groups;
 }
 
 /** The BOSS's own moves, in the order the data lists them. */
@@ -73,6 +101,9 @@ export function ownMoves(defs: readonly BossMoveDef[]): BossMove[] {
     id: def.id,
     warning: def.warning,
     cooldown: def.cooldown,
-    hazards: (cx, cy, rng, target) => def.shapes.flatMap(shape => build(shape, { boss: { x: cx, y: cy }, hero: target, rng })),
+    action: def.action,
+    params: def.params,
+    hazards: (cx, cy, rng, target) => groupsFor(def, cx, cy, rng, target).flat(),
+    shapeGroups: (cx, cy, rng, target) => groupsFor(def, cx, cy, rng, target),
   }));
 }
