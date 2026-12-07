@@ -11,6 +11,7 @@ import type { HazardShapeData } from '../../../src/game';
 import { applyDebuff } from '../../../src/game/combat/debuffs';
 import { ownMoves } from '../../../src/game/boss/moves';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
+import { existingHazards } from '../../../src/game/boss/safety';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
 import type { RearrangeAction } from '../../../src/game';
 
@@ -275,7 +276,6 @@ describe('U10 core', () => {
     const entries = new Set<string>();
     const loops = new Set<string>();
     for (let i = 0; i < Math.round(32 / STEP); i++) {
-      run.player.hp = run.player.maxHp;
       step(run);
       for (const w of run.boss.warnings) {
         if (w.track !== 'own') continue;
@@ -492,6 +492,16 @@ describe('U10 core', () => {
     expect(run.boss.warnings.filter(w => w.casterId === caster)).toHaveLength(0);
     expect(run.enemyShots.filter(s => s.casterId === caster)).toHaveLength(0);
   }, 60_000);
+
+  it('counts a sequence warning’s pending later group in existingHazards', () => {
+    const run = makeRun();
+    const pending: HazardShapeData[] = [{ shape: 'circle', cx: 5555, cy: 0, radius: 60 }];
+    run.boss.warnings.push({
+      move: { id: 'judgement-grid', warning: 1 }, hazards: [], t: 0.1,
+      track: 'own', castId: 'own:pending-test', casterId: 1, lethal: true, pending,
+    } as unknown as ActiveWarning);
+    expect(existingHazards(run)).toContainEqual(pending[0]);
+  });
 
   it('purges a live helix when the final core dies', () => {
     const run = makeRun();

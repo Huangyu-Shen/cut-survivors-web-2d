@@ -80,6 +80,13 @@ describe('U1 cut-card data contract', () => {
     expect(() => readBosses(zeroInterval)).toThrow('interval must be > 0');
   });
 
+  it('rejects a helix with a non-positive speed', () => {
+    const copy = structuredClone(bossesFile) as { bosses: { moves: { action?: string; params?: Record<string, number> }[] }[] };
+    const helix = copy.bosses[2]!.moves.find(m => m.action === 'helix')!;
+    helix.params!.speed = 0;
+    expect(() => readBosses(copy)).toThrow('speed must be > 0');
+  });
+
   it('maps 28 debuff cards to exactly one semantic field each: 7 / 9 / 8 / 4', () => {
     const byField = new Map<string, string[]>();
     for (const card of CARDS) {

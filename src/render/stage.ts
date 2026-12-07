@@ -79,8 +79,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const summonPools = new Map<string, ReturnType<typeof makeSummon>[]>(), summonUsed = new Map<string, number>();
   const elitePools = new Map<string, ReturnType<typeof makeElite>[]>(), eliteUsed = new Map<string, number>();
   const radii = new Map<string, number>();
-  // The BOSS figure is built when its fight starts, sized to the BOSS's own radius.
-  let boss = null as Boss | null, bossRadius = 0, hazardDt = 0, taped = 0;
+  // The BOSS figure is built when its fight starts, sized and shaped by its own def id.
+  let boss = null as Boss | null, bossRadius = 0, bossKind = '', hazardDt = 0, taped = 0;
 
   // Enemy paper pieces are reused: one pool per kind of sprite pairs (shadow, body), laid out in order every frame.
   // Each kind is painted once into a texture, so a thousand of them cost sprites, not vector shapes.
@@ -130,7 +130,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     fx.ground.tilePosition.set(-p.x, -p.y);
     fx.ground.tint = paperTint(state.layers[state.layerIndex]!.paper);
     hero.view.position.set(p.x, p.y);
-    hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, 0);
+    hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, 0);
     merchant.view.visible = state.merchant.phase === 'present';
     merchant.view.position.set(state.merchant.x, state.merchant.y);
     portal.view.visible = state.boss.portal !== null;
@@ -149,10 +149,11 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       }
       if (e.boss) {
         bossSeen = true;
-        if (!boss || bossRadius !== e.radius) {
+        if (!boss || bossRadius !== e.radius || bossKind !== e.kind) {
           boss?.view.destroy({ children: true });
-          boss = makeBoss(e.radius);
+          boss = makeBoss(e.radius, e.kind);
           bossRadius = e.radius;
+          bossKind = e.kind;
           bossSlot.addChild(boss.view);
           taped = 0;
         }
@@ -274,7 +275,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         for (const pool of pickupPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
         for (const pool of elitePools.values()) for (const figure of pool) if (figure.view.visible) figure.update(dt);
       }
-      hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
+      hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, frozen ? 0 : dt);
     },
     render() { fx.render(); },
     start() { fx.start(); },

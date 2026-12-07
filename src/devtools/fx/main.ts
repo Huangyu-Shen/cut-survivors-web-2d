@@ -13,7 +13,7 @@ const crowd = Array.from({ length: 90 }, (_, i) => {
   stage.below.addChild(node);
   return { node, color, gone: 0 };
 });
-const portal = makePortal(), boss = makeBoss(96), hero = makeHero(), blades = makeBlades();
+const portal = makePortal(), boss = makeBoss(96, 'hunter'), hero = makeHero(), blades = makeBlades();
 portal.view.position.set(280, 250);
 boss.view.position.set(1220, 420);
 stage.above.addChild(portal.view, boss.view, blades.view, hero.view);
@@ -53,7 +53,8 @@ stage.onFrame(dt => {
   const vx = (x - hero.view.x) / dt, vy = (y - hero.view.y) / dt;
   hero.view.position.set(x, y);
   blades.view.position.set(x, y);
-  hero.update({ vx, vy, hp, maxHp: 100, shield: Math.floor(t / 6) % 2 ? 0 : 12, safe: safe > 0 }, dt);
+  const debuffs = ['slow', 'vulnerable', 'attackSlow', 'pull'] as const;
+  hero.update({ vx, vy, hp, maxHp: 100, shield: Math.floor(t / 6) % 2 ? 0 : 12, safe: safe > 0, debuffs: debuffs.slice(0, 1 + Math.floor(t / 2) % debuffs.length) }, dt);
   const orbit = orbitRing([{ card: ring, level: 0, clock: t, angle: t * 3.4 }])!;
   blades.update(orbit.count, orbit.radius, dt, orbit.angle);
   boss.update(dt);

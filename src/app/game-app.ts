@@ -10,7 +10,7 @@ import {
 } from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
-  EVT_CUT, bossDef, bossEnemy, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
+  EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
   cardPrice, createRun, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
   remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run,
 } from '../game';
@@ -18,6 +18,7 @@ import { audioContext, clock, install, manual, params, seedFrom } from '../hook'
 import { DEFAULT_PREFS, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
 import { createStage, type Screen } from '../render';
 import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type Setting, type SlotView } from '../ui';
+import { bossPlate, hudDebuffs } from './hud-view';
 import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
@@ -110,7 +111,8 @@ export async function startGame(): Promise<void> {
       xp: xpFraction(),
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: remainingCuts(run),
-      attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()], boss: bossPlate(),
+      attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()],
+      boss: bossPlate(run, cutShapes()), debuffs: hudDebuffs(run),
     };
   }
 
@@ -132,13 +134,6 @@ export async function startGame(): Promise<void> {
   function portalPointer(): NonNullable<HudView['pointers']> {
     const gate = run.boss.portal;
     return gate ? [{ angle: Math.atan2(gate.y - run.player.y, gate.x - run.player.x), text: '传送门', color: 'blue' }] : [];
-  }
-
-  /** The BOSS's name plate and health while it is alive. */
-  function bossPlate(): HudView['boss'] {
-    const foe = bossEnemy(run), def = bossDef(run);
-    if (!foe || !def) return undefined;
-    return { name: def.name, hp: Math.max(0, foe.hp / run.boss.maxHp), note: run.cards.sealed.length ? `带着你剪掉的 ${run.cards.sealed.length} 张卡` : '', cuts: cutShapes() };
   }
 
   /** Progress inside the current level, 0 to 1. */

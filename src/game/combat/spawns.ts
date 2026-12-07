@@ -76,6 +76,12 @@ function evictShortestHeroZone(zones: ActiveZone[]): boolean {
   return true;
 }
 
+/** True when `casterId` belongs to a living elite, whose lifetime cap applies. */
+function isEliteCaster(run: Run, casterId: number | undefined): boolean {
+  return casterId !== undefined
+    && run.enemies.enemies.some(e => e.hp > 0 && e.elite !== undefined && e.casterId === casterId);
+}
+
 /** Lands a hostile cut attachment plus the one body the player can hit (KTD9). */
 function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
   const caps = run.boss.tuning?.caps;
@@ -87,6 +93,14 @@ function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
     if (s.castId === req.castId) sameCast += 1;
   }
   if (total >= caps.summonsOnScreen || sameCast >= caps.summonsPerCast) return;
+  // An elite's attachment outlives its 3.2s cast interval, so the per-cast cap alone
+  // would stack two or three at once. One elite may keep only eliteMaxSummons alive (R13).
+  if (isEliteCaster(run, req.casterId)) {
+    const limit = run.cutTuning?.eliteMaxSummons;
+    let owned = 0;
+    for (const s of run.summons) if (s.fromCut && s.casterId === req.casterId) owned += 1;
+    if (limit !== undefined && owned >= limit) return;
+  }
   const id = (run.nextSummonId ?? 0) + 1;
   run.nextSummonId = id;
   const summon: SummonInstance = {

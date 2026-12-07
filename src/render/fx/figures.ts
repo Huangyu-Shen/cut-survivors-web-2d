@@ -3,18 +3,38 @@
 // place in the world and an update to call every frame.
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, INK, ORANGE, RED, WINE, hash, outline, regular, scrapAt, type ShapeName } from '../../core';
+import type { DebuffKind } from '../../game';
+import { bossLayers, debuffShape } from '../looks';
 import { cut, easeBack, turn } from './cut';
 
-export interface HeroView { vx: number; vy: number; hp: number; maxHp: number; shield: number; /** Still safe after a hit. */ safe: boolean }
+export interface HeroView {
+  vx: number; vy: number; hp: number; maxHp: number; shield: number;
+  /** Still safe after a hit. */ safe: boolean;
+  /** The four families currently on the hero, each drawn as a paper chip at their feet. */
+  debuffs: readonly DebuffKind[];
+}
 export interface Hero { view: Container; update(state: HeroView, dt: number): void }
 
 /** The player: layered card and ink around a turning red core, health bar below. */
 export function makeHero(): Hero {
   const view = new Container(), body = new Container();
   const outer = cut(outline('hero', 23), CARD, 9), inner = cut(outline('hero', 14), INK, 2, 0.8), core = cut(outline('diamond', 6), RED, 1, 0.4);
-  const shield = new Graphics(), bar = new Graphics();
+  const shield = new Graphics(), bar = new Graphics(), feet = new Container();
+  const chips: Record<DebuffKind, Container> = {
+    slow: cut(outline(debuffShape('slow'), 7), BLUE, 1, 0.5),
+    vulnerable: cut(outline(debuffShape('vulnerable'), 7), BLUE, 1, 0.5),
+    attackSlow: cut(outline(debuffShape('attackSlow'), 7), BLUE, 1, 0.5),
+    pull: cut(outline(debuffShape('pull'), 7), BLUE, 1, 0.5),
+  };
+  for (const chip of Object.values(chips)) { chip.visible = false; feet.addChild(chip); }
+  body.label = 'body';
+  feet.label = 'feet';
+  shield.label = 'shield';
+  bar.label = 'bar';
   body.addChild(outer, inner, core);
-  view.addChild(shield, body, bar);
+  // The four debuff chips sit above the body card, or the r=23 body hides most of
+  // each r=7 silhouette and the four families stop reading apart (R14/AE3).
+  view.addChild(shield, body, feet, bar);
   let t = 0, facing = 0, drawn = '';
   return {
     view,
@@ -32,6 +52,15 @@ export function makeHero(): Hero {
       body.scale.set(1 + squash, 1 - squash);
       body.y = moving ? -Math.abs(step) * 3 : 0;
       body.alpha = state.safe && Math.floor(t * 18) % 2 ? 0.35 : 1;
+      const kinds = state.debuffs;
+      for (const [kind, chip] of Object.entries(chips) as [DebuffKind, Container][]) {
+        const index = kinds.indexOf(kind);
+        chip.visible = index >= 0;
+        if (index < 0) continue;
+        const angle = -Math.PI / 2 + (index / Math.max(1, kinds.length)) * Math.PI * 2;
+        chip.position.set(Math.cos(angle) * 22, Math.sin(angle) * 22);
+        turn(chip, angle + Math.PI / 2);
+      }
       shield.visible = state.shield > 0;
       shield.rotation = t * 0.8;
       const share = Math.max(0, state.hp / state.maxHp), now = `${Math.round(share * 56)}`;
@@ -52,11 +81,13 @@ export interface Boss {
   update(dt: number): void;
 }
 
-/** Three layers of paper turning against each other, wearing the cut cards. */
-export function makeBoss(radius = 78): Boss {
+/** Three layers of paper turning against each other, wearing the cut cards. Each BOSS id
+ *  keeps its own silhouette while the WINE/RED/INK layering and taped cuts stay shared. */
+export function makeBoss(radius = 78, id = ''): Boss {
   const view = new Container(), body = new Container(), cards = new Container();
-  const wine = cut(outline('boss', radius), WINE, 14, 2), red = cut(outline('boss', radius * 0.68), RED, 5, 1.5), ink = cut(outline('boss', radius * 0.38), INK, 4, 1);
-  const flash = new Graphics().poly(outline('boss', radius).flat()).fill(CARD);
+  const layers = bossLayers(id, radius);
+  const wine = cut(layers.wine, WINE, 14, 2), red = cut(layers.red, RED, 5, 1.5), ink = cut(layers.ink, INK, 4, 1);
+  const flash = new Graphics().poly(layers.wine.flat()).fill(CARD);
   flash.alpha = 0;
   body.addChild(wine, red, ink, flash, cards);
   view.addChild(body);

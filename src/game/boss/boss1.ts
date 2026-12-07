@@ -10,8 +10,9 @@ export interface BossMove {
   warning: number;
   /** Seconds after judgement before the next move may start. */
   cooldown: number;
-  /** Which hazard this move spawns (shape + params). */
-  hazards: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[];
+  /** Which hazard this move spawns (shape + params); `bodyRadius` widens a charge corridor
+   *  to the caster's real body, exactly like the shared dash hit test (KTD11). */
+  hazards: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }, bodyRadius?: number) => HazardShapeData[];
   /** The same hazards grouped per shape; a `sequence` move settles one group at a time. */
   shapeGroups?: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[][];
   /** Which settlement vocabulary the move uses; absent means instant `shapes`. */

@@ -1,11 +1,11 @@
 // Elite state machines (3:00 Hunter & 5:00 Warden), rage mini-elites, and 0.3x inherited cut-card scheduling (U3).
 import type { EnemyDef } from '../../content';
-import type { BossMove } from '../boss/boss1';
-import { cutMoves } from '../boss/cutmoves';
 import { levelCorrection } from '../boss/boss1';
-import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT } from '../combat/events';
-import type { HazardShapeData } from '../combat/hazard';
-import { queueHeroHit } from '../combat/hero';
+import { buildCutActions, cutHazards, warningDamage, type CastProfile, type CutMove } from '../boss/cutmoves';
+import { casterDashBusy } from '../boss/dash';
+import { resolveCutAction } from '../boss/cutexec';
+import { canPlaceCut, isLethalCut } from '../boss/safety';
+import { EVT_BOSS_WARN } from '../combat/events';
 import { eliteCutMoves } from '../cut/cut';
 import { rageMultipliers } from '../layers/spawner';
 import { effectiveLevel } from '../loot/pickups';
@@ -17,45 +17,32 @@ function findEliteDef(defs: readonly EnemyDef[], kind: 'hunter' | 'warden'): Ene
   return defs.find(d => d.eliteKind === kind);
 }
 
-/** Scales every geometry parameter of a HazardShapeData uniformly by `scale`. */
-export function scaleHazard(h: HazardShapeData, scale: number): HazardShapeData {
-  switch (h.shape) {
-    case 'circle':
-      return { shape: 'circle', cx: h.cx, cy: h.cy, radius: h.radius * scale };
-    case 'ring':
-      return { shape: 'ring', cx: h.cx, cy: h.cy, innerRadius: h.innerRadius * scale, outerRadius: h.outerRadius * scale };
-    case 'line':
-      return {
-        shape: 'line',
-        x1: h.x1, y1: h.y1,
-        x2: h.x1 + (h.x2 - h.x1) * scale,
-        y2: h.y1 + (h.y2 - h.y1) * scale,
-        halfWidth: h.halfWidth * scale,
-      };
-    case 'cone':
-      return { shape: 'cone', cx: h.cx, cy: h.cy, angle: h.angle, halfAngle: h.halfAngle, radius: h.radius * scale };
-    case 'swordRing':
-      return {
-        shape: 'swordRing',
-        cx: h.cx, cy: h.cy,
-        innerRadius: h.innerRadius * scale,
-        outerRadius: h.outerRadius * scale,
-        gaps: h.gaps, gapWidth: h.gapWidth, gapOffset: h.gapOffset,
-      };
-  }
+/** The shared executor forced onto a 0.3x preview: tighter caps, shorter charges, no payouts. */
+function eliteProfile(run: Run): CastProfile | null {
+  const t = run.cutTuning;
+  if (!t) return null;
+  return {
+    scale: t.eliteMoveScale,
+    maxShots: t.eliteMaxShots,
+    maxZones: t.eliteMaxZones,
+    maxSummons: t.eliteMaxSummons,
+    maxDashDistance: t.eliteDashDistance,
+    payouts: false,
+  };
 }
 
-function buildScaledEliteMoves(run: Run, fallbackDamage: number): BossMove[] {
-  if (!run.boss.tuning || !run.cutTuning || run.boss.cards.length === 0) return [];
-  const scale = run.cutTuning.eliteMoveScale;
+function buildEliteMoves(run: Run): CutMove[] {
+  const profile = eliteProfile(run);
+  if (!profile || !run.boss.tuning || run.boss.cards.length === 0) return [];
   const recent = eliteCutMoves(run);
   if (recent.length === 0) return [];
-  return cutMoves(recent, run.boss.cards, run.boss.tuning).map(m => ({
-    id: `elite:${m.id}`,
-    warning: m.warning,
-    cooldown: m.cooldown,
-    damage: (m.damage ?? fallbackDamage) * scale,
-    hazards: (cx, cy, rng, target) => m.hazards(cx, cy, rng, target).map(h => scaleHazard(h, scale)),
+  return buildCutActions(recent, run.boss.cards, run.boss.tuning, profile, recent.length).map(cast => ({
+    id: `elite:${cast.id}`,
+    warning: cast.warning,
+    cooldown: cast.cooldown,
+    damage: warningDamage(cast.action),
+    cast,
+    hazards: (cx, cy, rng, target, bodyRadius) => cutHazards(cast, run.boss.tuning!, { x: cx, y: cy }, target, rng, bodyRadius),
   }));
 }
 
@@ -77,9 +64,12 @@ export function spawnElite(
   const effLv = effectiveLevel(run);
   const mult = run.bossScaling ? levelCorrection(effLv, refLevel, run.bossScaling) : 1;
   const hp = Math.round(baseHp * mult * hpFactor);
+  const casterId = run.nextCasterId ?? 0;
+  run.nextCasterId = casterId + 1;
   const elite: EnemyInstance = {
     kind: def.id,
     elite: kind,
+    casterId,
     x,
     y,
     hp,
@@ -96,7 +86,7 @@ export function spawnElite(
     wardActive: false,
     wardTimer: kind === 'warden' ? (def.wardCooldown ?? 0) : 0,
     huntCooldown: kind === 'hunter' ? (def.huntCooldown ?? 0) : 0,
-    eliteMoves: buildScaledEliteMoves(run, damage),
+    eliteMoves: buildEliteMoves(run),
     cutWait: def.cutFirstDelay ?? 0,
     cutNext: 0,
     cutSpawnTime: layerTime(run),
@@ -162,6 +152,11 @@ export function stepElitesMove(run: Run, dt: number): void {
       e.slowLeft -= dt;
       speed *= 1 - (e.slowBy ?? 0);
     }
+    // A cut dash owns this body from its warning until the last step: the corridor was
+    // drawn from the frozen origin, and the shared dash primitive moves the body itself.
+    // Skipping the whole move block also keeps the hunter's hunt cycle from overlapping
+    // the cut charge (KTD10/KTD11, M3 review B1/B2).
+    if (e.casterId !== undefined && casterDashBusy(run, e.casterId)) continue;
     // Elites obey the same taunt as normal enemies: focusOf exempts only BOSSes and bombers (KTD8).
     const focus = focusOf(run, e);
     const dx = focus.x - e.x, dy = focus.y - e.y, d = Math.hypot(dx, dy);
@@ -225,12 +220,18 @@ export function stepElitesMove(run: Run, dt: number): void {
 /** Produce phase: schedules at most one active cut-card warning per field with a 15s first-cast guarantee. */
 export function stepElitesProduce(run: Run, dt: number): void {
   const rt = run.enemies;
+  if (run.phase !== 'field') return;
   if (rt.eliteWarnings.length > 0) return;
+  const tune = run.boss.tuning;
+  if (!tune) return;
   const t = layerTime(run);
   for (const e of rt.enemies) {
     if (e.hp <= 0 || !e.elite || !e.eliteMoves || e.eliteMoves.length === 0) continue;
-    // Leave clean escape space while hunter is mid-windup or mid-dash.
+    // The Warden must deploy its ward before it starts cutting.
+    if (e.elite === 'warden' && !e.wardActive) continue;
+    // Leave clean escape space while hunter is mid-windup or mid-dash, including its cut charge.
     if (e.elite === 'hunter' && (e.phase === 'windup' || e.phase === 'dash')) continue;
+    if (e.casterId !== undefined && casterDashBusy(run, e.casterId)) continue;
     const def = findEliteDef(run.enemyDefs, e.elite);
     const guarantee = def?.cutGuaranteeWindow ?? Infinity;
     const margin = def?.cutCastMargin ?? 0;
@@ -239,21 +240,42 @@ export function stepElitesProduce(run: Run, dt: number): void {
     if (e.cutWait > 0 && !overdue) continue;
     const idx = (e.cutNext ?? 0) % e.eliteMoves.length;
     const move = e.eliteMoves[idx]!;
+    // The drawn corridor includes the caster's body edge, exactly like the shared dash
+    // hit test (KTD11); without it a hero 1px outside the line still takes the hit.
+    const hazards = move.hazards(e.x, e.y, run.rng, run.player, e.radius);
+    const lethal = isLethalCut(move.cast.action);
+    if (!canPlaceCut(run, hazards, move.warning, tune.caps, lethal)) {
+      // A temporarily unplaceable card rotates to the next one instead of blocking every
+      // card queued behind it (M3 review B3).
+      e.cutNext = idx + 1;
+      e.cutWait = tune.caps.retryDelay;
+      continue;
+    }
     e.cutNext = idx + 1;
     e.cutHasCast = true;
     e.cutWait = def?.cutCastInterval ?? move.cooldown;
+    const casterId = e.casterId ?? 0;
     rt.eliteWarnings.push({
       owner: e,
       move,
-      hazards: move.hazards(e.x, e.y, run.rng, run.player),
+      hazards,
       t: 0,
+      // Two elites may preview the same card; the caster id keeps their casts (and the
+      // purge/cleanup that keys off castId) apart (M3 review P2).
+      castId: `elite:${casterId}:${move.cast.id}`,
+      casterId,
+      originX: e.x,
+      originY: e.y,
+      targetX: run.player.x,
+      targetY: run.player.y,
+      lethal,
     });
     run.events.push(EVT_BOSS_WARN, e.x, e.y, 0);
     return;
   }
 }
 
-/** Consume phase: ticks elite cut warnings and queues hero hit when expired. */
+/** Consume phase: resolves elite cut warnings through the same executor the BOSS uses. */
 export function stepElitesConsume(run: Run, dt: number): void {
   const warnings = run.enemies.eliteWarnings;
   for (let i = warnings.length - 1; i >= 0; i--) {
@@ -265,12 +287,13 @@ export function stepElitesConsume(run: Run, dt: number): void {
     }
     if (w.t < w.move.warning) continue;
     warnings.splice(i, 1);
-    if (w.hazards.some(h => h && insideCheck(h, run.player.x, run.player.y))) {
-      const dmg = w.move.damage ?? w.owner.damage;
-      queueHeroHit(run, dmg, 'elite_hazard', 0, w.move.id);
-      run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
-    }
+    resolveCutAction(run, w.move.cast, {
+      castId: w.castId,
+      casterId: w.casterId,
+      caster: w.owner,
+      origin: { x: w.originX, y: w.originY },
+      target: { x: w.targetX, y: w.targetY },
+      hazards: w.hazards,
+    });
   }
 }
-
-import { isInside as insideCheck } from '../combat/hazard';

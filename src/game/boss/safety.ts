@@ -53,10 +53,64 @@ function isClear(list: readonly HazardShapeData[], x: number, y: number, r: numb
   return true;
 }
 
-/** All warned and persistent hostile harmful geometry currently on the field.
- *  Only geometry that actually damages the hero occupies the field; pure debuff/trigger/
- *  summon warnings never block a later cut (KTD6). */
-export function existingHazards(run: Run): HazardShapeData[] {
+/** Hunter charge corridors deny space before they hit (KTD10). The warden's ward circle
+ *  deals no damage, so it may never veto a cut's reachable safe spot (M3 review B3). */
+function eliteSpace(run: Run): HazardShapeData[] {
+  const out: HazardShapeData[] = [];
+  for (const e of run.enemies.enemies) {
+    if (e.hp <= 0 || !e.elite) continue;
+    const def = run.enemyDefs.find(d => d.eliteKind === e.elite);
+    if (!def) continue;
+    if (e.elite === 'hunter' && (e.phase === 'windup' || e.phase === 'dash') && e.dirX !== undefined && e.dirY !== undefined) {
+      const distance = def.chargeDistance ?? 0;
+      const halfWidth = (def.chargeWidth ?? 0) / 2;
+      if (distance > 0 && halfWidth > 0) {
+        out.push({
+          shape: 'line', x1: e.x, y1: e.y,
+          x2: e.x + e.dirX * distance, y2: e.y + e.dirY * distance,
+          halfWidth,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** Live own actions still claim their landing geometry (M2 transfer: ring/prism/verdict). */
+function activeSpace(run: Run): HazardShapeData[] {
+  const out: HazardShapeData[] = [];
+  for (const a of run.boss.actives ?? []) {
+    switch (a.kind) {
+      case 'expandingRing':
+        out.push({ shape: 'ring', cx: a.cx, cy: a.cy, innerRadius: Math.max(0, a.inner - a.band), outerRadius: a.outer + a.band });
+        break;
+      case 'sequence':
+        if (a.mode === 'legs') out.push(...a.legs.slice(a.stage));
+        else for (let i = a.stage; i < a.groups.length; i++) out.push(...a.groups[i]!);
+        break;
+      case 'rearrange':
+        // The three pairs link first, then fire along these spokes; reserve them the whole time.
+        for (const angle of a.volleyAngles) {
+          out.push({
+            shape: 'line', x1: a.origin.x, y1: a.origin.y,
+            x2: a.origin.x + Math.cos(angle) * a.volleyRange,
+            y2: a.origin.y + Math.sin(angle) * a.volleyRange,
+            halfWidth: a.volleyRadius,
+          });
+        }
+        break;
+      case 'helix':
+        // Bullets are their own bodies; a static corridor would over-block the whole sweep.
+        break;
+    }
+  }
+  return out;
+}
+
+/** Unresolved warnings plus live harmful enemy zones: the only geometry the cut area
+ *  budget counts (KTD6: "未结算预警 + 敌方区"). A resolved own action may own space for
+ *  the safe-spot check, but its area must never starve the cut track forever. */
+function warnedSpace(run: Run): HazardShapeData[] {
   const out: HazardShapeData[] = [];
   for (const w of run.boss.warnings) {
     if (w.lethal === false) continue;
@@ -65,11 +119,21 @@ export function existingHazards(run: Run): HazardShapeData[] {
     // any safe spot a cut might otherwise claim (M2 review B6).
     if (w.pending) out.push(...w.pending);
   }
-  for (const w of run.enemies.eliteWarnings) out.push(...w.hazards);
+  for (const w of run.enemies.eliteWarnings) if (w.lethal !== false) out.push(...w.hazards);
   for (const z of run.zones) if (z.fromEnemy && z.damage > 0) out.push({ shape: 'circle', cx: z.x, cy: z.y, radius: z.radius });
+  return out;
+}
+
+/** All warned and persistent hostile harmful geometry currently on the field.
+ *  Only geometry that actually damages the hero occupies the field; pure debuff/trigger/
+ *  summon warnings never block a later cut (KTD6). */
+export function existingHazards(run: Run): HazardShapeData[] {
+  const out = warnedSpace(run);
   for (const d of run.boss.dashes ?? []) {
     out.push({ shape: 'line', x1: d.startX, y1: d.startY, x2: d.startX + d.dirX * d.distance, y2: d.startY + d.dirY * d.distance, halfWidth: Math.max(d.halfWidth, d.body.radius) });
   }
+  out.push(...eliteSpace(run));
+  out.push(...activeSpace(run));
   return out;
 }
 
@@ -106,8 +170,7 @@ export function isLethalCut(action: { kind: string; damage?: number }): boolean 
 /** True when a cut cast fits the area budget and — for lethal casts — leaves a reachable safe spot. */
 export function canPlaceCut(run: Run, planned: readonly HazardShapeData[], warningSeconds: number, caps: CutCaps, lethal = true): boolean {
   if (planned.length === 0) return true;
-  const existing = existingHazards(run);
-  if (hazardsArea(existing) + hazardsArea(planned) > caps.hazardArea) return false;
+  if (hazardsArea(warnedSpace(run)) + hazardsArea(planned) > caps.hazardArea) return false;
   if (!lethal) return true;
-  return hasSafeSpot(run, existing, planned, warningSeconds, caps.safeSamples);
+  return hasSafeSpot(run, existingHazards(run), planned, warningSeconds, caps.safeSamples);
 }

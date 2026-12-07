@@ -18,7 +18,7 @@ import { reapZones, stepZones } from '../combat/zones';
 import { applyPull, applyWarningPulls, heroAttackClockScale, heroMoveSpeed, tickDebuffs } from '../combat/debuffs';
 import { stepDashes } from '../boss/dash';
 import { stepTriggerWindows } from '../boss/windows';
-import { stepHostileSummonsMove, syncHostileSummons } from '../summons/hostile';
+import { purgeCasterArtifacts, stepHostileSummonsMove, syncHostileSummons } from '../summons/hostile';
 import { hpReaction, shieldReaction } from '../combat/reactions';
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
@@ -502,6 +502,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   const rage = rageMultipliers(layer, layerTime(run));
   reapZones(run);
   cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
+  for (const casterId of run.enemies.deadEliteCasters.splice(0)) purgeCasterArtifacts(run, casterId);
   // Attachments: body HP flows back to the summon, a dead body vanishes without rewards.
   syncHostileSummons(run);
   // Summon exits never count as kills or drop loot (plan U8/AE4); split children queue for next step.

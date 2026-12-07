@@ -1,6 +1,7 @@
 // Which paper shape each enemy is cut as. The five chasers get a shape each, so the
 // crowd reads at a glance (a splitter and the small shards it leaves share one); the other behaviours keep the look they had.
-import { SHAPES, type ShapeName } from '../core';
+import { SHAPES, outline, regular, star, type Point, type ShapeName } from '../core';
+import type { DebuffKind } from '../game';
 
 /** One shape per kind where the behaviour alone would make them look alike. */
 const BY_KIND: Readonly<Record<string, ShapeName>> = { chaser: 'tri', dart: 'dart', tank: 'pent', splitter: 'plus', shard: 'plus' };
@@ -30,4 +31,52 @@ function summonHash(kind: string): number {
  */
 export function summonShape(kind: string): ShapeName {
   return SUMMON_SHAPES[summonHash(kind) % SUMMON_SHAPES.length]!;
+}
+
+/** The four debuff silhouettes read as hex / diamond / pent / star (KTD12). */
+export const DEBUFF_SHAPE: Readonly<Record<DebuffKind, ShapeName>> = {
+  slow: 'hex', vulnerable: 'diamond', attackSlow: 'pent', pull: 'star',
+};
+
+/** The shape a debuff chip and the hero's foot paper use. */
+export function debuffShape(kind: DebuffKind): ShapeName {
+  return DEBUFF_SHAPE[kind];
+}
+
+/** One BOSS's three paper layers, cut to its own silhouette (KTD12). */
+export interface BossPaperLayers {
+  wine: readonly Point[];
+  red: readonly Point[];
+  ink: readonly Point[];
+}
+
+/** Each BOSS id keeps a distinct outline: the hunter a four-point blade star, the
+ *  prism a long diamond over a triangle core, the core concentric octagons. */
+export function bossLayers(id: string, radius: number): BossPaperLayers {
+  switch (id) {
+    case 'hunter':
+      return {
+        wine: star(4, radius * 1.25, radius * 0.55, 0),
+        red: star(4, radius * 0.85, radius * 0.374, Math.PI / 4),
+        ink: outline('diamond', radius * 0.38),
+      };
+    case 'prism':
+      return {
+        wine: SHAPES.diamond.map(([x, y]): Point => [x * radius, y * radius]),
+        red: SHAPES.tri.map(([x, y]): Point => [x * radius * 0.68, y * radius * 0.68]),
+        ink: SHAPES.tri.map(([x, y]): Point => [x * radius * 0.38, y * radius * 0.38]),
+      };
+    case 'core':
+      return {
+        wine: regular(8, radius * 1.05),
+        red: regular(8, radius * 0.68),
+        ink: regular(8, radius * 0.38),
+      };
+    default:
+      return {
+        wine: outline('boss', radius),
+        red: outline('boss', radius * 0.68),
+        ink: outline('boss', radius * 0.38),
+      };
+  }
 }

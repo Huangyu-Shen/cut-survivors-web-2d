@@ -13,7 +13,7 @@ import { canPlaceCut, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
 import { isAttachment } from '../enemies/runtime';
 import type { BossDash, DashRewarn } from './dash';
-import { casterDashBusy } from './dash';
+import { casterDashBusy, clearDashes } from './dash';
 import type { TriggerWindow } from './windows';
 import { advanceLayer, hasNextLayer } from '../layers/transition';
 import { ownMoves } from './moves';
@@ -210,7 +210,15 @@ function startFight(run: Run, def: BossDef): void {
   const layer = currentLayer(run), boss = run.boss;
   run.phase = 'boss';
   run.enemies.elitesCancelled = true;
+  // Elites that fought on the field never carry a warned attack, dash lock or attachment
+  // through the door; purging by caster also resets their `dashing` flag (M3 review B5).
+  // Iterate a copy: purge may swap-pop the same array while clearing elite artifacts.
+  for (const e of [...run.enemies.enemies]) {
+    if (e.elite !== undefined && e.casterId !== undefined) purgeCasterArtifacts(run, e.casterId);
+  }
   run.enemies.eliteWarnings.length = 0;
+  // Any dash body still owned outside the elites (stale BOSS leftovers) is reset too.
+  clearDashes(run);
   bossKickMerchant(run, run.merchant);
   // The crowd shrinks to its share, keeping the nearest.
   boss.cap = Math.max(1, Math.min(def.enemyCapMax, Math.floor(run.enemies.cap * def.enemyCapFactor)));
@@ -220,7 +228,12 @@ function startFight(run: Run, def: BossDef): void {
   const attachments = run.enemies.enemies.filter(e => isAttachment(e));
   const normals = run.enemies.enemies.filter(e => !isAttachment(e));
   normals.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
-  run.enemies.enemies = normals.slice(0, Math.max(0, run.enemies.cap - 1)).concat(attachments);
+  const kept = normals.slice(0, Math.max(0, run.enemies.cap - 1));
+  // An elite cut by the crowd cap takes its artifacts with it instead of leaving orphans.
+  for (const e of normals.slice(kept.length)) {
+    if (e.elite !== undefined && e.casterId !== undefined) purgeCasterArtifacts(run, e.casterId);
+  }
+  run.enemies.enemies = kept.concat(attachments);
   const angle = run.rng() * Math.PI * 2;
   const effLv = effectiveLevel(run);
   collectGroundXpForBoss(run);
@@ -238,7 +251,7 @@ function startFight(run: Run, def: BossDef): void {
   boss.casterId = (run.nextCasterId ?? 0) + 1;
   run.nextCasterId = boss.casterId;
   boss.cutBountyTotal = cutTrackMoves.reduce((sum, move) => sum + (move.cast?.cutBounty ?? 0), 0);
-  boss.dashes = [];
+  clearDashes(run);
   boss.dashRewarns = [];
   boss.windows = [];
   boss.actives = [];

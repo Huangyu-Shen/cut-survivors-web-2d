@@ -71,11 +71,15 @@ export interface DashSpec {
 export function casterDashBusy(run: Run, casterId: number): boolean {
   if (run.boss.dashes?.some(d => d.casterId === casterId)) return true;
   if (run.boss.dashRewarns?.some(d => d.casterId === casterId)) return true;
+  // An elite's cut dash owns its body from the warning on: the corridor was drawn from
+  // the frozen origin, so any chase would move the real hitbox off the line (KTD11).
+  if (run.enemies.eliteWarnings.some(w => w.casterId === casterId && w.move.cast.action.kind === 'dash')) return true;
   return run.boss.warnings.some(w => w.casterId === casterId && w.lockCaster === true);
 }
 
 /** Starts a warned dash; the call lands after the warning, never before. */
-export function startDash(run: Run, spec: DashSpec): void {  const body = spec.body;
+export function startDash(run: Run, spec: DashSpec): void {
+  const body = spec.body;
   body.dashing = true;
   const len = Math.hypot(spec.dirX, spec.dirY);
   const dirX = len > 1e-9 ? spec.dirX / len : 1;

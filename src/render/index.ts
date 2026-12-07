@@ -1,4 +1,5 @@
 export { createStage, type Screen, type Stage } from './stage';
+export { DEBUFF_SHAPE, bossLayers, debuffShape } from './looks';
 export { createHordeStage, type HordeStage } from './horde/stage';
 export type { EffectLimits } from './horde/effects';
 export * from './fx';

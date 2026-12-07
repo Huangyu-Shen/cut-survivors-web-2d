@@ -24,7 +24,8 @@ const hudView: HudView = {
     { name: '飞剑连射', level: 2, shape: 'arrow', sealed: false, detail: '伤害 14 · 一排 2 把' },
   ],
   support: [{ name: '力量', level: 2, shape: 'plus', sealed: false, detail: '全部伤害 +17%' }],
-  boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: ['pent', 'arrow'] },
+  boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: ['pent', 'arrow'], castIndex: 1, noticeLeft: 0.7 },
+  debuffs: [{ kind: 'slow', shape: 'hex', timeLeft: 2.4, maxTime: 5 }],
   pointers: [{ angle: 2.75, text: '传送门', color: 'blue' }, { angle: -0.15, text: '商人', color: 'gold' }],
 };
 makeHud(root).update(hudView);

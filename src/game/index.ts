@@ -5,7 +5,7 @@ export { createRun, currentLayer, grantEssence, refreshRunStats, stepRun, xpFor,
 export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, HeroShieldHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
 export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, enemyTargetKind, isAttachment, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
-export { scaleHazard, spawnElite, stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from './enemies/elites';
+export { spawnElite, stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from './enemies/elites';
 export { damageEnemy } from './combat/routing';
 export { enqueueSpawn, materializeSpawns, type SpawnOwner, type SpawnRequest, type ZoneSpawnRequest } from './combat/spawns';
 export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
@@ -28,3 +28,4 @@ export {
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
 export type { ExpandingRingAction, HelixAction, OwnAction, RearrangeAction, SequenceAction } from './boss/actions';
 export { isInside, type HazardShapeData } from './combat/hazard';
+export type { ActiveDebuff, DebuffKind } from './combat/debuffs';

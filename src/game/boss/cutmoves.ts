@@ -36,6 +36,10 @@ export interface CastProfile {
   maxShots: number;
   maxZones: number;
   maxSummons: number;
+  /** Longest charge of a compiled dash; absent means only the tuning line cap applies. */
+  maxDashDistance?: number;
+  /** Whether trigger windows may pay gold/bounty; elites only preview (AS2). */
+  payouts: boolean;
 }
 
 /** One compiled cut: the BOSS/elite schedule plus the action to settle on warning expiry. */
@@ -58,40 +62,46 @@ export type CutMove = BossMove & { cast: CutCast };
 const num = (v: number | undefined, fallback: number): number => (v !== undefined && Number.isFinite(v) && v > 0 ? v : fallback);
 const countOf = (v: number | undefined, fallback = 1): number => Math.max(1, Math.round(num(v, fallback)));
 
-/** The BOSS profile: no scaling, caps straight from the cut tuning. */
+/** The BOSS profile: no scaling, caps straight from the cut tuning, full payouts. */
 export function bossProfile(tune: CutMoveTuning): CastProfile {
-  return { scale: 1, maxShots: tune.caps.shotsPerCast, maxZones: tune.caps.zonesPerCast, maxSummons: tune.caps.summonsPerCast };
+  return { scale: 1, maxShots: tune.caps.shotsPerCast, maxZones: tune.caps.zonesPerCast, maxSummons: tune.caps.summonsPerCast, payouts: true };
 }
 
-function compileDebuff(card: Card, weaken: number): CutAction {
+function compileDebuff(card: Card, weaken: number, scale: number): CutAction {
   const p = card.boss.params;
   const field = DEBUFF_KEYS.find(key => key in p)!;
   return {
     kind: 'debuff', field,
-    amount: (p[field] ?? 0) * weaken,
+    amount: (p[field] ?? 0) * weaken * scale,
     duration: num(p.duration, 0),
-    radius: num(p.radius, 0),
+    radius: num(p.radius, 0) * scale,
     // Some debuff cuts also hit on landing (KTD7); the same prototype decay applies.
-    damage: num(p.damage, 0) * weaken,
+    damage: num(p.damage, 0) * weaken * scale,
   };
 }
 
-function compileTrigger(card: Card, weaken: number): CutAction {
+function compileTrigger(card: Card, weaken: number, scale: number, payouts: boolean): CutAction {
   const p = card.boss.params;
   const condition = TRIGGER_KEYS.find(key => key in p)!;
+  const pay = payouts ? 1 : 0;
   return {
     kind: 'trigger', condition,
     duration: num(p.duration, 0),
-    radius: num(p.radius, 0),
+    radius: num(p.radius, 0) * scale,
     threshold: condition === 'counterOnDamage' ? 1 : condition === 'chestOffset' ? 1 : num(p[condition], 1),
-    damage: num(p.damage ?? p.punishDamage, 0) * weaken,
-    bountyMin: Math.floor(num(p.bountyMin, 0) * weaken),
-    bountyMax: Math.floor(num(p.bountyMax, 0) * weaken),
-    chestOffset: num(p.chestOffset, 0),
-    chestRadius: num(p.chestRadius, 0),
-    bountyGold: Math.floor(num(p.bountyGold, 0) * weaken),
-    cutBounty: Math.floor(num(p.cutBounty, 0) * weaken),
+    damage: num(p.damage ?? p.punishDamage, 0) * weaken * scale,
+    bountyMin: Math.floor(num(p.bountyMin, 0) * weaken * scale * pay),
+    bountyMax: Math.floor(num(p.bountyMax, 0) * weaken * scale * pay),
+    chestOffset: num(p.chestOffset, 0) * scale,
+    chestRadius: num(p.chestRadius, 0) * scale,
+    bountyGold: Math.floor(num(p.bountyGold, 0) * weaken * scale * pay),
+    cutBounty: Math.floor(num(p.cutBounty, 0) * weaken * scale * pay),
   };
+}
+
+/** Count of shapes a profile allows: scale first, then the BOSS/elite cap. */
+function scaledCount(count: number, scale: number, cap: number): number {
+  return Math.min(Math.max(1, Math.ceil(count * scale)), cap);
 }
 
 function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile: CastProfile): CutAction {
@@ -100,7 +110,7 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
   const count = countOf(p.count);
   switch (card.boss.prototype) {
     case 'projectile': {
-      const n = Math.min(count, profile.maxShots);
+      const n = scaledCount(count, scale, profile.maxShots);
       const speed = num(p.speed, tune.defaultRange);
       const range = Math.min(tune.lineMax, num(speed * num(p.life, 1), tune.defaultRange));
       const spread = p.spread !== undefined ? p.spread : tune.fanStep * Math.max(0, n - 1);
@@ -113,16 +123,17 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
       };
     }
     case 'dash': {
+      const reach = num(p.range, tune.defaultRange) * scale;
       return {
-        kind: 'dash', count,
-        distance: Math.min(tune.lineMax, num(p.range, tune.defaultRange) * scale),
+        kind: 'dash', count: scaledCount(count, scale, count),
+        distance: Math.min(tune.lineMax, reach, profile.maxDashDistance ?? Infinity),
         speed: Math.min(tune.dashSpeed, num(p.speed, tune.dashSpeed)),
         halfWidth: tune.dashHalfWidth * scale,
         damage: num(p.damage, 0) * weaken * scale,
       };
     }
     case 'aoe': {
-      const n = Math.min(count, profile.maxZones);
+      const n = scaledCount(count, scale, profile.maxZones);
       const duration = num(p.duration, 0);
       const radius = num(p.radius, tune.defaultRadius) * scale;
       if (duration >= tune.persistThreshold) {
@@ -137,22 +148,22 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
     }
     case 'zone': {
       return {
-        kind: 'zone', count: Math.min(count, profile.maxZones),
+        kind: 'zone', count: scaledCount(count, scale, profile.maxZones),
         radius: num(p.radius, tune.defaultRadius) * scale,
         damage: num(p.damage, 0) * weaken * scale,
         duration: Math.min(num(p.duration, 0), tune.caps.maxZoneSeconds),
         tickInterval: tune.zoneTick,
       };
     }
-    case 'debuff': return compileDebuff(card, weaken);
-    case 'trigger': return compileTrigger(card, weaken);
+    case 'debuff': return compileDebuff(card, weaken, scale);
+    case 'trigger': return compileTrigger(card, weaken, scale, profile.payouts);
     case 'summon': {
       const hasShot = p.fireRate !== undefined;
       const hasSpeed = p.speed !== undefined;
       return {
         kind: 'summon',
         archetype: hasShot ? 'ranged' : hasSpeed ? 'melee' : 'turret',
-        count: Math.min(count, profile.maxSummons),
+        count: scaledCount(count, scale, profile.maxSummons),
         hp: num(p.hp, 0) * weaken * scale,
         damage: num(p.damage, 0) * weaken * scale,
         speed: Math.min(num(p.speed, 0), tune.caps.summonSpeed),
@@ -218,7 +229,7 @@ export function cutHazards(cast: CutCast, tune: CutMoveTuning, origin: Point, ta
 }
 
 /** Damage a cast shows on its warning, or undefined when the action does not deal direct damage. */
-function warningDamage(action: CutAction): number | undefined {
+export function warningDamage(action: CutAction): number | undefined {
   switch (action.kind) {
     case 'projectile': return action.damage;
     case 'dash': return action.damage;
@@ -238,6 +249,6 @@ export function cutMoves(sealed: readonly string[], table: readonly Card[], tune
     cooldown: cast.cooldown,
     damage: warningDamage(cast.action),
     cast,
-    hazards: (cx, cy, rng, target) => cutHazards(cast, tune, { x: cx, y: cy }, target, rng),
+    hazards: (cx, cy, rng, target, bodyRadius) => cutHazards(cast, tune, { x: cx, y: cy }, target, rng, bodyRadius),
   }));
 }

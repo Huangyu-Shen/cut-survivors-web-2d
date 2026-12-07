@@ -1,12 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { makeEvents } from '../../../src/core';
-import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, type ActiveWarning } from '../../../src/game';
-import { EVENT_LOOK, LAYER_ORDER, dispatchEvents, makeLayers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
-import { enemyShape } from '../../../src/render/looks';
+import {
+  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
+  CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT,
+  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards,
+} from '../../../src/content';
+import {
+  EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT,
+  EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, createRun, enterPortal, stepRun,
+  type ActiveWarning, type ExpandingRingAction, type RearrangeAction, type Run,
+} from '../../../src/game';
+import { EVENT_LOOK, LAYER_ORDER, dashCaps, dispatchEvents, makeHero, makeLayers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
+import { bossLayers, enemyShape } from '../../../src/render/looks';
 import { ACTOR_ORDER } from '../../../src/render/stage';
-import { actionWarnings, pullFlows } from '../../../src/render/warnings';
-import type { ExpandingRingAction, RearrangeAction } from '../../../src/game';
+import { actionWarnings, pullFlows, warningShapes } from '../../../src/render/warnings';
+import { bossPlate, hudDebuffs } from '../../../src/app/hud-view';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers', () => {
@@ -180,6 +189,41 @@ describe('what the render reads from the rules', () => {
     expect(pullFlows([plain, warning])).toEqual([{ cx: 10, cy: 20, radius: 300, strength: 90, progress: 0.5 }]);
   });
 
+  it('draws the verdict link as three old→new pairs in three colours, matching rule coordinates', () => {
+    const centers = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 100 }];
+    const rotated = [{ x: 10, y: 10 }, { x: 90, y: 20 }, { x: 20, y: 90 }];
+    const link = {
+      kind: 'rearrange', castId: 'e', casterId: 1, moveId: 'entry', origin: { x: 0, y: 0 }, target: { x: 10, y: 0 },
+      hazards: [], damage: 1, heroRadius: 14, stage: 'link', stageLeft: 0.6, link: 1.2, rotateArc: 1.047,
+      centers, rotated, volleyWarning: 1, volleyAngles: [0, 1], volleySpeed: 220, volleyRange: 640, volleyRadius: 10,
+    } as unknown as RearrangeAction;
+    const lines = actionWarnings([link]);
+    expect(lines).toHaveLength(3);
+    expect(new Set(lines.map(w => w.color)).size).toBe(3);
+    lines.forEach((warning, i) => {
+      const shape = warning.shape;
+      if (shape.kind !== 'line') throw new Error('link should be a line');
+      expect(shape.x).toBe(centers[i]!.x);
+      expect(shape.y).toBe(centers[i]!.y);
+      expect(shape.x + Math.cos(shape.angle) * shape.length).toBeCloseTo(rotated[i]!.x);
+      expect(shape.y + Math.sin(shape.angle) * shape.length).toBeCloseTo(rotated[i]!.y);
+    });
+  });
+
+  it('caps a dash corridor with circles at both segment ends so render meets the capsule hit test', () => {
+    const line = { shape: 'line' as const, x1: 100, y1: 200, x2: 400, y2: 200, halfWidth: 14 };
+    const warning = {
+      move: { warning: 1, cast: { action: { kind: 'dash' } } }, hazards: [line], t: 0.5,
+    } as unknown as ActiveWarning;
+    const shape = warningShapes([warning])[0]!;
+    expect(shape.dash).toBe(true);
+    expect(dashCaps(shape.shape)).toEqual([
+      { x: 100, y: 200, r: 14 },
+      { x: 400, y: 200, r: 14 },
+    ]);
+    expect(dashCaps({ kind: 'circle', x: 0, y: 0, r: 10 })).toEqual([]);
+  });
+
   it('draws live action geometry: the sweeping ring, the next cross and the entry links/spokes', () => {
     const ring = {
       kind: 'expandingRing', castId: 'c', casterId: 1, moveId: 'sword-ring', origin: { x: 0, y: 0 }, target: { x: 0, y: 0 },
@@ -208,5 +252,98 @@ describe('what the render reads from the rules', () => {
     expect(spokes).toHaveLength(2);
     expect(spokes[0]!.shape.kind).toBe('line');
     expect(spokes.map(w => (w.shape.kind === 'line' ? w.shape.angle : NaN))).toEqual([0, 1]);
+  });
+});
+
+const CARDS = allCards();
+const STEP = 1 / 60;
+
+function hunRun(sealed: string[] = []): Run {
+  const run = createRun({
+    character: CHARACTERS[0]!, layers: LAYERS, seed: 11, xpCurve: XP_CURVE, cards: CARDS,
+    enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
+    pickupTuning: PICKUP_TUNING, essenceTuning: ESSENCE_TUNING, fieldTuning: FIELD_TUNING,
+    summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
+    triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
+  });
+  run.player.hp = run.player.maxHp = 10000;
+  run.cards.sealed.push(...sealed);
+  return run;
+}
+
+function startBoss(run: Run): void {
+  run.boss.portal = { x: run.player.x, y: run.player.y };
+  enterPortal(run);
+  run.boss.tracks.own.moves = [];
+  run.boss.tracks.own.entry = [];
+  run.boss.tracks.cut.wait = 0;
+  run.boss.gapLeft = 0;
+}
+
+function stepUntil(run: Run, done: () => boolean, seconds: number): boolean {
+  for (let i = 0; i < Math.ceil(seconds / STEP); i++) {
+    if (done()) return true;
+    stepRun(run, { x: 0, y: 0 }, STEP);
+  }
+  return done();
+}
+
+describe('U12 readability wiring', () => {
+  it('draws the four foot debuff papers above the hero body, not hidden under it', () => {
+    const hero = makeHero();
+    const order = hero.view.children.map(c => c.label);
+    const bodyAt = order.indexOf('body'), feetAt = order.indexOf('feet');
+    expect(bodyAt).toBeGreaterThanOrEqual(0);
+    expect(feetAt).toBeGreaterThan(bodyAt);
+    expect(order.indexOf('bar')).toBeGreaterThan(feetAt);
+    expect(hero.view.children[feetAt]!.children).toHaveLength(4);
+  });
+
+  it('gives the three BOSS ids three different paper silhouettes', () => {
+    const hunter = bossLayers('hunter', 96), prism = bossLayers('prism', 96), core = bossLayers('core', 96);
+    expect(new Set([hunter, prism, core].map(l => JSON.stringify([l.wine, l.red, l.ink]))).size).toBe(3);
+    expect(hunter.wine).toHaveLength(8);
+    expect(prism.wine).toHaveLength(4);
+    expect(prism.red).toHaveLength(3);
+    expect(core.wine).toHaveLength(8);
+    expect(bossLayers('mystery', 96).wine.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the critical banner for exactly its notice window, fed by a real stepRun', () => {
+    const run = hunRun();
+    startBoss(run);
+    const boss = run.enemies.enemies.find(e => e.boss)!;
+    boss.hp = run.boss.maxHp * 0.49;
+    stepRun(run, { x: 0, y: 0 }, STEP);
+
+    const plate = bossPlate(run, [])!;
+    expect(plate.noticeLeft).toBeGreaterThan(0);
+    stepRun(run, { x: 0, y: 0 }, plate.noticeLeft + 0.05);
+    expect(bossPlate(run, [])!.noticeLeft).toBe(0);
+  });
+
+  it('reports the live debuff kind and exact remaining seconds in the HUD mapping', () => {
+    const run = hunRun(['p_slowaura']);
+    startBoss(run);
+    expect(stepUntil(run, () => run.debuffs.length > 0, 5)).toBe(true);
+
+    const chips = hudDebuffs(run);
+    expect(chips).toHaveLength(1);
+    expect(chips[0]!.kind).toBe('slow');
+    expect(chips[0]!.shape).toBe('hex');
+    expect(chips[0]!.timeLeft).toBeCloseTo(run.debuffs[0]!.timeLeft);
+    expect(chips[0]!.maxTime).toBe(DEBUFF_TUNING.maxSeconds);
+  });
+
+  it('marks the active cut slot in the strip from a real stepRun state', () => {
+    const sealed = ['w_lightbeam', 'w_homing', 's_bull', 'p_slowaura', 'w_drone', 'w_gas'];
+    const run = hunRun(sealed);
+    startBoss(run);
+    expect(stepUntil(run, () => run.boss.warnings.some(w => w.track === 'cut'), 5)).toBe(true);
+
+    const plate = bossPlate(run, [])!;
+    expect(plate.castIndex).toBeGreaterThanOrEqual(0);
+    expect(run.cards.sealed[plate.castIndex]).toBe(run.boss.tracks.cut.moves[plate.castIndex]!.cast.cardId);
   });
 });

@@ -189,7 +189,7 @@ const ACTION_POSITIVE: Partial<Record<BossAction, readonly string[]>> = {
   charge: ['distance', 'speed'],
   volley: ['flight'],
   zones: ['duration', 'tickInterval'],
-  helix: ['arms', 'angleStep', 'interval', 'duration'],
+  helix: ['arms', 'angleStep', 'interval', 'duration', 'speed'],
   rearrange: ['link', 'volleyWarning', 'volleyCount', 'volleySpeed', 'volleyRange'],
 };
 

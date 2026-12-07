@@ -7,7 +7,7 @@
 // content. The caller (app) passes defs at createRun time so we never import
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
-import type { BossMove } from '../boss/boss1';
+import type { CutMove } from '../boss/cutmoves';
 import type { TargetPreference } from '../cards/behaviour';
 import type { HazardShapeData } from '../combat/hazard';
 import { currentLayer, layerTime, type Run } from '../world/run';
@@ -44,6 +44,8 @@ export interface EnemyInstance {
   reduction?: number;
   /** Elite classification when spawned as a 3:00 hunter or 5:00 warden elite. */
   elite?: 'hunter' | 'warden';
+  /** Caster id used by the shared custody rules (dash busy, purge on death) when this elite casts. */
+  casterId?: number;
   /** Original spawned max HP for percentage/HP-bar calculations. */
   maxHp?: number;
   /** True when immune to instant execution / percentage maxHp one-shots. */
@@ -60,7 +62,7 @@ export interface EnemyInstance {
   /** Mark stacks per source card slot; a full stack bursts and resets (w_verdict, plan U3/KTD4). */
   marks?: Record<number, number>;
   /** Inherited 0.3x cut moves and schedule state for elites. */
-  eliteMoves?: BossMove[];
+  eliteMoves?: CutMove[];
   cutWait?: number;
   cutNext?: number;
   cutSpawnTime?: number;
@@ -84,9 +86,18 @@ export interface PendingSplit {
 
 export interface EliteWarning {
   owner: EnemyInstance;
-  move: BossMove;
+  move: CutMove;
   hazards: HazardShapeData[];
   t: number;
+  /** The cast frozen at warning time, settled by the shared executor on expiry. */
+  castId: string;
+  casterId: number;
+  originX: number;
+  originY: number;
+  targetX: number;
+  targetY: number;
+  /** Whether this preview may kill; only lethal previews block cut placement spots. */
+  lethal: boolean;
 }
 
 /** One kill to record — for events/UI. */
@@ -108,6 +119,8 @@ export interface EnemyRuntime {
   elitesSpawned: Set<number>;
   elitesCancelled: boolean;
   eliteWarnings: EliteWarning[];
+  /** Caster ids of elites removed in the current Cleanup step, purged in the same step. */
+  deadEliteCasters: number[];
   rageMiniElitesSpawned: number;
 }
 
@@ -123,6 +136,7 @@ export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
     elitesSpawned: new Set(),
     elitesCancelled: false,
     eliteWarnings: [],
+    deadEliteCasters: [],
     rageMiniElitesSpawned: 0,
   };
 }
@@ -193,6 +207,7 @@ export function cleanupDead(
     if (e.hp <= 0) {
       // A dead attachment body is removed by syncHostileSummons without a kill, loot or split.
       if (isAttachment(e)) { runtime.enemies.splice(i, 1); continue; }
+      if (e.elite !== undefined && e.casterId !== undefined) runtime.deadEliteCasters.push(e.casterId);
       runtime.killsThisStep.push({
         kind: e.kind,
         x: e.x,

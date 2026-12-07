@@ -1,9 +1,12 @@
 // The battle's standing information. Call update with the whole view whenever it
 // may have changed; only what differs is touched.
+import type { DebuffKind } from '../../game';
 import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, paper, scissors, shape, tape, type ShapeName } from '../paper';
 import { dropIn, jolt, slap } from '../motion';
 
 export interface SlotView { name: string; level: number; shape: ShapeName; sealed: boolean; detail: string }
+/** One live debuff chip: its shape and the exact seconds left (KTD12). */
+export interface DebuffChip { kind: DebuffKind; shape: ShapeName; timeLeft: number; maxTime: number }
 export interface HudView {
   clock: string; layerName: string; level: number;
   /** 0 to 1. */
@@ -12,8 +15,10 @@ export interface HudView {
   gold: number; cuts: number;
   /** Held cards. Sealed ones are listed too and take no slot. */
   attack: readonly SlotView[]; support: readonly SlotView[];
-  /** hp is 0 to 1; cuts are the shapes of the cards the BOSS carries. */
-  boss?: { name: string; hp: number; note: string; cuts: readonly ShapeName[] } | undefined;
+  /** hp is 0 to 1; cuts are the shapes of the cards the BOSS carries; castIndex highlights the active cut. */
+  boss?: { name: string; hp: number; note: string; cuts: readonly ShapeName[]; castIndex: number; noticeLeft: number } | undefined;
+  /** Debuffs currently on the hero, above the life card. */
+  debuffs: readonly DebuffChip[];
   /** Things off the screen worth walking to, such as the portal; angle from the hero in radians. */
   pointers?: readonly { angle: number; text: string; color: 'blue' | 'gold' | 'red' }[] | undefined;
 }
@@ -50,6 +55,16 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const hp = bar(life.face, 20, 22, 200, 14, '#DDD3BC', RED);
   const hpText = label(life.face, '', 314, 14, 'num s21', 'right');
 
+  // Four debuff chips fixed above the life card: a 32px icon and a remaining-time sliver.
+  const debuffLayer = el('', root);
+  const debuffPool = Array.from({ length: 4 }, (_, i) => {
+    const chip = paper(debuffLayer, 40 + 44 * i, 778, 32, 32, { lift: 3, jag: 0.8 });
+    const icon = el('', chip.face);
+    const fill = bar(chip.face, 3, 28, 26, 3, '#DDD3BC', RED);
+    fill.style.transformOrigin = 'left';
+    return { box: chip.box, icon, fill, kind: '' };
+  });
+
   const arrows = el('', root);
   const arrowPool: { node: HTMLDivElement; head: HTMLDivElement; text: HTMLDivElement; color: string }[] = [];
   function point(list: NonNullable<HudView['pointers']>) {
@@ -76,8 +91,11 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     });
   }
 
-  const slots = el('', root), bossLayer = el('', root), tip = el('', root);
-  let slotKey = '', bossKey = '', bossBar: HTMLElement | undefined, last: HudView | undefined;
+  const slots = el('', root), bossLayer = el('boss', root), tip = el('', root);
+  let slotKey = '', bossKey = '', bossName = '', last: HudView | undefined;
+  let bossBar: HTMLElement | undefined, bossNotice: HTMLDivElement | undefined;
+  let bossSlots: HTMLDivElement[] = [];
+  let bossCast = -2, bossNoticeOn: boolean | undefined;
 
   function drawSlots(view: HudView) {
     slots.replaceChildren();
@@ -107,21 +125,47 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     row(view.support, '■ 辅助', 880, SAGE);
   }
 
-  function drawBoss(boss: HudView['boss']) {
+  /** Builds the plate for one BOSS: name, life, cut strip and the hidden critical banner. */
+  function buildBossPlate(boss: NonNullable<HudView['boss']>) {
     bossLayer.replaceChildren();
     bossBar = undefined;
-    if (!boss) return;
+    bossNotice = undefined;
+    bossSlots = [];
     const plate = paper(bossLayer, 560, 92, 480, 82, { lift: 6 });
     label(plate.face, boss.name, 240, 10, 'serif s21', 'center').style.letterSpacing = '5px';
     bossBar = bar(plate.face, 24, 46, 432, 10, '#DDD3BC', RED);
     label(plate.face, boss.note, 240, 60, 'mid s14', 'center');
-    boss.cuts.forEach((name, i) => {
-      const x = 1068 + (i % 8) * 52, y = 118 + Math.floor(i / 8) * 64, tilt = ((i % 3) - 1) * 0.14;
+    // Six cut slots under the plate; the cast in progress is highlighted in place.
+    boss.cuts.slice(0, 6).forEach((name, i) => {
+      const x = 560 + i * 52, y = 182, tilt = ((i % 3) - 1) * 0.14;
       const scrap = paper(bossLayer, x, y, 42, 52, { lift: 5, rotate: tilt });
       shape(scrap.face, name, 21, 26, 12, BLUE, 2);
       tape(bossLayer, x + 21, y + 1, 30, tilt * 2);
+      bossSlots.push(scrap.box);
     });
-    void dropIn(bossLayer);
+    // The 50% banner sits below the cut strip, so its one-second life never covers slots 5/6.
+    const tag = paper(bossLayer, 764, 240, 72, 26, { lift: 4, rotate: -0.03 });
+    label(tag.face, '临界', 36, 2, 'serif red s18', 'center').style.letterSpacing = '3px';
+    bossNotice = tag.box;
+  }
+
+  /** Updates cast highlight and banner visibility without touching the plate's nodes. */
+  function markBoss(boss: NonNullable<HudView['boss']>) {
+    if (boss.castIndex !== bossCast) {
+      bossCast = boss.castIndex;
+      bossSlots.forEach((box, i) => {
+        const on = i === boss.castIndex;
+        box.style.scale = on ? '1.15' : '';
+        box.style.outline = on ? `3px solid ${RED}` : '';
+        box.style.outlineOffset = on ? '1px' : '';
+        box.style.zIndex = on ? '2' : '';
+      });
+    }
+    const on = boss.noticeLeft > 0;
+    if (bossNotice && on !== bossNoticeOn) {
+      bossNoticeOn = on;
+      bossNotice.style.display = on ? '' : 'none';
+    }
   }
 
   return {
@@ -142,9 +186,41 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       const nextSlots = JSON.stringify([view.attack, view.support]);
       if (nextSlots !== slotKey) { slotKey = nextSlots; drawSlots(view); }
       const boss = view.boss;
-      const nextBoss = boss ? JSON.stringify([boss.name, boss.note, boss.cuts]) : '';
-      if (nextBoss !== bossKey) { bossKey = nextBoss; drawBoss(boss); }
-      if (boss && bossBar) bossBar.style.transform = `scaleX(${boss.hp})`;
+      // Only a first appearance or a different BOSS rebuilds the plate and replays dropIn.
+      // Cast switches and the critical banner are updated in place (M3 review B6).
+      const nextBoss = boss ? JSON.stringify([boss.name, boss.cuts]) : '';
+      if (nextBoss !== bossKey) {
+        bossKey = nextBoss;
+        const switched = boss !== undefined && boss.name !== bossName;
+        bossName = boss?.name ?? '';
+        bossCast = -2;
+        bossNoticeOn = undefined;
+        if (boss) {
+          buildBossPlate(boss);
+          if (switched) void dropIn(bossLayer);
+        } else {
+          bossLayer.replaceChildren();
+          bossBar = undefined;
+          bossNotice = undefined;
+          bossSlots = [];
+        }
+      }
+      if (boss) {
+        markBoss(boss);
+        if (bossBar) bossBar.style.transform = `scaleX(${boss.hp})`;
+      }
+      view.debuffs.forEach((chip, i) => {
+        const slot = debuffPool[i];
+        if (!slot) return;
+        slot.box.style.display = '';
+        if (slot.kind !== chip.kind) {
+          slot.kind = chip.kind;
+          slot.icon.replaceChildren();
+          shape(slot.icon, chip.shape, 16, 13, 10, BLUE, 1);
+        }
+        slot.fill.style.transform = `scaleX(${Math.max(0, Math.min(1, chip.timeLeft / Math.max(1e-6, chip.maxTime)))})`;
+      });
+      for (let i = view.debuffs.length; i < debuffPool.length; i++) debuffPool[i]!.box.style.display = 'none';
       last = view;
     },
   };

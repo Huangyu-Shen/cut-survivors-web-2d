@@ -100,6 +100,7 @@ export function syncHostileSummons(run: Run): void {
 /** Same-step removal of everything a dead caster owns (KTD10). */
 export function purgeCasterArtifacts(run: Run, casterId: number): void {
   run.boss.warnings = run.boss.warnings.filter(w => w.casterId !== casterId);
+  run.enemies.eliteWarnings = run.enemies.eliteWarnings.filter(w => w.casterId !== casterId);
   if (run.pendingSpawns) run.pendingSpawns = run.pendingSpawns.filter(req => req.casterId !== casterId);
   run.pendingEnemyShots = run.pendingEnemyShots.filter(req => req.casterId !== casterId);
   run.enemyShots = run.enemyShots.filter(shot => shot.casterId !== casterId);

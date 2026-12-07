@@ -8,6 +8,7 @@ import type { Shot } from '../cards';
 import { isAttachment, type EnemyInstance, type EnemyRuntime } from '../enemies/runtime';
 import { spawnPickup } from '../loot/pickups';
 import type { Run } from '../world/run';
+import { casterDashBusy } from '../boss/dash';
 import { damageEnemy } from './routing';
 
 /** One blade in the air. */
@@ -128,7 +129,10 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
       }
       for (const e of hits) {
         if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }
-        if (shot.push && !e.boss && !isAttachment(e)) {
+        // A cut-dash warning or an active charge owns the elite's body: push/pull must not
+        // slide it off the corridor that was drawn from the frozen origin (KTD11).
+        if (shot.push && !e.boss && !isAttachment(e)
+          && !(e.casterId !== undefined && casterDashBusy(run, e.casterId))) {
           const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
           // A pull never carries an enemy past the centre, so it can be walked away from.
           const move = shot.push > 0 ? shot.push : -Math.min(-shot.push, d);

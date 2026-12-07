@@ -4,8 +4,24 @@ import { Graphics } from 'pixi.js';
 import { RED, hazardPolygons, type Hazard, type Point } from '../../core';
 
 /** A warning and how far it is toward striking, from 0 to 1. */
-export interface Warning { shape: Hazard; progress: number }
+export interface Warning {
+  shape: Hazard;
+  progress: number;
+  /** Palette colour for special pairs (KTD12); defaults to the warning red. */
+  color?: string;
+  /** A charge corridor: draw the round end caps and the direction arrow the capsule hitbox uses. */
+  dash?: boolean;
+}
 export interface Hazards { view: Graphics; draw(warnings: readonly Warning[], dt: number): void }
+
+/** The two round end caps of a line: at the start and at `x + cos(angle)·length`. */
+export function dashCaps(shape: Hazard): { x: number; y: number; r: number }[] {
+  if (shape.kind !== 'line') return [];
+  return [
+    { x: shape.x, y: shape.y, r: shape.width / 2 },
+    { x: shape.x + Math.cos(shape.angle) * shape.length, y: shape.y + Math.sin(shape.angle) * shape.length, r: shape.width / 2 },
+  ];
+}
 
 const DASH = 14, STRIDE = 23;
 
@@ -31,15 +47,31 @@ export function makeHazards(): Hazards {
     draw(warnings, dt) {
       t += dt;
       view.clear();
-      for (const { shape, progress } of warnings) {
+      for (const { shape, progress, color: tint, dash } of warnings) {
         // The last fifth before the strike flickers.
         const soon = progress > 0.8 && Math.floor(t * 16) % 2 === 0;
+        const color = tint ?? RED;
         const whole = hazardPolygons(shape);
-        for (const polygon of whole) view.poly(polygon.flat()).fill({ color: RED, alpha: soon ? 0.2 : 0.08 });
-        for (const polygon of hazardPolygons(shape, Math.max(0.02, progress))) view.poly(polygon.flat()).fill({ color: RED, alpha: 0.18 });
+        for (const polygon of whole) view.poly(polygon.flat()).fill({ color, alpha: soon ? 0.2 : 0.08 });
+        for (const polygon of hazardPolygons(shape, Math.max(0.02, progress))) view.poly(polygon.flat()).fill({ color, alpha: 0.18 });
         for (const polygon of whole) {
           dashes(view, polygon, (t * 46) % STRIDE);
-          view.stroke({ color: RED, width: 3 });
+          view.stroke({ color, width: 3 });
+        }
+        if (dash) {
+          // The render boundary is the same capsule the rules test: two round caps plus an arrow.
+          for (const cap of dashCaps(shape)) view.circle(cap.x, cap.y, cap.r).fill({ color, alpha: soon ? 0.2 : 0.08 }).stroke({ color, width: 3 });
+          if (shape.kind === 'line') {
+            const ax = shape.x + Math.cos(shape.angle) * shape.length * 0.72;
+            const ay = shape.y + Math.sin(shape.angle) * shape.length * 0.72;
+            const nx = Math.cos(shape.angle), ny = Math.sin(shape.angle);
+            const size = Math.min(16, Math.max(9, shape.width * 0.55));
+            view.poly([
+              ax + nx * size, ay + ny * size,
+              ax - nx * size * 0.5 - ny * size * 0.65, ay - ny * size * 0.5 + nx * size * 0.65,
+              ax - nx * size * 0.5 + ny * size * 0.65, ay - ny * size * 0.5 - nx * size * 0.65,
+            ]).fill({ color, alpha: 0.7 });
+          }
         }
       }
     },

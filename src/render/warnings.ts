@@ -1,10 +1,12 @@
 // Turns the rules' announced BOSS attacks into the shapes the table draws, so what is
 // shown is the same area the rules then test (plan KTD4).
-import type { Hazard } from '../core';
+import { BLUE, ORANGE, SAGE, type Hazard } from '../core';
 import type { ActiveWarning, HazardShapeData, OwnAction, Run } from '../game';
 import type { PullFlow, Warning } from './fx';
 
 const TAU = Math.PI * 2;
+/** The verdict's three old→new pairs each keep a colour. */
+const LINK_COLORS = [BLUE, ORANGE, SAGE] as const;
 
 function shapeOf(h: HazardShapeData): Hazard {
   switch (h.shape) {
@@ -24,7 +26,10 @@ function shapeOf(h: HazardShapeData): Hazard {
 
 /** Every shape of every announced attack, with how far toward striking it is. */
 export function warningShapes(warnings: readonly ActiveWarning[]): Warning[] {
-  return warnings.flatMap(w => w.hazards.map(h => ({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning) })));
+  return warnings.flatMap(w => {
+    const dash = w.move.cast?.action.kind === 'dash' || w.move.action === 'charge';
+    return w.hazards.map(h => ({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning), dash }));
+  });
 }
 
 /**
@@ -39,13 +44,18 @@ export function enemyWarnings(run: Run): Warning[] {
     const def = defs.get(e.kind);
     if (!def) continue;
     if (def.ai === 'charge' && e.phase === 'windup') {
-      out.push({ shape: { kind: 'line', x: e.x, y: e.y, angle: Math.atan2(e.dirY!, e.dirX!), length: def.chargeDistance!, width: def.chargeWidth! }, progress: 1 - e.windup / def.chargeWindup! });
+      out.push({ shape: { kind: 'line', x: e.x, y: e.y, angle: Math.atan2(e.dirY!, e.dirX!), length: def.chargeDistance!, width: def.chargeWidth! }, progress: 1 - e.windup / def.chargeWindup!, dash: true });
     } else if (def.ai === 'bomb' && e.phase === 'fuse') {
       out.push({ shape: { kind: 'circle', x: e.x, y: e.y, r: def.blastRadius! }, progress: 1 - e.windup / def.fuse! });
     } else if (def.ai === 'ranged' && e.phase === 'windup') {
       const angle = Math.atan2(run.player.y - e.y, run.player.x - e.x);
       out.push({ shape: { kind: 'line', x: e.x, y: e.y, angle, length: Math.hypot(run.player.x - e.x, run.player.y - e.y), width: def.shotRadius! * 2 }, progress: 1 - e.windup / def.windup! });
     }
+  }
+  // Elite cut previews run through the same executor, so they draw the same shapes.
+  for (const w of run.enemies.eliteWarnings) {
+    const dash = w.move.cast.action.kind === 'dash';
+    for (const h of w.hazards) out.push({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning), dash });
   }
   return out;
 }
@@ -91,6 +101,7 @@ export function actionWarnings(actives: readonly OwnAction[]): Warning[] {
             out.push({
               shape: { kind: 'line', x: from.x, y: from.y, angle: Math.atan2(to.y - from.y, to.x - from.x), length: Math.hypot(to.x - from.x, to.y - from.y), width: 4 },
               progress: 1 - a.stageLeft / Math.max(a.link, 1e-9),
+              color: LINK_COLORS[i % LINK_COLORS.length]!,
             });
           }
         } else {

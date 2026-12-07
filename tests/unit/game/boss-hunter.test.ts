@@ -334,6 +334,8 @@ describe('U8 hunter', () => {
   it('a zero-cut scripted walk kills the hunter and enters floor two', () => {
     const run = makeRun();
     startFight(run);
+    // Drop the 1e6 harness: the character's real HP pool must survive the walk untouched.
+    run.player.hp = run.player.maxHp;
     for (let i = 0; i < Math.round(30 / STEP); i++) {
       const boss = bossEnemy(run);
       if (!boss) break;
@@ -343,5 +345,6 @@ describe('U8 hunter', () => {
     }
     expect(run.layerIndex).toBe(1);
     expect(run.phase).not.toBe('boss');
+    expect(run.player.hp).toBe(run.player.maxHp);
   }, 120_000);
 });
