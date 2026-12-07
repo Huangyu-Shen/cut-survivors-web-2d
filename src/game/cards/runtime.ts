@@ -1,8 +1,46 @@
-import type { Card } from '../../content';
+import type { Card, Row } from '../../content';
 import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
 import { enqueueSpawn } from '../combat/spawns';
-import { applyEssenceBonuses, cardBonuses, shotDamage } from './bonuses';
+import { applyEssenceBonuses, cardBonuses, shotDamage, type Bonuses } from './bonuses';
+
+/**
+ * The card row with the passive count / radius / range shares applied.
+ * Shared by the per-frame behaviours and the hit-reaction dispatcher (plan U5),
+ * so a reaction burst reads exactly the same numbers the card would fire.
+ */
+export function resolveRow(state: CardState, bonus: Bonuses): Row {
+  let row = state.card.levels[state.level]!;
+  if (bonus.count > 0 && state.card.template === 'projectile') row = { ...row, count: row.count! + bonus.count };
+  if (bonus.radius > 0 && row.radius !== undefined) row = { ...row, radius: row.radius * (1 + bonus.radius) };
+  if (bonus.rangeBonus > 0 && row.range !== undefined) row = { ...row, range: row.range * (1 + bonus.rangeBonus) };
+  return row;
+}
+
+/** Resonance stacks for one school: duplicates beyond the first, capped by p_resonance. */
+export function resonanceStacks(states: readonly CardState[], bonus: Bonuses, school: string): number {
+  let duplicates = 0;
+  for (const s of states) if (s.card.school === school) duplicates += 1;
+  return Math.min(bonus.maxStacks, Math.max(0, duplicates - 1));
+}
+
+/**
+ * The shoot closure every card fires through: rolls crit, scales damage and speed
+ * by the passives, and scales mark burst damage the same way (gold shares never scale).
+ * Shared by behaviours and reactions (plan U5); `sink` is where the finished shots land.
+ */
+export function makeShooter(
+  state: CardState, bonus: Bonuses, stacks: number,
+  rng: () => number, critBase: number, sink: Shot[],
+): (shot: Shot) => void {
+  return shot => {
+    const crit = bonus.critChance > 0 && rng() < bonus.critChance;
+    const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
+    const out: Shot = { ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit };
+    if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
+    sink.push(out);
+  };
+}
 
 /**
  * Builds runtime CardStates from owned card ids. The caller passes a
@@ -50,9 +88,6 @@ export function stepRunCards(
     run.bulletTuning?.cooldownCap,
   );
   const critBase = run.bulletTuning?.critBase ?? 1;
-  // Duplicates of one school feed p_resonance; count once per step.
-  const schoolCounts = new Map<string, number>();
-  for (const state of states) schoolCounts.set(state.card.school, (schoolCounts.get(state.card.school) ?? 0) + 1);
   run.bonuses = bonus;
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
@@ -60,23 +95,12 @@ export function stepRunCards(
     if (!behaviour) continue;
     if (state.card.template === 'passive') continue;
     // Passives: a shorter cooldown runs the card's clock faster; more count, radius and range change the row it reads.
-    let row = state.card.levels[state.level]!;
-    if (bonus.count > 0 && state.card.template === 'projectile') row = { ...row, count: row.count! + bonus.count };
-    if (bonus.radius > 0 && row.radius !== undefined) row = { ...row, radius: row.radius * (1 + bonus.radius) };
-    if (bonus.rangeBonus > 0 && row.range !== undefined) row = { ...row, range: row.range * (1 + bonus.rangeBonus) };
-    const stacks = Math.min(bonus.maxStacks, Math.max(0, (schoolCounts.get(state.card.school) ?? 1) - 1));
+    const row = resolveRow(state, bonus);
+    const stacks = resonanceStacks(states, bonus, state.card.school);
     const capturedWorld: CardWorld = {
       ...world,
       defaultSpread: world.defaultSpread ?? run.bulletTuning?.spread,
-      shoot: shot => {
-        // Every shot carries the damage, speed and crit the passives give it.
-        const crit = bonus.critChance > 0 && run.rng() < bonus.critChance;
-        const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
-        const out: Shot = { ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit };
-        // Mark burst damage scales like the swing itself; gold shares never scale (plan U3, AS6).
-        if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
-        pendingShots.push(out);
-      },
+      shoot: makeShooter(state, bonus, stacks, run.rng, critBase, pendingShots),
       zone: spec => {
         // Zone damage is baked once (no per-tick crit); duration stretches with p_duration (plan U4/KTD3).
         enqueueSpawn(run, {

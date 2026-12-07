@@ -105,3 +105,7 @@ export interface PendingHeroHit {
 
 /** Hook fired when the hero actually loses HP (after shield and dodge); used by w_retaliate. */
 export type HeroDamageHook = (run: Run, hpLost: number, source: PendingHeroHit) => void;
+
+/** Hook fired when a hit eats into the hero's shield, with the absolute before/after values;
+ *  used by p_shieldbreak. Symmetric to HeroDamageHook (plan U5/KTD5). */
+export type HeroShieldHook = (run: Run, shieldBefore: number, shieldAfter: number, source: PendingHeroHit) => void;

@@ -7,6 +7,8 @@ import type { Behaviour } from './behaviour';
  * templates. Integration reads row.cooldown / row.damage / row.radius / ...
  * at the right moment and decides whether to fire.
  */
-export const trigger = (): Behaviour => (_state, _row, _world, _dt) => {
-  // No-op. See file-level comment.
+export const trigger = (): Behaviour => (state, _row, _world, dt) => {
+  // The condition check and the firing live in the reaction dispatcher (plan U5);
+  // the behaviour only runs the card's cooldown clock so `wait` is ready when the hit lands.
+  state.wait -= dt;
 };

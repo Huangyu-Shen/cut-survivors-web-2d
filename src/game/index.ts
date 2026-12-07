@@ -2,13 +2,14 @@
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
 export { createRun, currentLayer, grantEssence, refreshRunStats, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
-export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
+export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, HeroShieldHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
 export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, enemyTargetKind, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
 export { scaleHazard, spawnElite, stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from './enemies/elites';
 export { damageEnemy } from './combat/routing';
 export { enqueueSpawn, materializeSpawns, type SpawnOwner, type SpawnRequest, type ZoneSpawnRequest } from './combat/spawns';
 export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
+export { hpReaction, shieldReaction, reactionOf, reactionShot, type ReactionKind } from './combat/reactions';
 export type { Bullet } from './combat/bullets';
 export { makeRecord, recordHit, type DamageRecord } from './combat/record';
 export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';

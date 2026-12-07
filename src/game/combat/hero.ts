@@ -106,6 +106,7 @@ export function resolveHeroStepHit(run: Run): HeroHit {
     if (shieldBefore > 0 && run.player.shield <= 0) {
       run.events.push(EVT_SHIELD_BREAK, run.player.x, run.player.y, 0);
     }
+    run.onHeroShieldDamage?.(run, shieldBefore, run.player.shield, pending);
   }
   if (hit.hp > 0) {
     run.tookDamageThisStep = true;

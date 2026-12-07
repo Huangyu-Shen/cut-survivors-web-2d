@@ -6,6 +6,7 @@ import { ROSTER, allCards, type Card } from '../../../../src/content';
 import { BEHAVIOURS, cardBonuses, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
 import { zhuiFengPref, lianSheTrait } from '../../../../src/game/cards/posture';
 import { projectile } from '../../../../src/game/cards/projectile';
+import { reactionOf, reactionShot } from '../../../../src/game/combat/reactions';
 import pendingFile from '../../../../data/card_pending.json';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
@@ -78,6 +79,22 @@ describe('card pool', () => {
       if (wired(card, level)) {
         it(`${card.id} level ${level + 1} adds its bonus to the other cards`, () => {
           expect(Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0)).toBe(true);
+        });
+        return;
+      }
+      // Reaction cards never self-fire; the dispatcher fires them on the hit event (plan U5).
+      // Placeholder-template reactions (w_retaliate) stay skipped here and are asserted in
+      // the "hit reactions" block below, so the skipped-level debt keeps counting them.
+      const row = card.levels[level]!;
+      const reaction = reactionOf(card, row);
+      if (reaction && !PLACEHOLDER_TEMPLATES.includes(card.template)) {
+        it(`${card.id} level ${level + 1} answers ${reaction} without self-firing`, () => {
+          expect(play(card, level, { x: 200, y: 0 })).toHaveLength(0);
+          expect(play(card, level, { x: 0, y: 0 })).toHaveLength(0);
+          const shot = reactionShot({ card, level, source: 0, wait: 0 }, cardBonuses([]), 0, () => 0, 1, 0, 0);
+          expect(shot.damage).toBeGreaterThan(0);
+          expect(shot.speed).toBe(0);
+          expect(shot.range).toBe(row.radius);
         });
         return;
       }
@@ -170,5 +187,27 @@ describe('stance traits', () => {
       if (fires >= 3) break;
     }
     expect(shots.length).toBe(3);
+  });
+});
+
+// ---------- Hit-reaction cards (plan U5) ----------
+
+describe('hit reactions', () => {
+  const cards = allCards();
+  const retaliate = cards.find(c => c.id === 'w_retaliate');
+  expect(retaliate, 'need w_retaliate (反击 trigger)').toBeDefined();
+
+  it('w_retaliate never self-fires and bursts on every level when triggered', () => {
+    const card = retaliate!;
+    card.levels.forEach((row, level) => {
+      // No trigger: 600 frames produce nothing.
+      expect(play(card, level, { x: 200, y: 0 })).toHaveLength(0);
+      expect(play(card, level, { x: 0, y: 0 })).toHaveLength(0);
+      // Manual trigger: one ready hero-centred burst.
+      const shot = reactionShot({ card, level, source: 0, wait: 0 }, cardBonuses([]), 0, () => 0, 1, 0, 0);
+      expect(shot.damage).toBe(row.damage);
+      expect(shot.range).toBe(row.radius);
+      expect(shot.speed).toBe(0);
+    });
   });
 });

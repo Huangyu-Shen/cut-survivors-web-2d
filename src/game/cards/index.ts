@@ -10,7 +10,7 @@ import { economy } from './economy';
 
 export type { Behaviour, Behaviours, CardState, CardWorld, Point, Shot, TargetPreference, ZoneSpec } from './behaviour';
 export { applyEssenceBonuses, cardBonuses, shotDamage, statModifiers, type Bonuses } from './bonuses';
-export { buildCardStates, stepRunCards, addOwnedCard } from './runtime';
+export { buildCardStates, stepRunCards, addOwnedCard, resolveRow, resonanceStacks, makeShooter } from './runtime';
 
 /** One behaviour for every template declared in TEMPLATES (content/cards.ts). */
 export const BEHAVIOURS: Behaviours = {

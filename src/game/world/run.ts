@@ -15,13 +15,14 @@ import { rageMultipliers } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
+import { hpReaction, shieldReaction } from '../combat/reactions';
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { stepPickups } from '../loot/pickups';
 import { createBossState, stepBossConsume, stepBossLifecycle, stepBossProduce, stepPortal, type BossState } from '../boss/fight';
 import { collectContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
-import type { ActiveZone, HeroDamageHook, PendingHeroHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
+import type { ActiveZone, HeroDamageHook, HeroShieldHook, PendingHeroHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -83,6 +84,8 @@ export interface Run {
   tookDamageThisStep: boolean;
   /** Hook fired whenever the hero loses HP (used by w_retaliate). */
   onHeroHpDamage: HeroDamageHook | null;
+  /** Hook fired whenever a hit eats into the hero's shield (used by p_shieldbreak, plan U5). */
+  onHeroShieldDamage?: HeroShieldHook | null;
   /** Injected enemy defs table. Caller builds from content.ENEMIES. */
   readonly enemyDefs: readonly EnemyDef[];
   /** Play field dimensions (tuning-derived). */
@@ -234,7 +237,8 @@ export function createRun(options: RunOptions): Run {
     },
     pendingHeroHit: null,
     tookDamageThisStep: false,
-    onHeroHpDamage: null,
+    onHeroHpDamage: hpReaction,
+    onHeroShieldDamage: shieldReaction,
     enemyDefs: options.enemies ?? [],
     fieldW: options.fieldW ?? options.fieldTuning?.width ?? 1600,
     fieldH: options.fieldH ?? options.fieldTuning?.height ?? 900,

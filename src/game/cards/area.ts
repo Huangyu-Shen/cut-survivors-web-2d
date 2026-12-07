@@ -17,6 +17,9 @@ export const isPersistentArea = (row: Row): boolean => (row.duration ?? 0) > 1 |
  */
 export const area = (): Behaviour => (state, row, world, dt) => {
   state.wait -= dt;
+  // A shield-break row never fires on its own; the reaction dispatcher owns it and only
+  // triggers when the shield crosses the threshold, so zero shield has no fallback (plan U5/KTD5).
+  if (row.shieldBreakThreshold !== undefined) return;
   if (state.wait > 0) return;
   let { x, y } = world.hero;
   let aimX = world.hero.faceX, aimY = world.hero.faceY;
@@ -48,7 +51,6 @@ export const area = (): Behaviour => (state, row, world, dt) => {
       blockCount: row.blockCount,
       slow: row.slow, slowFor: row.slowDuration,
       goldPerHit: row.goldPerHit,
-      shieldBreakThreshold: row.shieldBreakThreshold,
     });
     return;
   }
