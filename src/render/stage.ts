@@ -166,7 +166,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       else fx.attacks.beam(shot.x, shot.y, Math.atan2(shot.dy, shot.dx), shot.range > 0 ? shot.range : 120, 10);
     }
     for (const kill of state.killEvents) {
-      const big = kill.kind === state.boss.defs[0]?.id;
+      const big = kill.isBoss === true;
       fx.bursts.shred(kill.x, kill.y, paper(kill.kind), big ? 60 : 6);
       if (big) fx.camera.shake?.(1);
     }

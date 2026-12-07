@@ -7,8 +7,7 @@ import type { BulletTuning } from '../../content';
 import type { Shot } from '../cards';
 import type { EnemyInstance, EnemyRuntime } from '../enemies/runtime';
 import type { Run } from '../world/run';
-import { hurtEnemy } from './routing';
-import { healFromDamage } from './hero';
+import { damageEnemy } from './routing';
 
 /** One blade in the air. */
 export interface Bullet {
@@ -22,6 +21,7 @@ export interface Bullet {
   pierce: number;
   homing: boolean;
   source: number;
+  crit?: boolean;
   /** Enemies already hit, so one blade never hits the same enemy twice. */
   hit: Set<EnemyInstance>;
 }
@@ -34,36 +34,34 @@ export interface Field {
   ox: number; oy: number;
 }
 
-const SIZE = 4096, CELL = 64, CAPACITY = 8192;
+const GRID_SIZE = 4096, GRID_CELL = 64, GRID_CAPACITY = 8192;
 
 /** The scratch space combat reuses every step. */
 export function makeField(): Field {
-  return { grid: makeGrid(SIZE, SIZE, CELL, CAPACITY), near: new Int32Array(512), ox: 0, oy: 0 };
+  return { grid: makeGrid(GRID_SIZE, GRID_SIZE, GRID_CELL, GRID_CAPACITY), near: new Int32Array(512), ox: 0, oy: 0 };
 }
 
 /** Rebuilds the grid from the crowd, centred on (cx, cy). */
 export function fillField(field: Field, runtime: EnemyRuntime, cx: number, cy: number): void {
-  field.ox = cx - SIZE / 2;
-  field.oy = cy - SIZE / 2;
+  field.ox = cx - GRID_SIZE / 2;
+  field.oy = cy - GRID_SIZE / 2;
   field.grid.clear();
-  const list = runtime.enemies, n = Math.min(list.length, CAPACITY);
+  const list = runtime.enemies, n = Math.min(list.length, GRID_CAPACITY);
   for (let i = 0; i < n; i++) field.grid.insert(i, list[i]!.x - field.ox, list[i]!.y - field.oy);
 }
-
-/** Largest enemy radius to look for around a bullet, so big ones are not missed. */
-const REACH_PAD = 60;
 
 /** Turns this step's card shots into bullets, and resolves area/melee shots at once. */
 export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
   const list = run.enemies.enemies;
+  const defaultSlow = run.combat?.defaultSlowSeconds ?? 0;
   for (const shot of shots) {
     if (shot.speed === 0 && shot.range > 0) {
       const n = field.grid.query(shot.x - field.ox, shot.y - field.oy, shot.range, field.near);
       for (let k = 0; k < n; k++) {
         const e = list[field.near[k]!];
         if (!e || e.hp <= 0) continue;
-        healFromDamage(run, hurtEnemy(e, shot.damage, run.bonuses.armorPen, run.bulletTuning?.armorPenCap));
-        if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? 1; }
+        damageEnemy(run, e, shot.damage, shot.source, 0, shot.crit);
+        if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }
         if (shot.push) {
           const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
           // A pull never carries an enemy past the centre, so it can be walked away from.
@@ -75,7 +73,7 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
     } else {
       run.bullets.push({
         x: shot.x, y: shot.y, dx: shot.dx, dy: shot.dy, speed: shot.speed, left: shot.range > 0 ? shot.range : 0,
-        damage: shot.damage, pierce: Math.max(1, shot.pierce), homing: shot.homing, source: shot.source, hit: new Set(),
+        damage: shot.damage, pierce: Math.max(1, shot.pierce), homing: shot.homing, source: shot.source, crit: shot.crit, hit: new Set(),
       });
     }
   }
@@ -97,6 +95,7 @@ function seek(b: Bullet, list: readonly EnemyInstance[], field: Field, reach: nu
 /** Flies every bullet one step and applies its hits. */
 export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: number): void {
   const list = run.enemies.enemies, bullets = run.bullets;
+  const reachPad = run.combat?.bulletReachPad ?? 0;
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i]!;
     if (b.homing) {
@@ -112,14 +111,14 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
     }
     const move = b.speed * dt;
     b.x += b.dx * move; b.y += b.dy * move; b.left -= move;
-    const n = field.grid.query(b.x - field.ox, b.y - field.oy, tuning.radius + REACH_PAD, field.near);
+    const n = field.grid.query(b.x - field.ox, b.y - field.oy, tuning.radius + reachPad, field.near);
     for (let k = 0; k < n && b.pierce > 0; k++) {
       const e = list[field.near[k]!];
       if (!e || e.hp <= 0 || b.hit.has(e)) continue;
       const reach = e.radius + tuning.radius;
       if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > reach * reach) continue;
       b.hit.add(e);
-      healFromDamage(run, hurtEnemy(e, b.damage, run.bonuses.armorPen, tuning.armorPenCap));
+      damageEnemy(run, e, b.damage, b.source, 0, b.crit);
       b.pierce -= 1;
     }
     if (b.pierce <= 0 || b.left <= 0) { bullets[i] = bullets[bullets.length - 1]!; bullets.pop(); }

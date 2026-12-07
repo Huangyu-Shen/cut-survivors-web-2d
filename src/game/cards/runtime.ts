@@ -58,12 +58,16 @@ export function stepRunCards(
     if (bonus.radius > 0 && row.radius !== undefined) row = { ...row, radius: row.radius * (1 + bonus.radius) };
     if (bonus.rangeBonus > 0 && row.range !== undefined) row = { ...row, range: row.range * (1 + bonus.rangeBonus) };
     const stacks = Math.min(bonus.maxStacks, Math.max(0, (schoolCounts.get(state.card.school) ?? 1) - 1));
-    const capturedWorld: CardWorld = { ...world, shoot: shot => {
-      // Every shot carries the damage, speed and crit the passives give it.
-      const crit = bonus.critChance > 0 && run.rng() < bonus.critChance;
-      const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
-      pendingShots.push({ ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed) });
-    } };
+    const capturedWorld: CardWorld = {
+      ...world,
+      defaultSpread: world.defaultSpread ?? run.bulletTuning?.spread,
+      shoot: shot => {
+        // Every shot carries the damage, speed and crit the passives give it.
+        const crit = bonus.critChance > 0 && run.rng() < bonus.critChance;
+        const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
+        pendingShots.push({ ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit });
+      },
+    };
     behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));
   }
 }

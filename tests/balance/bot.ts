@@ -1,8 +1,13 @@
 // A scripted player for whole-run balance checks (plan U23): backs away from the crowd,
 // sidesteps announced attacks, takes the best card at each level-up, walks into the portal
 // when it opens. It uses only the rules (no browser), at the fixed step the game runs at.
-import { BOSSES, BULLETS, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, SLOT_CAPS, XP_CURVE, allCards, type Card } from '../../src/content';
-import { applyOffer, buildOffers, createRun, isInside, stepRun, type Run } from '../../src/game';
+import {
+  AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
+  ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT_PRICES,
+  OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SLOT_CAPS, SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION,
+  allCards, type Card,
+} from '../../src/content';
+import { applyOffer, buildOffers, createRun, enterPortal, isInside, stepRun, type Run } from '../../src/game';
 
 const STEP = 1 / 60;
 const CARDS = allCards();
@@ -38,7 +43,7 @@ function worth(run: Run, card: Card, isUpgrade: boolean): number {
 }
 
 function pickOffer(run: Run): void {
-  const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school }, run.rng, CARDS);
+  const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS);
   let best = choices[0]!, bestScore = -1;
   for (const c of choices) {
     const score = c.kind === 'card' ? worth(run, c.card, c.isUpgrade) : 0;
@@ -78,7 +83,13 @@ function steer(run: Run): { x: number; y: number } {
 /** Plays one whole run and reports how it went. */
 export function playRun(options: BotOptions): BotReport {
   const character = CHARACTERS.find(c => c.id === options.character) ?? CHARACTERS[0]!;
-  const run = createRun({ character, layers: LAYERS, seed: options.seed, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES });
+  const run = createRun({
+    character, layers: LAYERS, seed: options.seed, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
+    schools: SCHOOLS, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
+    fieldTuning: FIELD_TUNING, offerTuning: OFFER_TUNING, cutTuning: CUT_TUNING, merchantPrices: MERCHANT_PRICES,
+    ai: AI_TUNING, bossScaling: BOSS_SCALING, summonTuning: SUMMON_TUNING, pickupTuning: PICKUP_TUNING,
+    xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
+  });
   const limit = options.limit ?? 40 * 60;
   const bossSeconds: number[] = [];
   let handled = run.level, bossStart = -1, lastDir = { x: 0, y: 0 }, tick = 0;
@@ -87,6 +98,8 @@ export function playRun(options: BotOptions): BotReport {
     const dir = options.stationary ? { x: 0, y: 0 } : lastDir;
     const wasBoss = run.phase === 'boss';
     stepRun(run, dir, STEP);
+    if (run.boss.portalPrompt) enterPortal(run);
+    run.events.clear();
     if (!wasBoss && run.phase === 'boss') bossStart = run.t;
     if (wasBoss && run.phase !== 'boss' && bossStart >= 0) { bossSeconds.push(run.t - bossStart); bossStart = -1; }
     while (run.level > handled) { pickOffer(run); handled += 1; }

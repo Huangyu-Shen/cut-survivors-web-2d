@@ -1,11 +1,5 @@
-// Spawns enemies according to layer curve + rage. Independent of old Horde.
+// Spawns enemies according to layer curve + rage. Weights come from EnemyDef.weight in data/enemies.json.
 import type { EnemyDef, Layer } from '../../content';
-
-/** Enemies by id, weighted by natural abundance (plan 起始数值: chaser 最多, special 极少). */
-const ABUNDANCE: Record<string, number> = {
-  chaser: 30, dart: 20, ranged: 15, tank: 10,
-  splitter: 8, charger: 8, warden: 5, bomber: 4,
-};
 
 /** Linear interpolation between key points [t, value]; flat before the first and after the last. */
 function lerpPoints(pts: readonly (readonly [number, number])[], t: number): number {
@@ -74,10 +68,10 @@ export function pickEnemy(defs: readonly EnemyDef[], rng: () => number, t: numbe
     if (d.layer1OnlyAfter !== undefined && t < d.layer1OnlyAfter) return false;
     return true;
   });
-  const totalWeight = pool.reduce((s, d) => s + (ABUNDANCE[d.id] ?? 1), 0);
+  const totalWeight = pool.reduce((s, d) => s + (d.weight ?? 1), 0);
   let r = rng() * totalWeight;
   for (const d of pool) {
-    r -= ABUNDANCE[d.id] ?? 1;
+    r -= d.weight ?? 1;
     if (r <= 0) return d;
   }
   return pool[pool.length - 1]!;

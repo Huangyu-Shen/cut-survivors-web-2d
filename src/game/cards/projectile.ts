@@ -1,8 +1,5 @@
 import type { Behaviour, TargetPreference } from './behaviour';
 
-/** Radians between two blades of one cast. */
-const SPREAD = 0.14;
-
 /**
  * Fires a fan of blades at the best enemy in range; holds until one is there.
  * Accepts an optional target preference for stance-trait-specific selection.
@@ -20,8 +17,9 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
   // A backward strike leaves away from where the hero looks, for enemies at his back.
   if ((row.backward ?? 0) > 0) aim += Math.PI;
   const count = row.count!;
-  // `spread` is the whole fan in radians; without it each gap keeps the old default.
-  const gap = count > 1 ? (row.spread ?? SPREAD * (count - 1)) / (count - 1) : 0;
+  const baseSpread = world.defaultSpread ?? 0;
+  // `spread` is the whole fan in radians; without it each gap uses injected defaultSpread.
+  const gap = count > 1 ? (row.spread ?? baseSpread * (count - 1)) / (count - 1) : 0;
   for (let i = 0; i < count; i++) {
     const angle = aim + (i - (count - 1) / 2) * gap;
     world.shoot({

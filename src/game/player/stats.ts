@@ -64,16 +64,16 @@ export function compileStats(base: PlayerStats, modifiers: readonly StatModifier
 
 /**
  * 从一个姿态（Character）生成基础属性。
- * 基础属性只含姿态自带的数值，所有加成字段从 0 开始。
+ * 基础属性只含姿态自带的数值，critFactor 由调用方从数据表注入。
  */
-export function statsFromCharacter(character: Character): PlayerStats {
+export function statsFromCharacter(character: Character, critFactor = 0): PlayerStats {
   return {
     maxHp: character.maxHp,
     armor: character.armor,
     speed: character.speed,
     armorPenCap: 0,
     critChance: 0,
-    critFactor: 1.5,
+    critFactor,
     maxShield: 0,
     takenModifier: 0,
     dodge: 0,

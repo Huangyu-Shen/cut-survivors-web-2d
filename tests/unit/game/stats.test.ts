@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compileStats, statsFromCharacter, type PlayerStats, type StatModifier } from '../../../src/game/player/stats';
 import { cardBonuses, statModifiers } from '../../../src/game/cards/bonuses';
-import type { Character } from '../../../src/content';
+import { COMBAT_TUNING, type Character } from '../../../src/content';
 
 /** 最小化测试用 Character，从 characters.json 已知姿态数值摘取。 */
 const baseChar = (over: Partial<Character> = {}): Character => ({
@@ -19,8 +19,8 @@ const baseStats = (): PlayerStats => ({
 });
 
 describe('statsFromCharacter', () => {
-  it('从 Character 提取 hp/speed/armor，其余默认 0 或 1.5', () => {
-    const s = statsFromCharacter(baseChar({ maxHp: 90, armor: 4, speed: 205 }));
+  it('从 Character 提取 hp/speed/armor，其余默认 0 或注入的 critFactor', () => {
+    const s = statsFromCharacter(baseChar({ maxHp: 90, armor: 4, speed: 205 }), COMBAT_TUNING.critFactor);
     expect(s.maxHp).toBe(90);
     expect(s.armor).toBe(4);
     expect(s.speed).toBe(205);

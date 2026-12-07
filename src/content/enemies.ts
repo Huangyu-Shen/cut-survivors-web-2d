@@ -46,6 +46,8 @@ export interface EnemyDef {
   goldAlways?: boolean;
   /** True for enemies that only appear as split products or other special sources. */
   notSpawned?: boolean;
+  /** Natural spawn abundance weight. */
+  weight?: number;
 }
 
 function num(row: Record<string, unknown>, key: string, id: string): number {
@@ -92,6 +94,7 @@ export function readEnemies(raw: unknown): EnemyDef[] {
     if (typeof row.xpFactor === 'number') def.xpFactor = num(row, 'xpFactor', id);
     if (row.goldAlways === true) def.goldAlways = true;
     if (row.notSpawned === true) def.notSpawned = true;
+    if (typeof row.weight === 'number') def.weight = num(row, 'weight', id);
     defs.push(def);
   }
   // Validate splitInto references existing defs.

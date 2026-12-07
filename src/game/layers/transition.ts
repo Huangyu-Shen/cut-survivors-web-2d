@@ -20,6 +20,7 @@ export function advanceLayer(run: Run, beaten: BossDef): void {
   run.pendingShots.length = 0;
   run.boss = createBossState(run.boss.defs, run.boss.cards, run.boss.tuning);
   run.merchant = createMerchantState();
+  run.telemetry.layerStats.push({ layerIndex: run.layerIndex, enteredAt: run.t });
   const lost = run.player.maxHp - run.player.hp;
   run.player.hp += Math.max(0, lost) * beaten.healShare;
 }

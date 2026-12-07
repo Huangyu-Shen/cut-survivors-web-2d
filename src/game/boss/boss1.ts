@@ -1,5 +1,6 @@
 // What a BOSS move is, plus the level correction and bounty shared by every BOSS.
-// The moves themselves are data (data/bosses.json, built by ./moves).
+// The moves themselves are data (data/bosses.json, built by ./moves); scaling comes from data/constants.json.
+import type { BossScalingTuning } from '../../content';
 import type { HazardShapeData } from '../combat/hazard';
 
 export interface BossMove {
@@ -19,15 +20,11 @@ export interface BossMove {
 }
 
 /**
- * Level-correction multiplier for BOSS HP/damage.
- * Reference-level (player level ≈ BOSS level) → 1.
- * +8 levels over → 1.56
- * -10 levels under → 0.65
- * Linear interpolation between these anchors.
+ * Level-correction multiplier for BOSS HP/damage using injected scaling anchors.
  */
-export function levelCorrection(playerLevel: number, bossLevel: number): number {
+export function levelCorrection(playerLevel: number, bossLevel: number, scaling: BossScalingTuning): number {
   const delta = playerLevel - bossLevel;
-  const anchors: Array<[number, number]> = [[-10, 0.65], [0, 1], [8, 1.56]];
+  const anchors = scaling.anchors;
   if (delta <= anchors[0]![0]) return anchors[0]![1];
   if (delta >= anchors[anchors.length - 1]![0]) return anchors[anchors.length - 1]![1];
   for (let i = 0; i < anchors.length - 1; i++) {
@@ -42,18 +39,17 @@ export function levelCorrection(playerLevel: number, bossLevel: number): number 
 }
 
 /**
- * Bounty for killing a BOSS.
- * Base 45 multiplied by a time coefficient:
- *   0:00 → 2.0 (early kill = big bonus)
- *   7:00 → 1.0 (no penalty)
- *   after 7:00 → linear penalty down to ~0.5 at 14:00
+ * Bounty for killing a BOSS, parameterized from data/constants.json boss_scaling.
  */
-export function bossBounty(elapsedSeconds: number): { gold: number; xp: number } {
+export function bossBounty(elapsedSeconds: number, scaling: BossScalingTuning): { gold: number; xp: number } {
   const tMin = elapsedSeconds / 60;
-  // Linear from (0, 2.0) to (7, 1.0)
-  let coeff = 2.0 - (1.0 / 7.0) * tMin;
-  if (tMin > 7) coeff = Math.max(0.5, 1.0 - (0.5 / 7.0) * (tMin - 7));
-  coeff = Math.max(0.1, coeff);
-  const gold = Math.round(45 * coeff);
+  const earlySpan = scaling.bountyEarlyMult - 1;
+  let coeff = scaling.bountyEarlyMult - (earlySpan / scaling.bountyMidMinutes) * tMin;
+  if (tMin > scaling.bountyMidMinutes) {
+    const lateDrop = 1 - scaling.bountyLateFloor;
+    coeff = Math.max(scaling.bountyLateFloor, 1 - (lateDrop / scaling.bountyMidMinutes) * (tMin - scaling.bountyMidMinutes));
+  }
+  coeff = Math.max(scaling.bountyMinCoeff, coeff);
+  const gold = Math.round(scaling.bountyBase * coeff);
   return { gold, xp: gold };
 }

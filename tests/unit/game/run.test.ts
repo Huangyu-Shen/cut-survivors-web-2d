@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, LAYERS, type Character } from '../../../src/content';
+import {
+  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT,
+  SCHOOLS, XP_CURVE, allCards, type Character,
+} from '../../../src/content';
 import { STEP } from '../../../src/core';
 import {
-  createRun, movePlayer, stepRun,
+  EVT_BOSS_DEATH, EVT_HERO_HURT, EVT_HIT, EVT_KILL,
+  createRun, enterPortal, movePlayer, queueHeroHit, stepRun,
   type InputState, type Run,
 } from '../../../src/game';
 
@@ -102,5 +106,76 @@ describe('stepRun', () => {
     advance(run, 10, { x: 1, y: 0 });
     expect(run.t).toBeCloseTo(1, 10);
     expect(run.player.x).toBe(x);
+  });
+});
+
+describe('U1 contracts, 5-phase order, damageRecord and events', () => {
+  it('rolls a deterministic subSchool different from mainSchool when schools are passed', () => {
+    const run = createRun({ character: stance('precision'), layers: LAYERS, seed: 7, schools: SCHOOLS });
+    const runAgain = createRun({ character: stance('precision'), layers: LAYERS, seed: 7, schools: SCHOOLS });
+    expect(run.subSchool).not.toBeNull();
+    expect(run.subSchool).not.toBe(stance('precision').school);
+    expect(run.subSchool).toBe(runAgain.subSchool);
+  });
+
+  it('enforces 5-phase order: an enemy spawned and damaged on the same step records kill, damageRecord, and events', () => {
+    const run = createRun({
+      character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE,
+      cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
+      combat: COMBAT_TUNING, bossDefs: BOSSES, bossScaling: BOSS_SCALING,
+    });
+    run.enemies.enemies.push({
+      kind: 'chaser', x: 50, y: 0, hp: 1, radius: 10, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0,
+    });
+    // Place hero at origin with card ready to fire; stepRun aims after move and records damage + kill in one step.
+    for (let i = 0; i < 120 && run.kills === 0; i++) stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.kills).toBeGreaterThan(0);
+    expect(run.damageRecord.hits[0]).toBeGreaterThan(0);
+    expect(run.damageRecord.effective[0]).toBeGreaterThan(0);
+    const kinds = Array.from(run.events.kind.slice(0, run.events.length));
+    expect(kinds).toContain(EVT_HIT);
+    expect(kinds).toContain(EVT_KILL);
+  });
+
+  it('resolves only the highest incoming hit per step and triggers onHeroHpDamage hook', () => {
+    const run = createRun({
+      character: stance('precision'), layers: LAYERS, seed: 1, combat: COMBAT_TUNING,
+    });
+    let hookCalls = 0;
+    let lastHookHp = 0;
+    run.onHeroHpDamage = (_r, hpLost) => { hookCalls += 1; lastHookHp = hpLost; };
+    queueHeroHit(run, 6, 'enemy_shot');
+    queueHeroHit(run, 18, 'boss_hazard', 0, 'slash');
+    queueHeroHit(run, 10, 'enemy_contact');
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.player.maxHp - run.player.hp).toBe(18);
+    expect(hookCalls).toBe(1);
+    expect(lastHookHp).toBe(18);
+    expect(run.telemetry.damageTaken).toBe(18);
+    expect(run.telemetry.lastHitSource?.kind).toBe('boss_hazard');
+    const kinds = Array.from(run.events.kind.slice(0, run.events.length));
+    expect(kinds).toContain(EVT_HERO_HURT);
+  });
+
+  it('marks isBoss on BOSS killEvents and emits EVT_BOSS_DEATH for any floor BOSS', () => {
+    const run = createRun({
+      character: stance('precision'), layers: LAYERS, seed: 3, xpCurve: XP_CURVE,
+      cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
+      bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING,
+    });
+    run.layerIndex = 1; // Floor 2 BOSS
+    run.clock.elapsed = BOSSES[1]!.portal.appearAt;
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    run.player.x = run.boss.portal!.x;
+    run.player.y = run.boss.portal!.y;
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    enterPortal(run);
+    const foe = run.enemies.enemies.find(e => e.boss)!;
+    foe.hp = 0;
+    run.events.clear();
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.killEvents.some(k => k.isBoss === true)).toBe(true);
+    const kinds = Array.from(run.events.kind.slice(0, run.events.length));
+    expect(kinds).toContain(EVT_BOSS_DEATH);
   });
 });

@@ -1,0 +1,43 @@
+// Static guard (plan U1, KTD4): ensures removed hardcoded gameplay constants do not creep back into src/game/.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const GAME_DIR = 'src/game';
+const BANNED_CONSTANTS = [
+  'INVULN_TIME',
+  'HERO_RADIUS',
+  'ABUNDANCE',
+  'CUTS_PER_LAYER',
+  'ELITE_MOVE_SCALE',
+  'CARD_BASE_PRICE_NEW',
+  'CARD_BASE_PRICE_UPGRADE',
+  'HEAL_BASE_PRICE',
+  'MERCHANT_ANNOUNCE_LEAD',
+  'MERCHANT_PRESENT_DURATION',
+  'MERCHANT_PURCHASE_PREMIUM',
+  'const SPREAD',
+];
+
+function walkTs(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...walkTs(full));
+    else if (full.endsWith('.ts')) out.push(full);
+  }
+  return out;
+}
+
+describe('no hardcoded gameplay constants in src/game/', () => {
+  it('contains none of the retired hardcoded gameplay constants', () => {
+    const violations: string[] = [];
+    for (const file of walkTs(GAME_DIR)) {
+      const text = readFileSync(file, 'utf8');
+      for (const symbol of BANNED_CONSTANTS) {
+        if (text.includes(symbol)) violations.push(`${relative('.', file)}: ${symbol}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+});

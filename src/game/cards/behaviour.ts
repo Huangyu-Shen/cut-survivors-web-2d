@@ -16,6 +16,8 @@ export interface Shot {
   homing: boolean;
   /** The card's slot in the run, for the damage record. */
   source: number;
+  /** Whether this shot rolled a critical hit. */
+  crit?: boolean;
   /** Area shots only: enemies inside slide this far away from the centre (negative pulls them in). */
   push?: number;
   /** Area shots only: enemies inside slow down by this share for `slowFor` seconds. */
@@ -37,6 +39,8 @@ export interface CardWorld {
    * default is "pure distance".
    */
   nearest(from: Point, range: number, pref?: TargetPreference): Point | null;
+  /** Default spread in radians per extra projectile when card row omits `spread`. */
+  readonly defaultSpread?: number;
   shoot(shot: Shot): void;
   /** Has the hero been hit since the last card check? Lateral stance trait reads this. */
   hasTakenDamage(): boolean;
@@ -55,6 +59,12 @@ export interface CardState {
   /** Orbit cards: how far the blades have turned, and seconds since the card began. */
   angle?: number;
   clock?: number;
+  /** Summon cards: seconds remaining before redeployment, and total redeploy window (R18). */
+  redeployLeft?: number;
+  redeployTotal?: number;
+  /** Economy cards: accumulated fractional gold or kill counter. */
+  goldCarry?: number;
+  killCarry?: number;
 }
 
 /** Advances one card by one fixed step. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT, allCards } from '../../../src/content';
-import { bossEnemy, createRun, isInside, stepRun, type Run } from '../../../src/game';
+import { bossEnemy, createRun, enterPortal, isInside, stepRun, type Run } from '../../../src/game';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
 
 const CARDS = allCards();
@@ -15,6 +15,7 @@ function fightWith(sealed: string[]): Run {
   tick();
   run.player.x = run.boss.portal!.x; run.player.y = run.boss.portal!.y;
   tick();
+  enterPortal(run);
   return run;
 }
 
