@@ -131,7 +131,7 @@ export function makePortal(): Portal {
   };
 }
 
-export interface Blades { view: Container; update(count: number, radius: number, dt: number): void }
+export interface Blades { view: Container; /** `angle` pins the ring's turn to the rules' own; without it the ring turns by itself. */ update(count: number, radius: number, dt: number, angle?: number): void }
 
 /** Swords circling their owner, each dragging a fading trail. */
 export function makeBlades(max = 8): Blades {
@@ -141,8 +141,8 @@ export function makeBlades(max = 8): Blades {
   let angle = 0;
   return {
     view,
-    update(count, radius, dt) {
-      angle += dt * 3.4;
+    update(count, radius, dt, pinned) {
+      angle = pinned ?? angle + dt * 3.4;
       trails.clear();
       blades.forEach((blade, i) => {
         blade.visible = i < count;

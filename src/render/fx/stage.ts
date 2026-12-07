@@ -1,24 +1,36 @@
-// A canvas with the effects laid out in the battle's drawing order (plan U14):
-// table, ground, pickups and crowd, warnings, BOSS, portal and hero, thrown
-// paper, then the red edge. The effects sample page runs on it, and the battle
-// renderer follows the same order.
-import { Application, Container, Sprite, Texture, TilingSprite } from 'pixi.js';
+// A canvas with the effects laid out in the battle's drawing order (plan R16,
+// see layers.ts): table, ground and zones, crowd, friendly blades and attacks,
+// warnings and enemy shots, pickups/merchant/portal/elites/BOSS/hero, thrown paper,
+// damage numbers, then the red edge. The effects sample page runs on it, and the
+// battle renderer follows the same order.
+import { Application, Container, Texture, TilingSprite } from 'pixi.js';
 import { table } from '../horde/paper';
 import { makeAttacks, type Attacks } from './attacks';
 import { makeBursts, type Bursts } from './bursts';
 import { makeCamera, type Camera } from './camera';
+import { makeFlight, type Flight } from './flight';
 import { makeHazards, type Hazards } from './hazards';
+import { makeLayers, type Layers } from './layers';
+import { makeNumbers, type Numbers } from './numbers';
+import { makePulls, type Pulls } from './pull';
+import { makeZones, type Zones } from './zones';
 
 export interface FxStage {
   /** Moves with the camera; game objects use world coordinates. */
   field: Container;
   /** The repeating paper table, fixed to the screen and scrolled by the camera. */
   ground: TilingSprite;
-  /** Put ground, pickups and crowd here, below the warnings. */
+  /** The seven layers in drawing order; everything drawn goes into one of them. */
+  layers: Layers;
+  /** The crowd's layer, below the warnings (same as layers.crowd). */
   below: Container;
-  /** Put the BOSS, portal and hero here, above the warnings. */
+  /** Pickups, portal, merchant, elites, BOSS and hero, above the warnings (same as layers.actors). */
   above: Container;
   hazards: Hazards;
+  zones: Zones;
+  pulls: Pulls;
+  flight: Flight;
+  numbers: Numbers;
   bursts: Bursts;
   attacks: Attacks;
   camera: Camera;
@@ -51,25 +63,35 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   groundTexture.source.addressMode = 'repeat';
   const ground = new TilingSprite({ texture: groundTexture, width, height });
   ground.position.set(0, 0);
-  const world = new Container(), below = new Container(), above = new Container();
+  const world = new Container();
   const field = new Container();
+  const layers = makeLayers(), below = layers.crowd, above = layers.actors;
   const hazards = makeHazards(), bursts = makeBursts(), attacks = makeAttacks(), camera = makeCamera(width, height);
+  const zones = makeZones(), pulls = makePulls(), numbers = makeNumbers();
   // Camera shake moves the whole world; field moves game objects by -hero.
-  field.addChild(below, attacks.view, hazards.view, above, bursts.view);
+  const bake = (node: Container): Texture => app.renderer.generateTexture({ target: node, resolution: 2, antialias: true });
+  const flight = makeFlight(bake);
+  layers.zones.addChild(zones.view);
+  layers.strikes.addChild(flight.view, attacks.view);
+  layers.warnings.addChild(hazards.view, pulls.view);
+  layers.bursts.addChild(bursts.view);
+  layers.numbers.addChild(numbers.view);
+  field.addChild(layers.root);
   world.addChild(field);
   app.stage.addChild(ground, world, camera.frame);
   return {
-    field, ground, below, above, hazards, bursts, attacks, camera,
+    field, ground, layers, below, above, hazards, zones, pulls, flight, numbers, bursts, attacks, camera,
     onFrame(run) {
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);
         run(dt);
         bursts.update(dt);
         attacks.update(dt);
+        numbers.update(dt);
         camera.update(world, dt);
       });
     },
-    bake(node) { return app.renderer.generateTexture({ target: node, resolution: 2, antialias: true }); },
+    bake,
     render() { app.render(); },
     start() { app.ticker.start(); },
   };

@@ -13,12 +13,13 @@ function thing(parts: readonly Container[], animate: (t: number) => void): Thing
   return { view, update(dt) { t += dt; animate(t); } };
 }
 
-export type PickupKind = 'gold' | 'heal' | 'magnet' | 'nuke';
+export type PickupKind = 'xp' | 'gold' | 'heal' | 'magnet' | 'nuke';
 
 /** Something on the table to walk over; it bobs, and gold spins. */
 export function makePickup(kind: PickupKind): Thing {
   const body = new Container();
   if (kind === 'gold') body.addChild(cut(regular(4, 13), GOLD, 4, 0.6), cut(regular(4, 4), INK, 0, 0.2));
+  else if (kind === 'xp') body.addChild(cut(regular(8, 8), BLUE, 3, 0.5), cut(regular(4, 3), CARD, 0, 0.2));
   else {
     const color = kind === 'heal' ? SAGE : kind === 'magnet' ? BLUE : INK;
     body.addChild(cut(regular(8, 16), CARD, 6, 0.8), cut(outline(kind === 'heal' ? 'plus' : kind === 'magnet' ? 'arrow' : 'star', 9), kind === 'nuke' ? RED : color, 1, 0.4));
@@ -85,4 +86,17 @@ export function makeMerchant(): Thing {
     sign.scale.x = Math.cos(t * 2.2);
     sign.y = -56 + Math.sin(t * 3) * 3;
   });
+}
+
+/** An elite's health bar above it: card strip, ink edge, gold share. Call after g.clear(). */
+export function drawEliteBar(g: Graphics, x: number, y: number, radius: number, share: number): void {
+  const width = Math.max(44, radius * 1.6), top = y - radius * 1.3 - 14;
+  g.rect(x - width / 2, top, width, 8).fill(CARD).stroke({ color: INK, width: 1.5 })
+    .rect(x - width / 2 + 2, top + 2, (width - 4) * Math.max(0, Math.min(1, share)), 4).fill(GOLD);
+}
+
+/** A layer of elite health bars: clear it each frame, then draw one per elite. */
+export function makeEliteBars(): { view: Graphics; clear(): void; draw(x: number, y: number, radius: number, share: number): void } {
+  const view = new Graphics();
+  return { view, clear() { view.clear(); }, draw(x, y, radius, share) { drawEliteBar(view, x, y, radius, share); } };
 }
