@@ -6,7 +6,7 @@ import { COMBAT_TUNING, type Character } from '../../../src/content';
 /** 最小化测试用 Character，从 characters.json 已知姿态数值摘取。 */
 const baseChar = (over: Partial<Character> = {}): Character => ({
   id: 'zhui-feng', character: 'sword', name: '追锋', shortName: '锋',
-  school: 'precision', startingWeapon: 'tracking-blade',
+  school: 'precision', trait: 'zhuifeng', startingWeapon: 'tracking-blade',
   maxHp: 100, speed: 200, armor: 0,
   shape: 'star', lines: ['...'], tag: 'test',
   ...over,

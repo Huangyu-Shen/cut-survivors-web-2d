@@ -408,9 +408,10 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     shoot: () => {}, // replaced by stepRunCards' captured closure
     zone: () => {}, // replaced by stepRunCards' captured closure
     hasTakenDamage: () => run.tookDamageThisStep,
-    markHit: () => { run.tookDamageThisStep = false; },
   };
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
+  // The single clearing point: every card has now observed this step's hit signal (plan U6/KTD6).
+  run.tookDamageThisStep = false;
   stepElitesProduce(run, dt);
   stepBossProduce(run, dt);
 

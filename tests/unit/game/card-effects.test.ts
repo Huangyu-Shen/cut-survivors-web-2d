@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
-import { applyOffer, createRun, grantKillRewards, refreshRunStats, stepEnemies, stepPickups, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
+import { applyOffer, createRun, grantKillRewards, queueHeroHit, refreshRunStats, stepEnemies, stepPickups, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, shotDamage, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import { hurtEnemy } from '../../../src/game/combat/routing';
@@ -37,7 +37,7 @@ function world(run: Run): CardWorld {
       for (const e of run.enemies.enemies) { const d = (e.x - from.x) ** 2 + (e.y - from.y) ** 2; if (d < bestD) { bestD = d; best = e; } }
       return best;
     },
-    shoot: () => {}, zone: () => {}, hasTakenDamage: () => false, markHit: () => {},
+    shoot: () => {}, zone: () => {}, hasTakenDamage: () => false,
   };
 }
 
@@ -468,5 +468,58 @@ describe('blades still fly after the passives', () => {
     launch(run, run.field, shots.slice(0, 1));
     for (let i = 0; i < 120; i++) stepBullets(run, run.field, BULLETS, 1 / 60);
     expect(run.enemies.enemies[0]!.hp).toBeLessThan(1000);
+  });
+});
+
+describe('stance traits wire into the real run (U6)', () => {
+  /** A run with no auto-spawn (enemies: []) and two hand-placed targets: a near normal and a far elite. */
+  function traitRun(characterIndex: number): Run {
+    const run = createRun({
+      character: CHARACTERS[characterIndex]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE,
+      cards: CARDS, enemies: [], bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, pickupTuning: PICKUP_TUNING,
+    });
+    run.enemies.enemies.push({ kind: def.id, ai: def.ai, x: 50, y: 0, hp: 1000, radius: 12, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
+    run.enemies.enemies.push({ kind: def.id, ai: def.ai, x: 0, y: 200, hp: 1000, radius: 12, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0, elite: 'hunter' });
+    return run;
+  }
+  const startingShot = (run: Run) => {
+    const slot = run.cardStates.find(s => s.card.id === run.startingWeapon)!.source;
+    return run.pendingShots.find(s => s.source === slot)!;
+  };
+
+  it('追锋 (sword-precision) aims w_homing at the far elite, not the near normal', () => {
+    const run = traitRun(0);
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    const shot = startingShot(run);
+    expect(shot.dy).toBeGreaterThan(0.9);
+    expect(Math.abs(shot.dx)).toBeLessThan(0.1);
+  });
+
+  it('连射 (sword-barrage) aims w_volley at the nearest enemy instead', () => {
+    const run = traitRun(1);
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    const shot = startingShot(run);
+    expect(shot.dx).toBeGreaterThan(0.9);
+    expect(Math.abs(shot.dy)).toBeLessThan(0.1);
+  });
+
+  it('tookDamageThisStep is set on the hit step, observed by cards next step, then cleared once', () => {
+    const run = createRun({
+      character: CHARACTERS[1]!, layers: LAYERS, seed: 1, cards: CARDS,
+      enemies: [], bullets: BULLETS, combat: COMBAT_TUNING,
+    });
+    run.player.shield = 0;
+    queueHeroHit(run, 10, 'test');
+    stepRun(run, { x: 0, y: 0 }, 1 / 60); // step N: resolve in P4 sets the flag
+    expect(run.tookDamageThisStep).toBe(true);
+    // Arm the starting card's streak so we can see the reset the next step.
+    run.cardStates[0]!.streak = 3;
+    run.cardStates[0]!.extraNext = true;
+    stepRun(run, { x: 0, y: 0 }, 1 / 60); // step N+1: cards observe the hit, then it is cleared
+    expect(run.tookDamageThisStep).toBe(false);
+    expect(run.cardStates[0]!.streak).toBe(0);
+    expect(run.cardStates[0]!.extraNext).toBe(false);
+    stepRun(run, { x: 0, y: 0 }, 1 / 60); // step N+2: no repeat reset signal
+    expect(run.tookDamageThisStep).toBe(false);
   });
 });

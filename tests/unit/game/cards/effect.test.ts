@@ -25,7 +25,7 @@ const wired = (card: Card, level: number): boolean =>
   card.template === 'passive' && Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0);
 const placeholder = (card: Card, level: number): boolean => PLACEHOLDER_TEMPLATES.includes(card.template) && !wired(card, level);
 
-function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit: () => void = () => {}): CardWorld {
+function makeWorld(enemy: Point | null, hits: () => boolean = () => false): CardWorld {
   return {
     hero: { x: 0, y: 0, faceX: 1, faceY: 0 },
     nearest: (from, range, pref) => {
@@ -38,7 +38,6 @@ function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit
     shoot: () => {},
     zone: () => {},
     hasTakenDamage: hits,
-    markHit: onHit,
   };
 }
 
@@ -187,6 +186,31 @@ describe('stance traits', () => {
       if (fires >= 3) break;
     }
     expect(shots.length).toBe(3);
+  });
+
+  it('连射: two cards sharing one wrapped behaviour keep independent streaks (plan U6)', () => {
+    const card = w_volley!;
+    const wrapped = lianSheTrait(projectile());
+    const enemy: Point = { x: 100, y: 0 };
+    const mk = (source: number) => {
+      const shots: Shot[] = [];
+      const world: CardWorld = { ...makeWorld(enemy), shoot: s => shots.push(s) };
+      return { state: { card, level: 0, source, wait: 0 }, world, shots };
+    };
+    const a = mk(0), b = mk(1);
+    // Alternate the same behaviour function until each has fired 3 times (streak 3, extra armed).
+    let fa = 0, fb = 0;
+    for (let i = 0; i < 10000 && (fa < 3 || fb < 3); i++) {
+      if (fa < 3) { const before = a.state.wait; wrapped(a.state, card.levels[0]!, a.world, 1 / 60); if (a.state.wait > before) fa++; }
+      if (fb < 3) { const before = b.state.wait; wrapped(b.state, card.levels[0]!, b.world, 1 / 60); if (b.state.wait > before) fb++; }
+    }
+    expect(a.state.streak).toBe(3); expect(a.state.extraNext).toBe(true);
+    expect(b.state.streak).toBe(3); expect(b.state.extraNext).toBe(true);
+    // A hit on card a resets only a; b keeps its streak.
+    const hitWorld: CardWorld = { ...makeWorld(enemy, () => true), shoot: s => a.shots.push(s) };
+    wrapped(a.state, card.levels[0]!, hitWorld, 1 / 60);
+    expect(a.state.streak).toBe(0); expect(a.state.extraNext).toBe(false);
+    expect(b.state.streak).toBe(3); expect(b.state.extraNext).toBe(true);
   });
 });
 

@@ -22,7 +22,7 @@ function arena(enemies: [number, number][] = []): Run {
 }
 
 function fakeWorld(): CardWorld {
-  return { hero: { x: 0, y: 0, faceX: 1, faceY: 0 }, nearest: () => null, shoot: () => {}, zone: () => {}, hasTakenDamage: () => false, markHit: () => {} };
+  return { hero: { x: 0, y: 0, faceX: 1, faceY: 0 }, nearest: () => null, shoot: () => {}, zone: () => {}, hasTakenDamage: () => false };
 }
 
 /** Runs the zone phase for `seconds` at the fixed 60 fps step, reaping each step like stepRun. */

@@ -5,6 +5,10 @@ import layers from '../../data/layers.json';
 import type { ShapeName } from '../core';
 import type { School } from './cards';
 
+/** Stance traits that modify the starting weapon's behaviour (plan U6/KTD6). */
+export const TRAITS = ['zhuifeng', 'lianshe'] as const;
+export type Trait = (typeof TRAITS)[number];
+
 /** One playable stance and its starting values. */
 export interface Character {
   id: string;
@@ -12,6 +16,8 @@ export interface Character {
   name: string;
   shortName: string;
   school: Extract<School, 'precision' | 'barrage'>;
+  /** Which stance trait wraps the starting weapon; must be one of TRAITS. */
+  trait: Trait;
   startingWeapon: string;
   maxHp: number;
   speed: number;
@@ -74,6 +80,7 @@ export function readCharacters(raw: unknown): Character[] {
     const row = value as Record<string, unknown>, id = String(row.id);
     if (row.character !== 'sword') throw new Error(`${id}: this build only supports the sword character`);
     if (row.school !== 'precision' && row.school !== 'barrage') throw new Error(`${id}: unsupported school ${String(row.school)}`);
+    if (!TRAITS.includes(row.trait as Trait)) throw new Error(`${id}: trait must be one of ${TRAITS.join(', ')}`);
     if (typeof row.startingWeapon !== 'string' || !row.startingWeapon) throw new Error(`${id}: startingWeapon is missing`);
     if (typeof row.name !== 'string' || typeof row.shortName !== 'string' || typeof row.tag !== 'string') {
       throw new Error(`${id}: name, shortName and tag are required`);
@@ -82,6 +89,7 @@ export function readCharacters(raw: unknown): Character[] {
     if (!Array.isArray(row.lines) || row.lines.some(line => typeof line !== 'string')) throw new Error(`${id}: lines must be strings`);
     return {
       id, character: 'sword', name: row.name, shortName: row.shortName, school: row.school,
+      trait: row.trait as Trait,
       startingWeapon: row.startingWeapon, shape: row.shape as ShapeName, lines: row.lines as string[], tag: row.tag,
       maxHp: number(row, 'maxHp', id), speed: number(row, 'speed', id), armor: number(row, 'armor', id, false),
     };

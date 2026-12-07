@@ -13,41 +13,29 @@ export const zhuiFengPref: TargetPreference = (enemy: Point, distance: number): 
 };
 
 /**
- * 连射·连贯节奏装饰器：3 次连续发射无受击 → 下一次发射额外 +1 发；
- * 受击立即清零 streak。通过 spread row 注入临时 count 覆盖。
+ * 连射·连贯节奏装饰器：3 次连续发射无受击 → 下一次发射额外 +1 发；受击立即清零。
+ * 全部状态存在本卡的 CardState（streak / extraNext），无模块级闭包，所以两张共用此
+ * 装饰器的卡各自独立计数（plan U6/KTD6）。受击信号由 stepRun 在所有卡 tick 完后统一
+ * 清零，这里只读 hasTakenDamage()，不再自行清除受击标志。
  *
- * Fires detection 依赖 base behaviour 修改 state.wait（冷却触发时会跳到 cooldown）。
- * 要求 base 实现遵循此约定（projectile 满足）。
+ * 发射判定依赖 base behaviour 修改 state.wait（冷却触发时跳到 cooldown），projectile 满足。
  */
 export function lianSheTrait(base: Behaviour): Behaviour {
-  let streak = 0;
-  let grantExtraOnNext = false;
-  // 跨 CardWorld 调用共享上次 read 的状态，避免同帧多次 reset。
-  let lastObserved = false;
-
   return (state: CardState, row: Row, world: CardWorld, dt: number) => {
-    const hitNow = world.hasTakenDamage();
-    if (hitNow && !lastObserved) {
-      streak = 0;
-      grantExtraOnNext = false;
+    if (world.hasTakenDamage()) {
+      state.streak = 0;
+      state.extraNext = false;
     }
-    lastObserved = hitNow;
-    const effectiveRow: Row = grantExtraOnNext
-      ? { ...row, count: (row.count ?? 1) + 1 }
-      : row;
+    const effectiveRow: Row = state.extraNext ? { ...row, count: (row.count ?? 1) + 1 } : row;
     const before = state.wait;
     base(state, effectiveRow, world, dt);
-    const fired = state.wait > before;
-    if (fired) {
-      if (grantExtraOnNext) {
-        grantExtraOnNext = false;
+    if (state.wait > before) {
+      if (state.extraNext) {
+        state.extraNext = false;
       } else {
-        streak += 1;
-        if (streak >= 3) grantExtraOnNext = true;
+        state.streak = (state.streak ?? 0) + 1;
+        if (state.streak >= 3) state.extraNext = true;
       }
-      // 发射成功后让 world 清掉 hit 标志（本帧受击已被观察），避免下一帧重复 reset。
-      // 真实游戏由上层 markHit 自己也会清；这里做幂等清理防御同帧多次触发。
-      world.markHit();
     }
   };
 }

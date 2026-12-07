@@ -1,5 +1,5 @@
 import type { Card, Row } from '../../content';
-import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
+import { BEHAVIOURS, TRAIT_BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
 import { enqueueSpawn } from '../combat/spawns';
 import { applyEssenceBonuses, cardBonuses, shotDamage, type Bonuses } from './bonuses';
@@ -91,7 +91,9 @@ export function stepRunCards(
   run.bonuses = bonus;
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
-    const behaviour = BEHAVIOURS[state.card.template];
+    // The starting weapon is wrapped by the stance trait; every other card uses its template (plan U6).
+    const traitBehaviour = state.card.id === run.startingWeapon ? TRAIT_BEHAVIOURS[run.character.trait] : undefined;
+    const behaviour = traitBehaviour ?? BEHAVIOURS[state.card.template];
     if (!behaviour) continue;
     if (state.card.template === 'passive') continue;
     // Passives: a shorter cooldown runs the card's clock faster; more count, radius and range change the row it reads.

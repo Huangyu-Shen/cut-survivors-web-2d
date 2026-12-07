@@ -79,10 +79,9 @@ export interface CardWorld {
   shoot(shot: Shot): void;
   /** Places a persistent ground zone; the run materializes it next step (plan U4). */
   zone(spec: ZoneSpec): void;
-  /** Has the hero been hit since the last card check? Lateral stance trait reads this. */
+  /** Has the hero been hit this step? The lateral stance trait reads it; stepRun clears the
+   *  flag once after all cards have ticked, so every card observes the same hit (plan U6). */
   hasTakenDamage(): boolean;
-  /** Called when the hero takes a hit during this run; posture traits watch for it. */
-  markHit(): void;
 }
 
 /** One owned card while it is held or sealed. */
@@ -105,6 +104,9 @@ export interface CardState {
   /** Melee burst cards: cuts still owed inside the current cooldown and seconds until the next one (w_frenzy, plan U3). */
   burstLeft?: number;
   burstWait?: number;
+  /** Lateral stance (连射): consecutive no-hit firings, and whether the next firing owes one extra blade (plan U6). */
+  streak?: number;
+  extraNext?: boolean;
 }
 
 /** Advances one card by one fixed step. */

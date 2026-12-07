@@ -3,7 +3,7 @@
 import config from '../../data/config.json';
 
 export { readHordeTuning, type HordeTuning } from './horde';
-export { CHARACTERS, LAYERS, characterById, readCharacters, readLayers, type Character, type Layer } from './characters';
+export { CHARACTERS, LAYERS, TRAITS, characterById, readCharacters, readLayers, type Character, type Layer, type Trait } from './characters';
 export { BOSSES, CUT_MOVES, readBosses, readCutMoves, type BossDef, type BossMoveDef, type CutMoveTuning, type ShapeDef } from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 

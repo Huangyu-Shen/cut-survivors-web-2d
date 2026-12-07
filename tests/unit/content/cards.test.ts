@@ -38,4 +38,14 @@ describe('character and layer files', () => {
     layerCopy.layers[1]!.index = 3;
     expect(() => readLayers(layerCopy)).toThrow('rift-core: layer index must be 2');
   });
+
+  it('requires a known trait on every stance and names the bad one (plan U6)', () => {
+    expect(CHARACTERS.map(c => c.trait)).toEqual(['zhuifeng', 'lianshe']);
+    const missing = structuredClone(characterFile) as { characters: Record<string, unknown>[] };
+    delete missing.characters[0]!.trait;
+    expect(() => readCharacters(missing)).toThrow('sword-precision: trait');
+    const wrong = structuredClone(characterFile) as { characters: Record<string, unknown>[] };
+    wrong.characters[1]!.trait = 'teleport';
+    expect(() => readCharacters(wrong)).toThrow('sword-barrage: trait');
+  });
 });
