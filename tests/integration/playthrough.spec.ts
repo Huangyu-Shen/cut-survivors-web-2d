@@ -200,6 +200,104 @@ test('M2 summons are drawn on the stage, face different ways, and fight in a rea
   expect(errors).toEqual([]);
 });
 
+test('an M3 mid-run battle holds a mixed loadout, a normal HUD and no errors', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  await open(page, 'manual=1&seed=7&scene=play', errors);
+  type R = {
+    clock: { elapsed: number };
+    kills: number;
+    player: { hp: number; maxHp: number; x: number; y: number };
+    enemies: { enemies: { x: number; y: number }[] };
+    pickups: { id: number; kind: string; x: number; y: number; value: number }[];
+    cardStates: { card: { school: string } }[];
+    level: number;
+  };
+  const mid = await page.evaluate(async () => {
+    const g = window.game!, r = g.state as unknown as R;
+    // Walk toward the nearest orb, or away from the crowd when one is close: the same
+    // survivor loop the minute test uses, so XP actually reaches the hero.
+    const keys: [string, string][] = [['ArrowLeft', 'ArrowRight'], ['ArrowUp', 'ArrowDown']];
+    // The merchant walks up mid-run; leave the stall so the evidence run keeps playing.
+    const leaveShop = async (): Promise<void> => {
+      if (g.scene !== 'shop') return;
+      const leave = [...document.querySelectorAll('button')].find(b => (b.textContent ?? '').includes('离开'));
+      leave?.click();
+      for (let wait = 0; wait < 400 && g.scene === 'shop'; wait++) await new Promise(resolve => setTimeout(resolve, 5));
+    };
+    let choices = 0;
+    let schools = 0;
+    for (let i = 0; i < 60 * 150; i++) {
+      await leaveShop();
+      if (i % 10 === 0) {
+        let best: { x: number; y: number } | null = null, bestD = Infinity;
+        for (const e of r.enemies.enemies) {
+          const d = (e.x - r.player.x) ** 2 + (e.y - r.player.y) ** 2;
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        let dir: [number, number] = best ? [r.player.x - best.x, r.player.y - best.y] : [1, 0];
+        if (bestD > 110 * 110 && r.pickups.length > 0) {
+          let orb: { x: number; y: number } | null = null, orbD = Infinity;
+          for (const p of r.pickups) {
+            const d = (p.x - r.player.x) ** 2 + (p.y - r.player.y) ** 2;
+            if (d < orbD) { orbD = d; orb = p; }
+          }
+          if (orb) dir = [orb.x - r.player.x, orb.y - r.player.y];
+        }
+        keys.forEach(([neg, pos], axis) => { const v = dir[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
+      }
+      if (g.scene === 'choice') {
+        choices += 1;
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+        for (let wait = 0; wait < 400 && g.scene === 'choice'; wait++) await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      // Evidence only: keep the hero alive so the screenshot is a mid-run battle, not a defeat screen.
+      r.player.hp = r.player.maxHp;
+      // Feed a ground XP orb at the hero while the loadout is still growing, so the run
+      // reaches a genuinely mixed mid-run loadout within the capture window.
+      if (i % 20 === 0 && r.cardStates.length < 8) {
+        r.pickups.push({ id: 9_000_000 + i, kind: 'xp', x: r.player.x, y: r.player.y, value: 100 });
+      }
+      g.step(1, false);
+      schools = new Set(r.cardStates.map(s => s.card.school)).size;
+      if (r.clock.elapsed >= 90 && r.cardStates.length >= 6 && schools >= 2 && r.kills >= 100 && r.enemies.enemies.length > 20) break;
+    }
+    keys.flat().forEach(k => g.hold(k, false));
+    await leaveShop();
+    // A level-up on the last step opens the choice sheet; take the first offer so the HUD is back.
+    for (let round = 0; round < 3 && g.scene === 'choice'; round++) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+      for (let wait = 0; wait < 400 && g.scene === 'choice'; wait++) await new Promise(resolve => setTimeout(resolve, 5));
+      g.step(1, false);
+    }
+    g.step(10, true);
+    await leaveShop();
+    if (g.scene === 'play') g.step(1, true);
+    return {
+      elapsed: r.clock.elapsed,
+      kills: r.kills,
+      cards: r.cardStates.length,
+      schools: new Set(r.cardStates.map(s => s.card.school)).size,
+      enemies: r.enemies.enemies.length,
+      level: r.level,
+      choices,
+      scene: g.scene,
+      hp: r.player.hp,
+    };
+  });
+  expect(mid.scene, 'the evidence shot is the battle screen, not a sheet').toBe('play');
+  expect(mid.elapsed, 'this is a mid-run clock').toBeGreaterThanOrEqual(90);
+  expect(mid.cards, 'several cards are held ' + JSON.stringify(mid)).toBeGreaterThanOrEqual(6);
+  expect(mid.schools, 'the loadout mixes schools').toBeGreaterThanOrEqual(2);
+  expect(mid.kills, 'the run has real kills on the board').toBeGreaterThanOrEqual(100);
+  expect(mid.enemies, 'a real crowd is on the field').toBeGreaterThan(20);
+  expect(mid.level, 'this is a mid-run, not the opening').toBeGreaterThanOrEqual(5);
+  expect(mid.choices, 'level-ups were played through').toBeGreaterThan(0);
+  expect(mid.hp).toBeGreaterThan(0);
+  await page.screenshot({ path: resolve('production/qa/evidence/m3-run.png') });
+  expect(errors).toEqual([]);
+});
+
 test('the portal opens, the BOSS fight starts, warns, and beating it leads to floor two', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);

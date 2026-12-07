@@ -38,6 +38,7 @@ function world(run: Run): CardWorld {
       return best;
     },
     shoot: () => {}, zone: () => {}, summon: () => {}, summonRoom: () => 0, hasTakenDamage: () => false,
+    grantGold: () => {}, lastKills: () => 0, heroSpeed: () => 0, rng: () => 0,
   };
 }
 

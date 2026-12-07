@@ -109,6 +109,14 @@ export interface CardWorld {
   /** Has the hero been hit this step? The lateral stance trait reads it; stepRun clears the
    *  flag once after all cards have ticked, so every card observes the same hit (plan U6). */
   hasTakenDamage(): boolean;
+  /** Credits gold through the run's gold-bonus rules; economy cards pay out here (plan U16). */
+  grantGold(amount: number): void;
+  /** Kills recorded for the previous step; economy kill counters read it (plan U16). */
+  lastKills(): number;
+  /** The hero's current movement speed in px/s, for the idle / roam economy rows (plan U16). */
+  heroSpeed(): number;
+  /** The run's seeded random source, for reward rolls (kill-interval economy rows). */
+  readonly rng: () => number;
 }
 
 /** One owned card while it is held or sealed. */

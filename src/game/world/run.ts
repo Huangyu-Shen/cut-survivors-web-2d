@@ -110,6 +110,8 @@ export interface Run {
   xp: number;
   level: number;
   gold: number;
+  /** Sub-1 gold carried from the gold bonus, so +15% / +35% bonuses are not rounded away (KTD9). */
+  goldFrac?: number;
   cuts: number;
   kills: number;
   /** Kills of the latest step only, for drawing; replaced every step. */
@@ -421,6 +423,18 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     summonRoom: () => 0,
     summonSeek: 0,
     hasTakenDamage: () => run.tookDamageThisStep,
+    // Economy cards pay into the run; goldBonus is applied once, here, like a collected pickup (plan U16).
+    // Keep the sub-1 remainder so small bonuses accumulate instead of rounding every 1-gold grant (KTD9).
+    grantGold: amount => {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const total = (run.goldFrac ?? 0) + amount * (1 + run.bonuses.goldBonus);
+      const whole = Math.floor(total + 1e-9);
+      run.gold += whole;
+      run.goldFrac = Math.max(0, total - whole);
+    },
+    lastKills: () => run.killEvents.length,
+    heroSpeed: () => Math.hypot(run.player.vx, run.player.vy),
+    rng: run.rng,
   };
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
   stepSummonsProduce(run, dt);

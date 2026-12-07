@@ -124,11 +124,11 @@
       "id": "e_idle", "slot": "support", "template": "economy",
       "text": "驻足生财：原地不动时每秒 +2 / +3 / +4 / +5 / +6 金币",
       "levels": [
-        { "goldPerSec": 2, "moveThreshold": 20 },
-        { "goldPerSec": 3, "moveThreshold": 20 },
-        { "goldPerSec": 4, "moveThreshold": 20 },
-        { "goldPerSec": 5, "moveThreshold": 20 },
-        { "goldPerSec": 6, "moveThreshold": 20 }
+        { "goldPerSec": 2, "moveThreshold": 20, "whenStill": 1 },
+        { "goldPerSec": 3, "moveThreshold": 20, "whenStill": 1 },
+        { "goldPerSec": 4, "moveThreshold": 20, "whenStill": 1 },
+        { "goldPerSec": 5, "moveThreshold": 20, "whenStill": 1 },
+        { "goldPerSec": 6, "moveThreshold": 20, "whenStill": 1 }
       ],
       "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "radius": 200, "duration": 2 } }
     },
@@ -136,11 +136,11 @@
       "id": "e_roam", "slot": "support", "template": "economy",
       "text": "奔走生财：持续移动时每秒 +2 / +3 / +4 / +5 / +6 金币",
       "levels": [
-        { "goldPerSec": 2, "moveThreshold": 80 },
-        { "goldPerSec": 3, "moveThreshold": 80 },
-        { "goldPerSec": 4, "moveThreshold": 80 },
-        { "goldPerSec": 5, "moveThreshold": 80 },
-        { "goldPerSec": 6, "moveThreshold": 80 }
+        { "goldPerSec": 2, "moveThreshold": 80, "whenMoving": 1 },
+        { "goldPerSec": 3, "moveThreshold": 80, "whenMoving": 1 },
+        { "goldPerSec": 4, "moveThreshold": 80, "whenMoving": 1 },
+        { "goldPerSec": 5, "moveThreshold": 80, "whenMoving": 1 },
+        { "goldPerSec": 6, "moveThreshold": 80, "whenMoving": 1 }
       ],
       "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "radius": 200, "duration": 2 } }
     },

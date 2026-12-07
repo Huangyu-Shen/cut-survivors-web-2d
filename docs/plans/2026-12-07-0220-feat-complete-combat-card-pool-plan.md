@@ -217,7 +217,7 @@ Product Contract preservation: Product Contract unchanged（`R1`–`R15`、`F1`�
 
 - KTD8. **仇恨规则（解决 Deferred to Planning 第 3 项）。** 敌人选目标时，对每个存活的英雄阵营召唤体计算 `距离 × taunt_weight`，只考虑敌人 `aggro_radius` 以内的召唤体，并且仅当最小值小于到英雄的距离时改打召唤体。`boss` 敌人与 `bomb` 类敌人永远以英雄为目标。敌人接触召唤体、敌弹命中召唤体都走 `queueSummonHit`。所有数值进 `data/constants.json` 的 `summons` 块（见 Tuning Table）。Governs R8.
 
-- KTD9. **经济与行为累计器：新增 `CardWorld` 方法，经济卡用原始时间。** `CardWorld` 新增 `zone(spec)`、`summon(spec)`、`summonRoom(kind)`、`grantGold(amount)`、`lastKills()`、`heroSpeed()`；效果检查（`effect.test.ts`）的假世界实现同一组方法并记录“效果”，这正是 `behaviour.ts` 文件头注释要求的做法。经济卡不受“冷却缩减”影响：`stepRunCards` 对 `economy` 模板传原始 `dt`，其余模板仍传 `dt / (1 - bonus.cooldown)`。小数金币存在 `CardState.goldCarry`，只发放整数部分并保留余数，发放时按 `Math.round(整数 × (1 + goldBonus))` 入账；击杀数取上一步的 `run.killEvents.length`，累计进 `CardState.killCarry`。`e_idle` / `e_roam` 用 `hypot(player.vx, player.vy)` 与 `moveThreshold` 比较：低于阈值为静止，达到或超过阈值为移动。Governs R11.
+- KTD9. **经济与行为累计器：新增 `CardWorld` 方法，经济卡用原始时间。** `CardWorld` 新增 `zone(spec)`、`summon(spec)`、`summonRoom(kind)`、`grantGold(amount)`、`lastKills()`、`heroSpeed()`；效果检查（`effect.test.ts`）的假世界实现同一组方法并记录“效果”，这正是 `behaviour.ts` 文件头注释要求的做法。经济卡不受“冷却缩减”影响：`stepRunCards` 对 `economy` 模板传原始 `dt`，其余模板仍传 `dt / (1 - bonus.cooldown)`。小数金币存在 `CardState.goldCarry`，只发放整数部分并保留余数；`grantGold` 把 `整数 × (1 + goldBonus)` 累加进 `Run.goldFrac`，用 `floor(total + 1e-9)` 取整入账并把剩余小数留在 `goldFrac`，保证 +15%/+35% 等小加成不会被逐次舍掉；击杀数取上一步的 `run.killEvents.length`，累计进 `CardState.killCarry`。`e_idle` / `e_roam` 用 `hypot(player.vx, player.vy)` 与 `moveThreshold` 比较：低于阈值为静止，达到或超过阈值为移动。Governs R11.
 
 - KTD10. **选卡布局是纯函数，缩放放在内层包装。** 新增无 DOM 依赖的 `src/ui/screens/cards-layout.ts` 导出 `cardLayout(count)`，`cards.ts` 全部位置与动画常量改读它的结果。缩放只加在内层包装元素上，外层按钮保持 `cardW × cardH` 的真实像素，这样已有的 `transform` 动画仍以逻辑像素计。具体公式与取值见 Layout Table。Governs R12.
 
@@ -770,7 +770,7 @@ flowchart LR
   2. 击杀型：`killCarry += world.lastKills()`；每满 `killInterval` 用 `run.rng` 在 `[minGold, maxGold]` 内取整数发放一次，余数保留。
   3. 速度型：`speed = world.heroSpeed()`；`whenStill` 在 `speed < moveThreshold` 时、`whenMoving` 在 `speed >= moveThreshold` 时 `goldCarry += goldPerSec × dt`，整数部分发放，小数留在 `goldCarry`。
   4. 定时型：`clock += dt`，满 `goldInterval` 发放 `goldAmount` 并扣回一个周期；首次发放在满一个周期后。
-  5. 发放统一走 `world.grantGold(n)`，适配器内按 `Math.round(n × (1 + bonuses.goldBonus))` 加到 `run.gold`。
+  5. 发放统一走 `world.grantGold(n)`，适配器把 `n × (1 + bonuses.goldBonus)` 累加进 `Run.goldFrac`，`floor(total + 1e-9)` 入账到 `run.gold`，小数余额留在 `goldFrac`。
   6. 补充数据：`data/cards_functional.json` 里 `e_idle` 5 个行各加 `whenStill: 1`，`e_roam` 5 个行各加 `whenMoving: 1`。
 - **Patterns to follow:** `pickups.ts` 里 `leftoverKills` 的累计与取余；`regenHero` 的 `dt` 使用。
 - **Test scenarios:**

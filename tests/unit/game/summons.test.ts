@@ -352,6 +352,7 @@ describe('summon deployment behaviour (U9, AS3)', () => {
       summonRoom: () => room,
       summonSeek: 480,
       hasTakenDamage: () => false,
+      grantGold: () => {}, lastKills: () => 0, heroSpeed: () => 0, rng: () => 0,
     };
     return { made, specs };
   }

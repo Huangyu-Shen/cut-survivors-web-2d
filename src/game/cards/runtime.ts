@@ -70,9 +70,9 @@ export function buildCardStates(owned: readonly string[], cards: readonly Card[]
  * the run context decides what behaviour can actually see; the caller routes
  * pendingShots into combat after all cards have ticked this step.
  *
- * Currently projectile/melee/area/summon have real per-frame behaviour; orbit/
- * trigger/economy/passive are placeholders (see src/game/cards/*.ts).
- * Passive row values are read directly by Run stats — never ticked here.
+ * Every template now has its real per-frame behaviour: projectile/melee/area/
+ * summon/orbit/trigger/economy; passive row values are read directly by Run
+ * stats and are never ticked here.
  */
 export function stepRunCards(
   run: Run,
@@ -130,7 +130,9 @@ export function stepRunCards(
       summonRoom: kind => summonRoom(run, kind),
       summonSeek: run.summonTuning?.seekRadius ?? 0,
     };
-    behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));
+    // Economy cards run on the raw step time: p_haste shortens cooldowns, not income pacing (plan U16/KTD9).
+    const stepDt = state.card.template === 'economy' ? dt : dt / (1 - bonus.cooldown);
+    behaviour(state, row, capturedWorld, stepDt);
   }
 }
 

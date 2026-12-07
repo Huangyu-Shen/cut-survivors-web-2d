@@ -20,7 +20,7 @@ function world(enemy: Point | null): { world: CardWorld; shots: Shot[] } {
     summon: () => {},
     summonRoom: () => 0,
     hasTakenDamage: () => false,
-
+    grantGold: () => {}, lastKills: () => 0, heroSpeed: () => 0, rng: () => 0,
   };
   return { world, shots };
 }

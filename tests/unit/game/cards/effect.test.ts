@@ -1,6 +1,6 @@
 // Every playable card, at every level, must visibly do something (R20). A card
 // that fails here is not finished: give its template a behaviour, or extend
-// CardWorld so the effect can be seen. Never skip a card.
+// CardWorld so the effect can be seen. No card level is left without a check.
 import { describe, expect, it } from 'vitest';
 import { ROSTER, allCards, type Card } from '../../../../src/content';
 import { BEHAVIOURS, cardBonuses, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
@@ -11,22 +11,24 @@ import pendingFile from '../../../../data/card_pending.json';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
 const PENDING_MAX = 0;
-/** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it.
- *  M2 real count 25 = w_retaliate × 5 (5) + 4 economy cards × 5 (20); summons are real now. */
-const SKIPPED_LEVELS_MAX = 25;
-
-/** Templates whose behaviour is a placeholder — no per-frame shot emission.
- * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row
- * values and applies the effect at the right time. These are skipped here so
- * vitest reports them as skipped (not absent or failed). */
-const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'trigger', 'economy'];
+/** Card levels without a real effect check. Debt-free since M3; it stays at zero as the hard stop. */
+const SKIPPED_LEVELS_MAX = 0;
 
 /** A passive whose numbers the run really adds to other cards (see cards/bonuses.ts). */
 const wired = (card: Card, level: number): boolean =>
   card.template === 'passive' && Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0);
-const placeholder = (card: Card, level: number): boolean => PLACEHOLDER_TEMPLATES.includes(card.template) && !wired(card, level);
 
-function makeWorld(enemy: Point | null, hits: () => boolean = () => false): CardWorld {
+/** How this card level proves it does something. Null means nothing would check it. */
+type CheckKind = 'passive' | 'reaction' | 'economy' | 'effect';
+function checkKind(card: Card, level: number): CheckKind | null {
+  if (wired(card, level)) return 'passive';
+  if (reactionOf(card, card.levels[level]!)) return 'reaction';
+  if (card.template === 'economy') return 'economy';
+  if (BEHAVIOURS[card.template]) return 'effect';
+  return null;
+}
+
+function makeWorld(enemy: Point | null, hits: () => boolean = () => false, gold: number[] = [], speed = 0, kills = 0): CardWorld {
   return {
     hero: { x: 0, y: 0, faceX: 1, faceY: 0 },
     nearest: (from, range, pref) => {
@@ -42,6 +44,10 @@ function makeWorld(enemy: Point | null, hits: () => boolean = () => false): Card
     summonRoom: () => 99,
     summonSeek: 10000,
     hasTakenDamage: hits,
+    grantGold: n => { gold.push(n); },
+    lastKills: () => kills,
+    heroSpeed: () => speed,
+    rng: () => 0.5,
   };
 }
 
@@ -66,6 +72,18 @@ function play(card: Card, level: number, enemy: Point, behaviours: Behaviours = 
   return shots;
 }
 
+/** Plays one level for `seconds` and records every gold grant; speed and per-step kills are fake-world inputs. */
+function playGold(card: Card, level: number, speed: number, seconds: number, kills = 0): number[] {
+  const behaviour = BEHAVIOURS[card.template];
+  if (!behaviour) throw new Error(`card ${card.id}: template "${card.template}" has no behaviour in src/game/cards`);
+  const gold: number[] = [];
+  const world = makeWorld({ x: 200, y: 0 }, () => false, gold, speed, kills);
+  const state = { card, level, source: 0, wait: 0 };
+  const steps = Math.round(seconds * 60);
+  for (let i = 0; i < steps; i++) behaviour(state, card.levels[level]!, world, 1 / 60);
+  return gold;
+}
+
 describe('card pool', () => {
   const cards = allCards();
   it('accounts for every card in the roster exactly once', () => {
@@ -75,27 +93,23 @@ describe('card pool', () => {
   it('keeps PENDING_MAX equal to the unfinished list, so it cannot hide new gaps', () => {
     expect(pendingFile.pending.length, 'finished a card? lower PENDING_MAX in the same commit').toBe(PENDING_MAX);
   });
-  it('only lets the skipped placeholder levels shrink', () => {
-    const skipped = cards.reduce((n, c) => n + c.levels.filter((_, level) => placeholder(c, level)).length, 0);
-    expect(skipped, 'a new placeholder card adds skipped levels; give it real behaviour instead').toBeLessThanOrEqual(SKIPPED_LEVELS_MAX);
+  it('checks every card level with no skips left', () => {
+    const skipped = cards.reduce((n, c) => n + c.levels.filter((_, level) => checkKind(c, level) === null).length, 0);
+    expect(skipped, 'a new template needs a behaviour or an effect check before it lands').toBeLessThanOrEqual(SKIPPED_LEVELS_MAX);
   });
   for (const card of cards) {
     card.levels.forEach((_, level) => {
-      // Passive/summon/orbit/trigger/economy: behaviour is a placeholder.
-      // Row values are read by integration layer (damage/stats/combat/run).
-      if (wired(card, level)) {
+      const kind = checkKind(card, level);
+      if (kind === 'passive') {
         it(`${card.id} level ${level + 1} adds its bonus to the other cards`, () => {
           expect(Object.values(cardBonuses([{ card, level, source: 0, wait: 0 }])).some(v => v > 0)).toBe(true);
         });
         return;
       }
       // Reaction cards never self-fire; the dispatcher fires them on the hit event (plan U5).
-      // Placeholder-template reactions (w_retaliate) stay skipped here and are asserted in
-      // the "hit reactions" block below, so the skipped-level debt keeps counting them.
-      const row = card.levels[level]!;
-      const reaction = reactionOf(card, row);
-      if (reaction && !PLACEHOLDER_TEMPLATES.includes(card.template)) {
-        it(`${card.id} level ${level + 1} answers ${reaction} without self-firing`, () => {
+      if (kind === 'reaction') {
+        const row = card.levels[level]!;
+        it(`${card.id} level ${level + 1} answers ${reactionOf(card, row)} without self-firing`, () => {
           expect(play(card, level, { x: 200, y: 0 })).toHaveLength(0);
           expect(play(card, level, { x: 0, y: 0 })).toHaveLength(0);
           const shot = reactionShot({ card, level, source: 0, wait: 0 }, cardBonuses([]), 0, () => 0, 1, 0, 0);
@@ -105,8 +119,15 @@ describe('card pool', () => {
         });
         return;
       }
-      if (placeholder(card, level)) {
-        it.skip(`${card.id} level ${level + 1} (${card.template}: row values asserted separately)`, () => {});
+      // Economy cards pay gold instead of firing shots (plan U16); a timer row needs a full interval.
+      if (kind === 'economy') {
+        const row = card.levels[level]!;
+        it(`${card.id} level ${level + 1} pays gold while still or moving`, () => {
+          const seconds = Math.max(10, (row.goldInterval ?? 0) + 1);
+          const still = playGold(card, level, 0, seconds, 30);
+          const moving = playGold(card, level, 100, seconds, 30);
+          expect(still.length + moving.length, `${card.id} level ${level + 1} never paid out`).toBeGreaterThan(0);
+        });
         return;
       }
       it(`${card.id} level ${level + 1} acts against a distant and a touching enemy`, () => {
@@ -117,6 +138,30 @@ describe('card pool', () => {
   }
   it('fails a card whose behaviour does nothing', () => {
     expect(play(cards[0]!, 0, { x: 200, y: 0 }, { projectile: () => {} })).toHaveLength(0);
+  });
+});
+
+// ---------- Economy movement direction (plan U16) ----------
+
+describe('economy cards pay only in their own movement state', () => {
+  const cards = allCards();
+  const idle = cards.find(c => c.id === 'e_idle');
+  const roam = cards.find(c => c.id === 'e_roam');
+  expect(idle, 'need e_idle (驻足生财)').toBeDefined();
+  expect(roam, 'need e_roam (奔走生财)').toBeDefined();
+
+  it('e_idle pays while still and never while moving', () => {
+    idle!.levels.forEach((_, level) => {
+      expect(playGold(idle!, level, 0, 10).length, `e_idle level ${level + 1} still`).toBeGreaterThan(0);
+      expect(playGold(idle!, level, 100, 10), `e_idle level ${level + 1} moving`).toEqual([]);
+    });
+  });
+
+  it('e_roam pays while moving and never while still', () => {
+    roam!.levels.forEach((_, level) => {
+      expect(playGold(roam!, level, 100, 10).length, `e_roam level ${level + 1} moving`).toBeGreaterThan(0);
+      expect(playGold(roam!, level, 0, 10), `e_roam level ${level + 1} still`).toEqual([]);
+    });
   });
 });
 
@@ -222,7 +267,7 @@ describe('stance traits', () => {
   });
 });
 
-// ---------- Hit-reaction cards (plan U5) ----------
+// ---------- Hit-reaction cards (plan U5/U15) ----------
 
 describe('hit reactions', () => {
   const cards = allCards();

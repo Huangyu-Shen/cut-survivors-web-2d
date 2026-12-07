@@ -1,5 +1,5 @@
 // Hit-reaction dispatch (plan U5/KTD5): real HP loss and shield crossing the threshold
-// each fire the matching ready card through launch in the same step. Covers AE2.
+// each fire the matching ready card through launch in the same step. Covers AE2, AE5.
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
 import { createRun, refreshRunStats, stepRun, type Run } from '../../../src/game/world/run';
@@ -130,21 +130,81 @@ describe('shield-break reaction (Covers AE2.)', () => {
   });
 });
 
-describe('hp-loss reaction', () => {
-  it('w_retaliate bursts when the hero really loses HP', () => {
+describe('hp-loss reaction (Covers AE5.)', () => {
+  it('Covers AE5. a fully absorbed hit keeps retaliation ready, a real HP hit fires it in the same step', () => {
     const run = arena(['w_retaliate'], [[50, 0]]);
-    run.player.shield = 0;
+    const e = run.enemies.enemies[0]!;
+    run.player.shield = 30; run.player.maxShield = 30;
+    // 20 points disappear into the shield: no HP loss, no burst, cooldown untouched (AE5 first half).
+    breakShield(run, 20);
+    expect(run.player.shield).toBe(10);
+    expect(run.player.hp).toBe(run.player.maxHp);
+    expect(e.hp).toBe(1000);
+    expect(run.cardStates[0]!.wait).toBe(0);
+    // A hit that gets past the remaining shield costs real HP, so the ready card bursts at once (AE5 second half).
+    run.player.safeFor = 0; // the post-hit invulnerability window has passed
     breakShield(run, 25);
     expect(run.player.hp).toBeLessThan(run.player.maxHp);
-    expect(run.enemies.enemies[0]!.hp).toBeLessThan(1000);
+    expect(e.hp).toBe(1000 - 30);
     expect(run.cardStates[0]!.wait).toBeCloseTo(2.5);
   });
 
-  it('w_retaliate does not fire when the shield eats the whole hit', () => {
+  it('respects its cooldown: a real hit while waiting does not burst, the next ready one does', () => {
     const run = arena(['w_retaliate'], [[50, 0]]);
-    run.player.shield = 50; run.player.maxShield = 50;
-    breakShield(run, 20);
+    const e = run.enemies.enemies[0]!;
+    run.player.shield = 0;
+    breakShield(run, 25);
+    expect(e.hp).toBe(1000 - 30);
+    // Real damage again while the card is waiting: no second burst.
+    run.player.safeFor = 0;
+    breakShield(run, 25);
+    expect(e.hp).toBe(1000 - 30);
+    expect(run.cardStates[0]!.wait).toBeCloseTo(2.5);
+    // Let the 2.5 s cooldown run out through the real step loop, then take a real hit again.
+    for (let i = 0; i < 160; i++) stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    run.player.safeFor = 0;
+    breakShield(run, 25);
+    expect(e.hp).toBe(1000 - 60);
+  });
+
+  it('level 1 bursts for 30 inside 150 and level 5 for 60 inside 200', () => {
+    for (const [level, damage, radius] of [[0, 30, 150], [4, 60, 200]] as const) {
+      const run = arena(['w_retaliate'], [[radius - 10, 0]]);
+      run.cardStates[0]!.level = level;
+      run.player.shield = 0;
+      breakShield(run, 25);
+      expect(run.enemies.enemies[0]!.hp, `level ${level + 1} damage`).toBe(1000 - damage);
+    }
+    // The radius really grows: 180 is outside level 1 but inside level 5.
+    const short = arena(['w_retaliate'], [[180, 0]]);
+    short.player.shield = 0;
+    breakShield(short, 25);
+    expect(short.enemies.enemies[0]!.hp).toBe(1000);
+    const long = arena(['w_retaliate'], [[180, 0]]);
+    long.cardStates[0]!.level = 4;
+    long.player.shield = 0;
+    breakShield(long, 25);
+    expect(long.enemies.enemies[0]!.hp).toBe(1000 - 60);
+  });
+
+  it('p_area widens the retaliation radius', () => {
+    const plain = arena(['w_retaliate'], [[160, 0]]);
+    plain.player.shield = 0;
+    breakShield(plain, 25);
+    expect(plain.enemies.enemies[0]!.hp).toBe(1000);
+    const wide = arena(['w_retaliate', 'p_area'], [[160, 0]]);
+    wide.player.shield = 0;
+    breakShield(wide, 25);
+    expect(wide.enemies.enemies[0]!.hp).toBe(1000 - 30);
+  });
+
+  it('a dodged hit triggers neither the HP hook nor the retaliation', () => {
+    const run = arena(['w_retaliate', 'p_evasion'], [[50, 0]]);
+    forceRng(run, 0);
+    run.player.shield = 0;
+    breakShield(run, 25);
     expect(run.player.hp).toBe(run.player.maxHp);
     expect(run.enemies.enemies[0]!.hp).toBe(1000);
+    expect(run.cardStates[0]!.wait).toBe(0);
   });
 });
