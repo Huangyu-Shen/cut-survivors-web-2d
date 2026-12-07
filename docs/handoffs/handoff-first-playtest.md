@@ -92,4 +92,4 @@ npm test
 
 ## 发给接手 AI 的话
 
-> 读 `docs/handoff-first-playtest.md`，按它接手实现。从 U1 开始，一次做一个单元，做完告诉我结果。
+> 读 `docs/handoffs/handoff-first-playtest.md`，按它接手实现。从 U1 开始，一次做一个单元，做完告诉我结果。

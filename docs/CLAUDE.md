@@ -1,6 +1,16 @@
 # Docs Directory
 
-When authoring or editing files in this directory, follow these standards.
+When authoring or editing files in this directory, follow these standards (enforced by `tests/unit/tools/docs-structure.test.ts`).
+
+## Standard Directory Structure
+
+- `docs/brainstorms/`: **Requirements & brainstorm documents** (`ce-brainstorm` output ONLY). File naming: `YYYY-MM-DD-<topic>-requirements.md` (with legacy design baselines in `docs/brainstorms/not-old-not-new/`). Defines **WHAT** to build (`artifact_type: requirements`, `source_skill: ce-brainstorm`) — never place implementation plans (`*-plan.md`, `artifact_readiness: implementation-ready`) here.
+- `docs/plans/`: **Technical implementation plans** (`ce-plan` output ONLY). Created by Claude Code from a confirmed `docs/brainstorms/*-requirements.md` origin. File naming: `YYYY-MM-DD-HHMM-<type>-<topic>-plan.md` with `artifact_readiness: implementation-ready` and `origin: docs/brainstorms/<requirements-file>.md` in frontmatter. NEVER place `requirements-only` documents under `docs/plans/`.
+- `docs/solutions/`: **Post-work learnings & regression prevention** (`ce-compound` output), grouped by problem category (e.g., `logic-errors/`, `developer-experience/`).
+- `docs/handoffs/`: **Cross-session & third-party AI handoff briefs** (`handoff-*.md`).
+- `docs/architecture/` & `docs/registry/`: Architecture design, module boundaries, ADRs, and TR registry.
+- `docs/engine-reference/`: Version-pinned engine API snapshots.
+- `docs/` root: Reserved strictly for `CLAUDE.md`, `continue-on-new-machine.md`, and CCGS framework reference docs (`WORKFLOW-GUIDE.md`, `COLLABORATIVE-DESIGN-PRINCIPLE.md`, `migration-guide-v1.1.md`, `skill-flow-diagrams.md`). Do NOT place loose `handoff-*.md`, requirements, or plan files in `docs/` root.
 
 ## Architecture Decision Records (`docs/architecture/`)
 

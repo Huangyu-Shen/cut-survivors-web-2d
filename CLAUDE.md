@@ -51,6 +51,15 @@ after it runs `project.yaml` holds the real values.
 
 `docs/solutions/` — documented solutions to past problems (bugs, geometry invariants, test patterns), organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in documented areas.
 
+## Multi-AI Sequential CE Workflow
+
+All collaboration in this repository follows [AGENTS.md](./AGENTS.md) (`ce-brainstorm` -> `ce-plan` -> `ce-work` -> `ce-code-review` -> `ce-compound`).
+
+**Claude Code strict role boundary (unless the user explicitly overrides):**
+- **Planning (`ce-plan`)**: Read confirmed requirements from `docs/brainstorms/*-requirements.md` as read-only `origin` and create a NEW standalone `implementation-ready` plan file under `docs/plans/YYYY-MM-DD-HHMM-<type>-<topic>-plan.md` (with `origin:` in frontmatter); NEVER edit the upstream requirements doc and NEVER touch `src/`, `data/`, `tests/`, or `tools/`.
+- **Independent Review (`ce-code-review`)**: Run strictly read-only cross-model reviews (`--permission-mode plan --disallowedTools "Write,Edit,NotebookEdit"`) after each milestone delivered by the single coding agent (`ce-work`), classifying findings cleanly into Blocking (`P0`/`P1` with `file:line` trigger path) and Advisory (`P2`/`P3`).
+- **Off-limits by default**: Do NOT join `ce-brainstorm` ideation and do NOT implement game source code concurrently alongside the external coding model.
+
 ## Coordination Rules
 
 @.claude/docs/coordination-rules.md

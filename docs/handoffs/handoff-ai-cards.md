@@ -6,7 +6,7 @@
 `data/card_pending.json` 里还有 27 张卡只有占位行为（环绕、召唤、触发、经济、被动）。把它们做成真的会生效、会被测试看到的卡，每做完一张就从清单里删掉，并在同一个提交里把 `tests/unit/game/cards/effect.test.ts` 的 `PENDING_MAX` 同步调低。完成后清单为空，被跳过的测试随之变成真测试。
 
 ## 先读
-1. `docs/handoff-first-playtest.md`：地基、哪些能接、哪些不准碰。
+1. `docs/handoffs/handoff-first-playtest.md`：地基、哪些能接、哪些不准碰。
 2. `docs/architecture/architecture.md`，`tools/boundaries.mjs` 会检查模块边界。
 3. 每张卡的原始设计在 `docs/brainstorms/not-old-not-new/` 对应段落；做之前先读，不凭印象。
 4. 样例：`src/game/cards/projectile.ts`、追踪剑、飞剑连射。占位在 `src/game/cards/orbit.ts`、`summon.ts`、`economy.ts`、`runtime.ts`。

@@ -61,7 +61,7 @@ npm run test:unit
 | 项 | 谁做 | 状态 |
 |---|---|---|
 | U21 精英怪（游猎型 3:00、镇卫型 5:00） | Claude | 没做，**下一件事** |
-| U25 召唤、反击、经济卡逻辑 | 另一个 AI | 交接文档 `docs/handoff-ai-summons.md` 已写好，**结果未回** |
+| U25 召唤、反击、经济卡逻辑 | 另一个 AI | 交接文档 `docs/handoffs/handoff-ai-summons.md` 已写好，**结果未回** |
 | 召唤物形象和动画 | Claude | 等逻辑合并后做 |
 | U26 回血、吸铁、炸弹掉落物；精华选项生效 | Claude | 没做 |
 | U27 BOSS 补齐（BOSS1 招式对齐设计文档 4.2；终律核心加“牵引”） | Claude | 没做 |
@@ -91,5 +91,5 @@ npm run test:unit
 | 剩下的活和顺序 | `docs/plans/2026-12-06-2200-feat-finish-friend-build-plan.md` |
 | 模块怎么分 | `docs/architecture/architecture.md`，`tools/boundaries.mjs` 自动检查 |
 | 某张卡、某个敌人、某个 BOSS 的设计 | `docs/brainstorms/not-old-not-new/` |
-| 给其他 AI 的交接 | `docs/handoff-ai-cards.md`、`handoff-ai-passives.md`、`handoff-ai-summons.md` |
+| 给其他 AI 的交接 | `docs/handoffs/handoff-ai-cards.md`、`docs/handoffs/handoff-ai-passives.md`、`docs/handoffs/handoff-ai-summons.md` |
 | 看过的画面证据 | `production/qa/evidence/` |

@@ -4,7 +4,7 @@ type: feat
 date: 2026-12-06
 artifact_contract: ce-unified-plan/v1
 product_contract_source: ce-plan-bootstrap
-origin: docs/handoff-ai-passives.md
+origin: docs/handoffs/handoff-ai-passives.md
 execution: code
 ---
 
@@ -16,7 +16,7 @@ execution: code
 
 **Means:** one aggregation (`cardBonuses`) feeding both `compileStats` and the per-step consumers (KTD1–KTD8).
 
-**Authority:** `docs/handoff-ai-passives.md` > this plan > code.
+**Authority:** `docs/handoffs/handoff-ai-passives.md` > this plan > code.
 
 **Stop conditions:** `p_luck` needs a choice screen that shows more than three cards; `p_duration` needs a consumer of `row.duration` (persistent zones or summon lifetime). Stop and report instead of touching UI or inventing zone behaviour.
 

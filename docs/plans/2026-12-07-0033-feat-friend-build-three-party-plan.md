@@ -138,7 +138,7 @@ execution: code
 - `docs/plans/2026-12-06-0129-feat-first-friend-playtest-plan.md` — 上游 Product Contract（R1–R29、F1–F2、AE1–AE5、KTD1–KTD14）与起始数值。
 - `docs/plans/2026-12-06-2200-feat-finish-friend-build-plan.md` — 上一轮收尾基线，仅作历史参考。
 - `docs/continue-on-new-machine.md` — 换机交接与既有工作规矩。
-- `docs/handoff-ai-summons.md` — 召唤/反击/经济卡原始外包交接稿（需在 U1 补齐缺失契约后再分发）。
+- `docs/handoffs/handoff-ai-summons.md` — 召唤/反击/经济卡原始外包交接稿（需在 U1 补齐缺失契约后再分发）。
 - `docs/architecture/architecture.md` & `tools/boundaries.mjs` — 模块分层依赖与自动边界门禁。
 - `docs/brainstorms/not-old-not-new/` — `2026-12-06-six-schools-content-baseline-requirements.md`、`encounters-characters-2026-12-06.md`、`numeric-baseline-2026-12-06.md`、`school-refinement-2026-12-06.md`。
 - `docs/solutions/developer-experience/headless-installed-chrome-clips-pixi-text-2026-12-06.md` — 无头已安装 Chrome 会裁切 PixiJS 文本，验收文字截图必须用有头 Chrome 或 Playwright headless shell。
@@ -154,7 +154,7 @@ execution: code
 - KTD2. **单帧主循环严格强制五阶段顺序，并落盘防回归单测。** `stepRun` 固定按“(1) Spawn（传送门/商人/刷怪/精英/召唤）→ (2) Move（主角/怪/精英/召唤/己方与敌方弹体/掉落物）→ (3) Produce（卡牌/召唤/敌人/精英/BOSS 产招与预警）→ (4) Consume（统一敌人受击管线记录 `DamageRecord`；主角全部受击经 `queueHit`/`resolveHits` 单步最高一次伤害 + `tryHurtHero` + `w_retaliate` 钩子）→ (5) Cleanup + Record（清理死亡/分裂/生成掉落物/BOSS 胜负过层/复活败北/事件写入）”执行，杜绝同帧跨阶段交叉。
 - KTD3. **统一伤害入口与事件流，退役重复实现。** 合并 `src/game/combat/damage.ts`、`src/game/combat/record.ts` 与 `src/game/combat/routing.ts` / `bullets.ts` 为单一结算入口，每击自动写入 `run.damageRecord`（有效/过量/命中数）并向 `run.events` 推入对应事件；删除未接线的 `src/game/cut/bossMoveSet.ts` 与废弃函数 `applyShots`，消灭双轨维护。
 - KTD4. **严禁硬编码上升为自动化静态检查。** 把审计发现的 16 处写死玩法数值（含 `hero.ts` 的 `INVULN_TIME`/`HERO_RADIUS`、`spawner.ts` 的 `ABUNDANCE`、`offers.ts` 的权重与保底、`merchant.ts` 的价格、`cut.ts` 与 `boss1.ts` 系数等）全部迁入 `data/constants.json`、`data/enemies.json` 与 `data/bosses.json` 并由 `app` 注入 `RunOptions`；新增静态守卫测试防止新代码引入硬编码数值。
-- KTD5. **外部 AI 外包采用“单块隔离 + 契约护栏 + 3 批小 PR + 强制审合”。** (session-settled: user-approved — chosen over 一次性大包外包或无契约直接派发: 仅有一款外部 AI 且需工程化控风险) U1 合并并补全 `docs/handoff-ai-summons.md` 后，才由黄鱼分发 U6；U6 分 3 批（远程召唤 → 近战/冲锋/特殊召唤 → 反击与经济）提交，每批必须经 Antigravity 逐行读 diff、确认零画面/UI 改动、零硬编码且全套测试绿灯后才合并。
+- KTD5. **外部 AI 外包采用“单块隔离 + 契约护栏 + 3 批小 PR + 强制审合”。** (session-settled: user-approved — chosen over 一次性大包外包或无契约直接派发: 仅有一款外部 AI 且需工程化控风险) U1 合并并补全 `docs/handoffs/handoff-ai-summons.md` 后，才由黄鱼分发 U6；U6 分 3 批（远程召唤 → 近战/冲锋/特殊召唤 → 反击与经济）提交，每批必须经 Antigravity 逐行读 diff、确认零画面/UI 改动、零硬编码且全套测试绿灯后才合并。
 - KTD6. **真实地面掉落物池与正式局 2000 怪批量渲染复用既有池化/合图模式。** 掉落物池沿用 `src/core/` 的固定容量池与空间网格，超限自动合并最旧经验球不丢经验；正式战场在 U11 从 4000 个普通 `Sprite` 迁移至 `src/render/horde/` 的单张 2048×2048 图集 + PixiJS 8 `ParticleContainer`，同时将 `stress.html` 切换为运行正式 `Run` 并退役 `src/game/world/horde.ts` 与 `data/combat_horde.json`（落实原主计划 KTD1）。
 - KTD7. **Mac 优先合格性压测与 Windows 条件复测解耦。** (session-settled: user-directed — chosen over 无论 Mac 结果如何都必须回 Windows 跑双显卡压测: `tools/stress.mjs` 当前调用 Windows PowerShell 检测电源导致 macOS 恒为无效，且 Mac 性能弱于 Windows) 为 `tools/stress.mjs` 增加 macOS 合格性压测支持（跳过 Windows 电源检查，判定 2000 怪 60 帧通过即视为满足 R24/R31 并跳过 U13）；同时保留默认 Windows 双显卡 AC 电源强校验模式供仅在 Mac 未达标时触发的 U13 复测使用。
 - KTD8. **卡牌特殊字段与音效映射全部采用数据表驱动的全覆盖测试。** 升级 `tests/unit/game/cards/effect.test.ts`，不再仅断言“有输出”，而是按卡牌字段表校验每个特殊效果字段（持续区域、叠层、破甲、击退、产金、阻挡、姿态特性等）均产生可观测状态差；音效模块用显式 `EVENT_TO_SFX` 映射表 + 单元测试断言“任意已定义战斗/界面事件缺音效映射或限流失效即测试失败”。
@@ -243,7 +243,7 @@ flowchart TB
 
 ```mermaid
 stateDiagram-v2
-  [*] --> ContractFrozen: U1合并并更新docs/handoff-ai-summons.md
+  [*] --> ContractFrozen: U1合并并更新docs/handoffs/handoff-ai-summons.md
   ContractFrozen --> DispatchedByUser: 黄鱼分发交接稿给外部AI
   DispatchedByUser --> BatchPR: 外部AI按批次提PR(纯规则与单测)
   BatchPR --> AutoGates: CI跑typecheck + boundaries + 单元/浏览器测试
@@ -281,7 +281,7 @@ stateDiagram-v2
 
 | 风险 | 影响 | 缓解策略 |
 |---|---|---|
-| 外部 AI 产出的 U6 出现硬编码、越界改界面、或漏接 `summonCredits`/`p_duration` | 破坏架构规范或卡住召唤流派 | U1 先补全 `docs/handoff-ai-summons.md` 消除一切歧义；分 3 批小 PR 逐批 diff 审查；连续 2 轮不收敛则由 Antigravity 按同一契约接管 |
+| 外部 AI 产出的 U6 出现硬编码、越界改界面、或漏接 `summonCredits`/`p_duration` | 破坏架构规范或卡住召唤流派 | U1 先补全 `docs/handoffs/handoff-ai-summons.md` 消除一切歧义；分 3 批小 PR 逐批 diff 审查；连续 2 轮不收敛则由 Antigravity 按同一契约接管 |
 | U1 改动 `stepRun` 顺序与伤害入口引发既有 651 个单测大量波动 | 拖慢底座合并 | U1 保持 `stepRun` 外部签名兼容，先跑全套 651 单测与 21 E2E 确认零回归再开放 Wave 2 |
 | 正式战斗迁移到 `ParticleContainer`（U11）时在 Mac 仍未达 60 帧 | 触发 U13 Windows 复测或阻塞发包（R24） | U11 同步消除 `EnemyRuntime` 的 O(N) 线性扫描与 `splice` 并用空间网格加速护卫光环/接触判伤；Mac 达 60 帧即直接过关，未达标时先转 U13 在高性能 Windows 机验证，若仍不达标带实测数据请黄鱼拍板 |
 | 平衡调优（U12）过早介入导致返工 | 白调数据 | 严格锁死依赖：U12 必须在 U2、U3、U4、U5、U6 全部合并后再运行，调数只改 `data/*.json` |
@@ -301,7 +301,7 @@ stateDiagram-v2
 
 | U-ID | 一句话标题 | 主要归属（分发权） | 核心文件 | 依赖 |
 |---|---|---|---|---|
-| U1 | 底座契约冻结、单帧顺序与既有缺陷修复 | Antigravity（自执行） | `src/game/world/run.ts`, `src/game/combat/`, `src/game/cards/pool.ts`, `src/app/game-app.ts`, `data/constants.json`, `docs/handoff-ai-summons.md` | 无 |
+| U1 | 底座契约冻结、单帧顺序与既有缺陷修复 | Antigravity（自执行） | `src/game/world/run.ts`, `src/game/combat/`, `src/game/cards/pool.ts`, `src/app/game-app.ts`, `data/constants.json`, `docs/handoffs/handoff-ai-summons.md` | 无 |
 | U2 | 真实地面掉落物池与精华系统 | Antigravity（自执行） | `src/game/loot/pickups.ts`, `src/game/cards/apply.ts`, `src/game/cards/offers.ts`, `src/game/player/stats.ts` | U1 |
 | U3 | 游猎/镇卫精英怪与普通怪/刷怪缺口补齐 | Antigravity（自执行） | `src/game/enemies/`, `src/game/layers/spawner.ts`, `data/enemies.json`, `data/layers.json` | U1, U2 |
 | U4 | 已入池卡牌隐藏效果、姿态特性与抹除卡 | Antigravity（自执行） | `src/game/cards/`, `data/cards_*.json`, `data/card_pending.json`, `tests/unit/game/cards/effect.test.ts` | U1, U2 |
@@ -333,7 +333,7 @@ stateDiagram-v2
   - `src/game/enemies/ai.ts`, `src/game/enemies/runtime.ts`, `src/game/layers/spawner.ts`, `src/game/loot/merchant.ts`, `src/game/player/stats.ts` (modify)
   - `src/app/game-app.ts`, `src/content/constants.ts`, `src/content/index.ts` (modify)
   - `data/constants.json`, `data/enemies.json`, `data/bosses.json` (modify)
-  - `docs/handoff-ai-summons.md` (modify)
+  - `docs/handoffs/handoff-ai-summons.md` (modify)
   - `tests/unit/game/run.test.ts`, `tests/unit/game/cut.test.ts`, `tests/unit/game/damage.test.ts`, `tests/unit/tools/no-hardcoded-constants.test.ts` (modify / create)
 - **Approach:**
   1. 修复 6 处既有阻塞缺陷：`slotFull()` 停止对已在 `owned` 中的起始武器重复加 1；`game-app.ts` 在 `pick.kind === 'cut'` 分支递增 `handledLevel`（落实现有 F2）；`stepPortal` 改为置位 `portalPrompt` 并由 `enterPortal(run)` 命令触发开战（带“继续发育”防重入锁）；`boss/fight.ts` 的主角扣血统一改走 `tryHurtHero`；`createRun` 随机选定 1 个非主流派作为 `run.subSchool`；`offers.ts` 保底精华改为读取 `config.mainSchool`。
@@ -341,7 +341,7 @@ stateDiagram-v2
   3. 按 KTD3 合并敌人受击管线，使每次命中自动写入 `run.damageRecord` 并向 `run.events` 推入标准事件 ID；删除未使用的 `bossMoveSet.ts` 与死代码 `applyShots`。
   4. 按 KTD1 在 `Run` 与 `src/game/index.ts` 上冻结 `summons`、`pickups`、`zones`、`essence`、`subSchool`、`damageRecord`、`telemetry`、`events`、`EnemyInstance.elite`、`CardState.redeployLeft`、`ActiveWarning.pull` 等接口；为 `killEvents` 补齐 `isBoss` 标记供渲染层统一处理三层 BOSS 击碎。
   5. 按 KTD4 将 16 处写死玩法常量迁入 `data/constants.json` / `enemies.json` / `bosses.json` 并统一 `invuln_seconds` 口径（以设计文档 `0.6s` 或基线明确值单一来源）；新增硬编码守卫单测。
-  6. 补全 `docs/handoff-ai-summons.md` 的全部缺失契约（召唤物生命/半径/仇恨来源、`run.summonCredits` 消费、`durationBonus`/`summonDamage` 接线、`s_hero` 继承属性清单、`e_idle`/`e_roam` 速度单位与小数累积、`s_firefly` 分裂条件、`w_retaliate` 统一钩子与 3 批 PR 拆分）。
+  6. 补全 `docs/handoffs/handoff-ai-summons.md` 的全部缺失契约（召唤物生命/半径/仇恨来源、`run.summonCredits` 消费、`durationBonus`/`summonDamage` 接线、`s_hero` 继承属性清单、`e_idle`/`e_roam` 速度单位与小数累积、`s_firefly` 分裂条件、`w_retaliate` 统一钩子与 3 批 PR 拆分）。
 - **Patterns to follow:** `tools/boundaries.mjs` 模块边界规则；`src/core/events.ts` 环形缓冲模式；`src/content/constants.ts` 启动校验模式。
 - **Test scenarios:**
   - Covers AE1: 持有 6 张攻击卡（含起始武器）与 4 张辅助卡时调用 `slotFull` 与 `buildOffers`，攻击格判满、辅助格未满，候选不出现新攻击卡。
@@ -351,7 +351,7 @@ stateDiagram-v2
   - 伤害记录与事件流：发射并命中杀死敌人后，`run.damageRecord` 准确累计 `effective`/`overkill`/`hits` 且 `run.events` 包含对应命中/击杀事件。
   - 传送门确认门控：主角走入传送门范围只置位 `portalPrompt` 不直接开战，调用 `enterPortal` 后才进入 BOSS 战；选择暂不进入离开半径前不重复弹窗。
   - 硬编码守卫：向 `src/game/` 引入禁止清单中的字面量常量时静态检查测试失败。
-- **Verification:** 类型检查、全部 651 单元测试与 21 浏览器测试保持全绿；`docs/handoff-ai-summons.md` 契约无未定义字段，可立即交由黄鱼派发 U6 且解锁 U2、U7、U8。
+- **Verification:** 类型检查、全部 651 单元测试与 21 浏览器测试保持全绿；`docs/handoffs/handoff-ai-summons.md` 契约无未定义字段，可立即交由黄鱼派发 U6 且解锁 U2、U7、U8。
 
 ---
 
@@ -472,10 +472,10 @@ stateDiagram-v2
 
 ### U6. 召唤 11 张、反击 1 张、经济 4 张卡的纯战斗逻辑
 
-- **Owner:** **其他 AI（仅由黄鱼在 U1 合并后按 `docs/handoff-ai-summons.md` 分发；Antigravity 逐批审查 diff、跑全量测试并合并）**
+- **Owner:** **其他 AI（仅由黄鱼在 U1 合并后按 `docs/handoffs/handoff-ai-summons.md` 分发；Antigravity 逐批审查 diff、跑全量测试并合并）**
 - **Goal:** 按 U1 冻结的契约实现全部 16 张占位卡的纯战斗规则与逐卡单元测试，清零 `PLACEHOLDER_TEMPLATES` 与 `SKIPPED_LEVELS_MAX`。
 - **Requirements:** R5, R10, R18, R20
-- **Dependencies:** U1（必须等待 U1 合并并更新 `docs/handoff-ai-summons.md` 后再派发）
+- **Dependencies:** U1（必须等待 U1 合并并更新 `docs/handoffs/handoff-ai-summons.md` 后再派发）
 - **Files:**
   - `src/game/summons/` (create — 召唤物注册表、更新循环与各行为模块)
   - `src/game/cards/summon.ts`, `src/game/cards/trigger.ts`, `src/game/cards/economy.ts` (modify)
@@ -491,7 +491,7 @@ stateDiagram-v2
   3. 剪卡后的召唤物严格不掉经验、不掉金币、不掉道具且不触发分裂。
   4. 每批同步下调 `SKIPPED_LEVELS_MAX`，批次 3 完成后清零 `PLACEHOLDER_TEMPLATES`、`SKIPPED_LEVELS_MAX` 与 `no-skipped-tests.test.ts` 欠账表（与 U4 汇合后归零）。
 - **Execution note:** 每批 PR 合并前必须由 Antigravity 逐行核对 diff：严禁触碰 `src/render/`、`src/ui/`、`src/audio/`、`data/card_roster.json`，严禁硬编码常数；如连续 2 轮审查打回未收敛，汇报黄鱼并由 Antigravity 按同一契约接管。
-- **Patterns to follow:** `docs/handoff-ai-summons.md`（U1 更新版）；`tests/unit/game/card-effects.test.ts`。
+- **Patterns to follow:** `docs/handoffs/handoff-ai-summons.md`（U1 更新版）；`tests/unit/game/card-effects.test.ts`。
 - **Test scenarios:**
   - 逐卡生命周期：11 张召唤卡各自断言召唤生成、实际造成伤害或减速、血量归零或超时销毁、以及冷却后再次部署并更新 `redeployLeft`。
   - 联动与上限：`p_leftover` 累计 `run.summonCredits` 可生成 `s_imp`；`p_duration` 延长召唤存活时间；`p_curse` 提高召唤伤害；同屏召唤总数与同类数永不超数据上限。

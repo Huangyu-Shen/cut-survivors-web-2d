@@ -43,7 +43,7 @@ execution: code
 
 ## 3. 单元
 
-标注“可外包”的只需要数据和规则，按 `docs/handoff-ai-cards.md` 的格式交接；其余由 Claude 做。
+标注“可外包”的只需要数据和规则，按 `docs/handoffs/handoff-ai-cards.md` 的格式交接；其余由 Claude 做。
 
 ### U21. 敌人真正的行为（Claude；规则部分可外包）
 - **目标：** 8 种敌人各按设计文档动作，远程会放预警后的弹幕，冲锋有抬手，守卫护住别人，自爆有引信。
