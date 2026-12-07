@@ -29,13 +29,19 @@ const hudView: HudView = {
 };
 makeHud(root).update(hudView);
 
+// The choice screen can show 3–6 cards (?s=choice&n=4) so the adaptive layout can be inspected.
+const offerPool: ChoiceView['offers'] = [
+  { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', shape: 'star', boss: '定时放出慢速追踪弹', owned: true },
+  { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', shape: 'pent', boss: '放出沿场地边缘反弹的慢球', owned: false },
+  { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', shape: 'plus', boss: '定期回血 2 秒，可以打断', owned: false },
+  { name: '毒气', kind: '▲ 攻击 · 元素', levelText: '新卡 Lv.1', core: '在前方释放持续伤害的毒气云', next: 'Lv.3 范围更大', shape: 'hex', boss: '留下持续掉血的毒雾', owned: false },
+  { name: '城墙', kind: '▲ 攻击 · 护盾', levelText: '新卡 Lv.1', core: '在身前部署一道挡住敌弹的屏障', next: 'Lv.3 挡更多弹', shape: 'diamond', boss: '竖起挡弹的墙', owned: false },
+  { name: '幸运', kind: '■ 辅助 · 通用', levelText: '新卡 Lv.1', core: '升级抽卡时多几张候选', next: 'Lv.5 多 3 张', shape: 'dart', boss: '更多样的剪牌选项', owned: false },
+];
+const choiceCount = Math.min(6, Math.max(3, Number(new URLSearchParams(location.search).get('n') ?? 3) || 3));
 const choice: ChoiceView = {
   cuts: 3, bossCuts: ['arrow', 'plus'], gold: 146, rerollCost: 20, reward: '25 金币 + 暴击率 +2%',
-  offers: [
-    { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', shape: 'star', boss: '定时放出慢速追踪弹', owned: true },
-    { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', shape: 'pent', boss: '放出沿场地边缘反弹的慢球', owned: false },
-    { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', shape: 'plus', boss: '定期回血 2 秒，可以打断', owned: false },
-  ],
+  offers: offerPool.slice(0, choiceCount),
 };
 
 const screens: Record<string, [string, () => void]> = {

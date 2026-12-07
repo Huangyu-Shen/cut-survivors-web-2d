@@ -2,6 +2,7 @@
 // timing follow art/art-direction.html, style B.
 import { BLUE, CARD, GOLD, INK, ORANGE, SAGE, TABLE, at, bossFigure, button, el, hash, label, paper, polygon, scissors, scrapAt, shape, sheet, tape, type Point, type ShapeName } from '../paper';
 import { EASE, dropIn, jolt, lay, move, slap, slideDown, slideUp } from '../motion';
+import { cardLayout, digitIndex, type CardLayout } from './cards-layout';
 
 export interface OfferView {
   name: string; kind: string; levelText: string; core: string; next: string;
@@ -18,10 +19,19 @@ export interface ChoiceView {
 }
 export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' };
 
-const X = [120, 605, 1090], Y = 240, W = 390, H = 560;
+/** Logical card art size; drawCard always paints in this space, then scales to fit. */
+const W = 390, H = 560;
 const BOSS: Point = [800, 520], BOSS_R = 170;
-/** The slit runs from (0, LEFT) to (W, RIGHT) on the card. */
+/** The slit runs from (0, LEFT) to (W, RIGHT) on the logical card. */
 const LEFT = 282, RIGHT = 130, ANGLE = Math.atan2(RIGHT - LEFT, W);
+
+/** A wrapper that scales the logical card art down to the laid-out card size. */
+function scaledInner(parent: HTMLElement, scale: number): HTMLDivElement {
+  const inner = at(el('', parent), 0, 0, W, H);
+  inner.style.transformOrigin = '0 0';
+  inner.style.transform = `scale(${scale})`;
+  return inner;
+}
 
 function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   const f = paper(parent, 0, 0, W, H, { lift: 12, jag: 2 }).face;
@@ -40,22 +50,23 @@ function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
 }
 
 /** One half of a card, above or below the slit. */
-function half(parent: HTMLElement, offer: OfferView, index: number, top: boolean): HTMLDivElement {
-  const piece = at(el('', parent), X[index]!, Y, W, H);
+function half(parent: HTMLElement, offer: OfferView, index: number, top: boolean, layout: CardLayout): HTMLDivElement {
+  const piece = at(el('', parent), layout.x[index]!, layout.y, layout.cardW, layout.cardH);
   const outline: Point[] = top
     ? [[-40, -40], [W + 40, -40], [W + 40, RIGHT - 3], [-40, LEFT - 3]]
     : [[-40, LEFT + 3], [W + 40, RIGHT + 3], [W + 40, H + 40], [-40, H + 40]];
-  const clip = at(el('', piece), 0, 0, W, H);
+  const clip = at(el('', scaledInner(piece, layout.scale)), 0, 0, W, H);
   clip.style.clipPath = polygon(outline);
   drawCard(clip, offer, index);
   return piece;
 }
 
 /** Paper crumbs thrown out along the slit. */
-function crumbs(layer: HTMLElement, x: number): void {
+function crumbs(layer: HTMLElement, x: number, layout: CardLayout): void {
+  const { cardW, y, scale } = layout;
   for (let i = 0; i < 26; i++) {
     const k = hash(i);
-    const bit = shape(layer, 'tri', x + k * W, Y + LEFT + k * (RIGHT - LEFT), 4 + hash(i + 40) * 8, [CARD, ORANGE, CARD, BLUE][i % 4]!, 4);
+    const bit = shape(layer, 'tri', x + k * cardW, y + LEFT * scale + k * (RIGHT - LEFT) * scale, (4 + hash(i + 40) * 8) * scale, [CARD, ORANGE, CARD, BLUE][i % 4]!, 4);
     const a = hash(i + 80) * Math.PI * 2, v = 80 + hash(i + 120) * 220, dx = Math.cos(a) * v, dy = Math.sin(a) * v;
     void move(bit, [
       { transform: 'none', opacity: 1 },
@@ -66,39 +77,40 @@ function crumbs(layer: HTMLElement, x: number): void {
 }
 
 /** The scissors cross the card, it falls apart and its shape flies to the BOSS. */
-async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer: OfferView, index: number, carried: readonly ShapeName[]): Promise<void> {
+async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer: OfferView, index: number, carried: readonly ShapeName[], layout: CardLayout): Promise<void> {
   const card = cards[index]!;
-  const x = X[index]!;
+  const { cardW, y, scale } = layout;
+  const x = layout.x[index]!;
   const blades = at(scissors(layer), 0, 0);
   blades.style.scale = '1';
   blades.classList.add('snip');
-  const on = (k: number) => `translate(${x - 90 + k * (W + 100)}px, ${Y + LEFT - 16 + k * (RIGHT - LEFT)}px) rotate(${ANGLE}rad) scale(1.25)`;
-  await move(blades, [{ transform: `translate(${x - 700}px, ${Y + 500}px) rotate(${ANGLE - 0.5}rad) scale(1.25)` }, { transform: on(0) }], 420);
-  const slit = at(el('', layer), x, Y + LEFT, Math.hypot(W, RIGHT - LEFT), 5);
+  const on = (k: number) => `translate(${x - 90 + k * (cardW + 100)}px, ${y + LEFT * scale - 16 + k * (RIGHT - LEFT) * scale}px) rotate(${ANGLE}rad) scale(1.25)`;
+  await move(blades, [{ transform: `translate(${x - 700}px, ${y + 500}px) rotate(${ANGLE - 0.5}rad) scale(1.25)` }, { transform: on(0) }], 420);
+  const slit = at(el('', layer), x, y + LEFT * scale, Math.hypot(cardW, (RIGHT - LEFT) * scale), 5);
   Object.assign(slit.style, { background: TABLE, transformOrigin: '0 50%', rotate: `${ANGLE}rad` });
   layer.append(blades);
   void move(slit, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 620, 'linear');
   await move(blades, [{ transform: on(0) }, { transform: on(1) }], 620, 'linear');
 
-  const upper = half(layer, offer, index, true), lower = half(layer, offer, index, false);
+  const upper = half(layer, offer, index, true, layout), lower = half(layer, offer, index, false, layout);
   card.remove();
   slit.remove();
   layer.append(blades);
   void jolt(layer, 12);
-  void move(blades, [{ transform: on(1), opacity: 1 }, { transform: `translate(${x + W + 260}px, ${Y - 60}px) rotate(${ANGLE}rad) scale(1.25)`, opacity: 0 }], 520);
+  void move(blades, [{ transform: on(1), opacity: 1 }, { transform: `translate(${x + cardW + 260}px, ${y - 60}px) rotate(${ANGLE}rad) scale(1.25)`, opacity: 0 }], 520);
   void move(upper, [{ transform: 'none' }, { transform: 'translate(36px,-64px) rotate(7deg)', offset: 0.35 }, { transform: 'translate(120px,820px) rotate(24deg)' }], 1300, EASE.inOut);
   void move(lower, [{ transform: 'none' }, { transform: 'translate(-30px,34px) rotate(-5deg)', offset: 0.35 }, { transform: 'translate(-90px,860px) rotate(-17deg)' }], 1300, EASE.inOut, 80);
-  crumbs(layer, x);
+  crumbs(layer, x, layout);
 
   // The other cards leave, the BOSS comes up, and the card's shape is taped onto it.
   cards.forEach((other, i) => { if (i !== index) void move(other, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${i < index ? -260 : 260}px, 220px) rotate(${i < index ? -12 : 12}deg)` }], 420, EASE.inOut, 150); });
   const boss = bossFigure(layer, BOSS[0], BOSS[1], BOSS_R, carried);
   void move(boss, [{ opacity: 0, transform: 'translateY(520px) rotate(-25deg) scale(.6)' }, { opacity: 1, transform: 'none' }], 640, EASE.back, 420);
   const land = scrapAt(carried.length, BOSS_R);
-  const flyer = at(el('', layer), x + W / 2, Y + 170, 0, 0);
+  const flyer = at(el('', layer), x + cardW / 2, y + 170 * scale, 0, 0);
   const scrap = paper(flyer, -43, -54, 86, 108, { lift: 12, jag: 1.4 });
   shape(scrap.face, offer.shape, 43, 55, 25, BLUE, 3);
-  const dx = BOSS[0] + land.x - x - W / 2, dy = BOSS[1] + land.y - Y - 170, turn = 360 + (land.tilt * 180) / Math.PI;
+  const dx = BOSS[0] + land.x - x - cardW / 2, dy = BOSS[1] + land.y - y - 170 * scale, turn = 360 + (land.tilt * 180) / Math.PI;
   await move(flyer, Array.from({ length: 13 }, (_, i) => {
     const t = i / 12;
     return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(t * Math.PI) * 230}px) rotate(${t * turn}deg) scale(${1 + Math.sin(t * Math.PI) * 0.55 - t * 0.35})` };
@@ -115,7 +127,7 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
 
 /**
  * Shows the choice and resolves with what the player did, after its animation.
- * Keys: 1–3 choose, X takes up or puts down the scissors, R rerolls.
+ * Keys: 1–6 choose, X takes up or puts down the scissors, R rerolls.
  */
 export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice> {
   return new Promise(resolve => {
@@ -132,10 +144,11 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
     void dropIn(head, 120);
 
     let cutting = false, busy = false, confirm: HTMLElement | undefined;
+    const layout = cardLayout(view.offers.length);
     const cards = view.offers.map((offer, index) => {
-      const card = button(layer, X[index]!, Y, W, H, 'card lifts');
+      const card = button(layer, layout.x[index]!, layout.y, layout.cardW, layout.cardH, 'card lifts');
       card.setAttribute('aria-label', offer.name);
-      drawCard(card, offer, index);
+      drawCard(scaledInner(card, layout.scale), offer, index);
       card.onclick = () => pick(index);
       void lay(card, 220 + index * 90);
       return card;
@@ -198,10 +211,10 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
         left.textContent = `×${view.cuts - 1}`;
         void slap(left);
         controls.forEach(node => void move(node, [{ opacity: 1 }, { opacity: 0 }], 200));
-        await cutAway(layer, cards, view.offers[choice.index]!, choice.index, view.bossCuts);
+        await cutAway(layer, cards, view.offers[choice.index]!, choice.index, view.bossCuts, layout);
       } else if (choice.kind === 'take') {
         cards.forEach((card, i) => { if (i !== choice.index) void move(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(160px) rotate(6deg)' }], 260); });
-        await move(cards[choice.index]!, [{ transform: 'none' }, { transform: `translate(${605 - X[choice.index]!}px,-26px) scale(1.07)` }], 340, EASE.back);
+        await move(cards[choice.index]!, [{ transform: 'none' }, { transform: `translate(${800 - layout.cardW / 2 - layout.x[choice.index]!}px,-26px) scale(1.07)` }], 340, EASE.back);
         await move(cards[choice.index]!, [{ opacity: 1 }, { opacity: 1 }], 160);
       }
       await slideDown(screen);
@@ -212,8 +225,8 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
       if (event.repeat) return;
       if (event.code === 'KeyX') toggle();
       else if (event.code === 'KeyR' && view.gold >= view.rerollCost) void done({ kind: 'reroll' });
-      else if (/^Digit[123]$/.test(event.code)) pick(Number(event.code.slice(-1)) - 1);
       else if (event.code === 'Escape') confirm?.remove();
+      else { const slot = digitIndex(event.code); if (slot !== null) pick(slot); }
     }
     addEventListener('keydown', key);
     void slideUp(screen);
