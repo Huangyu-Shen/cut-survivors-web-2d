@@ -1,7 +1,7 @@
 // Puts the modules together: title/stance/play scenes, the fixed-step loop,
 // DOM sheets and the checks' hook. Game rules stay in src/game.
 
-import { createSound } from '../audio';
+import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
@@ -15,9 +15,9 @@ import {
   remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
-import { createKeyboard, createPointerMove } from '../platform';
+import { DEFAULT_PREFS, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
 import { createStage, type Screen } from '../render';
-import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type SlotView } from '../ui';
+import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type Setting, type SlotView } from '../ui';
 import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
@@ -32,7 +32,11 @@ const MERCHANT_REACH = FIELD_TUNING.merchantReach;
  */
 export async function startGame(): Promise<void> {
   document.documentElement.dataset.build = BUILD;
-  const sound = createSound(VOLUME, audioContext);
+  const prefs = loadPrefs({ ...DEFAULT_PREFS, volume: VOLUME });
+  const sound = createSound(audioContext);
+  const sfx = createSfx(sound, prefs.volume);
+  sfx.setMuted(prefs.muted);
+  addEventListener('pointerdown', () => sound.unlock());
   const keys = createKeyboard(() => sound.unlock());
   const ui = makeStage(document.body);
   const hud = makeHud(ui.root);
@@ -68,7 +72,7 @@ export async function startGame(): Promise<void> {
   let scene: Screen = 'title';
   let modal = false;
   /** The settings sheet's switch; on by default (R27). */
-  let holdMove = true;
+  let holdMove = prefs.holdMove;
   /** True from the moment the shop closes until the hero walks away, so it does not reopen at once. */
   let shopLatch = false;
   /** Level-ups already answered with a choice, and rerolls spent in this run. */
@@ -197,7 +201,7 @@ export async function startGame(): Promise<void> {
     newRun(character);
     scene = 'play';
     run.clock.paused = false;
-    sound.tone(440, 0.1);
+    sfx.play('pickup');
     draw();
   }
 
@@ -231,6 +235,29 @@ export async function startGame(): Promise<void> {
     })).filter(tab => tab.entries.length > 0);
   }
 
+  /** The settings rows, read from the live state each time the sheet opens. */
+  function settingsView(): Setting[] {
+    const now = loadPrefs();
+    return [
+      { key: 'volume', name: '音量', note: '0 为无声', kind: 'level', value: sfx.getLevel() },
+      { key: 'muted', name: '静音', note: '快捷键 M', kind: 'switch', value: sfx.isMuted() },
+      { key: 'holdMove', name: '按住左键移动', note: '关掉后只用键盘移动', kind: 'switch', value: holdMove },
+      { key: 'screenShake', name: '震屏', note: '受击与爆炸时的画面抖动', kind: 'switch', value: now.screenShake },
+      { key: 'damageNumbers', name: '伤害数字', note: '命中时飘出的数字', kind: 'switch', value: now.damageNumbers },
+      { key: 'guides', name: '重置指引', note: '重新显示新手指引', kind: 'action', action: '重置' },
+    ];
+  }
+
+  /** Applies one settings change now and saves it. */
+  function changeSetting(key: string, value: boolean | number): void {
+    if (key === 'volume' && typeof value === 'number') { sfx.setLevel(value); savePrefs({ volume: sfx.getVolume() }); }
+    else if (key === 'muted') { sfx.setMuted(value === true); savePrefs({ muted: sfx.isMuted() }); }
+    else if (key === 'holdMove') { holdMove = value === true; savePrefs({ holdMove }); }
+    else if (key === 'screenShake') savePrefs({ screenShake: value === true });
+    else if (key === 'damageNumbers') savePrefs({ damageNumbers: value === true });
+    else if (key === 'guides') resetSeenGuides();
+  }
+
   async function pauseGame(): Promise<void> {
     if (scene !== 'play' || modal) return;
     const ticket = ++generation;
@@ -244,7 +271,7 @@ export async function startGame(): Promise<void> {
     let pick = await pauseSheet();
     while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2)) {
       if (pick.button === 1) await showCodex(ui.root, codexTabs());
-      else await showSettings(ui.root, [{ key: 'hold', name: '按住左键移动', note: '关掉后只用键盘移动', kind: 'switch', value: holdMove }], (_key, value) => { holdMove = value === true; });
+      else await showSettings(ui.root, settingsView(), changeSetting);
       pick = await pauseSheet();
     }
     if (ticket !== generation) return;
@@ -439,7 +466,7 @@ export async function startGame(): Promise<void> {
   }
 
   function step(): void {
-    if (keys.pressed('KeyM')) sound.toggleMute();
+    if (keys.pressed('KeyM')) { sfx.setMuted(!sfx.isMuted()); savePrefs({ muted: sfx.isMuted() }); }
     if (scene === 'title') {
       const active = document.activeElement;
       const onControl = active instanceof Element && !!active.closest('button, a, input, select, textarea');
@@ -450,6 +477,7 @@ export async function startGame(): Promise<void> {
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
       stage?.fire(run);
+      playEventsFrom(run.events, sfx);
       run.events.clear();
       if (run.phase === 'settlement') endRun(); // the hero fell
       else if (run.layerIndex > handledLayer) void nextFloor();

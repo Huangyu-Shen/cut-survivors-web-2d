@@ -1,44 +1,34 @@
-// Sound: started on the first gesture, scheduled on the audio clock.
+// Sound: the AudioContext gate. It is made on the first gesture and every
+// failure (no WebAudio, a refused context, a locked one) degrades to silence.
 
-/** The game's sound output. */
+/** Owns the lazily created AudioContext. */
 export interface Sound {
-  /** Starts or resumes audio; call from a user gesture. */
+  /** Makes or resumes the context; call from a user gesture. Never throws. */
   unlock(): void;
-  toggleMute(): void;
-  /** A short fading tone. Silent before unlock() and while muted. */
-  tone(freq: number, dur: number, type?: OscillatorType, vol?: number): void;
+  /** The context once unlock() has made one, else null. */
+  context(): AudioContext | null;
 }
 
 /**
- * @param volume master volume, 0 to 1
- * @param context makes the AudioContext, on the first unlock()
+ * @param make creates the AudioContext, on the first unlock()
  *
  * @example
- * const sound = createSound(0.5, () => new AudioContext());
+ * const sound = createSound(() => new AudioContext());
  * sound.unlock();
- * sound.tone(440, 0.1);
+ * sound.context()?.currentTime;
  */
-export function createSound(volume: number, context: () => AudioContext): Sound {
-  let audio: { ac: AudioContext; out: GainNode } | null = null, muted = false;
+export function createSound(make: () => AudioContext): Sound {
+  let ac: AudioContext | null = null;
+  let failed = false;
   return {
     unlock() {
-      if (!audio) {
-        const ac = context();
-        const out = ac.createGain(); out.gain.value = muted ? 0 : volume;
-        out.connect(ac.destination); audio = { ac, out };
+      if (!ac && !failed) {
+        try { ac = make(); } catch { failed = true; }
       }
-      if (audio.ac.state === 'suspended') void audio.ac.resume();
+      if (ac && ac.state === 'suspended') {
+        try { void ac.resume()?.catch(() => {}); } catch { /* stays locked */ }
+      }
     },
-    toggleMute() {
-      muted = !muted;
-      if (audio) audio.out.gain.value = muted ? 0 : volume;
-    },
-    tone(freq, dur, type = 'square', vol = 0.3) {
-      if (!audio || muted) return;
-      const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
-      o.type = type; o.frequency.value = freq;
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
-    },
+    context: () => ac,
   };
 }
