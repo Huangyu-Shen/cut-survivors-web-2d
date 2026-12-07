@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, LAYERS, readCards, readCharacters, readLayers } from '../../../src/content';
+import { CHARACTERS, LAYERS, allCards, readCards, readCharacters, readLayers } from '../../../src/content';
 import file from '../../../data/cards_precision.json';
 import characterFile from '../../../data/characters.json';
 import layerFile from '../../../data/layers.json';
@@ -20,6 +20,14 @@ describe('card files', () => {
     expect(broken(c => delete c.boss)).toThrow('card w_homing: boss version is missing');
     expect(broken(c => { c.boss.params.warning = 0.3; })).toThrow('at least 0.6');
     expect(broken(c => { c.id = 'w_nothing'; })).toThrow('not in data/card_roster.json');
+  });
+  it('ships w_erase with five levels, each carrying its clearMax (plan U7)', () => {
+    const erase = allCards().find(c => c.id === 'w_erase');
+    expect(erase).toBeDefined();
+    expect(erase!.school).toBe('element');
+    expect(erase!.family).toBe('control');
+    expect(erase!.levels).toHaveLength(5);
+    expect(erase!.levels.map(r => r.clearMax)).toEqual([12, 16, 20, 28, 40]);
   });
 });
 

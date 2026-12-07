@@ -63,5 +63,6 @@ export const area = (): Behaviour => (state, row, world, dt) => {
     slow: row.slow, slowFor: row.slowDuration,
     shield: row.shield, shieldCap: row.shieldCap,
     goldPerHit: row.goldPerHit,
+    clearMax: row.clearMax,
   });
 };

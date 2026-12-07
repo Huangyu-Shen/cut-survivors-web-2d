@@ -131,6 +131,18 @@
         { "damage": 36, "cooldown": 5.2, "radius": 110, "duration": 0.3, "tick": 0.1, "knockback": 60, "shield": 26, "shieldCap": 90 }
       ],
       "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "damage": 18, "radius": 120, "duration": 0.4 } }
+    },
+    {
+      "id": "w_erase", "slot": "attack", "template": "area",
+      "text": "抹除：清除身周的敌方弹幕，并对范围内敌人造成伤害",
+      "levels": [
+        { "damage": 12, "cooldown": 6.0, "radius": 200, "duration": 0.1, "tick": 0.1, "clearMax": 12 },
+        { "damage": 15, "cooldown": 5.6, "radius": 220, "duration": 0.1, "tick": 0.1, "clearMax": 16 },
+        { "damage": 19, "cooldown": 5.2, "radius": 240, "duration": 0.1, "tick": 0.1, "clearMax": 20 },
+        { "damage": 23, "cooldown": 4.8, "radius": 260, "duration": 0.1, "tick": 0.1, "clearMax": 28 },
+        { "damage": 28, "cooldown": 4.4, "radius": 280, "duration": 0.1, "tick": 0.1, "clearMax": 40 }
+      ],
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.5, "warning": 1.0, "damage": 12, "radius": 200, "duration": 0.5 } }
     }
   ]
 }

@@ -10,9 +10,10 @@ import { reactionOf, reactionShot } from '../../../../src/game/combat/reactions'
 import pendingFile from '../../../../data/card_pending.json';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
-const PENDING_MAX = 1;
-/** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it. */
-const SKIPPED_LEVELS_MAX = 90;
+const PENDING_MAX = 0;
+/** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it.
+ *  M1 real count 80 = 11 summon cards × 5 (55) + w_retaliate × 5 (5) + 4 economy cards × 5 (20). */
+const SKIPPED_LEVELS_MAX = 80;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row

@@ -153,3 +153,37 @@ describe('wide and armour-piercing blades (U3)', () => {
     expect(plain.enemies.enemies[0]!.hp).toBe(100 - 30);
   });
 });
+
+describe('erase clears enemy bullets (U7)', () => {
+  const enemyShot = (x: number) => ({ x, y: 0, dx: 1, dy: 0, speed: 100, left: 500, radius: 6, damage: 5 });
+
+  it('Covers AE3. hurts a melee enemy even when there are zero enemy bullets', () => {
+    const run = arena([[50, 0]]);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 200, damage: 12, clearMax: 12 })]);
+    expect(run.enemies.enemies[0]!.hp).toBe(100 - 12);
+    expect(run.enemyShots).toHaveLength(0);
+  });
+
+  it('Covers AE3. level 1 clears at most 12 inside the radius, keeps the rest, and still hurts enemies', () => {
+    const run = arena([[50, 0]]);
+    for (let i = 0; i < 20; i++) run.enemyShots.push(enemyShot(10 + i)); // inside radius 200
+    for (let i = 0; i < 10; i++) run.enemyShots.push(enemyShot(500 + i)); // outside
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 200, damage: 12, clearMax: 12 })]);
+    expect(run.enemyShots.filter(s => s.x < 200)).toHaveLength(8);
+    expect(run.enemyShots.filter(s => s.x >= 200)).toHaveLength(10);
+    expect(run.enemies.enemies[0]!.hp).toBe(100 - 12);
+  });
+
+  it('Covers AE3. level 5 clears up to 40 inside the radius and leaves the outside alone', () => {
+    const run = arena([[50, 0]]);
+    for (let i = 0; i < 30; i++) run.enemyShots.push(enemyShot(10 + i)); // inside radius 280
+    for (let i = 0; i < 10; i++) run.enemyShots.push(enemyShot(500 + i)); // outside
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 280, damage: 28, clearMax: 40 })]);
+    expect(run.enemyShots.filter(s => s.x < 280)).toHaveLength(0);
+    expect(run.enemyShots.filter(s => s.x >= 280)).toHaveLength(10);
+    expect(run.enemies.enemies[0]!.hp).toBe(100 - 28);
+  });
+});

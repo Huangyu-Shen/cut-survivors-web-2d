@@ -77,6 +77,18 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
         }
         hits.push(e);
       }
+      // Erase clears enemy bullets inside the radius, at most clearMax of them; this is
+      // independent of the enemy damage below, so a melee-only wave with zero bullets still hurts (plan U7, AE3).
+      if (shot.clearMax !== undefined) {
+        const r2 = shot.range * shot.range;
+        let cleared = 0;
+        run.enemyShots = run.enemyShots.filter(s => {
+          if (cleared >= shot.clearMax!) return true;
+          const dx = s.x - shot.x, dy = s.y - shot.y;
+          if (dx * dx + dy * dy <= r2) { cleared += 1; return false; }
+          return true;
+        });
+      }
       if (shot.goldPct !== undefined) {
         // Debt blade: a whiff spends nothing; a hit scales with the gold held before the swing (AE1).
         if (hits.length === 0) continue;
