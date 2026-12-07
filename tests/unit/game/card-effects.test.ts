@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { applyOffer, createRun, grantKillRewards, refreshRunStats, stepEnemies, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
+import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
+import { applyOffer, createRun, grantKillRewards, refreshRunStats, stepEnemies, stepPickups, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, shotDamage, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import { hurtEnemy } from '../../../src/game/combat/routing';
@@ -9,7 +9,7 @@ const CARDS = allCards();
 const def = ENEMIES[0]!;
 
 function arena(held: string[], enemies: [number, number][] = []): Run {
-  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT });
+  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT, pickupTuning: PICKUP_TUNING });
   run.cardStates = buildCardStates(held, CARDS);
   refreshRunStats(run);
   for (const [x, y] of enemies) run.enemies.enemies.push({ kind: def.id, ai: def.ai, x, y, hp: 1000, radius: 12, speed: 100, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
@@ -299,9 +299,11 @@ describe('economy and progress passives', () => {
     const plain = arena([]);
     plain.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
     grantKillRewards(plain);
+    stepPickups(plain, 1 / 60);
     const grown = arena(['p_growth']);
     grown.enemies.killsThisStep.push({ kind: def.id, x: 0, y: 0 });
     grantKillRewards(grown);
+    stepPickups(grown, 1 / 60);
     expect(plain.xp).toBeGreaterThan(0);
     expect(grown.xp).toBeCloseTo(plain.xp * 1.1);
   });
@@ -311,9 +313,11 @@ describe('economy and progress passives', () => {
     const plain = arena([]);
     plain.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
     grantKillRewards(plain);
+    stepPickups(plain, 1 / 60);
     const greedy = arena(['p_greed']);
     greedy.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
     grantKillRewards(greedy);
+    stepPickups(greedy, 1 / 60);
     expect(plain.gold).toBe(LOOT.goldGuaranteed);
     expect(greedy.gold).toBe(Math.round(LOOT.goldGuaranteed * 1.15));
   });

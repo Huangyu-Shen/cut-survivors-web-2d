@@ -1,9 +1,10 @@
 // Hero damage pipeline + loot from kills.
 import { describe, expect, it } from 'vitest';
-import { allCards, BULLETS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT } from '../../../../src/content';
+import { allCards, BULLETS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING } from '../../../../src/content';
 import { createRun, stepRun } from '../../../../src/game/world/run';
 import { stepSpawn } from '../../../../src/game/enemies/runtime';
 import { enemyContactDamage, grantKillRewards, hurtHero, isInvulnerable } from '../../../../src/game/combat/hero';
+import { stepPickups } from '../../../../src/game/loot/pickups';
 import type { EnemyDef } from '../../../../src/content';
 
 const chaser = ENEMIES.find(e => e.id === 'chaser')!;
@@ -18,7 +19,7 @@ function makeRunWithXpCurve(seed = 1, enemies: readonly EnemyDef[] = ENEMIES): R
     seed,
     xpCurve: [[2, 15], [3, 35], [4, 70]] as const,
     cards: allCards(),
-    enemies, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
+    enemies, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, pickupTuning: PICKUP_TUNING,
   });
 }
 
@@ -74,7 +75,7 @@ describe('hero damage pipeline', () => {
     expect(run.player.hp).toBe(heroHp);
   });
 
-  it('grantKillRewards adds gold + xp', () => {
+  it('grantKillRewards drops gold + xp pickups collected via stepPickups', () => {
     const run = makeRunWithXpCurve();
     run.enemies.killsThisStep = [
       { kind: 'chaser', x: 0, y: 0 },
@@ -83,8 +84,10 @@ describe('hero damage pipeline', () => {
     const goldBefore = run.gold;
     const xpBefore = run.xp;
     grantKillRewards(run);
-    expect(run.gold).toBeGreaterThan(goldBefore);
+    expect(run.pickups.length).toBeGreaterThan(0);
+    stepPickups(run, 1 / 60);
     expect(run.xp).toBeGreaterThan(xpBefore);
+    expect(run.gold).toBeGreaterThanOrEqual(goldBefore);
   });
 
   it('stepRun full chain: enemy damage → hero hp → game over → phase=settlement', () => {

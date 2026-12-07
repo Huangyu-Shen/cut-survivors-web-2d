@@ -1,9 +1,9 @@
 // The game's rules: plain TypeScript with no browser in it (tsconfig.core.json
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
-export { createRun, currentLayer, refreshRunStats, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
+export { createRun, currentLayer, grantEssence, refreshRunStats, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
 export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
-export { createPlayer, movePlayer, type Move, type Player } from './player';
+export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepSpawn, type EnemyInstance, type EnemyRuntime, type KillEvent } from './enemies/runtime';
 export { damageEnemy } from './combat/routing';
 export type { Bullet } from './combat/bullets';
@@ -15,7 +15,7 @@ export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bu
 export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
-export { buildShelf, buyCard, buyHeal, cardPrice, healPrice, refreshPrice, refreshShelf, type MerchantPlan, type MerchantState } from './loot/merchant';
+export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
 export { isInside, type HazardShapeData } from './combat/hazard';

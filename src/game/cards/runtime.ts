@@ -1,7 +1,7 @@
 import type { Card } from '../../content';
 import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
-import { cardBonuses, shotDamage } from './bonuses';
+import { applyEssenceBonuses, cardBonuses, shotDamage } from './bonuses';
 
 /**
  * Builds runtime CardStates from owned card ids. The caller passes a
@@ -42,7 +42,13 @@ export function stepRunCards(
 ): void {
   // We own the production lifecycle: clear last step's shots before firing.
   pendingShots.length = 0;
-  const bonus = cardBonuses(states, run.bulletTuning?.cooldownCap), critBase = run.bulletTuning?.critBase ?? 1;
+  const bonus = applyEssenceBonuses(
+    cardBonuses(states, run.bulletTuning?.cooldownCap),
+    run.essence,
+    run.essenceTuning,
+    run.bulletTuning?.cooldownCap,
+  );
+  const critBase = run.bulletTuning?.critBase ?? 1;
   // Duplicates of one school feed p_resonance; count once per step.
   const schoolCounts = new Map<string, number>();
   for (const state of states) schoolCounts.set(state.card.school, (schoolCounts.get(state.card.school) ?? 0) + 1);
