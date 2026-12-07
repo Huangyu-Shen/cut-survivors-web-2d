@@ -213,6 +213,15 @@ export const SUMMON_TUNING: SummonTuning = {
   aggroRadius: constants.summons.aggro_radius,
 };
 
+/** Persistent ground-zone limits (plan U4). */
+export interface ZoneTuning {
+  maxTotal: number;
+}
+
+export const ZONE_TUNING: ZoneTuning = {
+  maxTotal: constants.zones.max_total,
+};
+
 export interface PickupTuning {
   poolCapacity: number;
   basePickupRadius: number;

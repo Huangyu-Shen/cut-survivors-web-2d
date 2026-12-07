@@ -18,8 +18,8 @@ export {
   AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, ESSENCE_TUNING, FIELD_TUNING, LOOT,
   MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES, OFFER_POOL_WEIGHTS,
   OFFER_POOL_WEIGHT_VALUES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SLOT_CAPS,
-  SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION, xpForLevel,
+  SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, xpForLevel,
   type AiTuning, type BossScalingTuning, type BulletTuning, type CombatTuning,
   type CutTuning, type EssenceTuning, type FieldTuning, type LootTuning, type MerchantPriceTuning,
-  type OfferPoolWeights, type OfferTuning, type PickupTuning, type SummonTuning,
+  type OfferPoolWeights, type OfferTuning, type PickupTuning, type SummonTuning, type ZoneTuning,
 } from './constants';

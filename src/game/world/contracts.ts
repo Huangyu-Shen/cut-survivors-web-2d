@@ -59,6 +59,10 @@ export interface ActiveZone {
   goldPerHit?: number;
   shieldBreakThreshold?: number;
   fromEnemy?: boolean;
+  /** Fan zones only: whole arc angle in radians around (aimX, aimY) (plan U4). */
+  arc?: number;
+  aimX?: number;
+  aimY?: number;
 }
 
 export interface CutHistoryEntry {

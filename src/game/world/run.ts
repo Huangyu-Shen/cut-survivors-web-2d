@@ -1,7 +1,7 @@
 import type {
   AiTuning, BossDef, BossScalingTuning, BulletTuning, Card, Character, CombatTuning,
   CutMoveTuning, CutTuning, EnemyDef, EssenceTuning, FieldTuning, Layer, LootTuning,
-  MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning,
+  MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning, ZoneTuning,
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
 import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
@@ -13,6 +13,8 @@ import { stepEnemiesMoveOnly, type EnemyShot } from '../enemies/ai';
 import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
 import { rageMultipliers } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
+import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
+import { reapZones, stepZones } from '../combat/zones';
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
@@ -65,6 +67,10 @@ export interface Run {
   nextPickupId: number;
   /** Persistent area/wall zones (U4). */
   zones: ActiveZone[];
+  /** Spawn requests queued this step, landed by materializeSpawns in Phase 1 (U4/KTD2). */
+  pendingSpawns?: SpawnRequest[];
+  /** Monotonic id source for materialized zones (U4). */
+  nextZoneId?: number;
   /** Accumulated school essence from cuts and full-slot offers (U2). */
   essence: Record<string, number>;
   /** Per-card damage totals (effective, overkill, hits) for R19/R22. */
@@ -120,6 +126,7 @@ export interface Run {
   readonly summonTuning: SummonTuning | null;
   readonly pickupTuning: PickupTuning | null;
   readonly essenceTuning: EssenceTuning | null;
+  readonly zoneTuning?: ZoneTuning | null;
   readonly xpExtrapolation: number;
   readonly maxLevelCap: number;
   /** Blades in the air. */
@@ -171,6 +178,8 @@ export interface RunOptions {
   pickupTuning?: PickupTuning;
   /** School essence attribute scaling. */
   essenceTuning?: EssenceTuning;
+  /** Persistent-zone cap (U4). */
+  zoneTuning?: ZoneTuning;
   xpExtrapolation?: number;
   maxLevelCap?: number;
   /** The BOSS table; a floor with no row has no portal. */
@@ -212,6 +221,8 @@ export function createRun(options: RunOptions): Run {
     pickups: [],
     nextPickupId: 1,
     zones: [],
+    pendingSpawns: [],
+    nextZoneId: 0,
     essence: {},
     damageRecord: makeRecord(32),
     telemetry: {
@@ -256,6 +267,7 @@ export function createRun(options: RunOptions): Run {
     summonTuning: options.summonTuning ?? null,
     pickupTuning: options.pickupTuning ?? null,
     essenceTuning: options.essenceTuning ?? null,
+    zoneTuning: options.zoneTuning ?? null,
     xpExtrapolation: options.xpExtrapolation ?? 1.3,
     maxLevelCap: options.maxLevelCap ?? 100,
     bullets: [],
@@ -362,6 +374,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepElitesSpawn(run, dt);
     stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, dt);
   }
+  materializeSpawns(run);
 
   // 2. Move
   movePlayer(run.player, move, dt);
@@ -389,6 +402,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     },
     defaultSpread: run.bulletTuning?.spread,
     shoot: () => {}, // replaced by stepRunCards' captured closure
+    zone: () => {}, // replaced by stepRunCards' captured closure
     hasTakenDamage: () => run.tookDamageThisStep,
     markHit: () => { run.tookDamageThisStep = false; },
   };
@@ -401,6 +415,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     if (!run.bulletTuning) throw new Error('createRun needs `bullets` tuning when it has enemies');
     launch(run, run.field, run.pendingShots);
     stepBullets(run, run.field, run.bulletTuning, dt);
+    stepZones(run, dt);
     collectContactHits(run);
   }
   stepElitesConsume(run, dt);
@@ -410,6 +425,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // 5. Cleanup + Record
   const layer = currentLayer(run);
   const rage = rageMultipliers(layer, layerTime(run));
+  reapZones(run);
   cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
   for (const k of run.enemies.killsThisStep) {
     run.events.push(k.isBoss ? EVT_BOSS_DEATH : EVT_KILL, k.x, k.y, 0);

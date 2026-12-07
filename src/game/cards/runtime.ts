@@ -1,6 +1,7 @@
 import type { Card } from '../../content';
 import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
+import { enqueueSpawn } from '../combat/spawns';
 import { applyEssenceBonuses, cardBonuses, shotDamage } from './bonuses';
 
 /**
@@ -75,6 +76,22 @@ export function stepRunCards(
         // Mark burst damage scales like the swing itself; gold shares never scale (plan U3, AS6).
         if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
         pendingShots.push(out);
+      },
+      zone: spec => {
+        // Zone damage is baked once (no per-tick crit); duration stretches with p_duration (plan U4/KTD3).
+        enqueueSpawn(run, {
+          kind: 'zone', owner: 'hero',
+          cardId: state.card.id, source: state.source,
+          x: spec.x, y: spec.y, radius: spec.radius,
+          damage: shotDamage(spec.damage, state.card.template, bonus, stacks, false, critBase),
+          tickInterval: spec.tickInterval,
+          duration: spec.duration * (1 + bonus.durationBonus),
+          arc: spec.arc, aimX: spec.aimX, aimY: spec.aimY,
+          blockCount: spec.blockCount,
+          slow: spec.slow, slowFor: spec.slowFor,
+          goldPerHit: spec.goldPerHit,
+          shieldBreakThreshold: spec.shieldBreakThreshold,
+        });
       },
     };
     behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));

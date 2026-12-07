@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT,
-  SCHOOLS, XP_CURVE, allCards, type Character,
+  PICKUP_TUNING, SCHOOLS, XP_CURVE, ZONE_TUNING, allCards, type Character,
 } from '../../../src/content';
 import { STEP } from '../../../src/core';
 import {
   EVT_BOSS_DEATH, EVT_HERO_HURT, EVT_HIT, EVT_KILL,
-  createRun, enterPortal, movePlayer, queueHeroHit, stepRun,
+  createRun, enterPortal, movePlayer, queueHeroHit, refreshRunStats, stepRun,
   type InputState, type Run,
 } from '../../../src/game';
+import { buildCardStates } from '../../../src/game/cards';
 
 /** The two starting stances, looked up by their stable ids. */
 function stance(id: 'precision' | 'barrage'): Character {
@@ -177,5 +178,39 @@ describe('U1 contracts, 5-phase order, damageRecord and events', () => {
     expect(run.killEvents.some(k => k.isBoss === true)).toBe(true);
     const kinds = Array.from(run.events.kind.slice(0, run.events.length));
     expect(kinds).toContain(EVT_BOSS_DEATH);
+  });
+});
+
+describe('stepRun zone wiring (U4)', () => {
+  const def = ENEMIES[0]!;
+  function runWith(held: string[], enemies: [number, number][] = []): Run {
+    const run = createRun({
+      character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES,
+      bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, zoneTuning: ZONE_TUNING, pickupTuning: PICKUP_TUNING,
+    });
+    run.cardStates = buildCardStates(held, allCards());
+    refreshRunStats(run);
+    for (const [x, y] of enemies) run.enemies.enemies.push({ kind: def.id, ai: def.ai, x, y, hp: 1000, radius: 12, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
+    return run;
+  }
+
+  it('a persistent card lands a zone on the next step and ticks it through the run', () => {
+    const run = runWith(['w_gas'], [[50, 0]]);
+    const target = run.enemies.enemies[0]!;
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.zones).toHaveLength(0);
+    stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.zones.length).toBeGreaterThan(0);
+    expect(run.pendingSpawns).toHaveLength(0);
+    for (let i = 0; i < 120; i++) stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(target.hp).toBeLessThan(1000);
+  });
+
+  it('an instant area card still fires a shot, not a zone (regression)', () => {
+    const run = runWith(['w_icespike'], [[50, 0]]);
+    const target = run.enemies.enemies[0]!;
+    for (let i = 0; i < 10; i++) stepRun(run, { x: 0, y: 0 }, STEP);
+    expect(run.zones).toHaveLength(0);
+    expect(target.hp).toBeLessThan(1000);
   });
 });

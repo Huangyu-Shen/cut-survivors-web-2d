@@ -6,7 +6,7 @@ import {
   AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
   MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
-  SUMMON_TUNING, VOLUME, XP_CURVE, XP_EXTRAPOLATION, allCards,
+  SUMMON_TUNING, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
@@ -63,6 +63,7 @@ export async function startGame(): Promise<void> {
     summonTuning: SUMMON_TUNING,
     pickupTuning: PICKUP_TUNING,
     essenceTuning: ESSENCE_TUNING,
+    zoneTuning: ZONE_TUNING,
     xpExtrapolation: XP_EXTRAPOLATION,
     maxLevelCap: MAX_LEVEL_CAP,
     cutMoves: CUT_MOVES,

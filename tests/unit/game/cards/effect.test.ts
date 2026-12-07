@@ -35,6 +35,7 @@ function makeWorld(enemy: Point | null, hits: () => boolean = () => false, onHit
       return enemy;
     },
     shoot: () => {},
+    zone: () => {},
     hasTakenDamage: hits,
     markHit: onHit,
   };
@@ -48,6 +49,9 @@ function play(card: Card, level: number, enemy: Point, behaviours: Behaviours = 
   const world: CardWorld = {
     ...makeWorld(enemy, hits),
     shoot: shot => { shots.push(shot); },
+    // A persistent zone is an effect too: record it as a speed-0 area shot so the
+    // "acts against an enemy" check sees instant, persistent and fan cards alike (plan U4/U7).
+    zone: spec => { shots.push({ x: spec.x, y: spec.y, dx: 0, dy: 0, speed: 0, range: spec.radius, damage: spec.damage, pierce: 0, homing: false, source: 0 }); },
   };
   const state = { card, level, source: 0, wait: 0 };
   for (let i = 0; i < 600; i++) behaviour(state, card.levels[level]!, world, 1 / 60);

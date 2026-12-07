@@ -44,6 +44,25 @@ export interface Shot {
   clearMax?: number;
 }
 
+/** A persistent ground area a card asks the world to place (plan U4/KTD3). */
+export interface ZoneSpec {
+  x: number; y: number;
+  radius: number;
+  /** Damage already baked through shotDamage by the runtime. */
+  damage: number;
+  /** Seconds the zone lives, already stretched by durationBonus. */
+  duration: number;
+  tickInterval: number;
+  /** Fan zones: whole arc angle and the aim direction. */
+  arc?: number;
+  aimX?: number; aimY?: number;
+  /** Enemy projectiles the zone may block before it falls (s_wall). */
+  blockCount?: number;
+  slow?: number; slowFor?: number;
+  goldPerHit?: number;
+  shieldBreakThreshold?: number;
+}
+
 /** Target preference for nearest(): lower score = better match. */
 export type TargetPreference = (enemy: Point, distance: number) => number;
 
@@ -58,6 +77,8 @@ export interface CardWorld {
   /** Default spread in radians per extra projectile when card row omits `spread`. */
   readonly defaultSpread?: number;
   shoot(shot: Shot): void;
+  /** Places a persistent ground zone; the run materializes it next step (plan U4). */
+  zone(spec: ZoneSpec): void;
   /** Has the hero been hit since the last card check? Lateral stance trait reads this. */
   hasTakenDamage(): boolean;
   /** Called when the hero takes a hit during this run; posture traits watch for it. */

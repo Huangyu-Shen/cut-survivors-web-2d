@@ -16,6 +16,7 @@ function world(enemy: Point | null): { world: CardWorld; shots: Shot[] } {
       return d > range ? null : enemy;
     },
     shoot: s => shots.push(s),
+    zone: () => {},
     hasTakenDamage: () => false,
     markHit: () => {},
   };

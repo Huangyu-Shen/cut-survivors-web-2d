@@ -7,6 +7,8 @@ export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player 
 export { createEnemyRuntime, enemyTargetKind, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
 export { scaleHazard, spawnElite, stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from './enemies/elites';
 export { damageEnemy } from './combat/routing';
+export { enqueueSpawn, materializeSpawns, type SpawnOwner, type SpawnRequest, type ZoneSpawnRequest } from './combat/spawns';
+export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
 export type { Bullet } from './combat/bullets';
 export { makeRecord, recordHit, type DamageRecord } from './combat/record';
 export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';

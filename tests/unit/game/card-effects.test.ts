@@ -37,7 +37,7 @@ function world(run: Run): CardWorld {
       for (const e of run.enemies.enemies) { const d = (e.x - from.x) ** 2 + (e.y - from.y) ** 2; if (d < bestD) { bestD = d; best = e; } }
       return best;
     },
-    shoot: () => {}, hasTakenDamage: () => false, markHit: () => {},
+    shoot: () => {}, zone: () => {}, hasTakenDamage: () => false, markHit: () => {},
   };
 }
 

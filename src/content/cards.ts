@@ -25,9 +25,10 @@ export type Prototype = (typeof PROTOTYPES)[number];
 /**
  * The numbers every level row of a template must give. Others may be added.
  *
- * **area template semantics:** two flavors share one template — distinguish by row.duration:
- *   - duration > 1  → persistent zone (持续区域), tick every (tick) seconds while zone lives
- *   - duration ≤ 1  → instant hit (瞬发), zone renders as a flash, duration is the flash lifetime, tick is ignored
+ * **area template semantics:** two flavors share one template — isPersistentArea (cards/area.ts) decides:
+ *   - duration > 1 OR an arc row → persistent zone (持续区域); a fan (arc) pulses count times across duration,
+ *     other zones tick every (tick) seconds while the zone lives
+ *   - duration ≤ 1 and no arc → instant hit (瞬发), zone renders as a flash, duration is the flash lifetime, tick is ignored
  * **summon template:** duration > 1 → unit lives that long; summon unit behaviour lives in integration layer.
  */
 const NEEDS: Record<Template, readonly string[]> = {

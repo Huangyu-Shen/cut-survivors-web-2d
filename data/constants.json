@@ -141,6 +141,9 @@
     "default_radius": 12,
     "aggro_radius": 140
   },
+  "zones": {
+    "max_total": 24
+  },
   "pickups": {
     "pool_capacity": 400,
     "base_pickup_radius": 80,

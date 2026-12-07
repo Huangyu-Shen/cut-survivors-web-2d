@@ -6,6 +6,7 @@ import type { EnemyDef } from '../../content';
 import { currentLayer, type Run } from '../world/run';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { fillField } from '../combat/bullets';
+import { blockEnemyShot } from '../combat/zones';
 import type { EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
@@ -189,6 +190,8 @@ function stepShots(run: Run, dt: number): void {
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]!, move = s.speed * dt;
     s.x += s.dx * move; s.y += s.dy * move; s.left -= move;
+    // A hero wall eats the shot before it can reach the hero (plan U4, s_wall).
+    if (blockEnemyShot(run, s)) { shots[i] = shots[shots.length - 1]!; shots.pop(); continue; }
     const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + heroRadius) ** 2;
     if (hit) queueHeroHit(run, s.damage, 'enemy_shot');
     if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }
