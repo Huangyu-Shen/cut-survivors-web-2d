@@ -70,7 +70,7 @@
         { "radiusBonus": 0.175 },
         { "radiusBonus": 0.2 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.5, "warning": 0.8, "duration": 4, "radius": 220 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":3.5,"warning":0.8,"duration":4,"radius":220,"slowDebuff":0.25}}
     },
     {
       "id": "w_swordwave", "slot": "attack", "template": "projectile",
@@ -118,7 +118,7 @@
         { "damage": 15, "count": 4, "radius": 55, "distance": 125, "spin": 3.5, "hit_interval": 0.4 },
         { "damage": 18, "count": 5, "radius": 55, "distance": 130, "spin": 3.5, "hit_interval": 0.4 }
       ],
-      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 3, "damage": 8, "radius": 150 } }
+      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 0.9, "duration": 3, "damage": 8, "radius": 150 } }
     },
     {
       "id": "w_orbitburst", "slot": "attack", "template": "orbit",
@@ -130,7 +130,7 @@
         { "damage": 16, "count": 6, "radius": 55, "distance": 165, "spin": 4, "hit_interval": 0.3, "period": 2.4, "inner": 0.25, "burstFactor": 2.2 },
         { "damage": 20, "count": 6, "radius": 55, "distance": 170, "spin": 4, "hit_interval": 0.3, "period": 2.2, "inner": 0.25, "burstFactor": 2.5 }
       ],
-      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.5, "warning": 0.8, "duration": 3, "damage": 9, "radius": 170 } }
+      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.5, "warning": 1.0, "duration": 3, "damage": 9, "radius": 170 } }
     }
   ]
 }

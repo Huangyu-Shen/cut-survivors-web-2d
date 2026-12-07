@@ -9,6 +9,7 @@ const AT_HERO = { x: 0, y: 0 };
 describe('U6 level-correction multiplier', () => {
   it('player same level as BOSS → 1.0', () => expect(levelCorrection(5, 5, BOSS_SCALING)).toBeCloseTo(1.0, 3));
   it('player 8 levels over → 1.56', () => expect(levelCorrection(13, 5, BOSS_SCALING)).toBeCloseTo(1.56, 3));
+  it('player 12 levels over → 1.84, with no 1.56 cap (R4)', () => expect(levelCorrection(17, 5, BOSS_SCALING)).toBeCloseTo(1.84, 3));
   it('player 10 levels under → 0.65', () => expect(levelCorrection(0, 10, BOSS_SCALING)).toBeCloseTo(0.65, 3));
   it('player 4 levels over → 1.28 (interpolated)', () => {
     expect(levelCorrection(9, 5, BOSS_SCALING)).toBeCloseTo(1.28, 3);
@@ -33,14 +34,14 @@ describe('U6 BOSS time-bonus bounty', () => {
 });
 
 describe('U6 BOSS1 move list', () => {
-  it('four moves defined', () => expect(BOSS1_MOVES.length).toBe(4));
-  it('double-cut has hpTriggers [0.5] and once=true', () => {
-    const dc = BOSS1_MOVES.find(m => m.id === 'double-cut');
-    expect(dc?.hpTriggers).toEqual([0.5]);
-    expect(dc?.once).toBe(true);
+  it('three regular moves, with the old once move living in the critical entry', () => {
+    expect(BOSS1_MOVES.map(m => m.id)).toEqual(['sword-rain', 'piercing-line', 'sword-ring']);
+    expect(BOSSES[0]!.critical.entry.map(m => m.id)).toEqual(['double-cut']);
+    expect(BOSSES[0]!.critical.threshold).toBe(0.5);
+    expect(BOSSES[0]!.critical.moves.map(m => m.id)).toEqual(['sword-rain', 'piercing-line', 'sword-ring']);
   });
   it('double-cut hazards are two cones (opposite directions)', () => {
-    const dc = BOSS1_MOVES.find(m => m.id === 'double-cut')!;
+    const dc = ownMoves(BOSSES[0]!.critical.entry).find(m => m.id === 'double-cut')!;
     const hzs = dc.hazards(0, 0, Math.random, AT_HERO);
     expect(hzs.length).toBe(2);
     expect(hzs[0]!.shape).toBe('cone');

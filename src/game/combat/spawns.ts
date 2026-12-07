@@ -26,6 +26,9 @@ export interface ZoneSpawnRequest {
   slow?: number; slowFor?: number;
   goldPerHit?: number;
   shieldBreakThreshold?: number;
+  /** Cast that owns this zone (KTD10); absent for hero cards. */
+  castId?: string;
+  casterId?: number;
 }
 
 /** A summon unit request; `row` is the card-row snapshot the archetype keeps reading (plan U8). */
@@ -44,6 +47,13 @@ export interface SummonSpawnRequest {
   armor: number;
   row: Readonly<Record<string, number>>;
   splitDone?: boolean;
+  /** Hostile attachments: behaviour tag and its weapon numbers. */
+  archetype?: 'melee' | 'ranged' | 'turret';
+  fireRate?: number;
+  range?: number;
+  /** Cast that owns this attachment (KTD10); absent for hero summons. */
+  castId?: string;
+  casterId?: number;
 }
 
 export type SpawnRequest = ZoneSpawnRequest | SummonSpawnRequest;
@@ -66,13 +76,62 @@ function evictShortestHeroZone(zones: ActiveZone[]): boolean {
   return true;
 }
 
-/** lands one summon request, dropping it when the total or per-kind cap is already full. */
+/** Lands a hostile cut attachment plus the one body the player can hit (KTD9). */
+function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
+  const caps = run.boss.tuning?.caps;
+  if (!caps) return;
+  let sameCast = 0, total = 0;
+  for (const s of run.summons) {
+    if (!s.fromCut) continue;
+    total += 1;
+    if (s.castId === req.castId) sameCast += 1;
+  }
+  if (total >= caps.summonsOnScreen || sameCast >= caps.summonsPerCast) return;
+  const id = (run.nextSummonId ?? 0) + 1;
+  run.nextSummonId = id;
+  const summon: SummonInstance = {
+    id,
+    kind: req.cardId,
+    cardId: req.cardId,
+    source: req.source,
+    x: req.x, y: req.y,
+    facing: req.facing,
+    hp: req.hp, maxHp: req.hp,
+    radius: req.radius,
+    timeLeft: req.maxTime, maxTime: req.maxTime,
+    cooldownLeft: 0,
+    damage: req.damage,
+    speed: req.speed,
+    armor: req.armor,
+    invulnLeft: 0,
+    row: req.row,
+    splitDone: req.splitDone,
+    fromCut: true,
+    castId: req.castId,
+    casterId: req.casterId,
+    archetype: req.archetype,
+    fireRate: req.fireRate,
+    range: req.range,
+  };
+  run.summons.push(summon);
+  run.enemies.enemies.push({
+    kind: req.cardId, x: req.x, y: req.y, hp: req.hp, maxHp: req.hp,
+    radius: req.radius, speed: 0, damage: 0, armor: 0,
+    flash: 0, windup: 0, chargeTimer: 0,
+    proxyOf: id, immuneToExecute: true,
+  });
+}
+
+/** Lands a hero summon request; hostile requests take the attachment path instead. */
 function materializeSummon(run: Run, req: SummonSpawnRequest): void {
+  if (req.owner !== 'hero') { materializeHostileSummon(run, req); return; }
   const tuning = run.summonTuning;
   if (!tuning) return;
-  if (run.summons.length >= tuning.maxTotal) return;
+  let heroTotal = 0;
+  for (const s of run.summons) if (!s.fromCut) heroTotal += 1;
+  if (heroTotal >= tuning.maxTotal) return;
   let same = 0;
-  for (const s of run.summons) if (s.kind === req.cardId) same += 1;
+  for (const s of run.summons) if (!s.fromCut && s.kind === req.cardId) same += 1;
   if (same >= tuning.maxPerKind) return;
   const id = (run.nextSummonId ?? 0) + 1;
   run.nextSummonId = id;
@@ -93,7 +152,8 @@ function materializeSummon(run: Run, req: SummonSpawnRequest): void {
     invulnLeft: 0,
     row: req.row,
     splitDone: req.splitDone,
-    fromCut: req.owner === 'hero' ? undefined : true,
+    castId: req.castId,
+    casterId: req.casterId,
   };
   run.summons.push(summon);
 }
@@ -129,6 +189,8 @@ export function materializeSpawns(run: Run): void {
         shieldBreakThreshold: req.shieldBreakThreshold,
         arc: req.arc, aimX: req.aimX, aimY: req.aimY,
         fromEnemy: req.owner === 'hero' ? undefined : true,
+        castId: req.castId,
+        casterId: req.casterId,
       };
       run.zones.push(zone);
     }

@@ -43,8 +43,9 @@ export function createPlayer(character: Character): Player {
 /**
  * Moves without a world boundary. Diagonal input is normalized so two keys
  * do not make the hero faster. Non-finite values are ignored defensively.
+ * `speedScale` applies cut-card slows without rewriting `player.speed`.
  */
-export function movePlayer(player: Player, move: Move, dt: number): void {
+export function movePlayer(player: Player, move: Move, dt: number, speedScale = 1): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
   const dx = Number.isFinite(move.x) ? move.x : 0;
   const dy = Number.isFinite(move.y) ? move.y : 0;
@@ -54,9 +55,10 @@ export function movePlayer(player: Player, move: Move, dt: number): void {
     player.vy = 0;
     return;
   }
+  const scale = Number.isFinite(speedScale) ? Math.max(0, speedScale) : 1;
   const nx = dx / length, ny = dy / length;
-  player.vx = nx * player.speed;
-  player.vy = ny * player.speed;
+  player.vx = nx * player.speed * scale;
+  player.vy = ny * player.speed * scale;
   player.x += player.vx * dt;
   player.y += player.vy * dt;
   player.facing = Math.atan2(ny, nx);

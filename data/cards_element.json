@@ -58,7 +58,7 @@
         { "durationBonus": 0.175 },
         { "durationBonus": 0.2 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.5, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":3.5,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
     },
     {
       "id": "p_slowaura", "slot": "support", "template": "passive",
@@ -70,7 +70,7 @@
         { "slowRadius": 150, "slowAmount": 0.22 },
         { "slowRadius": 160, "slowAmount": 0.25 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 3.0, "warning": 0.8, "duration": 4, "radius": 180 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":3,"warning":0.8,"duration":4,"radius":180,"slowDebuff":0.25}}
     },
     {
       "id": "w_storm", "slot": "attack", "template": "area",
@@ -106,7 +106,7 @@
         { "damage": 15, "cooldown": 2.1, "radius": 260, "duration": 0.5, "tick": 0.25, "slow": 0.5, "slowDuration": 2.6 },
         { "damage": 18, "cooldown": 2.0, "radius": 270, "duration": 0.5, "tick": 0.25, "slow": 0.55, "slowDuration": 3.0 }
       ],
-      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 4, "damage": 6, "radius": 220 } }
+      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 1.3, "duration": 4, "damage": 6, "radius": 220 } }
     },
     {
       "id": "w_singularity", "slot": "attack", "template": "area",
@@ -118,7 +118,7 @@
         { "damage": 22, "cooldown": 4.4, "radius": 310, "duration": 0.3, "tick": 0.1, "pull": 150 },
         { "damage": 26, "cooldown": 4.2, "radius": 320, "duration": 0.3, "tick": 0.1, "pull": 160 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 5.0, "warning": 1.0, "duration": 3, "radius": 260 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":5,"warning":1,"duration":3,"radius":260,"pullDebuff":35}}
     },
     {
       "id": "w_pillar", "slot": "attack", "template": "area",
@@ -142,7 +142,7 @@
         { "damage": 23, "cooldown": 4.8, "radius": 260, "duration": 0.1, "tick": 0.1, "clearMax": 28 },
         { "damage": 28, "cooldown": 4.4, "radius": 280, "duration": 0.1, "tick": 0.1, "clearMax": 40 }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.5, "warning": 1.0, "damage": 12, "radius": 200, "duration": 0.5 } }
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.5, "warning": 1.2, "damage": 12, "radius": 200, "duration": 0.5 } }
     }
   ]
 }

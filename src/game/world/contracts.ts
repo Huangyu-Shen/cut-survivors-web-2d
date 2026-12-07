@@ -20,6 +20,17 @@ export interface SummonInstance {
   cooldownLeft: number;
   damage: number;
   fromCut?: boolean;
+  /** The BOSS/elite cast that owns this attachment (KTD10). */
+  castId?: string;
+  /** The caster entity that owns this attachment. */
+  casterId?: number;
+  /** Hostile attachment behaviour: melee, ranged shooter or immobile turret. */
+  archetype?: 'melee' | 'ranged' | 'turret';
+  /** Ranged attachment: seconds between shots and the range it keeps. */
+  fireRate?: number;
+  range?: number;
+  /** Melee attachment: seconds until its next contact hit. */
+  contactLeft?: number;
   /** Internal state for charge/hop/split summons. */
   phase?: 'idle' | 'charge' | 'hop' | 'recover';
   dirX?: number;
@@ -80,6 +91,10 @@ export interface ActiveZone {
   goldPerHit?: number;
   shieldBreakThreshold?: number;
   fromEnemy?: boolean;
+  /** The BOSS/elite cast that owns this zone, so its death can purge all leftovers. */
+  castId?: string;
+  /** The caster entity that owns this zone (BOSS or elite identity). */
+  casterId?: number;
   /** Fan zones only: whole arc angle in radians around (aimX, aimY) (plan U4). */
   arc?: number;
   aimX?: number;

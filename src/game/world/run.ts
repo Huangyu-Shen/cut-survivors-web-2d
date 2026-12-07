@@ -1,7 +1,7 @@
 import type {
-  AiTuning, BossDef, BossScalingTuning, BulletTuning, Card, Character, CombatTuning,
-  CutMoveTuning, CutTuning, EnemyDef, EssenceTuning, FieldTuning, Layer, LootTuning,
-  MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning, ZoneTuning,
+  AiTuning, BossDef, BossScalingTuning, BossSummonTuning, BulletTuning, Card, Character, CombatTuning,
+  CutMoveTuning, CutTuning, DebuffTuning, EnemyDef, EssenceTuning, FieldTuning, Layer, LootTuning,
+  MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning, TriggerTuning, ZoneTuning,
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
 import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
@@ -9,12 +9,16 @@ import { applyEssenceBonuses, buildCardStates, cardBonuses, statModifiers, stepR
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
-import { stepEnemiesMoveOnly, type EnemyShot } from '../enemies/ai';
+import { stepEnemiesMoveOnly, materializeEnemyShots, type EnemyShot } from '../enemies/ai';
 import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
 import { rageMultipliers } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
+import { applyPull, heroAttackClockScale, heroMoveSpeed, tickDebuffs } from '../combat/debuffs';
+import { stepDashes } from '../boss/dash';
+import { stepTriggerWindows } from '../boss/windows';
+import { stepHostileSummonsMove, syncHostileSummons } from '../summons/hostile';
 import { hpReaction, shieldReaction } from '../combat/reactions';
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
@@ -24,6 +28,8 @@ import { createBossState, stepBossConsume, stepBossLifecycle, stepBossProduce, s
 import { collectContactHits, collectSummonContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
 import { reapSummons, spendSummonCredits, stepSummonsConsume, stepSummonsMove, stepSummonsProduce } from '../summons';
 import type { ActiveZone, HeroDamageHook, HeroShieldHook, PendingHeroHit, PendingSummonHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
+import type { ActiveDebuff } from '../combat/debuffs';
+import type { EnemyShotRequest } from '../enemies/ai';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -66,6 +72,8 @@ export interface Run {
   summons: SummonInstance[];
   /** Monotonic id source for summons landed by materializeSpawns (plan U8). */
   nextSummonId?: number;
+  /** Monotonic id source for BOSS/elite casters whose artifacts must be purged (KTD10). */
+  nextCasterId?: number;
   /** Highest incoming hit queued per summon this step; settled once in Phase 4 (plan U8). */
   summonHits?: PendingSummonHit[];
   /** Ground pickups (xp/gold/heal/magnet/bomb) (U2). */
@@ -73,6 +81,12 @@ export interface Run {
   nextPickupId: number;
   /** Persistent area/wall zones (U4). */
   zones: ActiveZone[];
+  /** Hero debuffs from cut cards; same family never stacks (R10). */
+  debuffs: ActiveDebuff[];
+  /** Gold payouts already granted by each trigger card this battle (R11 cap). */
+  triggerPayouts: Record<string, number>;
+  /** Enemy shots queued this step, landed in next Spawn (KTD10 request queue). */
+  pendingEnemyShots: EnemyShotRequest[];
   /** Spawn requests queued this step, landed by materializeSpawns in Phase 1 (U4/KTD2). */
   pendingSpawns?: SpawnRequest[];
   /** Monotonic id source for materialized zones (U4). */
@@ -137,6 +151,12 @@ export interface Run {
   readonly pickupTuning: PickupTuning | null;
   readonly essenceTuning: EssenceTuning | null;
   readonly zoneTuning?: ZoneTuning | null;
+  /** Hero debuff caps and durations for cut-card debuffs (R10). */
+  readonly debuffTuning?: DebuffTuning | null;
+  /** Thresholds for cut-card trigger windows (R11). */
+  readonly triggerTuning?: TriggerTuning | null;
+  /** Stats for destructible attachments summoned by cut cards (R12). */
+  readonly bossSummonTuning?: BossSummonTuning | null;
   readonly xpExtrapolation: number;
   readonly maxLevelCap: number;
   /** Blades in the air. */
@@ -190,6 +210,12 @@ export interface RunOptions {
   essenceTuning?: EssenceTuning;
   /** Persistent-zone cap (U4). */
   zoneTuning?: ZoneTuning;
+  /** Hero debuff caps for cut-card debuffs. */
+  debuffTuning?: DebuffTuning;
+  /** Trigger-window thresholds. */
+  triggerTuning?: TriggerTuning;
+  /** Destructible attachment stats. */
+  bossSummonTuning?: BossSummonTuning;
   xpExtrapolation?: number;
   maxLevelCap?: number;
   /** The BOSS table; a floor with no row has no portal. */
@@ -229,10 +255,14 @@ export function createRun(options: RunOptions): Run {
     enemies: createEnemyRuntime(),
     summons: [],
     nextSummonId: 0,
+    nextCasterId: 0,
     summonHits: [],
     pickups: [],
     nextPickupId: 1,
     zones: [],
+    debuffs: [],
+    triggerPayouts: {},
+    pendingEnemyShots: [],
     pendingSpawns: [],
     nextZoneId: 0,
     essence: {},
@@ -281,6 +311,9 @@ export function createRun(options: RunOptions): Run {
     pickupTuning: options.pickupTuning ?? null,
     essenceTuning: options.essenceTuning ?? null,
     zoneTuning: options.zoneTuning ?? null,
+    debuffTuning: options.debuffTuning ?? null,
+    triggerTuning: options.triggerTuning ?? null,
+    bossSummonTuning: options.bossSummonTuning ?? null,
     xpExtrapolation: options.xpExtrapolation ?? 1.3,
     maxLevelCap: options.maxLevelCap ?? 100,
     bullets: [],
@@ -390,14 +423,19 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // p_leftover credits become小鬼 before the queue lands, so they appear in this same step.
   spendSummonCredits(run);
   materializeSpawns(run);
+  materializeEnemyShots(run);
 
   // 2. Move
-  movePlayer(run.player, move, dt);
+  tickDebuffs(run, dt);
+  movePlayer(run.player, move, dt, heroMoveSpeed(run) / (run.player.speed || 1));
+  applyPull(run, dt);
   if (run.enemyDefs.length > 0) {
     stepEnemiesMoveOnly(run, dt);
     stepElitesMove(run, dt);
   }
+  stepDashes(run, dt);
   stepSummonsMove(run, dt);
+  stepHostileSummonsMove(run, dt);
   stepPickups(run, dt);
 
   // 3. Produce
@@ -455,6 +493,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   stepSummonsConsume(run);
   stepElitesConsume(run, dt);
   stepBossConsume(run, dt);
+  stepTriggerWindows(run, dt);
   resolveHeroStepHit(run);
 
   // 5. Cleanup + Record
@@ -462,6 +501,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   const rage = rageMultipliers(layer, layerTime(run));
   reapZones(run);
   cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
+  // Attachments: body HP flows back to the summon, a dead body vanishes without rewards.
+  syncHostileSummons(run);
   // Summon exits never count as kills or drop loot (plan U8/AE4); split children queue for next step.
   reapSummons(run);
   for (const k of run.enemies.killsThisStep) {

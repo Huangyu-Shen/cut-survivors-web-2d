@@ -4,7 +4,12 @@ import config from '../../data/config.json';
 
 export { readHordeTuning, type HordeTuning } from './horde';
 export { CHARACTERS, LAYERS, TRAITS, characterById, readCharacters, readLayers, type Character, type Layer, type Trait } from './characters';
-export { BOSSES, CUT_MOVES, readBosses, readCutMoves, type BossDef, type BossMoveDef, type CutMoveTuning, type ShapeDef } from './bosses';
+export {
+  BOSSES, BOSS_ACTIONS, BOSS_SUMMON_TUNING, CUT_MOVES, DEBUFF_TUNING, TRIGGER_TUNING,
+  readBosses, readBossSummonTuning, readCutMoves, readDebuffTuning, readTriggerTuning,
+  type BossAction, type BossCriticalDef, type BossDef, type BossMoveDef, type BossSummonTuning,
+  type CutCaps, type CutMoveTuning, type DebuffTuning, type ShapeDef, type TriggerTuning,
+} from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 
 /** The seed of a run when the address gives none. */
@@ -13,7 +18,7 @@ export const SEED: number = config.seed;
 /** Master volume, 0 to 1. */
 export const VOLUME: number = config.volume.value;
 
-export { FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, allCards, readCards, type Card, type Family, type Prototype, type RosterEntry, type Row, type School, type Template } from './cards';
+export { DEBUFF_FIELDS, FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, TRIGGER_FIELDS, allCards, readCards, type Card, type DebuffField, type Family, type Prototype, type RosterEntry, type Row, type School, type Template, type TriggerField } from './cards';
 export {
   AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, ESSENCE_TUNING, FIELD_TUNING, LOOT,
   MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES, OFFER_POOL_WEIGHTS,

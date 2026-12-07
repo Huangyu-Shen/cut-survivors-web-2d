@@ -3,6 +3,7 @@
 import type { BossDef } from '../../content';
 import { createBossState } from '../boss/fight';
 import { createMerchantState } from '../loot/merchant';
+import { clearHostileArtifacts } from '../summons/hostile';
 import type { Run } from '../world/run';
 
 /** True when there is a floor after the current one. */
@@ -23,10 +24,9 @@ export function advanceLayer(run: Run, beaten: BossDef): void {
   run.enemies.elitesCancelled = false;
   run.enemies.eliteWarnings.length = 0;
   run.enemies.rageMiniElitesSpawned = 0;
-  run.pendingShots.length = 0;
-  // Nothing from the old floor may leak through: zones (poison/walls), queued spawns and
-  // summons all belong to the floor that just ended (M1 review hygiene, plan U8).
-  run.zones.length = 0;
+  // Nothing from the old floor may leak through: enemy shots, hero bullets, warned/persistent
+  // hazards, attachments, debuffs and queued requests all belong to the floor that just ended.
+  clearHostileArtifacts(run);
   (run.pendingSpawns ??= []).length = 0;
   run.summons.length = 0;
   (run.summonHits ??= []).length = 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, SUMMON_TUNING, XP_CURVE, allCards } from '../../../src/content';
+import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, ENEMIES, LAYERS, LOOT, SUMMON_TUNING, XP_CURVE, allCards } from '../../../src/content';
 import { cleanupDead, createRun, enemyContactDamage, placeEnemy, stepEnemies, stepPendingSplits, type Run } from '../../../src/game';
 import { stepElitesMove, spawnElite } from '../../../src/game/enemies/elites';
 import { enqueueSpawn, materializeSpawns, type SummonSpawnRequest } from '../../../src/game/combat/spawns';
@@ -13,7 +13,7 @@ function arena(): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(),
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
-    summonTuning: SUMMON_TUNING,
+    summonTuning: SUMMON_TUNING, cutMoves: CUT_MOVES,
   });
   run.player.hp = run.player.maxHp = 1000;
   return run;

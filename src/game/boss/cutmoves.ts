@@ -1,59 +1,243 @@
-// Cut cards become BOSS attacks (rules: a cut card goes to the BOSS). Each card's BOSS
-// version (prototype + numbers) is drawn as warned hazards, so the player sees and dodges it.
-// A second card of the same behaviour is weaker (prototype attenuation, KTD6).
-import type { Card, CutMoveTuning } from '../../content';
+// Cut cards become BOSS attacks (rules: a cut card goes to the BOSS). Each card is compiled
+// once into a tagged CutAction; the executor settles that action, so no game code branches on
+// a card id (KTD6). A repeat of the same prototype is weaker (decay), never more numerous.
+import type { Card, CutMoveTuning, DebuffField, TriggerField } from '../../content';
 import type { HazardShapeData } from '../combat/hazard';
 import type { BossMove } from './boss1';
 
+/** The four schema keys that identify a debuff family; kept local so game imports no content values. */
+const DEBUFF_KEYS = ['slowDebuff', 'vulnerableDebuff', 'attackSlowDebuff', 'pullDebuff'] as const;
+/** The five trigger-condition keys; same reason. */
+const TRIGGER_KEYS = ['counterOnDamage', 'punishStillFor', 'punishMoveFor', 'wagerKills', 'chestOffset'] as const;
+
 interface Point { x: number; y: number }
 
-const num = (v: number | undefined, fallback: number): number => (v !== undefined && Number.isFinite(v) && v > 0 ? v : fallback);
+/** The seven executable cut prototypes. */
+export type CutAction =
+  | { kind: 'projectile'; count: number; fanStep: number; speed: number; range: number; radius: number; damage: number; pierce: number }
+  | { kind: 'dash'; count: number; distance: number; speed: number; halfWidth: number; damage: number }
+  | { kind: 'burst'; count: number; radius: number; damage: number }
+  | { kind: 'zone'; count: number; radius: number; damage: number; duration: number; tickInterval: number }
+  | { kind: 'debuff'; field: DebuffField; amount: number; duration: number; radius: number; damage: number }
+  | {
+    kind: 'trigger'; condition: TriggerField; duration: number; radius: number;
+    threshold: number; damage: number; bountyMin: number; bountyMax: number;
+    chestOffset: number; chestRadius: number; bountyGold: number; cutBounty: number;
+  }
+  | {
+    kind: 'summon'; archetype: 'melee' | 'ranged' | 'turret'; count: number;
+    hp: number; damage: number; speed: number; life: number; fireRate: number; range: number;
+  };
 
-/** The hazards one cut card puts down: shapes depend on its behaviour, sizes on its numbers. */
-function shapes(card: Card, tune: CutMoveTuning, cx: number, cy: number, target: Point, rng: () => number): HazardShapeData[] {
-  const p = card.boss.params, count = Math.max(1, Math.round(num(p.count, 1)));
-  const radius = num(p.radius, tune.defaultRadius), toward = Math.atan2(target.y - cy, target.x - cx);
-  const scattered = (centre: Point): HazardShapeData[] => Array.from({ length: count }, (_, i): HazardShapeData => {
-    const a = rng() * Math.PI * 2, d = i === 0 ? 0 : rng() * tune.scatter;
-    return { shape: 'circle', cx: centre.x + Math.cos(a) * d, cy: centre.y + Math.sin(a) * d, radius };
-  });
-  const line = (angle: number, length: number): HazardShapeData => ({
-    shape: 'line', x1: cx, y1: cy, x2: cx + Math.cos(angle) * length, y2: cy + Math.sin(angle) * length, halfWidth: tune.lineHalfWidth,
-  });
+/** How a caster (BOSS or elite) scales the same compiled cut data. */
+export interface CastProfile {
+  /** Damage, debuff amplitude, attachment HP/damage and geometry scale. */
+  scale: number;
+  maxShots: number;
+  maxZones: number;
+  maxSummons: number;
+}
+
+/** One compiled cut: the BOSS/elite schedule plus the action to settle on warning expiry. */
+export interface CutCast {
+  id: string;
+  cardId: string;
+  /** Warning seconds, never shortened by a profile. */
+  warning: number;
+  cooldown: number;
+  /** Decay multiplier baked into damage and amplitudes, kept for bounty math. */
+  weaken: number;
+  /** Bounty this card pays when its caster BOSS dies. */
+  cutBounty: number;
+  action: CutAction;
+}
+
+/** A BOSS-cut move: its warning preview plus the compiled cast for the executor. */
+export type CutMove = BossMove & { cast: CutCast };
+
+const num = (v: number | undefined, fallback: number): number => (v !== undefined && Number.isFinite(v) && v > 0 ? v : fallback);
+const countOf = (v: number | undefined, fallback = 1): number => Math.max(1, Math.round(num(v, fallback)));
+
+/** The BOSS profile: no scaling, caps straight from the cut tuning. */
+export function bossProfile(tune: CutMoveTuning): CastProfile {
+  return { scale: 1, maxShots: tune.caps.shotsPerCast, maxZones: tune.caps.zonesPerCast, maxSummons: tune.caps.summonsPerCast };
+}
+
+function compileDebuff(card: Card, weaken: number): CutAction {
+  const p = card.boss.params;
+  const field = DEBUFF_KEYS.find(key => key in p)!;
+  return {
+    kind: 'debuff', field,
+    amount: (p[field] ?? 0) * weaken,
+    duration: num(p.duration, 0),
+    radius: num(p.radius, 0),
+    // Some debuff cuts also hit on landing (KTD7); the same prototype decay applies.
+    damage: num(p.damage, 0) * weaken,
+  };
+}
+
+function compileTrigger(card: Card, weaken: number): CutAction {
+  const p = card.boss.params;
+  const condition = TRIGGER_KEYS.find(key => key in p)!;
+  return {
+    kind: 'trigger', condition,
+    duration: num(p.duration, 0),
+    radius: num(p.radius, 0),
+    threshold: condition === 'counterOnDamage' ? 1 : condition === 'chestOffset' ? 1 : num(p[condition], 1),
+    damage: num(p.damage ?? p.punishDamage, 0) * weaken,
+    bountyMin: Math.floor(num(p.bountyMin, 0) * weaken),
+    bountyMax: Math.floor(num(p.bountyMax, 0) * weaken),
+    chestOffset: num(p.chestOffset, 0),
+    chestRadius: num(p.chestRadius, 0),
+    bountyGold: Math.floor(num(p.bountyGold, 0) * weaken),
+    cutBounty: Math.floor(num(p.cutBounty, 0) * weaken),
+  };
+}
+
+function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile: CastProfile): CutAction {
+  const p = card.boss.params;
+  const scale = profile.scale;
+  const count = countOf(p.count);
   switch (card.boss.prototype) {
     case 'projectile': {
-      const length = Math.min(tune.lineMax, num((p.speed ?? 0) * (p.life ?? 0), tune.defaultRange));
-      return Array.from({ length: count }, (_, i) => line(toward + (i - (count - 1) / 2) * tune.fanStep, length));
+      const n = Math.min(count, profile.maxShots);
+      const speed = num(p.speed, tune.defaultRange);
+      const range = Math.min(tune.lineMax, num(speed * num(p.life, 1), tune.defaultRange));
+      const spread = p.spread !== undefined ? p.spread : tune.fanStep * Math.max(0, n - 1);
+      return {
+        kind: 'projectile', count: n,
+        fanStep: n > 1 ? spread / (n - 1) : 0,
+        speed, range, radius: tune.shotRadius,
+        damage: num(p.damage, 0) * weaken * scale,
+        pierce: Math.max(0, Math.round(p.pierce ?? 0)),
+      };
     }
-    case 'dash': return [line(toward, Math.min(tune.lineMax, num(p.range, tune.defaultRange)))];
-    case 'aoe': case 'zone': return scattered(target);
-    case 'debuff': return [{ shape: 'circle', cx: target.x, cy: target.y, radius }];
-    case 'trigger': return [{ shape: 'circle', cx, cy, radius }];
-    case 'summon': return scattered({ x: cx, y: cy });
+    case 'dash': {
+      return {
+        kind: 'dash', count,
+        distance: Math.min(tune.lineMax, num(p.range, tune.defaultRange) * scale),
+        speed: Math.min(tune.dashSpeed, num(p.speed, tune.dashSpeed)),
+        halfWidth: tune.dashHalfWidth * scale,
+        damage: num(p.damage, 0) * weaken * scale,
+      };
+    }
+    case 'aoe': {
+      const n = Math.min(count, profile.maxZones);
+      const duration = num(p.duration, 0);
+      const radius = num(p.radius, tune.defaultRadius) * scale;
+      if (duration >= tune.persistThreshold) {
+        return {
+          kind: 'zone', count: n, radius,
+          damage: num(p.damage, 0) * weaken * scale,
+          duration: Math.min(duration, tune.caps.maxZoneSeconds),
+          tickInterval: tune.zoneTick,
+        };
+      }
+      return { kind: 'burst', count: n, radius, damage: num(p.damage, 0) * weaken * scale };
+    }
+    case 'zone': {
+      return {
+        kind: 'zone', count: Math.min(count, profile.maxZones),
+        radius: num(p.radius, tune.defaultRadius) * scale,
+        damage: num(p.damage, 0) * weaken * scale,
+        duration: Math.min(num(p.duration, 0), tune.caps.maxZoneSeconds),
+        tickInterval: tune.zoneTick,
+      };
+    }
+    case 'debuff': return compileDebuff(card, weaken);
+    case 'trigger': return compileTrigger(card, weaken);
+    case 'summon': {
+      const hasShot = p.fireRate !== undefined;
+      const hasSpeed = p.speed !== undefined;
+      return {
+        kind: 'summon',
+        archetype: hasShot ? 'ranged' : hasSpeed ? 'melee' : 'turret',
+        count: Math.min(count, profile.maxSummons),
+        hp: num(p.hp, 0) * weaken * scale,
+        damage: num(p.damage, 0) * weaken * scale,
+        speed: Math.min(num(p.speed, 0), tune.caps.summonSpeed),
+        life: num(p.duration, 0),
+        fireRate: num(p.fireRate, 0),
+        range: num(p.range, 0),
+      };
+    }
   }
 }
 
-/**
- * The BOSS's moves from the cards the player cut, in cut order and no more than the
- * tuning allows. `damage` is the card's own BOSS-side number, weakened for repeats.
- */
-export function cutMoves(sealed: readonly string[], table: readonly Card[], tune: CutMoveTuning): BossMove[] {
+/** Compiles the sealed cards into executable cuts, in cut order, capped by the profile. */
+export function buildCutActions(
+  sealed: readonly string[],
+  table: readonly Card[],
+  tune: CutMoveTuning,
+  profile: CastProfile = bossProfile(tune),
+  maxCuts = tune.maxCuts,
+): CutCast[] {
   const seen = new Map<string, number>();
-  const moves: BossMove[] = [];
-  for (const id of sealed.slice(0, tune.maxCuts)) {
+  const out: CutCast[] = [];
+  for (const id of sealed.slice(0, maxCuts)) {
     const card = table.find(c => c.id === id);
     if (!card) continue;
     const before = seen.get(card.boss.prototype) ?? 0;
     seen.set(card.boss.prototype, before + 1);
-    const weaker = Math.max(tune.decayFloor, tune.decay ** before);
-    const damage = card.boss.params.damage;
-    moves.push({
+    const weaken = Math.max(tune.decayFloor, tune.decay ** before);
+    const action = compileAction(card, tune, weaken, profile);
+    out.push({
       id: `cut:${card.id}`,
+      cardId: card.id,
       warning: card.boss.params.warning!,
       cooldown: card.boss.params.cooldown!,
-      ...(damage === undefined ? {} : { damage: damage * weaker }),
-      hazards: (cx, cy, rng, target) => shapes(card, tune, cx, cy, target, rng),
+      weaken,
+      cutBounty: action.kind === 'trigger' ? action.cutBounty : 0,
+      action,
     });
   }
-  return moves;
+  return out;
+}
+
+/** The warning geometry of a compiled cut at cast time. Never a generic fallback circle.
+ *  `bodyRadius` widens a dash corridor to the caster's real body, matching the hit test (KTD11). */
+export function cutHazards(cast: CutCast, tune: CutMoveTuning, origin: Point, target: Point, rng: () => number, bodyRadius = 0): HazardShapeData[] {
+  const a = cast.action;
+  const toward = Math.atan2(target.y - origin.y, target.x - origin.x);
+  const scattered = (center: Point, count: number, radius: number): HazardShapeData[] => Array.from({ length: count }, (_, i): HazardShapeData => {
+    const angle = rng() * Math.PI * 2, distance = i === 0 ? 0 : rng() * tune.scatter;
+    return { shape: 'circle', cx: center.x + Math.cos(angle) * distance, cy: center.y + Math.sin(angle) * distance, radius };
+  });
+  const line = (angle: number, length: number, halfWidth: number): HazardShapeData => ({
+    shape: 'line', x1: origin.x, y1: origin.y, x2: origin.x + Math.cos(angle) * length, y2: origin.y + Math.sin(angle) * length, halfWidth,
+  });
+  switch (a.kind) {
+    case 'projectile': return Array.from({ length: a.count }, (_, i) => line(toward + (i - (a.count - 1) / 2) * a.fanStep, a.range, tune.lineHalfWidth));
+    case 'dash': return [line(toward, a.distance, Math.max(a.halfWidth, bodyRadius))];
+    case 'burst':
+    case 'zone': return scattered(target, a.count, a.radius);
+    case 'debuff': return [{ shape: 'circle', cx: target.x, cy: target.y, radius: a.radius }];
+    case 'trigger': return [{ shape: 'circle', cx: origin.x, cy: origin.y, radius: a.radius }];
+    case 'summon': return scattered(origin, a.count, tune.defaultRadius);
+  }
+}
+
+/** Damage a cast shows on its warning, or undefined when the action does not deal direct damage. */
+function warningDamage(action: CutAction): number | undefined {
+  switch (action.kind) {
+    case 'projectile': return action.damage;
+    case 'dash': return action.damage;
+    case 'burst': return action.damage;
+    case 'zone': return action.damage;
+    case 'trigger': return action.damage;
+    case 'debuff': return action.damage > 0 ? action.damage : undefined;
+    case 'summon': return undefined;
+  }
+}
+
+/** The BOSS's cut moves, in cut order, with their compiled casts attached for the executor. */
+export function cutMoves(sealed: readonly string[], table: readonly Card[], tune: CutMoveTuning): CutMove[] {
+  return buildCutActions(sealed, table, tune).map(cast => ({
+    id: cast.id,
+    warning: cast.warning,
+    cooldown: cast.cooldown,
+    damage: warningDamage(cast.action),
+    cast,
+    hazards: (cx, cy, rng, target) => cutHazards(cast, tune, { x: cx, y: cy }, target, rng),
+  }));
 }

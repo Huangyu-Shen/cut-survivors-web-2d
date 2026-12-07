@@ -3,6 +3,7 @@ import type { LootTuning } from '../../content';
 import { EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP } from '../combat/events';
 import type { PickupInstance, PickupKind } from '../world/contracts';
 import { addXp, layerTime, xpFor, type Run } from '../world/run';
+import { isAttachment } from '../enemies/runtime';
 
 /** Returns the XP face value of a normal kill this far into the current floor. */
 export function xpFace(curve: LootTuning['xpTime'], t: number): number {
@@ -149,7 +150,7 @@ export function spawnKillPickups(run: Run): void {
 function applyBomb(run: Run, eliteHpFraction: number): void {
   const flash = run.combat?.enemyFlashSeconds ?? 0;
   for (const e of run.enemies.enemies) {
-    if (e.hp <= 0 || e.boss) continue;
+    if (e.hp <= 0 || e.boss || isAttachment(e)) continue; // attachments are not bomb trash (KTD9)
     if (e.elite) {
       const dmg = Math.round((e.maxHp ?? e.hp) * eliteHpFraction);
       e.hp = Math.max(0, e.hp - dmg);

@@ -22,6 +22,14 @@ export type Family = (typeof FAMILIES)[number];
 export type Template = (typeof TEMPLATES)[number];
 export type Prototype = (typeof PROTOTYPES)[number];
 
+/** The four semantic debuff fields; a debuff card carries exactly one (KTD7). */
+export const DEBUFF_FIELDS = ['slowDebuff', 'vulnerableDebuff', 'attackSlowDebuff', 'pullDebuff'] as const;
+export type DebuffField = (typeof DEBUFF_FIELDS)[number];
+
+/** The five trigger conditions; a trigger card carries exactly one (KTD8). */
+export const TRIGGER_FIELDS = ['counterOnDamage', 'punishStillFor', 'punishMoveFor', 'wagerKills', 'chestOffset'] as const;
+export type TriggerField = (typeof TRIGGER_FIELDS)[number];
+
 /**
  * The numbers every level row of a template must give. Others may be added.
  *
@@ -101,11 +109,23 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
     const boss = c.boss as { prototype?: unknown; params?: unknown } | undefined;
     if (!boss) throw new Error(`card ${id}: boss version is missing`);
     const params = numbers(boss.params, `card ${id}: boss.params`);
+    const prototype = oneOf(boss.prototype, PROTOTYPES, `card ${id}: boss.prototype`);
     if (!(params.warning! >= MIN_WARNING)) throw new Error(`card ${id}: boss.params.warning must be at least ${MIN_WARNING}`);
     if (!(params.cooldown! > 0)) throw new Error(`card ${id}: boss.params.cooldown must be above 0`);
+    if (prototype === 'debuff') {
+      const present = DEBUFF_FIELDS.filter(key => key in params);
+      if (present.length !== 1) throw new Error(`card ${id}: boss.params needs exactly one of ${DEBUFF_FIELDS.join(', ')}`);
+      if (!(params[present[0]!]! > 0)) throw new Error(`card ${id}: boss.params.${present[0]} must be above 0`);
+      if (!(params.duration! > 0)) throw new Error(`card ${id}: debuff boss.params.duration must be above 0`);
+    }
+    if (prototype === 'trigger') {
+      const present = TRIGGER_FIELDS.filter(key => key in params);
+      if (present.length !== 1) throw new Error(`card ${id}: boss.params needs exactly one of ${TRIGGER_FIELDS.join(', ')}`);
+    }
+    if (prototype === 'summon' && !(params.hp! > 0)) throw new Error(`card ${id}: summon boss.params.hp must be above 0`);
     return {
       id, name: entry.name, school: entry.school, family: entry.family, slot, template, text: c.text, levels,
-      boss: { prototype: oneOf(boss.prototype, PROTOTYPES, `card ${id}: boss.prototype`), params },
+      boss: { prototype, params },
     };
   });
 }

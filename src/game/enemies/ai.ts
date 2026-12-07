@@ -9,7 +9,7 @@ import { fillField } from '../combat/bullets';
 import { blockEnemyShot } from '../combat/zones';
 import { queueSummonHit } from '../summons/damage';
 import { focusOf } from '../summons/focus';
-import type { EnemyInstance } from './runtime';
+import { isAttachment, type EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
 export interface EnemyShot {
@@ -20,6 +20,48 @@ export interface EnemyShot {
   left: number;
   radius: number;
   damage: number;
+  /** The cast that fired it, so caster death can purge it (KTD10). */
+  castId?: string;
+  /** The caster entity that fired it (KTD10). */
+  casterId?: number;
+}
+
+/** A shot request queued this step and landed in the next Spawn phase (KTD10). */
+export interface EnemyShotRequest {
+  x: number; y: number;
+  dx: number; dy: number;
+  speed: number;
+  range: number;
+  radius: number;
+  damage: number;
+  castId?: string;
+  casterId?: number;
+}
+
+/** Queues an enemy shot; cut projectiles use this so every new entity lands next Spawn. */
+export function enqueueEnemyShot(run: Run, request: EnemyShotRequest): void {
+  (run.pendingEnemyShots ??= []).push(request);
+}
+
+/** Spawn phase: turns queued requests into live shots, obeying the cut and layer caps. */
+export function materializeEnemyShots(run: Run): void {
+  const queue = run.pendingEnemyShots;
+  if (!queue || queue.length === 0) return;
+  const layer = currentLayer(run);
+  const cutCaps = run.boss.tuning?.caps;
+  let cutLive = run.enemyShots.reduce((n, s) => n + (s.castId !== undefined ? 1 : 0), 0);
+  for (const req of queue) {
+    if (run.enemyShots.length >= (layer.maxEnemyShots ?? Infinity)) break;
+    const isCut = req.castId !== undefined;
+    if (isCut && cutCaps && cutLive >= cutCaps.shotsOnScreen) continue;
+    run.enemyShots.push({
+      x: req.x, y: req.y, dx: req.dx, dy: req.dy, speed: req.speed,
+      left: req.range, radius: req.radius, damage: req.damage,
+      castId: req.castId, casterId: req.casterId,
+    });
+    if (isCut) cutLive += 1;
+  }
+  queue.length = 0;
 }
 
 const defsOf = new WeakMap<readonly EnemyDef[], Map<string, EnemyDef>>();
@@ -124,7 +166,7 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
       const red = def.wardReduction ?? 0;
       w.reduction = Math.max(w.reduction!, red);
       for (const e of list) {
-        if (e !== w && !e.boss && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= rSq) {
+        if (e !== w && !e.boss && !isAttachment(e) && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= rSq) {
           e.reduction = Math.max(e.reduction!, red);
         }
       }
@@ -132,7 +174,7 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
     }
     if (def?.ai !== 'ward' || w.elite) continue;
     for (const e of list) {
-      if (e !== w && !e.boss && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) {
+      if (e !== w && !e.boss && !isAttachment(e) && (e.x - w.x) ** 2 + (e.y - w.y) ** 2 <= def.auraRadius! ** 2) {
         e.reduction = Math.max(e.reduction!, def.auraReduction!);
       }
     }
@@ -140,6 +182,9 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
   const aura = run.bonuses;
   for (const e of list) {
     if (e.elite) continue;
+    // A warned dash locks the caster in place, so the corridor's origin is the real start (KTD11).
+    if (e.boss && run.boss.warnings.some(w => w.lockCaster === true && w.casterId === run.boss.casterId)) continue;
+    if (isAttachment(e) || e.dashing) continue; // hostile hands own their body / attack path
     e.flash = Math.max(0, e.flash - dt);
     if (e.hp <= 0) continue; // wait for cleanupDead
     if (aura.slowAmount > 0) {
@@ -165,13 +210,13 @@ function separateCrowd(run: Run, dt: number): void {
   const { grid, near, ox, oy } = run.field;
   for (let i = 0; i < list.length; i++) {
     const a = list[i]!;
-    if (a.hp <= 0 || a.boss || a.elite || a.phase === 'dash') continue;
+    if (a.hp <= 0 || a.boss || a.elite || a.phase === 'dash' || isAttachment(a) || a.dashing) continue;
     const hit = grid.query(a.x - ox, a.y - oy, a.radius * 2, near);
     for (let k = 0; k < hit; k++) {
       const j = near[k]!;
       if (j <= i || j >= list.length) continue;
       const b = list[j]!;
-      if (b.hp <= 0 || b.boss || b.elite || b.phase === 'dash') continue;
+      if (b.hp <= 0 || b.boss || b.elite || b.phase === 'dash' || isAttachment(b) || b.dashing) continue;
       const dx = b.x - a.x, dy = b.y - a.y;
       const minSep = a.radius + b.radius;
       const d2 = dx * dx + dy * dy;

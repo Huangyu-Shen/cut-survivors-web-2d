@@ -1,15 +1,40 @@
-// The BOSS fight: portal confirmation, warned hazards, and floor transitions.
+// The BOSS fight: portal confirmation, two independent move tracks, the permanent
+// sub-50% phase, warned hazards, and floor transitions.
 import type { BossDef, Card, CutMoveTuning } from '../../content';
-import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_LEVEL_UP, EVT_VICTORY } from '../combat/events';
+import { EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_LEVEL_UP, EVT_VICTORY } from '../combat/events';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { isInside, type HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
-import { cutMoves } from './cutmoves';
+import { cutHazards, cutMoves, type CutCast, type CutMove } from './cutmoves';
+import { resolveCutAction, type CutContext } from './cutexec';
+import { canPlaceCut, isLethalCut } from './safety';
+import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
+import { isAttachment } from '../enemies/runtime';
+import type { BossDash, DashRewarn } from './dash';
+import type { TriggerWindow } from './windows';
 import { advanceLayer, hasNextLayer } from '../layers/transition';
 import { ownMoves } from './moves';
 import { bossBounty, levelCorrection, type BossMove } from './boss1';
+
+/** Which schedule a cast belongs to: the BOSS's own loop or the sealed-card loop. */
+export type BossTrackKey = 'own' | 'cut';
+
+/** One independent move schedule (KTD3): its own cursor, wait and live cast. */
+export interface BossTrack {
+  moves: BossMove[];
+  /** One-shot moves served before the loop (the 50% critical entry), never re-queued. */
+  entry: BossMove[];
+  /** Index of the next looping move. */
+  next: number;
+  /** Seconds until this track may start; negative means it has waited longer. */
+  wait: number;
+  /** The cast currently owning this track, or null when the track is idle. */
+  activeCastId: string | null;
+  /** Cooldown applied when the live cast finishes. */
+  cooldownAfter: number;
+}
 
 /** One attack the BOSS has announced: it lands when time reaches the move's warning. */
 export interface ActiveWarning {
@@ -17,8 +42,26 @@ export interface ActiveWarning {
   hazards: HazardShapeData[];
   /** Seconds since it was announced. */
   t: number;
+  /** Which schedule started it. */
+  track: BossTrackKey;
+  /** Unique id shared by this cast's warnings, shots, zones, dashes and windows. */
+  castId: string;
+  /** The caster entity that owns this cast, so death purges it. */
+  casterId: number;
+  /** When this cut's warning is prepared outside the cut track (dash re-warning). */
+  dashLeft?: number;
+  /** The hero position captured when the warning began (cut actions). */
+  targetX?: number;
+  targetY?: number;
+  /** The caster position captured when the warning began (cut actions). */
+  originX?: number;
+  originY?: number;
   /** Optional inward pull applied during warning window (BOSS 3 collapse). */
   pull?: { cx: number; cy: number; radius: number; strength: number };
+  /** Whether the warning itself deals real damage; only those block later safe-spot checks. */
+  lethal?: boolean;
+  /** A warned dash pins the caster so its corridor origin is the real start (KTD11). */
+  lockCaster?: boolean;
 }
 
 /** Everything about the BOSS and portal of the current floor. */
@@ -30,20 +73,36 @@ export interface BossState {
   /** Prevents re-opening the confirmation prompt until the hero walks away. */
   portalDismissed: boolean;
   warnings: ActiveWarning[];
-  /** Seconds until the next attack may be announced. */
-  wait: number;
-  /** Next scheduled move. */
-  next: number;
-  /** One-shot moves already used. */
-  used: Set<string>;
+  /** The two independent move schedules; both may cast at once (1 + 1 max, R2). */
+  tracks: Record<BossTrackKey, BossTrack>;
+  /** Monotonic cast id source. */
+  castSeq: number;
+  /** Seconds before either track may start another cast (layer.bossCastGap). */
+  gapLeft: number;
   maxHp: number;
+  /** True after the one-time sub-50% flip (R1). */
+  critical: boolean;
+  /** Seconds the phase banner still shows. */
+  noticeLeft: number;
   /** The most enemies the crowd may hold during this fight. */
   cap: number;
-  /** The BOSS's moves this fight: its own plus one per cut card. */
-  moves: BossMove[];
   /** Card table and cut-card tuning, injected so this module reads no content values. */
   cards: readonly Card[];
   tuning: CutMoveTuning | null;
+  /** Stable identity for this BOSS's casts and artifacts (KTD10). */
+  casterId: number;
+  /** Live dashes owned by this floor's BOSS. */
+  dashes?: BossDash[];
+  /** Dash segments waiting for their re-warning. */
+  dashRewarns?: DashRewarn[];
+  /** Open trigger windows. */
+  windows?: TriggerWindow[];
+  /** Sum of cut-card bounties, paid once when the BOSS dies. */
+  cutBountyTotal: number;
+}
+
+function emptyTrack(): BossTrack {
+  return { moves: [], entry: [], next: 0, wait: 0, activeCastId: null, cooldownAfter: 0 };
 }
 
 export function createBossState(defs: readonly BossDef[], cards: readonly Card[] = [], tuning: CutMoveTuning | null = null): BossState {
@@ -53,14 +112,20 @@ export function createBossState(defs: readonly BossDef[], cards: readonly Card[]
     portalPrompt: false,
     portalDismissed: false,
     warnings: [],
-    wait: 0,
-    next: 0,
-    used: new Set(),
+    tracks: { own: emptyTrack(), cut: emptyTrack() },
+    castSeq: 0,
+    gapLeft: 0,
     maxHp: 0,
+    critical: false,
+    noticeLeft: 0,
     cap: 0,
-    moves: [],
     cards,
     tuning,
+    casterId: 0,
+    dashes: [],
+    dashRewarns: [],
+    windows: [],
+    cutBountyTotal: 0,
   };
 }
 
@@ -73,6 +138,18 @@ export function bossDef(run: Run): BossDef | undefined {
 /** The BOSS while it is alive. */
 export function bossEnemy(run: Run) {
   return run.enemies.enemies.find(enemy => enemy.boss === true && enemy.hp > 0);
+}
+
+/** True while anything belonging to `castId` still lives on the field (KTD3).
+ *  Attachments and debuff states deliberately do not occupy a track. */
+export function isCastActive(run: Run, castId: string): boolean {
+  if (run.boss.warnings.some(w => w.castId === castId)) return true;
+  if (run.pendingSpawns?.some(req => req.castId === castId)) return true;
+  if (run.zones.some(zone => zone.castId === castId)) return true;
+  if (run.enemyShots.some(shot => shot.castId === castId)) return true;
+  if (run.boss.dashes?.some(dash => dash.castId === castId)) return true;
+  if (run.boss.windows?.some(window => window.castId === castId)) return true;
+  return false;
 }
 
 /** Spawn phase: the portal appears on time; stepping into it opens confirmation instead of ambushing. */
@@ -122,82 +199,207 @@ function startFight(run: Run, def: BossDef): void {
   boss.cap = Math.max(1, Math.min(def.enemyCapMax, Math.floor(run.enemies.cap * def.enemyCapFactor)));
   run.enemies.cap = boss.cap;
   const { x, y } = run.player;
-  run.enemies.enemies.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
-  run.enemies.enemies.length = Math.min(run.enemies.enemies.length, run.enemies.cap - 1);
+  // Attachments are not crowd: keep their bodies, trim only normal enemies.
+  const attachments = run.enemies.enemies.filter(e => isAttachment(e));
+  const normals = run.enemies.enemies.filter(e => !isAttachment(e));
+  normals.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+  run.enemies.enemies = normals.slice(0, Math.max(0, run.enemies.cap - 1)).concat(attachments);
   const angle = run.rng() * Math.PI * 2;
   const effLv = effectiveLevel(run);
   collectGroundXpForBoss(run);
   const mult = run.bossScaling ? levelCorrection(effLv, def.level, run.bossScaling) : 1;
-  const hp = def.hp * mult;
+  const hp = Math.round(def.hp * mult);
   boss.maxHp = hp;
   boss.warnings = [];
-  boss.wait = layer.bossCastGap;
-  boss.next = 0;
-  boss.used.clear();
+  boss.castSeq = 0;
+  boss.gapLeft = 0;
+  boss.critical = false;
+  boss.noticeLeft = 0;
   const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
   const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
-  boss.moves = [...ownMoves(def.moves), ...(boss.tuning ? cutMoves(sealedForBoss, boss.cards, boss.tuning) : [])];
+  const cutTrackMoves = boss.tuning ? cutMoves(sealedForBoss, boss.cards, boss.tuning) : [];
+  boss.casterId = (run.nextCasterId ?? 0) + 1;
+  run.nextCasterId = boss.casterId;
+  boss.cutBountyTotal = cutTrackMoves.reduce((sum, move) => sum + (move.cast?.cutBounty ?? 0), 0);
+  boss.dashes = [];
+  boss.dashRewarns = [];
+  boss.windows = [];
+  // Trigger payouts are capped per BOSS battle, not per run (KTD8).
+  run.triggerPayouts = {};
+  boss.tracks = {
+    own: { moves: ownMoves(def.moves), entry: [], next: 0, wait: layer.bossCastGap, activeCastId: null, cooldownAfter: 0 },
+    cut: { moves: cutTrackMoves, entry: [], next: 0, wait: layer.bossCastGap, activeCastId: null, cooldownAfter: 0 },
+  };
   run.enemies.enemies.push({
     kind: def.id, boss: true, maxHp: hp, ai: 'chase',
     x: x + Math.cos(angle) * def.spawnDistance, y: y + Math.sin(angle) * def.spawnDistance,
     hp, radius: def.radius, speed: def.speed, damage: def.contactDamage, armor: def.armor, flash: 0, windup: 0, chargeTimer: 0,
+    immuneToExecute: true,
   });
 }
 
-function pickMove(run: Run, hpShare: number): BossMove {
-  const boss = run.boss;
-  const trigger = boss.moves.find(m => m.once && !boss.used.has(m.id) && m.hpTriggers?.some(t => hpShare <= t));
-  if (trigger) { boss.used.add(trigger.id); return trigger; }
-  const scheduled = boss.moves.filter(m => !m.hpTriggers);
-  const move = scheduled[boss.next % scheduled.length]!;
-  boss.next += 1;
-  return move;
+/** The next looping move of a track without consuming it. */
+function peekMove(track: BossTrack): BossMove | null {
+  if (track.moves.length === 0) return null;
+  return track.moves[track.next % track.moves.length]!;
 }
 
-/** Produce phase: announces the next BOSS move when no warning is active. */
+/** Pushes one cut warning (initial or a chained dash segment) with its frozen snapshot. */
+function pushCutWarning(
+  run: Run, move: CutMove, castId: string, dashLeft: number | undefined,
+  origin: { x: number; y: number }, target: { x: number; y: number },
+  hazards?: ActiveWarning['hazards'], casterRadius = 0,
+): void {
+  const boss = run.boss;
+  const preview = hazards ?? cutHazards(move.cast, boss.tuning!, origin, target, run.rng, casterRadius);
+  boss.warnings.push({
+    move, hazards: preview, t: 0, track: 'cut', castId, casterId: boss.casterId,
+    dashLeft, targetX: target.x, targetY: target.y, originX: origin.x, originY: origin.y,
+    lethal: isLethalCut(move.cast.action),
+    lockCaster: move.cast.action.kind === 'dash',
+  });
+  run.events.push(EVT_BOSS_WARN, origin.x, origin.y, 0);
+}
+
+/** Produce phase: each idle track may start one cast, at most one global call every bossCastGap. */
 export function stepBossProduce(run: Run, dt: number): void {
   const def = bossDef(run), boss = run.boss;
   if (!def || run.phase !== 'boss') return;
   const enemy = bossEnemy(run);
   if (!enemy) return;
   const layer = currentLayer(run);
-  if (boss.warnings.length === 0) {
-    boss.wait -= dt;
-    if (boss.wait <= 0) {
-      const move = pickMove(run, enemy.hp / boss.maxHp);
-      boss.warnings.push({ move, hazards: move.hazards(enemy.x, enemy.y, run.rng, run.player), t: 0 });
-      run.events.push(EVT_BOSS_WARN, enemy.x, enemy.y, 0);
+  // Chained dash segments re-warn before any new cast is scheduled.
+  if (boss.dashRewarns && boss.dashRewarns.length > 0) {
+    for (const reward of boss.dashRewarns) {
+      if (!reward.cast || !boss.tuning) continue;
+      const move = boss.tracks.cut.moves.find(m => (m as CutMove).cast?.id === reward.cast!.id) as CutMove | undefined;
+      if (!move) continue;
+      pushCutWarning(run, move, reward.castId, reward.dashLeft, { x: reward.body.x, y: reward.body.y }, run.player, undefined, reward.body.radius);
     }
+    boss.dashRewarns.length = 0;
   }
-  void layer;
+  boss.gapLeft = Math.max(0, boss.gapLeft - dt);
+  const keys: BossTrackKey[] = ['own', 'cut'];
+  for (const key of keys) {
+    const track = boss.tracks[key];
+    if (track.activeCastId !== null && !isCastActive(run, track.activeCastId)) {
+      track.activeCastId = null;
+      track.wait = track.cooldownAfter;
+    }
+    if (track.activeCastId === null) track.wait -= dt;
+  }
+  if (boss.gapLeft > 0) return;
+  const ready = keys.filter(key => {
+    const track = boss.tracks[key];
+    return track.activeCastId === null && track.wait <= 0 && track.moves.length > 0;
+  });
+  if (ready.length === 0) return;
+  // The track that has been ready the longest starts; a tie favours the own track (KTD3).
+  ready.sort((a, b) => boss.tracks[a].wait - boss.tracks[b].wait || (a === 'own' ? -1 : 1));
+  for (const key of ready) {
+    const track = boss.tracks[key];
+    const servingEntry = track.entry.length > 0;
+    const move = servingEntry ? track.entry[0]! : peekMove(track);
+    if (!move) continue;
+    const advance = (): void => {
+      if (servingEntry) track.entry.shift();
+      else track.next += 1;
+    };
+    const casts = (move as CutMove).cast;
+    if (key === 'cut' && casts) {
+      if (!boss.tuning) continue;
+      const target = { x: run.player.x, y: run.player.y };
+      const origin = { x: enemy.x, y: enemy.y };
+      const planned = cutHazards(casts, boss.tuning, origin, target, run.rng, enemy.radius);
+      if (!canPlaceCut(run, planned, move.warning, boss.tuning.caps, isLethalCut(casts.action))) {
+        // Budget or safety rejection rotates to the next cut, so one temporarily
+        // unplaceable card never stalls the whole track (KTD6).
+        advance();
+        track.wait = boss.tuning.caps.retryDelay;
+        continue;
+      }
+      const castId = `cast:${move.id}:${boss.castSeq}`;
+      boss.castSeq += 1;
+      pushCutWarning(run, move as CutMove, castId, undefined, origin, target, planned, enemy.radius);
+      advance();
+      track.activeCastId = castId;
+      track.cooldownAfter = move.cooldown;
+      boss.gapLeft = layer.bossCastGap;
+      return;
+    }
+    const castId = `cast:${move.id}:${boss.castSeq}`;
+    boss.castSeq += 1;
+    boss.warnings.push({
+      move, hazards: move.hazards(enemy.x, enemy.y, run.rng, run.player),
+      t: 0, track: key, castId, casterId: boss.casterId, lethal: true,
+    });
+    advance();
+    track.activeCastId = castId;
+    track.cooldownAfter = move.cooldown;
+    boss.gapLeft = layer.bossCastGap;
+    run.events.push(EVT_BOSS_WARN, enemy.x, enemy.y, 0);
+    return;
+  }
 }
 
-/** Consume phase: ticks active warnings and queues hero hit on expiry without direct damage. */
+/** Consume phase: ticks active warnings and settles their action without direct damage. */
 export function stepBossConsume(run: Run, dt: number): void {
   const def = bossDef(run), boss = run.boss;
   if (!def || run.phase !== 'boss') return;
+  const enemy = bossEnemy(run);
+  // A caster that died this step never lands another warned attack (KTD10).
+  if (!enemy) { boss.warnings = []; return; }
   const layer = currentLayer(run);
+  boss.noticeLeft = Math.max(0, boss.noticeLeft - dt);
   for (const warning of boss.warnings) warning.t += dt;
   for (let i = boss.warnings.length - 1; i >= 0; i--) {
     const warning = boss.warnings[i]!;
     if (warning.t < warning.move.warning) continue;
-    if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) {
+    const casts = warning.move.cast;
+    if (casts) {
+      const ctx: CutContext = {
+        castId: warning.castId,
+        casterId: warning.casterId,
+        caster: enemy,
+        origin: { x: warning.originX ?? enemy.x, y: warning.originY ?? enemy.y },
+        target: { x: warning.targetX ?? run.player.x, y: warning.targetY ?? run.player.y },
+        hazards: warning.hazards,
+        dashLeft: warning.dashLeft,
+      };
+      resolveCutAction(run, casts, ctx);
+    } else if (warning.hazards.some(h => isInside(h, run.player.x, run.player.y))) {
       const dmg = (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier;
       queueHeroHit(run, dmg, 'boss_hazard', 0, warning.move.id);
       run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
     }
-    boss.wait = warning.move.cooldown + layer.bossCastGap;
     boss.warnings.splice(i, 1);
   }
 }
 
-/** Cleanup + Record phase: pays bounty, advances floor or completes run when BOSS falls. */
+/** Cleanup + Record phase: flips the critical phase once, pays bounty, advances floor or wins. */
 export function stepBossLifecycle(run: Run): void {
   const def = bossDef(run), boss = run.boss;
   if (!def || run.phase !== 'boss') return;
-  if (bossEnemy(run)) return;
+  const enemy = bossEnemy(run);
+  if (enemy) {
+    if (!boss.critical && enemy.hp <= boss.maxHp * def.critical.threshold) {
+      boss.critical = true;
+      boss.noticeLeft = def.critical.notice;
+      // The own track switches on its next cast; the entry plays exactly once, then the
+      // critical loop repeats without ever re-queuing it (R1).
+      boss.tracks.own.moves = ownMoves(def.critical.moves);
+      boss.tracks.own.entry = ownMoves(def.critical.entry);
+      boss.tracks.own.next = 0;
+      run.events.push(EVT_BOSS_PHASE, enemy.x, enemy.y, 0);
+    }
+    return;
+  }
   const stat = run.telemetry.layerStats.find(s => s.layerIndex === run.layerIndex);
   if (stat) stat.bossClearedAt = run.t;
+  // Caster death removes every leftover in the same Cleanup step (KTD10).
+  purgeCasterArtifacts(run, boss.casterId);
+  run.gold += boss.cutBountyTotal;
+  boss.cutBountyTotal = 0;
   if (run.bossScaling) {
     const bounty = bossBounty(layerTime(run), run.bossScaling);
     run.gold += bounty.gold;
@@ -209,6 +411,7 @@ export function stepBossLifecycle(run: Run): void {
   }
   boss.warnings = [];
   if (hasNextLayer(run)) { advanceLayer(run, def); return; }
+  clearHostileArtifacts(run);
   run.phase = 'settlement';
   run.result = 'victory';
   run.events.push(EVT_VICTORY, run.player.x, run.player.y, run.level);

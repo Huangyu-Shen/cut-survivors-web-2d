@@ -1,5 +1,6 @@
 // The BOSS table: one row per floor that has a BOSS. Game code receives validated rows.
 import bosses from '../../data/bosses.json';
+import constants from '../../data/constants.json';
 import { MIN_WARNING } from './cards';
 
 /** One warned shape a BOSS move puts down; sizes are in world units, angles in radians. */
@@ -12,16 +13,35 @@ export type ShapeDef =
   | { kind: 'ring'; inner: number; outer: number; gaps: number; gapShare: number }
   | { kind: 'cones'; aim?: 'hero' | 'random'; count: number; halfAngle: number; radius: number };
 
-/** One of a BOSS's own attacks. A move with hpTrigger fires once when health first drops to that share. */
+/** Actions a BOSS's own move may run. The whitelist is closed on purpose: no action
+ *  spawns ordinary enemies, so a BOSS move can never break R5 by dropping loot mobs. */
+export const BOSS_ACTIONS = [
+  'shapes', 'expandingRing', 'sequence', 'charge', 'volley', 'zones', 'helix', 'collapse', 'rearrange',
+] as const;
+export type BossAction = (typeof BOSS_ACTIONS)[number];
+
+/** One of a BOSS's own attacks. Every move warns, then resolves its action. */
 export interface BossMoveDef {
   id: string;
   /** Seconds the warning shows before it lands; never below MIN_WARNING. */
   warning: number;
   /** Seconds after it lands before the next move may begin. */
   cooldown: number;
-  once?: boolean;
-  hpTrigger?: number;
+  /** Optional action vocabulary; `shapes` is the default instant resolution. */
+  action?: BossAction;
   shapes: ShapeDef[];
+}
+
+/** The permanent sub-50% phase: one optional entry move, then a looping move list. */
+export interface BossCriticalDef {
+  /** HP share at or below which the phase flips once (R1). */
+  threshold: number;
+  /** Seconds the phase banner stays up. */
+  notice: number;
+  /** Moves fired once, in order, when the phase flips. */
+  entry: BossMoveDef[];
+  /** The looping move list after entry; data omits it to reuse the regular list (M1). */
+  moves: BossMoveDef[];
 }
 
 /** One floor's BOSS and its portal. */
@@ -49,8 +69,27 @@ export interface BossDef {
   /** The crowd during the fight never exceeds this many. */
   enemyCapMax: number;
   portal: { appearAt: number; distance: number; radius: number };
-  /** Its own moves: scheduled ones repeat in order, hpTrigger ones fire once. */
+  /** Its regular move loop. */
   moves: BossMoveDef[];
+  /** The permanent below-50% phase. */
+  critical: BossCriticalDef;
+}
+
+/** Every cap the cut executor obeys (data/bosses.json cutMoves.caps). */
+export interface CutCaps {
+  shotsPerCast: number;
+  shotsOnScreen: number;
+  zonesPerCast: number;
+  maxZoneSeconds: number;
+  summonsPerCast: number;
+  summonsOnScreen: number;
+  summonSpeed: number;
+  /** Total warned + persistent hazard area allowed on screen, in px². */
+  hazardArea: number;
+  /** Directions sampled around the hero by the safety check. */
+  safeSamples: number;
+  /** Seconds the cut track waits after a budget or safety rejection. */
+  retryDelay: number;
 }
 
 /** How a cut card is drawn as a BOSS attack; every number is data. */
@@ -71,29 +110,64 @@ export interface CutMoveTuning {
   /** Each further card of the same behaviour is this much weaker, never below the floor. */
   decay: number;
   decayFloor: number;
+  /** An aoe lasting at least this long becomes a persistent enemy zone. */
+  persistThreshold: number;
+  /** Seconds between damage ticks of a cut zone. */
+  zoneTick: number;
+  /** Speed of a cut-card dash, in px/s. */
+  dashSpeed: number;
+  /** Half-width of the dash corridor, in px. */
+  dashHalfWidth: number;
+  /** Radius of a cut-card projectile body, in px. */
+  shotRadius: number;
+  caps: CutCaps;
+}
+
+/** Caps for the four hero debuff families (R10). */
+export interface DebuffTuning {
+  slowCap: number;
+  vulnerableCap: number;
+  attackSlowCap: number;
+  /** Strongest inward pull applied to the hero, px/s. */
+  pullCap: number;
+  maxSeconds: number;
+}
+
+/** Conditions for the five trigger windows (R11). */
+export interface TriggerTuning {
+  stillSpeed: number;
+  movingSpeed: number;
+  maxPayouts: number;
+}
+
+/** Stats for BOSS-cut summons turned into destructible attachments (R12). */
+export interface BossSummonTuning {
+  hpByLayer: readonly number[];
+  contactInterval: number;
+  shotSpeed: number;
 }
 
 function positive(row: Record<string, unknown>, key: string, id: string): number {
   const v = row[key];
-  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`boss ${id}: ${key} must be > 0`);
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`${id}: ${key} must be > 0`);
   return v;
 }
 
 const SHAPE_KINDS = ['circles', 'line', 'fan', 'rays', 'refract', 'ring', 'cones'];
 
-/** Checks a BOSS's move list: every move warns long enough and every shape is a known kind. */
-function readMoves(raw: unknown, id: string): BossMoveDef[] {
-  if (!Array.isArray(raw) || raw.length === 0) throw new Error(`boss ${id}: moves is missing`);
-  const moves = raw.map(value => {
+/** Checks a list of BOSS moves: every move warns long enough and uses only known shapes/actions. */
+function readMoveList(raw: unknown, id: string, where: string, allowEmpty: boolean): BossMoveDef[] {
+  if (!Array.isArray(raw)) throw new Error(`boss ${id}: ${where} is missing`);
+  if (!allowEmpty && raw.length === 0) throw new Error(`boss ${id}: ${where} cannot be empty`);
+  return raw.map(value => {
     const row = value as Record<string, unknown>, name = String(row.id);
     if (typeof row.warning !== 'number' || row.warning < MIN_WARNING) throw new Error(`boss ${id}: move ${name} must warn for at least ${MIN_WARNING} seconds`);
     if (typeof row.cooldown !== 'number' || row.cooldown <= 0) throw new Error(`boss ${id}: move ${name} needs a cooldown above 0`);
     if (!Array.isArray(row.shapes) || row.shapes.length === 0) throw new Error(`boss ${id}: move ${name} has no shapes`);
     for (const shape of row.shapes) if (!SHAPE_KINDS.includes(String((shape as { kind?: unknown }).kind))) throw new Error(`boss ${id}: move ${name} has an unknown shape`);
+    if (row.action !== undefined && !BOSS_ACTIONS.includes(row.action as BossAction)) throw new Error(`boss ${id}: move ${name} has an unknown action`);
     return row as unknown as BossMoveDef;
   });
-  if (moves.every(m => m.hpTrigger !== undefined)) throw new Error(`boss ${id}: needs at least one scheduled move`);
-  return moves;
 }
 
 /** Checks data/bosses.json and returns its rows. */
@@ -106,7 +180,15 @@ export function readBosses(raw: unknown): BossDef[] {
     if (typeof row.layer !== 'string' || typeof row.name !== 'string') throw new Error(`boss ${id}: layer and name are needed`);
     const portal = row.portal as Record<string, unknown> | undefined;
     if (!portal) throw new Error(`boss ${id}: portal is missing`);
-    const moves = readMoves(row.moves, id);
+    const moves = readMoveList(row.moves, id, 'moves', false);
+    const criticalRaw = row.critical as Record<string, unknown> | undefined;
+    if (!criticalRaw) throw new Error(`boss ${id}: critical phase is missing`);
+    const threshold = positive(criticalRaw, 'threshold', `boss ${id}: critical`);
+    if (threshold > 1) throw new Error(`boss ${id}: critical.threshold must be at most 1`);
+    const entry = readMoveList(criticalRaw.entry ?? [], id, 'critical.entry', true);
+    const criticalMoves = criticalRaw.moves === undefined
+      ? moves
+      : readMoveList(criticalRaw.moves, id, 'critical.moves', false);
     return {
       layer: row.layer, id, name: row.name,
       level: positive(row, 'level', id), hp: positive(row, 'hp', id), speed: positive(row, 'speed', id), radius: positive(row, 'radius', id),
@@ -114,18 +196,79 @@ export function readBosses(raw: unknown): BossDef[] {
       spawnDistance: positive(row, 'spawnDistance', id), enemyCapFactor: positive(row, 'enemyCapFactor', id), enemyCapMax: positive(row, 'enemyCapMax', id), healShare: positive(row, 'healShare', id),
       portal: { appearAt: positive(portal, 'appearAt', id), distance: positive(portal, 'distance', id), radius: positive(portal, 'radius', id) },
       moves,
+      critical: {
+        threshold,
+        notice: positive(criticalRaw, 'notice', `boss ${id}: critical`),
+        entry,
+        moves: criticalMoves,
+      },
     };
   });
 }
+
+const CUT_KEYS = [
+  'maxCuts', 'scatter', 'lineHalfWidth', 'coneHalfAngle', 'fanStep', 'defaultRadius', 'defaultRange', 'lineMax',
+  'decay', 'decayFloor', 'persistThreshold', 'zoneTick', 'dashSpeed', 'dashHalfWidth', 'shotRadius',
+] as const;
+const CAP_KEYS = [
+  'shotsPerCast', 'shotsOnScreen', 'zonesPerCast', 'maxZoneSeconds', 'summonsPerCast', 'summonsOnScreen',
+  'summonSpeed', 'hazardArea', 'safeSamples', 'retryDelay',
+] as const;
 
 /** Checks the cut-card tuning block of data/bosses.json. */
 export function readCutMoves(raw: unknown): CutMoveTuning {
   const row = (raw as { cutMoves?: Record<string, unknown> }).cutMoves;
   if (!row) throw new Error('bosses needs a "cutMoves" block');
-  const keys = ['maxCuts', 'scatter', 'lineHalfWidth', 'coneHalfAngle', 'fanStep', 'defaultRadius', 'defaultRange', 'lineMax', 'decay', 'decayFloor'] as const;
-  for (const key of keys) positive(row, key, 'cutMoves');
+  for (const key of CUT_KEYS) positive(row, key, 'cutMoves');
+  const caps = row.caps as Record<string, unknown> | undefined;
+  if (!caps) throw new Error('cutMoves needs a "caps" block');
+  for (const key of CAP_KEYS) positive(caps, key, 'cutMoves.caps');
+  if (row.maxCuts !== constants.cut.max_cuts_in_boss) {
+    throw new Error(`cutMoves.maxCuts (${String(row.maxCuts)}) must equal cut.max_cuts_in_boss (${constants.cut.max_cuts_in_boss})`);
+  }
   return row as unknown as CutMoveTuning;
+}
+
+/** Checks the debuff caps block of data/bosses.json. */
+export function readDebuffTuning(raw: unknown): DebuffTuning {
+  const row = (raw as { debuffs?: Record<string, unknown> }).debuffs;
+  if (!row) throw new Error('bosses needs a "debuffs" block');
+  return {
+    slowCap: positive(row, 'slowCap', 'debuffs'),
+    vulnerableCap: positive(row, 'vulnerableCap', 'debuffs'),
+    attackSlowCap: positive(row, 'attackSlowCap', 'debuffs'),
+    pullCap: positive(row, 'pullCap', 'debuffs'),
+    maxSeconds: positive(row, 'maxSeconds', 'debuffs'),
+  };
+}
+
+/** Checks the trigger-window tuning block of data/bosses.json. */
+export function readTriggerTuning(raw: unknown): TriggerTuning {
+  const row = (raw as { trigger?: Record<string, unknown> }).trigger;
+  if (!row) throw new Error('bosses needs a "trigger" block');
+  return {
+    stillSpeed: positive(row, 'stillSpeed', 'trigger'),
+    movingSpeed: positive(row, 'movingSpeed', 'trigger'),
+    maxPayouts: positive(row, 'maxPayouts', 'trigger'),
+  };
+}
+
+/** Checks the BOSS-cut summon tuning block of data/bosses.json. */
+export function readBossSummonTuning(raw: unknown): BossSummonTuning {
+  const row = (raw as { summons?: Record<string, unknown> }).summons;
+  if (!row) throw new Error('bosses needs a "summons" block');
+  const layers = row.hpByLayer;
+  if (!Array.isArray(layers) || layers.length === 0) throw new Error('summons.hpByLayer must be a non-empty list');
+  for (const value of layers) if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) throw new Error('summons.hpByLayer entries must be > 0');
+  return {
+    hpByLayer: layers as number[],
+    contactInterval: positive(row, 'contactInterval', 'summons'),
+    shotSpeed: positive(row, 'shotSpeed', 'summons'),
+  };
 }
 
 export const BOSSES: readonly BossDef[] = readBosses(bosses);
 export const CUT_MOVES: CutMoveTuning = readCutMoves(bosses);
+export const DEBUFF_TUNING: DebuffTuning = readDebuffTuning(bosses);
+export const TRIGGER_TUNING: TriggerTuning = readTriggerTuning(bosses);
+export const BOSS_SUMMON_TUNING: BossSummonTuning = readBossSummonTuning(bosses);

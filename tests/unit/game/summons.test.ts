@@ -2,8 +2,8 @@
 // exit/split, taunt focus, the six archetype engines, deployment and p_leftover credits.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, SUMMON_TUNING,
-  XP_CURVE, ZONE_TUNING, allCards,
+  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, allCards,
 } from '../../../src/content';
 import { advanceLayer } from '../../../src/game/layers/transition';
 import { createRun, materializeSpawns, type Run } from '../../../src/game';
@@ -27,6 +27,7 @@ function arena(held: string[] = []): Run {
     character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
     bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, pickupTuning: PICKUP_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, bossDefs: BOSSES,
+    bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
   run.cardStates.length = 0;
   for (const id of held) run.cardStates.push({ card: card(id), level: 0, source: run.cardStates.length, wait: 0 });
@@ -189,7 +190,8 @@ describe('summon exit and split (U8, AE4)', () => {
     expect(hostile.fromCut).toBe(true);
     reapSummons(run);
     expect(run.pendingSpawns).toHaveLength(0);
-    expect(run.summons.filter(s => s.cardId === 's_firefly')).toHaveLength(firefly().splitCount!);
+    expect(run.summons.filter(s => s.cardId === 's_firefly' && !s.fromCut)).toHaveLength(firefly().splitCount!);
+    expect(run.summons.filter(s => s.fromCut)).toHaveLength(1);
   });
 
   it('splitOnExit is idempotent on an already split parent', () => {

@@ -131,6 +131,11 @@ export interface CutTuning {
   maxCutsInBoss: number;
   eliteRecent: number;
   eliteMoveScale: number;
+  /** Hard caps for an elite's weakened cut preview (R13). */
+  eliteMaxSummons: number;
+  eliteMaxShots: number;
+  eliteMaxZones: number;
+  eliteDashDistance: number;
 }
 
 export const CUT_TUNING: CutTuning = {
@@ -142,6 +147,10 @@ export const CUT_TUNING: CutTuning = {
   maxCutsInBoss: constants.cut.max_cuts_in_boss,
   eliteRecent: constants.cut.elite_recent,
   eliteMoveScale: constants.cut.elite_move_scale,
+  eliteMaxSummons: constants.cut.elite_max_summons,
+  eliteMaxShots: constants.cut.elite_max_shots,
+  eliteMaxZones: constants.cut.elite_max_zones,
+  eliteDashDistance: constants.cut.elite_dash_distance,
 };
 
 export interface MerchantPriceTuning {
@@ -181,6 +190,8 @@ export const AI_TUNING: AiTuning = {
 
 export interface BossScalingTuning {
   anchors: readonly (readonly [number, number])[];
+  /** Extra multiplier per level once the hero is above the last anchor (R4). */
+  aboveRefPerLevel: number;
   bountyBase: number;
   bountyEarlyMult: number;
   bountyMidMinutes: number;
@@ -190,6 +201,7 @@ export interface BossScalingTuning {
 
 export const BOSS_SCALING: BossScalingTuning = {
   anchors: constants.boss_scaling.anchors as unknown as readonly (readonly [number, number])[],
+  aboveRefPerLevel: constants.boss_scaling.above_ref_per_level,
   bountyBase: constants.boss_scaling.bounty_base,
   bountyEarlyMult: constants.boss_scaling.bounty_early_mult,
   bountyMidMinutes: constants.boss_scaling.bounty_mid_minutes,

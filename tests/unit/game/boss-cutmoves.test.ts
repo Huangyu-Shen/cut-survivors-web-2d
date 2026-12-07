@@ -20,10 +20,10 @@ function fightWith(sealed: string[]): Run {
 }
 
 describe('BOSS moves from cut cards', () => {
-  it('adds one move per cut card to the BOSS own moves', () => {
+  it('adds one move per cut card to the BOSS cut track', () => {
     const bare = fightWith([]), cut = fightWith(['w_volley', 'w_fan']);
-    expect(cut.boss.moves.length).toBe(bare.boss.moves.length + 2);
-    expect(cut.boss.moves.map(m => m.id)).toContain('cut:w_volley');
+    expect(cut.boss.tracks.cut.moves.length).toBe(bare.boss.tracks.cut.moves.length + 2);
+    expect(cut.boss.tracks.cut.moves.map(m => m.id)).toContain('cut:w_volley');
   });
 
   it('gives a move the warning and cooldown its card names, and never less than the minimum warning', () => {
@@ -57,7 +57,8 @@ describe('BOSS moves from cut cards', () => {
 
   it('lands a cut card attack on a hero who stays put, for the card damage', () => {
     const run = fightWith(['w_icearray']);
-    run.boss.moves = run.boss.moves.filter(m => m.id === 'cut:w_icearray');
+    run.boss.tracks.own.moves = [];
+    run.boss.tracks.cut.moves = run.boss.tracks.cut.moves.filter(m => m.id === 'cut:w_icearray');
     run.player.armor = 0; run.player.shield = 0;
     const boss = bossEnemy(run)!;
     boss.speed = 0; boss.x = run.player.x + 600; boss.y = run.player.y;

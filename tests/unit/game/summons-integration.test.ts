@@ -3,8 +3,8 @@
 // loot, friendly split once). Uses no direct run.summons writes.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, SUMMON_TUNING,
-  XP_CURVE, ZONE_TUNING, allCards,
+  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, allCards,
 } from '../../../src/content';
 import { createRun, stepRun, type Run } from '../../../src/game';
 import { enqueueSpawn, materializeSpawns, type SummonSpawnRequest } from '../../../src/game/combat/spawns';
@@ -24,6 +24,7 @@ function arena(held: string[]): Run {
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
     bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, pickupTuning: PICKUP_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, bossDefs: BOSSES,
+    bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
   run.cardStates.length = 0;
   run.player.hp = run.player.maxHp = 1e9;
@@ -117,7 +118,9 @@ describe('summon cards through stepRun (U9/U10)', () => {
     // A BOSS-cut (fromCut) summon leaves silently even with a splitCount row.
     placeSummon(run, { owner: 'boss' });
     const hostile = run.summons.find(s => s.fromCut === true)!;
-    hostile.hp = 0;
+    // The proxy body is the single HP writer for attachments; killing it removes the summon.
+    const body = run.enemies.enemies.find(e => e.proxyOf === hostile.id)!;
+    body.hp = 0;
     stepRun(run, ZERO, STEP);
     expect(run.pendingSpawns!.filter(r => r.kind === 'summon')).toHaveLength(0);
     expect(run.summons.some(s => s === hostile)).toBe(false);

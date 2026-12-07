@@ -73,8 +73,6 @@ export function ownMoves(defs: readonly BossMoveDef[]): BossMove[] {
     id: def.id,
     warning: def.warning,
     cooldown: def.cooldown,
-    ...(def.once ? { once: true } : {}),
-    ...(def.hpTrigger === undefined ? {} : { hpTriggers: [def.hpTrigger] }),
     hazards: (cx, cy, rng, target) => def.shapes.flatMap(shape => build(shape, { boss: { x: cx, y: cy }, hero: target, rng })),
   }));
 }

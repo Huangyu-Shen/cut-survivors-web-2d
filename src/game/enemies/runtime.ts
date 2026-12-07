@@ -48,6 +48,10 @@ export interface EnemyInstance {
   maxHp?: number;
   /** True when immune to instant execution / percentage maxHp one-shots. */
   immuneToExecute?: boolean;
+  /** Set on the hit-box body of a BOSS-cut attachment; points at its SummonInstance id (U7). */
+  proxyOf?: number;
+  /** True while the shared dash primitive owns this body; regular chase and contact are skipped. */
+  dashing?: boolean;
   /** Warden elite aura active state & phase timer. */
   wardActive?: boolean;
   wardTimer?: number;
@@ -61,6 +65,11 @@ export interface EnemyInstance {
   cutNext?: number;
   cutSpawnTime?: number;
   cutHasCast?: boolean;
+}
+
+/** The shared predicate: proxy bodies are cut-attachment hit-boxes, never crowd members. */
+export function isAttachment(e: EnemyInstance): boolean {
+  return e.proxyOf !== undefined;
 }
 
 export interface PendingSplit {
@@ -164,7 +173,8 @@ export function placeEnemy(runtime: EnemyRuntime, def: EnemyDef, x: number, y: n
 export function countEnemiesByKind(enemies: readonly EnemyInstance[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const e of enemies) {
-    if (e.hp <= 0 || e.boss || e.elite) continue;
+    // Attachment bodies are not crowd and never consume a spawn cap (KTD9).
+    if (e.hp <= 0 || e.boss || e.elite || isAttachment(e)) continue;
     counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
   }
   return counts;
@@ -181,6 +191,8 @@ export function cleanupDead(
   for (let i = runtime.enemies.length - 1; i >= 0; i--) {
     const e = runtime.enemies[i]!;
     if (e.hp <= 0) {
+      // A dead attachment body is removed by syncHostileSummons without a kill, loot or split.
+      if (isAttachment(e)) { runtime.enemies.splice(i, 1); continue; }
       runtime.killsThisStep.push({
         kind: e.kind,
         x: e.x,
@@ -232,6 +244,13 @@ export function stepPendingSplits(run: Run, dt: number): void {
   }
 }
 
+/** Living crowd size: attachment bodies are excluded from spawn caps (KTD9). */
+function crowdSize(enemies: readonly EnemyInstance[]): number {
+  let n = 0;
+  for (const e of enemies) if (e.hp > 0 && !isAttachment(e)) n += 1;
+  return n;
+}
+
 /** Spawns enemies from edges (curve + horde waves) respecting per-kind caps. */
 export function stepSpawn(
   runtime: EnemyRuntime,
@@ -269,7 +288,7 @@ export function stepSpawn(
   }
 
   runtime.spawnTimer = Math.min(runtime.spawnTimer + dt * rate, rate);
-  while (runtime.spawnTimer >= 1 && runtime.enemies.length < runtime.cap) {
+  while (runtime.spawnTimer >= 1 && crowdSize(runtime.enemies) < runtime.cap) {
     runtime.spawnTimer -= 1;
     spawnOne();
   }

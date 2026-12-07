@@ -4,6 +4,8 @@ import { spawnKillPickups } from '../loot/pickups';
 import { queueSummonHit } from '../summons/damage';
 import type { Run } from '../world/run';
 import { EVT_BLOCK, EVT_DODGE, EVT_HERO_HURT, EVT_SHIELD_BREAK } from './events';
+import { heroDamageTakenMultiplier } from './debuffs';
+import { isAttachment } from '../enemies/runtime';
 
 /** Returns true if the hero is currently invulnerable. */
 export function isInvulnerable(player: Player): boolean {
@@ -97,7 +99,8 @@ export function resolveHeroStepHit(run: Run): HeroHit {
   run.pendingHeroHit = null;
   if (!pending || pending.raw <= 0) return { dodged: false, shield: 0, hp: 0 };
   const shieldBefore = run.player.shield;
-  const hit = tryHurtHero(run, pending.raw);
+  // Vulnerable raises the incoming hit before shield/armor (R10).
+  const hit = tryHurtHero(run, pending.raw * heroDamageTakenMultiplier(run));
   if (hit.dodged) {
     run.events.push(EVT_DODGE, run.player.x, run.player.y, 0);
     return hit;
@@ -125,6 +128,7 @@ export function collectContactHits(run: Run): void {
   const pr = run.combat?.heroRadius ?? 0;
   for (const e of run.enemies.enemies) {
     if (e.hp <= 0) continue;
+    if (isAttachment(e) || e.dashing) continue; // attachment bodies and dashes never add contact
     const dx = e.x - run.player.x;
     const dy = e.y - run.player.y;
     const r = e.radius + pr;

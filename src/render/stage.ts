@@ -2,7 +2,7 @@
 // over an unbounded table; the DOM UI layer scales itself independently.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { ORANGE, RED, SAGE, WINE, outline, type ShapeName } from '../core';
-import type { PickupKind as RunPickupKind, Run } from '../game';
+import { isAttachment, type PickupKind as RunPickupKind, type Run } from '../game';
 import {
   createFxStage, cut, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, makeSummon, orbitRing,
   type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type PickupKind, type Thing,
@@ -141,6 +141,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     let bossSeen = false;
     const defs = new Map(state.enemyDefs.map(d => [d.id, d])), auras: AuraLook[] = [];
     for (const e of state.enemies.enemies) {
+      // Attachment hit-boxes are drawn as their red summon figure, never as crowd paper (KTD9).
+      if (isAttachment(e)) continue;
       if (e.ai === 'ward' && e.hp > 0) {
         const reach = defs.get(e.kind)?.auraRadius;
         if (reach) auras.push({ x: e.x, y: e.y, radius: reach });

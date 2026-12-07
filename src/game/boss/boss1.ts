@@ -2,6 +2,7 @@
 // The moves themselves are data (data/bosses.json, built by ./moves); scaling comes from data/constants.json.
 import type { BossScalingTuning } from '../../content';
 import type { HazardShapeData } from '../combat/hazard';
+import type { CutCast } from './cutmoves';
 
 export interface BossMove {
   id: string;
@@ -13,20 +14,20 @@ export interface BossMove {
   hazards: (centerX: number, centerY: number, rng: () => number, target: { x: number; y: number }) => HazardShapeData[];
   /** What the move deals when it lands; absent means the BOSS's own hazard damage. */
   damage?: number;
-  /** HP% thresholds (descending) that trigger this move. Empty for scheduled moves. */
-  hpTriggers?: number[];
-  /** Whether this move can fire only once per fight. */
-  once?: boolean;
+  /** Present on cut-card moves: the compiled action the executor settles. */
+  cast?: CutCast;
 }
 
 /**
  * Level-correction multiplier for BOSS HP/damage using injected scaling anchors.
+ * Past the last anchor the curve keeps rising by `aboveRefPerLevel` per level (R4).
  */
 export function levelCorrection(playerLevel: number, bossLevel: number, scaling: BossScalingTuning): number {
   const delta = playerLevel - bossLevel;
   const anchors = scaling.anchors;
   if (delta <= anchors[0]![0]) return anchors[0]![1];
-  if (delta >= anchors[anchors.length - 1]![0]) return anchors[anchors.length - 1]![1];
+  const last = anchors[anchors.length - 1]!;
+  if (delta >= last[0]) return last[1] + scaling.aboveRefPerLevel * (delta - last[0]);
   for (let i = 0; i < anchors.length - 1; i++) {
     const [d0, v0] = anchors[i]!;
     const [d1, v1] = anchors[i + 1]!;

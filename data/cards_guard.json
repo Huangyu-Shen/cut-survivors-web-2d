@@ -22,7 +22,7 @@
         { "maxHpBonus": 0.30 },
         { "maxHpBonus": 0.35 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_regen", "slot": "support", "template": "passive",
@@ -34,7 +34,7 @@
         { "regenPerSec": 0.030 },
         { "regenPerSec": 0.035 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
     },
     {
       "id": "p_armor", "slot": "support", "template": "passive",
@@ -46,7 +46,7 @@
         { "armorBonus": 10 },
         { "armorBonus": 13 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_shield", "slot": "support", "template": "passive",
@@ -58,7 +58,7 @@
         { "maxShield": 80 },
         { "maxShield": 100 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_shieldbreak", "slot": "attack", "template": "area",
@@ -70,7 +70,7 @@
         { "damage": 78, "cooldown": 1.0, "radius": 170, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 },
         { "damage": 98, "cooldown": 1.0, "radius": 180, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "damage": 30, "radius": 200, "duration": 0.5 } }
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.0, "warning": 1.2, "damage": 30, "radius": 200, "duration": 0.5 } }
     },
     {
       "id": "p_revive", "slot": "support", "template": "passive",
@@ -82,7 +82,7 @@
         { "reviveCount": 1, "reviveHpPercent": 0.9 },
         { "reviveCount": 2, "reviveHpPercent": 1.0 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 5.0, "warning": 1.0, "duration": 4, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":5,"warning":1,"duration":4,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_lifesteal", "slot": "support", "template": "passive",
@@ -94,7 +94,7 @@
         { "lifestealPercent": 0.10 },
         { "lifestealPercent": 0.13 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_invuln", "slot": "support", "template": "passive",
@@ -106,7 +106,7 @@
         { "invulnPeriod": 17, "invulnDuration": 3.0 },
         { "invulnPeriod": 15, "invulnDuration": 3.5 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 5.0, "warning": 0.8, "duration": 3, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":5,"warning":0.8,"duration":3,"radius":200,"attackSlowDebuff":0.2}}
     },
     {
       "id": "p_evasion", "slot": "support", "template": "passive",
@@ -118,7 +118,7 @@
         { "dodgeBonus": 0.15 },
         { "dodgeBonus": 0.19 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
     },
     {
       "id": "s_wall", "slot": "attack", "template": "area",
@@ -130,7 +130,7 @@
         { "damage": 0, "cooldown": 5.2, "radius": 150, "duration": 6, "tick": 0.3, "blockCount": 10 },
         { "damage": 0, "cooldown": 5.0, "radius": 160, "duration": 8, "tick": 0.3, "blockCount": 12 }
       ],
-      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 4, "damage": 5, "radius": 180 } }
+      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 1.1, "duration": 4, "damage": 5, "radius": 180 } }
     },
     {
       "id": "w_retaliate", "slot": "attack", "template": "trigger",
@@ -142,7 +142,7 @@
         { "cooldown": 1.9, "damage": 50, "radius": 180 },
         { "cooldown": 1.7, "damage": 60, "radius": 200 }
       ],
-      "boss": { "prototype": "trigger", "params": { "cooldown": 4.0, "warning": 0.6, "damage": 25, "radius": 180 } }
+      "boss": {"prototype":"trigger","params":{"cooldown":4,"warning":0.6,"damage":25,"radius":180,"counterOnDamage":1,"duration":2}}
     }
   ]
 }

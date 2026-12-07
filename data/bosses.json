@@ -60,23 +60,71 @@
               "gapShare": 0.6
             }
           ]
-        },
-        {
-          "id": "double-cut",
-          "warning": 1,
-          "cooldown": 3.5,
-          "once": true,
-          "hpTrigger": 0.5,
-          "shapes": [
-            {
-              "kind": "cones",
-              "count": 2,
-              "halfAngle": 0.3927,
-              "radius": 300
-            }
-          ]
         }
       ],
+      "critical": {
+        "threshold": 0.5,
+        "notice": 1,
+        "entry": [
+          {
+            "id": "double-cut",
+            "warning": 1,
+            "cooldown": 3.5,
+            "shapes": [
+              {
+                "kind": "cones",
+                "count": 2,
+                "halfAngle": 0.3927,
+                "radius": 300
+              }
+            ]
+          }
+        ],
+        "moves": [
+          {
+            "id": "sword-rain",
+            "warning": 1.2,
+            "cooldown": 2.5,
+            "shapes": [
+              {
+                "kind": "circles",
+                "around": "boss",
+                "count": 5,
+                "distance": 200,
+                "radius": 30
+              }
+            ]
+          },
+          {
+            "id": "piercing-line",
+            "warning": 0.8,
+            "cooldown": 2,
+            "shapes": [
+              {
+                "kind": "line",
+                "aim": "random",
+                "through": true,
+                "length": 300,
+                "halfWidth": 20
+              }
+            ]
+          },
+          {
+            "id": "sword-ring",
+            "warning": 0.9,
+            "cooldown": 3,
+            "shapes": [
+              {
+                "kind": "ring",
+                "inner": 60,
+                "outer": 80,
+                "gaps": 3,
+                "gapShare": 0.6
+              }
+            ]
+          }
+        ]
+      },
       "healShare": 0.5,
       "armor": 3
     },
@@ -150,33 +198,91 @@
               "halfWidth": 18
             }
           ]
-        },
-        {
-          "id": "refraction",
-          "warning": 1,
-          "cooldown": 3.5,
-          "once": true,
-          "hpTrigger": 0.5,
-          "shapes": [
-            {
-              "kind": "refract",
-              "aim": "hero",
-              "legs": 3,
-              "length": 300,
-              "bend": 0.9,
-              "halfWidth": 22
-            },
-            {
-              "kind": "refract",
-              "aim": "random",
-              "legs": 3,
-              "length": 300,
-              "bend": 0.9,
-              "halfWidth": 22
-            }
-          ]
         }
       ],
+      "critical": {
+        "threshold": 0.5,
+        "notice": 1,
+        "entry": [
+          {
+            "id": "refraction",
+            "warning": 1,
+            "cooldown": 3.5,
+            "shapes": [
+              {
+                "kind": "refract",
+                "aim": "hero",
+                "legs": 3,
+                "length": 300,
+                "bend": 0.9,
+                "halfWidth": 22
+              },
+              {
+                "kind": "refract",
+                "aim": "random",
+                "legs": 3,
+                "length": 300,
+                "bend": 0.9,
+                "halfWidth": 22
+              }
+            ]
+          }
+        ],
+        "moves": [
+          {
+            "id": "prism-cross",
+            "warning": 0.8,
+            "cooldown": 3,
+            "shapes": [
+              {
+                "kind": "refract",
+                "aim": "hero",
+                "legs": 2,
+                "length": 320,
+                "bend": 0.9,
+                "halfWidth": 22
+              },
+              {
+                "kind": "refract",
+                "aim": "random",
+                "legs": 2,
+                "length": 320,
+                "bend": 0.9,
+                "halfWidth": 22
+              }
+            ]
+          },
+          {
+            "id": "rebound-charge",
+            "warning": 0.8,
+            "cooldown": 4.2,
+            "shapes": [
+              {
+                "kind": "line",
+                "aim": "hero",
+                "through": true,
+                "length": 520,
+                "halfWidth": 26
+              }
+            ]
+          },
+          {
+            "id": "prism-barrage",
+            "warning": 0.9,
+            "cooldown": 3,
+            "shapes": [
+              {
+                "kind": "fan",
+                "aim": "hero",
+                "count": 5,
+                "step": 0.32,
+                "length": 620,
+                "halfWidth": 18
+              }
+            ]
+          }
+        ]
+      },
       "healShare": 0.5,
       "armor": 5
     },
@@ -239,36 +345,83 @@
               "radius": 180
             }
           ]
-        },
-        {
-          "id": "final-verdict",
-          "warning": 1.2,
-          "cooldown": 3.5,
-          "once": true,
-          "hpTrigger": 0.5,
-          "shapes": [
-            {
-              "kind": "circles",
-              "around": "hero",
-              "count": 3,
-              "distance": 150,
-              "radius": 110
-            },
-            {
-              "kind": "rays",
-              "count": 6,
-              "length": 700,
-              "halfWidth": 20
-            }
-          ]
         }
       ],
+      "critical": {
+        "threshold": 0.5,
+        "notice": 1,
+        "entry": [
+          {
+            "id": "final-verdict",
+            "warning": 1.2,
+            "cooldown": 3.5,
+            "shapes": [
+              {
+                "kind": "circles",
+                "around": "hero",
+                "count": 3,
+                "distance": 150,
+                "radius": 110
+              },
+              {
+                "kind": "rays",
+                "count": 6,
+                "length": 700,
+                "halfWidth": 20
+              }
+            ]
+          }
+        ],
+        "moves": [
+          {
+            "id": "grid-judgement",
+            "warning": 0.9,
+            "cooldown": 4,
+            "shapes": [
+              {
+                "kind": "circles",
+                "around": "hero",
+                "count": 3,
+                "distance": 150,
+                "radius": 110
+              }
+            ]
+          },
+          {
+            "id": "double-helix",
+            "warning": 0.85,
+            "cooldown": 3,
+            "shapes": [
+              {
+                "kind": "rays",
+                "count": 8,
+                "length": 640,
+                "halfWidth": 22
+              }
+            ]
+          },
+          {
+            "id": "collapse",
+            "warning": 1,
+            "cooldown": 7,
+            "shapes": [
+              {
+                "kind": "circles",
+                "around": "boss",
+                "count": 1,
+                "distance": 0,
+                "radius": 180
+              }
+            ]
+          }
+        ]
+      },
       "healShare": 0.5,
       "armor": 7
     }
   ],
   "cutMoves": {
-    "maxCuts": 5,
+    "maxCuts": 6,
     "scatter": 240,
     "lineHalfWidth": 22,
     "coneHalfAngle": 0.28,
@@ -277,6 +430,44 @@
     "defaultRange": 420,
     "lineMax": 700,
     "decay": 0.6,
-    "decayFloor": 0.15
+    "decayFloor": 0.15,
+    "persistThreshold": 1.5,
+    "zoneTick": 0.8,
+    "dashSpeed": 640,
+    "dashHalfWidth": 28,
+    "shotRadius": 9,
+    "caps": {
+      "shotsPerCast": 8,
+      "shotsOnScreen": 40,
+      "zonesPerCast": 3,
+      "maxZoneSeconds": 5,
+      "summonsPerCast": 3,
+      "summonsOnScreen": 6,
+      "summonSpeed": 150,
+      "hazardArea": 500000,
+      "safeSamples": 16,
+      "retryDelay": 0.25
+    }
+  },
+  "debuffs": {
+    "slowCap": 0.35,
+    "vulnerableCap": 0.3,
+    "attackSlowCap": 0.3,
+    "pullCap": 45,
+    "maxSeconds": 5
+  },
+  "trigger": {
+    "stillSpeed": 20,
+    "movingSpeed": 80,
+    "maxPayouts": 3
+  },
+  "summons": {
+    "hpByLayer": [
+      5,
+      8,
+      11
+    ],
+    "contactInterval": 0.8,
+    "shotSpeed": 240
   }
 }

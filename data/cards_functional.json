@@ -10,7 +10,7 @@
         { "damageBonus": 0.16 },
         { "damageBonus": 0.20 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_haste", "slot": "support", "template": "passive",
@@ -22,7 +22,7 @@
         { "cooldownReduction": 0.20 },
         { "cooldownReduction": 0.25 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
     },
     {
       "id": "p_resonance", "slot": "support", "template": "passive",
@@ -34,7 +34,7 @@
         { "resonanceBonus": 0.25, "maxStacks": 3 },
         { "resonanceBonus": 0.30, "maxStacks": 3 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
     },
     {
       "id": "p_luck", "slot": "support", "template": "passive",
@@ -46,7 +46,7 @@
         { "offerBonus": 2 },
         { "offerBonus": 3 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
     },
     {
       "id": "p_curse", "slot": "support", "template": "passive",
@@ -58,7 +58,7 @@
         { "summonDamageBonus": 0.30 },
         { "summonDamageBonus": 0.40 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
     },
     {
       "id": "p_growth", "slot": "support", "template": "passive",
@@ -70,7 +70,7 @@
         { "xpBonus": 0.25 },
         { "xpBonus": 0.35 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
     },
     {
       "id": "p_magnet", "slot": "support", "template": "passive",
@@ -82,7 +82,7 @@
         { "rangeBonus": 0.25 },
         { "rangeBonus": 0.30 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"pullDebuff":35}}
     },
     {
       "id": "p_speed", "slot": "support", "template": "passive",
@@ -94,7 +94,7 @@
         { "speedBonus": 0.25 },
         { "speedBonus": 0.30 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
     },
     {
       "id": "p_greed", "slot": "support", "template": "passive",
@@ -106,7 +106,7 @@
         { "goldBonus": 0.50 },
         { "goldBonus": 0.70 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"pullDebuff":35}}
     },
     {
       "id": "e_gamble", "slot": "support", "template": "economy",
@@ -118,7 +118,7 @@
         { "killInterval": 18, "minGold": 90, "maxGold": 360 },
         { "killInterval": 15, "minGold": 100, "maxGold": 400 }
       ],
-      "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "radius": 200, "duration": 2 } }
+      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"wagerKills":2,"punishDamage":10,"bountyMin":10,"bountyMax":30,"cutBounty":20}}
     },
     {
       "id": "e_idle", "slot": "support", "template": "economy",
@@ -130,7 +130,7 @@
         { "goldPerSec": 5, "moveThreshold": 20, "whenStill": 1 },
         { "goldPerSec": 6, "moveThreshold": 20, "whenStill": 1 }
       ],
-      "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "radius": 200, "duration": 2 } }
+      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"punishStillFor":0.8,"punishDamage":10,"cutBounty":20}}
     },
     {
       "id": "e_roam", "slot": "support", "template": "economy",
@@ -142,7 +142,7 @@
         { "goldPerSec": 5, "moveThreshold": 80, "whenMoving": 1 },
         { "goldPerSec": 6, "moveThreshold": 80, "whenMoving": 1 }
       ],
-      "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 3.0, "warning": 0.6, "radius": 200, "duration": 2 } }
+      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"punishMoveFor":1.2,"punishDamage":10,"cutBounty":20}}
     },
     {
       "id": "e_debtblade", "slot": "attack", "template": "melee",
@@ -154,7 +154,7 @@
         { "damage": 0, "goldPercentDamage": 0.30, "goldCost": 125, "cooldown": 0.85, "radius": 100 },
         { "damage": 0, "goldPercentDamage": 0.35, "goldCost": 150, "cooldown": 0.8, "radius": 110 }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 1.5, "warning": 0.6, "damage": 30, "radius": 120, "duration": 0.3 } }
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 1.5, "warning": 0.9, "damage": 30, "radius": 120, "duration": 0.3 } }
     },
     {
       "id": "e_banknote", "slot": "attack", "template": "area",
@@ -166,7 +166,7 @@
         { "damage": 24, "cooldown": 1.7, "radius": 110, "duration": 0.8, "tick": 0.2, "count": 12, "goldPerHit": 4 },
         { "damage": 28, "cooldown": 1.6, "radius": 120, "duration": 0.9, "tick": 0.2, "count": 14, "goldPerHit": 5 }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.5, "warning": 0.8, "damage": 15, "radius": 180, "duration": 0.6 } }
+      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.5, "warning": 1.1, "damage": 15, "radius": 180, "duration": 0.6 } }
     },
     {
       "id": "p_chest", "slot": "support", "template": "economy",
@@ -178,7 +178,7 @@
         { "goldAmount": 70, "goldInterval": 45 },
         { "goldAmount": 100, "goldInterval": 40 }
       ],
-      "boss": { "prototype": "trigger", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "radius": 180, "duration": 2 } }
+      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":4,"warning":0.8,"radius":180,"duration":2,"chestOffset":150,"chestRadius":40,"bountyGold":20,"cutBounty":20}}
     },
     {
       "id": "p_comprehension", "slot": "support", "template": "passive",
@@ -190,7 +190,7 @@
         { "autoLevelUpChance": 0.30 },
         { "autoLevelUpChance": 0.40 }
       ],
-      "boss": { "prototype": "debuff", "params": { "count": 1, "cooldown": 4.0, "warning": 0.8, "duration": 5, "radius": 200 } }
+      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
     }
   ]
 }

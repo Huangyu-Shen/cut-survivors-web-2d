@@ -5,6 +5,7 @@ import { enqueueSpawn } from '../combat/spawns';
 import { summonRequests } from '../summons/deploy';
 import { ringPoints, summonRoom } from '../summons/credits';
 import { applyEssenceBonuses, cardBonuses, shotDamage, type Bonuses } from './bonuses';
+import { heroAttackClockScale } from '../combat/debuffs';
 
 /**
  * The card row with the passive count / radius / range shares applied.
@@ -130,8 +131,11 @@ export function stepRunCards(
       summonRoom: kind => summonRoom(run, kind),
       summonSeek: run.summonTuning?.seekRadius ?? 0,
     };
-    // Economy cards run on the raw step time: p_haste shortens cooldowns, not income pacing (plan U16/KTD9).
-    const stepDt = state.card.template === 'economy' ? dt : dt / (1 - bonus.cooldown);
+    // Economy cards run on raw step time: attack slows never tax income (R10/KTD7).
+    // Every other template's clock is slowed by the attackSlow debuff.
+    const stepDt = state.card.template === 'economy'
+      ? dt
+      : dt / (1 - bonus.cooldown) * heroAttackClockScale(run);
     behaviour(state, row, capturedWorld, stepDt);
   }
 }

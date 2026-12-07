@@ -59,6 +59,14 @@ export interface SwordRingHazard {
 
 export type HazardShapeData = CircleHazard | RingHazard | LineHazard | ConeHazard | SwordRingHazard;
 
+/** Shortest distance from a point to a line segment; shared by dash hits and safety checks. */
+export function segmentDistance(px: number, py: number, x1: number, y1: number, x2: number, y2: number): number {
+  const ax = x2 - x1, ay = y2 - y1, len2 = ax * ax + ay * ay;
+  if (len2 === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * ax + (py - y1) * ay) / len2));
+  return Math.hypot(px - (x1 + t * ax), py - (y1 + t * ay));
+}
+
 /** Whether a point (px, py) is inside the hazard's lethal area. */
 export function isInside(h: HazardShapeData, px: number, py: number): boolean {
   switch (h.shape) {

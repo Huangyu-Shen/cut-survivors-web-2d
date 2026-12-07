@@ -143,12 +143,15 @@ describe('every BOSS move', () => {
     }
   });
 
-  it('warns at least the minimum, and each BOSS has scheduled moves plus one half-health move', () => {
+  it('warns at least the minimum, with scheduled moves and a distinct critical entry', () => {
     for (const def of BOSSES) {
       const moves = ownMoves(def.moves);
+      const critical = ownMoves(def.critical.moves);
       expect(moves.every(m => m.warning >= 0.6), def.id).toBe(true);
-      expect(moves.filter(m => m.hpTriggers).length, def.id).toBe(1);
-      expect(moves.filter(m => !m.hpTriggers).length, def.id).toBeGreaterThanOrEqual(3);
+      expect(critical.every(m => m.warning >= 0.6), def.id).toBe(true);
+      expect(def.critical.entry, def.id).toHaveLength(1);
+      expect(moves.length, def.id).toBeGreaterThanOrEqual(3);
+      expect(critical.length, def.id).toBeGreaterThanOrEqual(3);
     }
   });
 

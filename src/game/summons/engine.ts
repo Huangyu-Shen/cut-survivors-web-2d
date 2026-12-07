@@ -246,6 +246,8 @@ export function stepSummonsMove(run: Run, dt: number): void {
   const tuning = run.summonTuning;
   if (!tuning || run.summons.length === 0) return;
   for (const summon of run.summons) {
+    // Hostile attachments run their own lifetime/AI and never use the friendly engine.
+    if (summon.fromCut) continue;
     summon.timeLeft -= dt;
     summon.invulnLeft = Math.max(0, (summon.invulnLeft ?? 0) - dt);
     if (!summon.row) continue;

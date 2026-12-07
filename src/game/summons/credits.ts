@@ -10,11 +10,15 @@ import { summonRequests, type SummonPoint } from './deploy';
 export function summonRoom(run: Run, kind: string): number {
   const tuning = run.summonTuning;
   if (!tuning) return 0;
-  let total = run.summons.length;
+  let total = 0;
   let same = 0;
-  for (const s of run.summons) if (s.kind === kind) same += 1;
+  for (const s of run.summons) {
+    if (s.fromCut) continue;
+    total += 1;
+    if (s.kind === kind) same += 1;
+  }
   for (const queued of run.pendingSpawns ?? []) {
-    if (queued.kind !== 'summon') continue;
+    if (queued.kind !== 'summon' || queued.owner !== 'hero') continue;
     total += 1;
     if (queued.cardId === kind) same += 1;
   }

@@ -5,7 +5,7 @@
 import { makeGrid, type Grid } from '../../core';
 import type { BulletTuning } from '../../content';
 import type { Shot } from '../cards';
-import type { EnemyInstance, EnemyRuntime } from '../enemies/runtime';
+import { isAttachment, type EnemyInstance, type EnemyRuntime } from '../enemies/runtime';
 import { spawnPickup } from '../loot/pickups';
 import type { Run } from '../world/run';
 import { damageEnemy } from './routing';
@@ -123,11 +123,12 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
         }
       }
       if (shot.goldPerHit) {
-        for (const e of hits) spawnPickup(run, 'gold', e.x, e.y, shot.goldPerHit);
+        // Attachments are BOSS property, never a gold pinata (RK2).
+        for (const e of hits) if (!isAttachment(e)) spawnPickup(run, 'gold', e.x, e.y, shot.goldPerHit);
       }
       for (const e of hits) {
         if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }
-        if (shot.push) {
+        if (shot.push && !e.boss && !isAttachment(e)) {
           const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
           // A pull never carries an enemy past the centre, so it can be walked away from.
           const move = shot.push > 0 ? shot.push : -Math.min(-shot.push, d);

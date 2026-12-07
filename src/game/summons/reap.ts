@@ -43,6 +43,7 @@ export function reapSummons(run: Run): void {
   const list = run.summons;
   for (let i = list.length - 1; i >= 0; i--) {
     const summon = list[i]!;
+    if (summon.fromCut) continue; // hostile attachments are reaped by syncHostileSummons
     if (summon.hp > 0 && summon.timeLeft > 0) continue;
     splitOnExit(run, summon);
     list[i] = list[list.length - 1]!;

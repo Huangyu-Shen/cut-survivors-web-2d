@@ -1,0 +1,107 @@
+// Fairness guard for cut-card attacks: area budget and a reachable safe spot (KTD6/R15).
+// Everything is conservative — overlapping shapes are summed, never discounted.
+import type { CutCaps } from '../../content';
+import { segmentDistance, type HazardShapeData } from '../combat/hazard';
+import type { Run } from '../world/run';
+import { heroMoveSpeed, heroPull } from '../combat/debuffs';
+
+/** Area a hazard warns, in px². */
+export function hazardArea(h: HazardShapeData): number {
+  switch (h.shape) {
+    case 'circle': return Math.PI * h.radius * h.radius;
+    case 'ring': return Math.PI * (h.outerRadius * h.outerRadius - h.innerRadius * h.innerRadius);
+    case 'line': return Math.hypot(h.x2 - h.x1, h.y2 - h.y1) * h.halfWidth * 2;
+    case 'cone': return h.halfAngle * h.radius * h.radius;
+    case 'swordRing': return Math.PI * (h.outerRadius * h.outerRadius - h.innerRadius * h.innerRadius);
+  }
+}
+
+export function hazardsArea(list: readonly HazardShapeData[]): number {
+  return list.reduce((sum, h) => sum + hazardArea(h), 0);
+}
+
+/** Whether a body of radius r at (x, y) touches the lethal part of a hazard. */
+export function hazardContainsCircle(h: HazardShapeData, x: number, y: number, r: number): boolean {
+  switch (h.shape) {
+    case 'circle': return Math.hypot(x - h.cx, y - h.cy) <= h.radius + r;
+    case 'ring': {
+      const d = Math.hypot(x - h.cx, y - h.cy);
+      return d >= Math.max(0, h.innerRadius - r) && d <= h.outerRadius + r;
+    }
+    case 'line': return segmentDistance(x, y, h.x1, h.y1, h.x2, h.y2) <= h.halfWidth + r;
+    case 'cone': {
+      const dx = x - h.cx, dy = y - h.cy, d = Math.hypot(dx, dy);
+      if (d > h.radius + r) return false;
+      const theta = Math.atan2(dy, dx);
+      let delta = theta - h.angle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      // Widen by the body's angular half-size so a body grazing an edge is still unsafe.
+      const pad = d > r ? Math.asin(r / d) : Math.PI;
+      return Math.abs(delta) <= h.halfAngle + pad;
+    }
+    case 'swordRing': {
+      // Conservative: the gaps are ignored, so a ring never claims a false safe spot.
+      const d = Math.hypot(x - h.cx, y - h.cy);
+      return d >= Math.max(0, h.innerRadius - r) && d <= h.outerRadius + r;
+    }
+  }
+}
+
+function isClear(list: readonly HazardShapeData[], x: number, y: number, r: number): boolean {
+  for (const h of list) if (hazardContainsCircle(h, x, y, r)) return false;
+  return true;
+}
+
+/** All warned and persistent hostile harmful geometry currently on the field.
+ *  Only geometry that actually damages the hero occupies the field; pure debuff/trigger/
+ *  summon warnings never block a later cut (KTD6). */
+export function existingHazards(run: Run): HazardShapeData[] {
+  const out: HazardShapeData[] = [];
+  for (const w of run.boss.warnings) if (w.lethal !== false) out.push(...w.hazards);
+  for (const w of run.enemies.eliteWarnings) out.push(...w.hazards);
+  for (const z of run.zones) if (z.fromEnemy && z.damage > 0) out.push({ shape: 'circle', cx: z.x, cy: z.y, radius: z.radius });
+  for (const d of run.boss.dashes ?? []) {
+    out.push({ shape: 'line', x1: d.startX, y1: d.startY, x2: d.startX + d.dirX * d.distance, y2: d.startY + d.dirY * d.distance, halfWidth: Math.max(d.halfWidth, d.body.radius) });
+  }
+  return out;
+}
+
+/**
+ * Samples the hero's current spot and `samples` directions reachable during the warning.
+ * At least one sample (accounting for the hero's radius) must be outside every hazard.
+ * A live pull slows the escape, so the reachable ring shrinks by its strength (KTD6).
+ */
+export function hasSafeSpot(run: Run, existing: readonly HazardShapeData[], planned: readonly HazardShapeData[], warningSeconds: number, samples: number): boolean {
+  const all = existing.concat(planned);
+  const radius = run.combat?.heroRadius ?? 0;
+  const px = run.player.x, py = run.player.y;
+  if (isClear(all, px, py, radius)) return true;
+  const pull = heroPull(run);
+  const escapeSpeed = Math.max(0, heroMoveSpeed(run) - (pull ? pull.amount : 0));
+  const reach = escapeSpeed * Math.max(0, warningSeconds);
+  if (reach <= 0) return false;
+  const n = Math.max(1, Math.floor(samples));
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    if (isClear(all, px + Math.cos(a) * reach, py + Math.sin(a) * reach, radius)) return true;
+  }
+  return false;
+}
+
+/** True when a cut's warning itself is lethal, so it must always leave a reachable safe spot. */
+export function isLethalCut(action: { kind: string; damage?: number }): boolean {
+  if (action.kind === 'projectile' || action.kind === 'dash' || action.kind === 'burst' || action.kind === 'zone') return true;
+  // A damaging debuff circle hurts on landing too (s_boar-style), so it is lethal; pure
+  // debuff/trigger/summon warnings only reshape play and never block (KTD6).
+  return action.kind === 'debuff' && (action.damage ?? 0) > 0;
+}
+
+/** True when a cut cast fits the area budget and — for lethal casts — leaves a reachable safe spot. */
+export function canPlaceCut(run: Run, planned: readonly HazardShapeData[], warningSeconds: number, caps: CutCaps, lethal = true): boolean {
+  if (planned.length === 0) return true;
+  const existing = existingHazards(run);
+  if (hazardsArea(existing) + hazardsArea(planned) > caps.hazardArea) return false;
+  if (!lethal) return true;
+  return hasSafeSpot(run, existing, planned, warningSeconds, caps.safeSamples);
+}
