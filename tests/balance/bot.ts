@@ -4,7 +4,7 @@
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT_PRICES,
-  OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SLOT_CAPS, SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION,
+  OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SLOT_CAPS, SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING,
   allCards, type Card,
 } from '../../src/content';
 import { applyOffer, buildOffers, createRun, enterPortal, isInside, stepRun, type Run } from '../../src/game';
@@ -96,7 +96,7 @@ export function playRun(options: BotOptions): BotReport {
     schools: SCHOOLS, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
     fieldTuning: FIELD_TUNING, offerTuning: OFFER_TUNING, cutTuning: CUT_TUNING, merchantPrices: MERCHANT_PRICES,
     ai: AI_TUNING, bossScaling: BOSS_SCALING, summonTuning: SUMMON_TUNING, pickupTuning: PICKUP_TUNING,
-    essenceTuning: ESSENCE_TUNING, xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
+    essenceTuning: ESSENCE_TUNING, zoneTuning: ZONE_TUNING, xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
   });
   const limit = options.limit ?? 40 * 60;
   const bossSeconds: number[] = [];

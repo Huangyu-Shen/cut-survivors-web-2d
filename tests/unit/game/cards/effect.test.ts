@@ -12,14 +12,14 @@ import pendingFile from '../../../../data/card_pending.json';
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
 const PENDING_MAX = 0;
 /** Levels of placeholder cards that are skipped below. Debt: only goes down, U19 clears it.
- *  M1 real count 80 = 11 summon cards × 5 (55) + w_retaliate × 5 (5) + 4 economy cards × 5 (20). */
-const SKIPPED_LEVELS_MAX = 80;
+ *  M2 real count 25 = w_retaliate × 5 (5) + 4 economy cards × 5 (20); summons are real now. */
+const SKIPPED_LEVELS_MAX = 25;
 
 /** Templates whose behaviour is a placeholder — no per-frame shot emission.
  * The integration layer (damage.ts, combat.ts, run.stepRun, ...) reads row
  * values and applies the effect at the right time. These are skipped here so
  * vitest reports them as skipped (not absent or failed). */
-const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'summon', 'trigger', 'economy'];
+const PLACEHOLDER_TEMPLATES: readonly string[] = ['passive', 'trigger', 'economy'];
 
 /** A passive whose numbers the run really adds to other cards (see cards/bonuses.ts). */
 const wired = (card: Card, level: number): boolean =>
@@ -38,6 +38,9 @@ function makeWorld(enemy: Point | null, hits: () => boolean = () => false): Card
     },
     shoot: () => {},
     zone: () => {},
+    summon: () => {},
+    summonRoom: () => 99,
+    summonSeek: 10000,
     hasTakenDamage: hits,
   };
 }
@@ -53,6 +56,10 @@ function play(card: Card, level: number, enemy: Point, behaviours: Behaviours = 
     // A persistent zone is an effect too: record it as a speed-0 area shot so the
     // "acts against an enemy" check sees instant, persistent and fan cards alike (plan U4/U7).
     zone: spec => { shots.push({ x: spec.x, y: spec.y, dx: 0, dy: 0, speed: 0, range: spec.radius, damage: spec.damage, pierce: 0, homing: false, source: 0 }); },
+    // A deployed summon is an effect too; record one marker per landed unit (plan U9).
+    summon: spec => {
+      for (let i = 0; i < spec.count; i++) shots.push({ x: 0, y: 0, dx: 0, dy: 0, speed: 0, range: spec.row.radius ?? 0, damage: spec.damage, pierce: 0, homing: false, source: 0 });
+    },
   };
   const state = { card, level, source: 0, wait: 0 };
   for (let i = 0; i < 600; i++) behaviour(state, card.levels[level]!, world, 1 / 60);

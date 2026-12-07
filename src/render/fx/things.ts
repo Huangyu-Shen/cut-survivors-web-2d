@@ -68,7 +68,17 @@ export function makeSummon(look: ShapeName, color: string = SAGE): Thing & { fac
     turn(inner, angle);
     base.view.pivot.y = Math.sin(t * 6) * 2.5;
   });
-  return { view: base.view, update: base.update, face(a) { angle = a; } };
+  return {
+    view: base.view,
+    update: base.update,
+    face(a) {
+      angle = a;
+      // Turn immediately so a freshly landed summon is drawn facing the right way this frame,
+      // not one frame later after update(dt) (plan M2 review P2-1).
+      turn(outer, angle);
+      turn(inner, angle);
+    },
+  };
 }
 
 /** The travelling merchant: a stall under a striped awning with a turning sign. */

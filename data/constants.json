@@ -139,7 +139,17 @@
     "max_per_kind": 6,
     "default_hp": 40,
     "default_radius": 12,
-    "aggro_radius": 140
+    "aggro_radius": 140,
+    "taunt_weight": 0.7,
+    "invuln_seconds": 0.4,
+    "seek_radius": 480,
+    "spawn_ring": 60,
+    "default_shot_speed": 420,
+    "melee_reach": 14,
+    "charge_duration": 0.6,
+    "hop_air_share": 0.5,
+    "hop_land_radius": 60,
+    "split_child_share": 0.5
   },
   "zones": {
     "max_total": 24

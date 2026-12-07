@@ -1,6 +1,7 @@
 // Hero damage resolution, single-highest-hit queuing, and kill reward hooks.
 import type { Player } from '../player';
 import { spawnKillPickups } from '../loot/pickups';
+import { queueSummonHit } from '../summons/damage';
 import type { Run } from '../world/run';
 import { EVT_BLOCK, EVT_DODGE, EVT_HERO_HURT, EVT_SHIELD_BREAK } from './events';
 
@@ -129,6 +130,25 @@ export function collectContactHits(run: Run): void {
     const r = e.radius + pr;
     if (dx * dx + dy * dy <= r * r) {
       queueHeroHit(run, e.damage, e.boss ? 'boss_contact' : 'enemy_contact', 0, e.kind);
+    }
+  }
+}
+
+/**
+ * Queues enemy→summon contact hits during Consume phase (plan U12). Runs beside the hero
+ * collection but independently of hero invulnerability; with no summons it returns at once.
+ * The highest hit per summon settles once in stepSummonsConsume.
+ */
+export function collectSummonContactHits(run: Run): void {
+  if (run.summons.length === 0) return;
+  for (const e of run.enemies.enemies) {
+    if (e.hp <= 0) continue;
+    for (const summon of run.summons) {
+      if (summon.fromCut === true || summon.hp <= 0) continue;
+      const dx = e.x - summon.x;
+      const dy = e.y - summon.y;
+      const r = e.radius + summon.radius;
+      if (dx * dx + dy * dy <= r * r) queueSummonHit(run, summon, e.damage);
     }
   }
 }

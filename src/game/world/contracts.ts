@@ -1,5 +1,6 @@
 // Frozen cross-party contracts shared between game rules, external AI, render, UI, and audio (plan U1, KTD1).
 import type { School } from '../../content';
+import type { EnemyInstance } from '../enemies/runtime';
 import type { Run } from './run';
 
 /** Active summon entity owned by the hero (or fromCut=true when spawned by BOSS/elite). */
@@ -25,6 +26,26 @@ export interface SummonInstance {
   dirY?: number;
   hopZ?: number;
   splitDone?: boolean;
+  /** Move speed in px/s (s_hero inherits a share of the player's speed) (plan U8/U9). */
+  speed?: number;
+  /** Flat damage reduction per incoming hit (s_hero inherits a share of the player's armour). */
+  armor?: number;
+  /** Seconds of post-hit invulnerability left; damageSummon ignores hits while above zero. */
+  invulnLeft?: number;
+  /** Seconds left in the current charge / hop phase. */
+  phaseLeft?: number;
+  /** Enemies already hit by the current charge, so one rush hurts each enemy once (plan U11). */
+  hitIds?: EnemyInstance[];
+  /** Card row snapshot at deployment, so the archetype reads the same numbers all its life. */
+  row?: Readonly<Record<string, number>>;
+  /** A hopper that touched down this step owes one landing shot (consumed in Produce). */
+  landed?: boolean;
+}
+
+/** Highest incoming hit queued for one summon during a step (KTD7); resolved once in Phase 4. */
+export interface PendingSummonHit {
+  summon: SummonInstance;
+  raw: number;
 }
 
 export type PickupKind = 'xp' | 'gold' | 'heal' | 'magnet' | 'bomb';

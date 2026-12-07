@@ -21,8 +21,9 @@ import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { stepPickups } from '../loot/pickups';
 import { createBossState, stepBossConsume, stepBossLifecycle, stepBossProduce, stepPortal, type BossState } from '../boss/fight';
-import { collectContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
-import type { ActiveZone, HeroDamageHook, HeroShieldHook, PendingHeroHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
+import { collectContactHits, collectSummonContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
+import { reapSummons, spendSummonCredits, stepSummonsConsume, stepSummonsMove, stepSummonsProduce } from '../summons';
+import type { ActiveZone, HeroDamageHook, HeroShieldHook, PendingHeroHit, PendingSummonHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
 
 /** The high-level scene inside a run; app owns title and modal navigation. */
 export type RunPhase = 'field' | 'boss' | 'transition' | 'settlement';
@@ -63,6 +64,10 @@ export interface Run {
   enemies: EnemyRuntime;
   /** Active summons deployed in the battle (U6/U10). */
   summons: SummonInstance[];
+  /** Monotonic id source for summons landed by materializeSpawns (plan U8). */
+  nextSummonId?: number;
+  /** Highest incoming hit queued per summon this step; settled once in Phase 4 (plan U8). */
+  summonHits?: PendingSummonHit[];
   /** Ground pickups (xp/gold/heal/magnet/bomb) (U2). */
   pickups: PickupInstance[];
   nextPickupId: number;
@@ -221,6 +226,8 @@ export function createRun(options: RunOptions): Run {
     pendingShots: [],
     enemies: createEnemyRuntime(),
     summons: [],
+    nextSummonId: 0,
+    summonHits: [],
     pickups: [],
     nextPickupId: 1,
     zones: [],
@@ -378,6 +385,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepElitesSpawn(run, dt);
     stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, dt);
   }
+  // p_leftover credits become小鬼 before the queue lands, so they appear in this same step.
+  spendSummonCredits(run);
   materializeSpawns(run);
 
   // 2. Move
@@ -386,6 +395,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepEnemiesMoveOnly(run, dt);
     stepElitesMove(run, dt);
   }
+  stepSummonsMove(run, dt);
   stepPickups(run, dt);
 
   // 3. Produce
@@ -407,9 +417,13 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     defaultSpread: run.bulletTuning?.spread,
     shoot: () => {}, // replaced by stepRunCards' captured closure
     zone: () => {}, // replaced by stepRunCards' captured closure
+    summon: () => {}, // replaced by stepRunCards' captured closure
+    summonRoom: () => 0,
+    summonSeek: 0,
     hasTakenDamage: () => run.tookDamageThisStep,
   };
   stepRunCards(run, run.cardStates, world, dt, run.pendingShots);
+  stepSummonsProduce(run, dt);
   // The single clearing point: every card has now observed this step's hit signal (plan U6/KTD6).
   run.tookDamageThisStep = false;
   stepElitesProduce(run, dt);
@@ -422,7 +436,9 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     stepBullets(run, run.field, run.bulletTuning, dt);
     stepZones(run, dt);
     collectContactHits(run);
+    collectSummonContactHits(run);
   }
+  stepSummonsConsume(run);
   stepElitesConsume(run, dt);
   stepBossConsume(run, dt);
   resolveHeroStepHit(run);
@@ -432,6 +448,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   const rage = rageMultipliers(layer, layerTime(run));
   reapZones(run);
   cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
+  // Summon exits never count as kills or drop loot (plan U8/AE4); split children queue for next step.
+  reapSummons(run);
   for (const k of run.enemies.killsThisStep) {
     run.events.push(k.isBoss ? EVT_BOSS_DEATH : EVT_KILL, k.x, k.y, 0);
   }

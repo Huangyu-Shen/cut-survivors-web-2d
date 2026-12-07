@@ -3,7 +3,7 @@
 //   crowd    the ordinary enemy crowd
 //   strikes  friendly flying blades, orbiting blades and attack effects
 //   warnings enemy warnings, the BOSS pull and enemy shots
-//   actors   pickups, merchant, portal, elites, the BOSS and the hero
+//   actors   pickups, summons, merchant, portal, elites, the BOSS and the hero
 //   bursts   thrown paper
 //   numbers  damage numbers, always on top
 // Each layer has an explicit zIndex so the order holds whatever is added later.

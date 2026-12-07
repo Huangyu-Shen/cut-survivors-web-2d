@@ -2,6 +2,7 @@
 // check implements it too and writes down what happened (plan KTD8). A new kind
 // of effect is a new method here, so the check can see it.
 import type { Card, Row, Template } from '../../content';
+import type { EnemyInstance } from '../enemies/runtime';
 
 export interface Point { x: number; y: number; kind?: 'elite' | 'ranged' | 'boss' | 'normal' }
 
@@ -42,6 +43,12 @@ export interface Shot {
   goldCost?: number;
   /** Area shots only: enemy bullets cleared inside the radius, at most this many (w_erase, plan U7). */
   clearMax?: number;
+  /**
+   * Area shots only: settle exactly these enemies instead of querying the radius (plan U11).
+   * Summon melee and charge use it so contact always hurts the enemy actually touched,
+   * whatever its radius, and a crowded charge never double-hits a neighbour.
+   */
+  targets?: readonly EnemyInstance[];
 }
 
 /** A persistent ground area a card asks the world to place (plan U4/KTD3). */
@@ -66,6 +73,20 @@ export interface ZoneSpec {
 /** Target preference for nearest(): lower score = better match. */
 export type TargetPreference = (enemy: Point, distance: number) => number;
 
+/** What a summon card asks the run to deploy; positions and caps belong to the run (plan U9). */
+export interface SummonSpec {
+  /** The card id, which doubles as the summon kind. */
+  kind: string;
+  /** How many units to land; already capped by summonRoom. */
+  count: number;
+  /** Damage each unit's archetype deals, from the row. */
+  damage: number;
+  /** The row snapshot the archetype reads for its whole life. */
+  row: Row;
+  /** Split children are marked so they never split again (plan U8). */
+  splitDone?: boolean;
+}
+
 export interface CardWorld {
   readonly hero: Readonly<Point & { faceX: number; faceY: number }>;
   /**
@@ -79,6 +100,12 @@ export interface CardWorld {
   shoot(shot: Shot): void;
   /** Places a persistent ground zone; the run materializes it next step (plan U4). */
   zone(spec: ZoneSpec): void;
+  /** Deploys summon units; the run lands them next step through the spawn queue (plan U9). */
+  summon(spec: SummonSpec): void;
+  /** Free slots for this summon kind under the total and per-kind caps (plan U9). */
+  summonRoom(kind: string): number;
+  /** Radius in which a summon card needs an enemy before it deploys; 0 disables summoning. */
+  readonly summonSeek?: number;
   /** Has the hero been hit this step? The lateral stance trait reads it; stepRun clears the
    *  flag once after all cards have ticked, so every card observes the same hit (plan U6). */
   hasTakenDamage(): boolean;

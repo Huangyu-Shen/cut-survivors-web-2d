@@ -16,7 +16,7 @@ export const isPersistentArea = (row: Row): boolean => (row.duration ?? 0) > 1 |
  * shield and shieldCap (the hero gains shield), goldPerHit, blockCount (a wall anchored ahead).
  */
 export const area = (): Behaviour => (state, row, world, dt) => {
-  state.wait -= dt;
+  state.wait = Math.max(0, state.wait - dt);
   // A shield-break row never fires on its own; the reaction dispatcher owns it and only
   // triggers when the shield crosses the threshold, so zero shield has no fallback (plan U5/KTD5).
   if (row.shieldBreakThreshold !== undefined) return;

@@ -7,6 +7,8 @@ import { currentLayer, type Run } from '../world/run';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { fillField } from '../combat/bullets';
 import { blockEnemyShot } from '../combat/zones';
+import { queueSummonHit } from '../summons/damage';
+import { focusOf } from '../summons/focus';
 import type { EnemyInstance } from './runtime';
 
 /** A shot an enemy fired, flying until it hits the hero or runs out of range. */
@@ -36,8 +38,10 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
   const heroRadius = run.combat?.heroRadius ?? 0;
   const retreatFactor = run.ai?.rangedRetreatFactor ?? 1;
   const triggerFactor = run.ai?.rangedTriggerFactor ?? 1;
-  const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy);
-  const onScreen = Math.abs(dx) <= run.fieldW / 2 && Math.abs(dy) <= run.fieldH / 2;
+  // Summon taunt: a nearby friendly summon may replace the hero as target (plan U12/KTD8).
+  const focus = focusOf(run, e);
+  const dx = focus.x - e.x, dy = focus.y - e.y, d = Math.hypot(dx, dy);
+  const onScreen = Math.abs(player.x - e.x) <= run.fieldW / 2 && Math.abs(player.y - e.y) <= run.fieldH / 2;
   switch (def?.ai) {
     case 'ranged': {
       const range = def.attackRange!;
@@ -78,7 +82,13 @@ function stepOne(run: Run, e: EnemyInstance, def: EnemyDef | undefined, speed: n
       }
       walk(e, dx, dy, d, speed, dt);
       // The line is locked when the wind-up starts, so what is drawn is what then hits.
-      if (d <= def.chargeTrigger! && onScreen) { e.phase = 'windup'; e.windup = def.chargeWindup!; e.dirX = dx / d; e.dirY = dy / d; }
+      // A summon standing exactly on the enemy centre has no direction; fall back to +x so
+      // the dash never writes NaN into the enemy position (plan M2 review B4).
+      if (d <= def.chargeTrigger! && onScreen) {
+        e.phase = 'windup'; e.windup = def.chargeWindup!;
+        e.dirX = d > 0 ? dx / d : 1;
+        e.dirY = d > 0 ? dy / d : 0;
+      }
       return;
     }
     case 'bomb': {
@@ -190,8 +200,21 @@ function stepShots(run: Run, dt: number): void {
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]!, move = s.speed * dt;
     s.x += s.dx * move; s.y += s.dy * move; s.left -= move;
-    // A hero wall eats the shot before it can reach the hero (plan U4, s_wall).
+    // A hero wall eats the shot before it can reach anything (plan U4, s_wall).
     if (blockEnemyShot(run, s)) { shots[i] = shots[shots.length - 1]!; shots.pop(); continue; }
+    // A friendly summon in the way takes the shot instead of the hero (plan U12).
+    if (run.summons.length > 0) {
+      let eaten = false;
+      for (const summon of run.summons) {
+        if (summon.fromCut === true || summon.hp <= 0) continue;
+        const reach = s.radius + summon.radius;
+        if ((s.x - summon.x) ** 2 + (s.y - summon.y) ** 2 > reach * reach) continue;
+        queueSummonHit(run, summon, s.damage);
+        eaten = true;
+        break;
+      }
+      if (eaten) { shots[i] = shots[shots.length - 1]!; shots.pop(); continue; }
+    }
     const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + heroRadius) ** 2;
     if (hit) queueHeroHit(run, s.damage, 'enemy_shot');
     if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }

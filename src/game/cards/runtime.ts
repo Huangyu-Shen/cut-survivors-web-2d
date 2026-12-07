@@ -2,6 +2,8 @@ import type { Card, Row } from '../../content';
 import { BEHAVIOURS, TRAIT_BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
 import { enqueueSpawn } from '../combat/spawns';
+import { summonRequests } from '../summons/deploy';
+import { ringPoints, summonRoom } from '../summons/credits';
 import { applyEssenceBonuses, cardBonuses, shotDamage, type Bonuses } from './bonuses';
 
 /**
@@ -68,8 +70,8 @@ export function buildCardStates(owned: readonly string[], cards: readonly Card[]
  * the run context decides what behaviour can actually see; the caller routes
  * pendingShots into combat after all cards have ticked this step.
  *
- * Currently only projectile/melee/area have real per-frame behaviour; summon/
- * orbit/trigger/economy/passive are placeholders (see src/game/cards/*.ts).
+ * Currently projectile/melee/area/summon have real per-frame behaviour; orbit/
+ * trigger/economy/passive are placeholders (see src/game/cards/*.ts).
  * Passive row values are read directly by Run stats — never ticked here.
  */
 export function stepRunCards(
@@ -119,6 +121,14 @@ export function stepRunCards(
           shieldBreakThreshold: spec.shieldBreakThreshold,
         });
       },
+      summon: spec => {
+        // The run places units on the ring, applies the caps, and lands them in Phase 1 (plan U9).
+        for (const request of summonRequests(run, state.card.id, state.source, spec.row, ringPoints(run, spec.count), { damage: spec.damage, splitDone: spec.splitDone })) {
+          enqueueSpawn(run, request);
+        }
+      },
+      summonRoom: kind => summonRoom(run, kind),
+      summonSeek: run.summonTuning?.seekRadius ?? 0,
     };
     behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));
   }

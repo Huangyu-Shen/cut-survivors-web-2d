@@ -10,6 +10,7 @@ import { eliteCutMoves } from '../cut/cut';
 import { rageMultipliers } from '../layers/spawner';
 import { effectiveLevel } from '../loot/pickups';
 import { currentLayer, layerTime, type Run } from '../world/run';
+import { focusOf } from '../summons/focus';
 import type { EnemyInstance } from './runtime';
 
 function findEliteDef(defs: readonly EnemyDef[], kind: 'hunter' | 'warden'): EnemyDef | undefined {
@@ -151,7 +152,6 @@ export function stepElitesSpawn(run: Run, _dt: number): void {
 
 /** Move phase: ticks Hunter dash cycle and Warden non-stacking ward aura cycle. */
 export function stepElitesMove(run: Run, dt: number): void {
-  const p = run.player;
   for (const e of run.enemies.enemies) {
     if (e.hp <= 0 || !e.elite) continue;
     const def = findEliteDef(run.enemyDefs, e.elite);
@@ -162,7 +162,9 @@ export function stepElitesMove(run: Run, dt: number): void {
       e.slowLeft -= dt;
       speed *= 1 - (e.slowBy ?? 0);
     }
-    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
+    // Elites obey the same taunt as normal enemies: focusOf exempts only BOSSes and bombers (KTD8).
+    const focus = focusOf(run, e);
+    const dx = focus.x - e.x, dy = focus.y - e.y, d = Math.hypot(dx, dy);
 
     if (e.elite === 'hunter') {
       if (e.phase === 'windup') {

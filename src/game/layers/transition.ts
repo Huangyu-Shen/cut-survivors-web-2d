@@ -24,6 +24,12 @@ export function advanceLayer(run: Run, beaten: BossDef): void {
   run.enemies.eliteWarnings.length = 0;
   run.enemies.rageMiniElitesSpawned = 0;
   run.pendingShots.length = 0;
+  // Nothing from the old floor may leak through: zones (poison/walls), queued spawns and
+  // summons all belong to the floor that just ended (M1 review hygiene, plan U8).
+  run.zones.length = 0;
+  (run.pendingSpawns ??= []).length = 0;
+  run.summons.length = 0;
+  (run.summonHits ??= []).length = 0;
   run.boss = createBossState(run.boss.defs, run.boss.cards, run.boss.tuning);
   run.merchant = createMerchantState();
   run.telemetry.layerStats.push({ layerIndex: run.layerIndex, enteredAt: run.t });

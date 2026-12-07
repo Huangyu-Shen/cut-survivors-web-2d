@@ -4,6 +4,7 @@ import { makeEvents } from '../../../src/core';
 import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, type ActiveWarning } from '../../../src/game';
 import { EVENT_LOOK, LAYER_ORDER, dispatchEvents, makeLayers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
 import { enemyShape } from '../../../src/render/looks';
+import { ACTOR_ORDER } from '../../../src/render/stage';
 import { pullFlows } from '../../../src/render/warnings';
 
 describe('battle layer order (R16)', () => {
@@ -37,6 +38,14 @@ describe('battle layer order (R16)', () => {
     const drawn = layers.root.children.filter(c => c.label).map(c => c.label);
     expect(drawn).toEqual([...LAYER_ORDER]);
     expect(layers.root.sortableChildren).toBe(true);
+  });
+
+  it('keeps summons above pickups and below elites inside the actors layer (plan U13)', () => {
+    const at = (name: string) => ACTOR_ORDER.indexOf(name as (typeof ACTOR_ORDER)[number]);
+    expect(at('summonLayer')).toBeGreaterThan(at('pickupLayer'));
+    expect(at('summonLayer')).toBeLessThan(at('eliteLayer'));
+    expect(at('summonLayer')).toBeLessThan(at('bossSlot'));
+    expect(at('summonLayer')).toBeLessThan(at('hero'));
   });
 });
 

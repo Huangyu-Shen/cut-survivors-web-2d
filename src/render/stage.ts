@@ -1,17 +1,20 @@
 // The battle canvas and its camera. The 1600×900 logical view follows the hero
 // over an unbounded table; the DOM UI layer scales itself independently.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
+import { ORANGE, RED, SAGE, WINE, outline, type ShapeName } from '../core';
 import type { PickupKind as RunPickupKind, Run } from '../game';
 import {
-  createFxStage, cut, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, orbitRing,
+  createFxStage, cut, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, makeSummon, orbitRing,
   type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type PickupKind, type Thing,
 } from './fx';
-import { HEAVY_KINDS, enemyShape } from './looks';
+import { HEAVY_KINDS, enemyShape, summonShape } from './looks';
 import { enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
+
+/** The actors inside the actors layer, bottom to top (plan U13: summons sit above pickups, below elites). */
+export const ACTOR_ORDER = ['pickupLayer', 'summonLayer', 'merchant', 'portal', 'eliteLayer', 'bossSlot', 'eliteBars', 'hero'] as const;
 
 /** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {
@@ -59,17 +62,21 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const W = 1600, H = 900;
   const fx: FxStage = await createFxStage(canvas, W, H);
   const hero: Hero = makeHero();
-  // The actors layer, bottom to top: pickups, merchant, portal, elites, the BOSS, the hero.
-  const pickupLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
+  // The actors layer, bottom to top: pickups, summons, merchant, portal, elites, the BOSS, the hero.
+  const pickupLayer = new Container(), summonLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
   const merchant = makeMerchant();
   merchant.view.visible = false;
   const portal = makePortal();
   portal.view.visible = false;
-  fx.layers.actors.addChild(pickupLayer, merchant.view, portal.view, eliteLayer, bossSlot, eliteBars, hero.view);
+  const actors: Record<(typeof ACTOR_ORDER)[number], Container> = {
+    pickupLayer, summonLayer, merchant: merchant.view, portal: portal.view, eliteLayer, bossSlot, eliteBars, hero: hero.view,
+  };
+  for (const name of ACTOR_ORDER) fx.layers.actors.addChild(actors[name]);
   const blades = makeBlades(8);
   blades.view.visible = false;
   fx.layers.strikes.addChild(blades.view);
   const pickupPools = new Map<PickupKind, Thing[]>(), pickupUsed = new Map<PickupKind, number>();
+  const summonPools = new Map<string, ReturnType<typeof makeSummon>[]>(), summonUsed = new Map<string, number>();
   const elitePools = new Map<string, ReturnType<typeof makeElite>[]>(), eliteUsed = new Map<string, number>();
   const radii = new Map<string, number>();
   // The BOSS figure is built when its fight starts, sized to the BOSS's own radius.
@@ -179,6 +186,23 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     }
     if (!bossSeen && boss) boss.view.visible = false;
     for (const [key, pool] of elitePools) for (let i = eliteUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
+    // Friendly summons are sage, BOSS-cut ones are red; each keeps its kind's paper shape.
+    summonUsed.clear();
+    for (const summon of state.summons) {
+      const key = `${summon.kind}:${summon.fromCut === true ? 'cut' : 'ally'}`, pool = summonPools.get(key) ?? [], index = summonUsed.get(key) ?? 0;
+      summonPools.set(key, pool);
+      summonUsed.set(key, index + 1);
+      let thing = pool[index];
+      if (!thing) {
+        thing = makeSummon(summonShape(summon.kind), summon.fromCut === true ? RED : SAGE);
+        summonLayer.addChild(thing.view);
+        pool.push(thing);
+      }
+      thing.view.visible = true;
+      thing.view.position.set(summon.x, summon.y - (summon.hopZ ?? 0));
+      thing.face(summon.facing);
+    }
+    for (const [key, pool] of summonPools) for (let i = summonUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
     fx.zones.draw(state.zones, auras, hazardDt);
     fx.flight.draw(state.bullets);
     const ring = orbitRing(state.cardStates);
@@ -244,6 +268,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       hazardDt += dt;
       if (!frozen) {
         merchant.update(dt); portal.update(dt); boss?.update(dt);
+        for (const pool of summonPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
         for (const pool of pickupPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
         for (const pool of elitePools.values()) for (const figure of pool) if (figure.view.visible) figure.update(dt);
       }

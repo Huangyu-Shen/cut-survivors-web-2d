@@ -135,6 +135,71 @@ test('the pause menu opens the codex and the settings', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('M2 summons are drawn on the stage, face different ways, and fight in a real battle', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  await open(page, 'manual=1&seed=7&scene=play', errors);
+  const evidence = resolve('production/qa/evidence');
+  mkdirSync(evidence, { recursive: true });
+
+  // Three friendly summons around the hero, each facing a different way. They land through
+  // the spawn queue on the next step, so the screenshot shows what the run really draws.
+  const placed = await page.evaluate(() => {
+    const g = window.game!, r = g.state as unknown as {
+      player: { x: number; y: number; hp: number; maxHp: number };
+      enemies: { enemies: unknown[] }; summons: { facing: number }[];
+      pendingSpawns: { kind: string; owner: string; cardId: string; source: number; x: number; y: number; facing: number; hp: number; radius: number; maxTime: number; damage: number; speed: number; armor: number; row: Record<string, number> }[];
+    };
+    r.player.hp = r.player.maxHp = 100000;
+    r.enemies.enemies.length = 0;
+    r.pendingSpawns.length = 0;
+    const row = { damage: 8, cooldown: 4, count: 1, duration: 20, fireRate: 0.6, range: 420, bulletCount: 1, moveSpeed: 180 };
+    r.pendingSpawns.push(
+      { kind: 'summon', owner: 'hero', cardId: 'w_drone', source: 0, x: r.player.x + 90, y: r.player.y - 40, facing: 0, hp: 40, radius: 12, maxTime: 20, damage: 8, speed: 0, armor: 0, row },
+      { kind: 'summon', owner: 'hero', cardId: 's_cerberus', source: 0, x: r.player.x - 80, y: r.player.y - 30, facing: -Math.PI / 2, hp: 40, radius: 12, maxTime: 20, damage: 8, speed: 0, armor: 0, row },
+      { kind: 'summon', owner: 'hero', cardId: 's_bull', source: 0, x: r.player.x, y: r.player.y + 95, facing: Math.PI, hp: 40, radius: 12, maxTime: 20, damage: 8, speed: 0, armor: 0, row },
+    );
+    g.step(1, true);
+    return r.summons.map(s => s.facing);
+  });
+  expect(placed, 'three summons land and keep three distinct facings').toHaveLength(3);
+  expect(new Set(placed).size).toBe(3);
+  await page.screenshot({ path: resolve(evidence, 'm2-summons.png') });
+
+  // A real battle holding a summon card: a fast-cooldown drone deploys and its shots fly.
+  const battle = await page.evaluate(() => {
+    const g = window.game!, r = g.state as unknown as {
+      cardStates: unknown[]; clock: { elapsed: number }; player: { x: number; y: number; hp: number; maxHp: number };
+      summons: unknown[]; bullets: unknown[]; enemies: { enemies: unknown[] };
+    };
+    r.player.hp = r.player.maxHp = 100000;
+    r.clock.elapsed = 20;
+    r.summons.length = 0; // start the battle evidence from an empty field; the held card must deploy
+    const base = (r.cardStates[0] as { card: Record<string, unknown> }).card;
+    r.cardStates.push({
+      card: { ...base, id: 'w_drone', name: '试验无人机', template: 'summon', slot: 'attack', levels: [{ damage: 8, cooldown: 0.5, count: 1, duration: 30, fireRate: 0.5, range: 420, bulletCount: 1, moveSpeed: 180 }] },
+      level: 0, source: 41, wait: 0,
+    });
+    let sawSummon = false, sawEnemy = false, sawBullet = false;
+    for (let i = 0; i < 240; i++) {
+      g.step(1, true);
+      // Keep one enemy in the drone's seek and firing range so deployment and shots are deterministic.
+      const near = (r.enemies.enemies[0] as { x: number; y: number } | undefined);
+      if (near) { near.x = r.player.x + 120; near.y = r.player.y; }
+      sawSummon ||= r.summons.length > 0;
+      sawEnemy ||= r.enemies.enemies.length > 0;
+      sawBullet ||= r.bullets.length > 0;
+      if (sawSummon && sawEnemy && sawBullet) break;
+    }
+    return { sawSummon, sawEnemy, sawBullet, summons: r.summons.length, enemies: r.enemies.enemies.length };
+  });
+  expect(battle.sawSummon, 'the summon card deploys in a real battle').toBe(true);
+  expect(battle.sawEnemy, 'enemies are on the field').toBe(true);
+  expect(battle.sawBullet, 'the summon fires').toBe(true);
+  await page.screenshot({ path: resolve(evidence, 'm2-battle.png') });
+  expect(errors).toEqual([]);
+});
+
 test('the portal opens, the BOSS fight starts, warns, and beating it leads to floor two', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);

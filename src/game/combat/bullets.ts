@@ -60,22 +60,28 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
   const list = run.enemies.enemies;
   const defaultSlow = run.combat?.defaultSlowSeconds ?? 0;
   for (const shot of shots) {
-    if (shot.speed === 0 && shot.range > 0) {
-      const n = field.grid.query(shot.x - field.ox, shot.y - field.oy, shot.range, field.near);
-      // Collect the living enemies inside the radius, and inside the fan when the shot has an arc.
+    if (shot.speed === 0 && (shot.range > 0 || shot.targets !== undefined)) {
+      // A directed area shot settles exactly its targets (summon melee/charge, plan U11);
+      // every other area shot collects the living enemies inside the radius.
       const hits: EnemyInstance[] = [];
-      for (let k = 0; k < n; k++) {
-        const e = list[field.near[k]!];
-        if (!e || e.hp <= 0) continue;
-        if (shot.arc !== undefined) {
-          const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy);
-          // An enemy standing on the centre is always inside the fan.
-          if (d > 0) {
-            const cos = (dx * shot.dx + dy * shot.dy) / d;
-            if (Math.acos(Math.max(-1, Math.min(1, cos))) > shot.arc / 2) continue;
+      if (shot.targets !== undefined) {
+        for (const e of shot.targets) if (e.hp > 0) hits.push(e);
+      } else {
+        const n = field.grid.query(shot.x - field.ox, shot.y - field.oy, shot.range, field.near);
+        // Collect the living enemies inside the radius, and inside the fan when the shot has an arc.
+        for (let k = 0; k < n; k++) {
+          const e = list[field.near[k]!];
+          if (!e || e.hp <= 0) continue;
+          if (shot.arc !== undefined) {
+            const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy);
+            // An enemy standing on the centre is always inside the fan.
+            if (d > 0) {
+              const cos = (dx * shot.dx + dy * shot.dy) / d;
+              if (Math.acos(Math.max(-1, Math.min(1, cos))) > shot.arc / 2) continue;
+            }
           }
+          hits.push(e);
         }
-        hits.push(e);
       }
       // Erase clears enemy bullets inside the radius, at most clearMax of them; this is
       // independent of the enemy damage below, so a melee-only wave with zero bullets still hurts (plan U7, AE3).

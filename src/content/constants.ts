@@ -203,6 +203,26 @@ export interface SummonTuning {
   defaultHp: number;
   defaultRadius: number;
   aggroRadius: number;
+  /** Distance multiplier that decides whether an enemy prefers a summon over the hero (KTD8). */
+  tauntWeight: number;
+  /** Post-hit invulnerability seconds. */
+  invulnSeconds: number;
+  /** Summon search radius and the "an enemy is near, so deploy" check (AS3). */
+  seekRadius: number;
+  /** Radius of the ring summons land on around the hero. */
+  spawnRing: number;
+  /** Bullet speed for shooter rows without `bulletSpeed`. */
+  defaultShotSpeed: number;
+  /** Extra reach beyond a summon's radius when it swings in melee. */
+  meleeReach: number;
+  /** Seconds one charger rush lasts. */
+  chargeDuration: number;
+  /** Share of hopInterval spent in the air. */
+  hopAirShare: number;
+  /** Radius of a hopper's landing stomp. */
+  hopLandRadius: number;
+  /** HP / damage / lifetime share of a split child relative to its parent. */
+  splitChildShare: number;
 }
 
 export const SUMMON_TUNING: SummonTuning = {
@@ -211,6 +231,16 @@ export const SUMMON_TUNING: SummonTuning = {
   defaultHp: constants.summons.default_hp,
   defaultRadius: constants.summons.default_radius,
   aggroRadius: constants.summons.aggro_radius,
+  tauntWeight: constants.summons.taunt_weight,
+  invulnSeconds: constants.summons.invuln_seconds,
+  seekRadius: constants.summons.seek_radius,
+  spawnRing: constants.summons.spawn_ring,
+  defaultShotSpeed: constants.summons.default_shot_speed,
+  meleeReach: constants.summons.melee_reach,
+  chargeDuration: constants.summons.charge_duration,
+  hopAirShare: constants.summons.hop_air_share,
+  hopLandRadius: constants.summons.hop_land_radius,
+  splitChildShare: constants.summons.split_child_share,
 };
 
 /** Persistent ground-zone limits (plan U4). */

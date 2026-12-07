@@ -2,14 +2,14 @@
 // run.zones / run.summons directly; they enqueue a request and materializeSpawns lands
 // it in Phase 1, so the strict spawn → move → produce → consume → cleanup order holds
 // and a new entity is only seen by behaviours on the next step. Serves R1, R9, R14.
-// The owner folds to the frozen flags: hero leaves them unset, enemy/boss set fromEnemy.
-import type { ActiveZone } from '../world/contracts';
+// The owner folds to the frozen flags: hero leaves them unset, enemy/boss set fromEnemy / fromCut.
+import type { ActiveZone, SummonInstance } from '../world/contracts';
 import type { Run } from '../world/run';
 
 /** Who asked for the spawn; enemy and boss both land as hostile (Area B tells them apart). */
 export type SpawnOwner = 'hero' | 'enemy' | 'boss';
 
-/** A persistent ground zone request. The summon variant arrives with plan U8. */
+/** A persistent ground zone request. */
 export interface ZoneSpawnRequest {
   kind: 'zone';
   owner: SpawnOwner;
@@ -28,19 +28,89 @@ export interface ZoneSpawnRequest {
   shieldBreakThreshold?: number;
 }
 
-export type SpawnRequest = ZoneSpawnRequest;
+/** A summon unit request; `row` is the card-row snapshot the archetype keeps reading (plan U8). */
+export interface SummonSpawnRequest {
+  kind: 'summon';
+  owner: SpawnOwner;
+  cardId: string;
+  source: number;
+  x: number; y: number;
+  facing: number;
+  hp: number;
+  radius: number;
+  maxTime: number;
+  damage: number;
+  speed: number;
+  armor: number;
+  row: Readonly<Record<string, number>>;
+  splitDone?: boolean;
+}
+
+export type SpawnRequest = ZoneSpawnRequest | SummonSpawnRequest;
 
 /** Queues one spawn request; nothing lands until materializeSpawns runs in Phase 1. */
 export function enqueueSpawn(run: Run, request: SpawnRequest): void {
   (run.pendingSpawns ??= []).push(request);
 }
 
-/** Phase 1: lands every queued request, then enforces the persistent-zone cap. */
+/** Evicts the hero zone with the least time left, never a hostile one; false when none is evictable. */
+function evictShortestHeroZone(zones: ActiveZone[]): boolean {
+  let idx = -1, least = Infinity;
+  for (let i = 0; i < zones.length; i++) {
+    const z = zones[i]!;
+    if (z.fromEnemy) continue;
+    if (z.timeLeft < least) { least = z.timeLeft; idx = i; }
+  }
+  if (idx < 0) return false;
+  zones.splice(idx, 1);
+  return true;
+}
+
+/** lands one summon request, dropping it when the total or per-kind cap is already full. */
+function materializeSummon(run: Run, req: SummonSpawnRequest): void {
+  const tuning = run.summonTuning;
+  if (!tuning) return;
+  if (run.summons.length >= tuning.maxTotal) return;
+  let same = 0;
+  for (const s of run.summons) if (s.kind === req.cardId) same += 1;
+  if (same >= tuning.maxPerKind) return;
+  const id = (run.nextSummonId ?? 0) + 1;
+  run.nextSummonId = id;
+  const summon: SummonInstance = {
+    id,
+    kind: req.cardId,
+    cardId: req.cardId,
+    source: req.source,
+    x: req.x, y: req.y,
+    facing: req.facing,
+    hp: req.hp, maxHp: req.hp,
+    radius: req.radius,
+    timeLeft: req.maxTime, maxTime: req.maxTime,
+    cooldownLeft: 0,
+    damage: req.damage,
+    speed: req.speed,
+    armor: req.armor,
+    invulnLeft: 0,
+    row: req.row,
+    splitDone: req.splitDone,
+    fromCut: req.owner === 'hero' ? undefined : true,
+  };
+  run.summons.push(summon);
+}
+
+/** Phase 1: lands every queued request, then keeps the persistent-zone cap. */
 export function materializeSpawns(run: Run): void {
   const queue = run.pendingSpawns ?? [];
   if (queue.length > 0) {
     for (const req of queue) {
-      if (req.kind !== 'zone') continue;
+      if (req.kind === 'summon') {
+        materializeSummon(run, req);
+        continue;
+      }
+      // Make room before the new zone lands, so a short-lived newcomer is never the one
+      // evicted in the step it appears (M1 review hygiene). Hostile zones are never evicted.
+      const max = run.zoneTuning?.maxTotal;
+      if (max !== undefined) while (run.zones.length >= max) if (!evictShortestHeroZone(run.zones)) break;
       const zone: ActiveZone = {
         id: run.nextZoneId = (run.nextZoneId ?? 0) + 1,
         cardId: req.cardId,
@@ -64,18 +134,9 @@ export function materializeSpawns(run: Run): void {
     }
     queue.length = 0;
   }
-  // Over the cap, evict the hero zone with the least time left; hostile zones stay.
+  // A tuning change or pre-existing over-cap state still settles to the cap.
   const max = run.zoneTuning?.maxTotal;
   if (max !== undefined) {
-    while (run.zones.length > max) {
-      let idx = -1, least = Infinity;
-      for (let i = 0; i < run.zones.length; i++) {
-        const z = run.zones[i]!;
-        if (z.fromEnemy) continue;
-        if (z.timeLeft < least) { least = z.timeLeft; idx = i; }
-      }
-      if (idx < 0) break;
-      run.zones.splice(idx, 1);
-    }
+    while (run.zones.length > max) if (!evictShortestHeroZone(run.zones)) break;
   }
 }

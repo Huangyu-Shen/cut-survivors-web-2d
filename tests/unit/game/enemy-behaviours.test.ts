@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { AI_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, SUMMON_TUNING, XP_CURVE, allCards } from '../../../src/content';
 import { cleanupDead, createRun, enemyContactDamage, placeEnemy, stepEnemies, stepPendingSplits, type Run } from '../../../src/game';
+import { stepElitesMove, spawnElite } from '../../../src/game/enemies/elites';
+import { enqueueSpawn, materializeSpawns, type SummonSpawnRequest } from '../../../src/game/combat/spawns';
+import { stepSummonsConsume } from '../../../src/game/summons';
 
 import { hurtEnemy } from '../../../src/game/combat/routing';
 
@@ -10,11 +13,22 @@ function arena(): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(),
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
+    summonTuning: SUMMON_TUNING,
   });
   run.player.hp = run.player.maxHp = 1000;
   return run;
 }
 const run1 = (run: Run, seconds: number) => { for (let i = 0; i < seconds * 60; i++) stepEnemies(run, 1 / 60); };
+
+/** Lands one friendly summon through the queue (never writes run.summons). */
+function summonAt(run: Run, x: number, y: number, overrides: Partial<Omit<SummonSpawnRequest, 'kind' | 'row'>> = {}): void {
+  const row = allCards().find(c => c.id === 'w_drone')!.levels[0]!;
+  enqueueSpawn(run, {
+    kind: 'summon', owner: 'hero', cardId: 'w_drone', source: 0, x, y, facing: 0,
+    hp: 100, radius: 12, maxTime: 30, damage: 5, speed: 0, armor: 0, row, ...overrides,
+  });
+  materializeSpawns(run);
+}
 
 describe('ranged enemies', () => {
   it('stop at their range, wind up, then fire a shot that can be dodged', () => {
@@ -150,5 +164,64 @@ describe('contact', () => {
     placeEnemy(run.enemies, def('chaser'), 5, 0);
     enemyContactDamage(run);
     expect(run.player.hp).toBeLessThan(1000);
+  });
+});
+
+describe('summon taunt (U12, KTD8)', () => {
+  it('chases a friendly summon behind it when the weighted distance beats the hero', () => {
+    const run = arena();
+    const e = placeEnemy(run.enemies, def('chaser'), 200, 0);
+    summonAt(run, 300, 0); // 100 away, weighted 70 < 200 to the hero
+    run1(run, 0.5);
+    expect(e.x).toBeGreaterThan(200); // walked away from the hero, toward the summon
+  });
+
+  it('keeps BOSSes, bombers and hostile summons off the taunt list', () => {
+    const run = arena();
+    const boss = placeEnemy(run.enemies, def('chaser'), 200, 0);
+    boss.boss = true;
+    summonAt(run, 300, 0);
+    run1(run, 0.5);
+    expect(boss.x).toBeLessThan(200);
+
+    const run2 = arena();
+    const bomb = placeEnemy(run2.enemies, def('bomber'), 200, 0);
+    summonAt(run2, 300, 0);
+    stepEnemies(run2, 1 / 60);
+    expect(bomb.x).toBeLessThan(200);
+
+    const run3 = arena();
+    const plain = placeEnemy(run3.enemies, def('chaser'), 200, 0);
+    summonAt(run3, 300, 0, { owner: 'enemy' });
+    expect(run3.summons[0]!.fromCut).toBe(true);
+    run1(run3, 0.5);
+    expect(plain.x).toBeLessThan(200);
+  });
+
+  it('lets a friendly summon eat an enemy shot before it reaches the hero', () => {
+    const run = arena();
+    summonAt(run, 50, 0);
+    const summon = run.summons[0]!;
+    run.enemyShots.push({ x: 20, y: 0, dx: 1, dy: 0, speed: 600, left: 400, radius: 6, damage: 10 });
+    run1(run, 0.2);
+    expect(run.enemyShots).toHaveLength(0);
+    expect(run.summonHits).toHaveLength(1);
+    expect(run.player.hp).toBe(1000);
+    stepSummonsConsume(run);
+    expect(summon.hp).toBeLessThan(100);
+  });
+
+  it('makes elite Hunter and Warden chase a taunting summon too', () => {
+    const wardenRun = arena();
+    summonAt(wardenRun, 300, 0);
+    const warden = spawnElite(wardenRun, 'warden', 200, 0)!;
+    stepElitesMove(wardenRun, 0.5);
+    expect(warden.x).toBeGreaterThan(200);
+
+    const hunterRun = arena();
+    summonAt(hunterRun, 300, 0);
+    const hunter = spawnElite(hunterRun, 'hunter', 200, 0)!;
+    for (let i = 0; i < 90; i++) stepElitesMove(hunterRun, 1 / 60);
+    expect(hunter.x).toBeGreaterThan(200);
   });
 });
