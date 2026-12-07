@@ -1,18 +1,42 @@
 import type { Behaviour } from './behaviour';
 
 /**
- * Melee blade swing: short-range arc hit every cooldown.
- * No projectile travel — hit is resolved immediately by the caller.
+ * Melee blade swing: short-range hit every cooldown, resolved immediately by the caller.
+ * Reads the card's own extras (plan U3): arc (fan), knockback (push), stackMax/stackDamage
+ * (mark), goldPercentDamage/goldCost (debt blade), hitsPerCooldown (burst cuts inside one
+ * cooldown window, w_frenzy).
  */
 export const melee = (): Behaviour => (state, row, world, dt) => {
+  const swing = () => {
+    const { hero } = world;
+    world.shoot({
+      x: hero.x, y: hero.y,
+      dx: hero.faceX, dy: hero.faceY,
+      speed: 0, range: row.radius!, damage: row.damage!,
+      pierce: 1, homing: false, source: state.source,
+      arc: row.arc,
+      push: row.knockback,
+      mark: row.stackMax !== undefined ? { max: row.stackMax, damage: row.stackDamage! } : undefined,
+      goldPct: row.goldPercentDamage,
+      goldCost: row.goldCost,
+    });
+  };
+  // Burst cuts owed from the current cooldown land first, spaced cooldown / hits apart.
+  if ((state.burstLeft ?? 0) > 0) {
+    state.burstWait = (state.burstWait ?? 0) - dt;
+    if (state.burstWait <= 0) {
+      swing();
+      state.burstLeft = state.burstLeft! - 1;
+      state.burstWait += row.cooldown! / row.hitsPerCooldown!;
+    }
+  }
   state.wait -= dt;
   if (state.wait > 0) return;
   state.wait = row.cooldown!;
-  const { hero } = world;
-  world.shoot({
-    x: hero.x, y: hero.y,
-    dx: hero.faceX, dy: hero.faceY,
-    speed: 0, range: row.radius!, damage: row.damage!,
-    pierce: 1, homing: false, source: state.source,
-  });
+  swing();
+  const hits = row.hitsPerCooldown ?? 1;
+  if (hits > 1) {
+    state.burstLeft = hits - 1;
+    state.burstWait = row.cooldown! / hits;
+  }
 };

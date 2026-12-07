@@ -357,6 +357,109 @@ describe('economy and progress passives', () => {
   });
 });
 
+describe('melee and projectile card extras (U3)', () => {
+  const hit = (run: Run, seconds = 0.1) => {
+    const shots = play(run, seconds);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, shots);
+    return shots;
+  };
+
+  it('w_sweep cuts the arc in front of the hero and leaves his back alone', () => {
+    const run = arena(['w_sweep'], [[100, 0], [-100, 0]]);
+    hit(run);
+    expect(run.enemies.enemies[0]!.hp).toBeLessThan(1000);
+    expect(run.enemies.enemies[1]!.hp).toBe(1000);
+  });
+
+  it('w_frenzy lands three cuts inside one cooldown, five at level 5', () => {
+    expect(play(arena(['w_frenzy']), 0.55)).toHaveLength(3);
+    const run5 = arena(['w_frenzy']);
+    run5.cardStates[0]!.level = 4;
+    expect(play(run5, 0.45)).toHaveLength(5);
+  });
+
+  it('w_frenzy spreads its cuts evenly across the cooldown', () => {
+    const run = arena(['w_frenzy']);
+    const at: number[] = [];
+    for (let i = 0; i < 33; i++) {
+      stepRunCards(run, run.cardStates, world(run), 1 / 60, run.pendingShots);
+      if (run.pendingShots.length > 0) at.push(i / 60);
+    }
+    expect(at).toHaveLength(3);
+    expect(at[1]! - at[0]!).toBeCloseTo(0.55 / 3, 1);
+    expect(at[2]! - at[1]!).toBeCloseTo(0.55 / 3, 1);
+  });
+
+  it('w_fist knocks the enemy it hits away from the hero', () => {
+    const run = arena(['w_fist'], [[60, 0]]);
+    hit(run);
+    expect(run.enemies.enemies[0]!.x).toBeCloseTo(120);
+  });
+
+  it('w_verdict bursts a bonus cut on the third stack', () => {
+    const run = arena(['w_verdict'], [[50, 0]]);
+    const shots = play(run, 3.7);
+    expect(shots).toHaveLength(3);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, shots);
+    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - 32 * 3 - 16);
+  });
+
+  it('w_lightbeam reaches enemies off the centre line', () => {
+    const run = arena(['w_lightbeam'], [[300, 22]]);
+    const shots = play(run, 0.1);
+    expect(shots[0]!.width).toBe(24);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, shots);
+    for (let i = 0; i < 60; i++) stepBullets(run, run.field, BULLETS, 1 / 60);
+    expect(run.enemies.enemies[0]!.hp).toBeLessThan(1000);
+  });
+
+  it('w_piercethrow ignores part of the armour', () => {
+    const run = arena(['w_piercethrow'], [[300, 0]]);
+    run.enemies.enemies[0]!.armor = 10;
+    const shots = play(run, 0.1);
+    expect(shots[0]!.armorPen).toBeCloseTo(0.2);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, shots);
+    for (let i = 0; i < 60; i++) stepBullets(run, run.field, BULLETS, 1 / 60);
+    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - (22 - 10 * 0.8));
+  });
+
+  it('e_banknote drops gold on every enemy it hits', () => {
+    const run = arena(['e_banknote'], [[50, 0], [0, 60]]);
+    hit(run);
+    const gold = run.pickups.filter(p => p.kind === 'gold');
+    expect(gold).toHaveLength(2);
+    expect(gold.every(g => g.value === 3)).toBe(true);
+  });
+
+  it('Covers AE1. e_debtblade spends gold only when the swing lands', () => {
+    const whiff = arena(['e_debtblade']);
+    whiff.gold = 100;
+    whiff.cardStates[0]!.level = 4;
+    const miss = play(whiff, 0.1);
+    fillField(whiff.field, whiff.enemies, 0, 0);
+    launch(whiff, whiff.field, miss);
+    expect(whiff.gold).toBe(100);
+
+    const run = arena(['e_debtblade'], [[50, 0], [0, 60]]);
+    run.gold = 100;
+    run.cardStates[0]!.level = 4;
+    hit(run);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([965, 965]);
+    expect(run.gold).toBe(0);
+    expect(run.damageRecord.effective[0]).toBeCloseTo(70);
+
+    for (const e of run.enemies.enemies) e.hp = 1000;
+    run.cardStates[0]!.wait = 0;
+    hit(run);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([1000, 1000]);
+    expect(run.gold).toBe(0);
+  });
+});
+
 describe('blades still fly after the passives', () => {
   it('stays a blade: nothing in the air at the start, hits later', () => {
     const run = arena(['w_homing', 'p_projspeed'], [[300, 0]]);

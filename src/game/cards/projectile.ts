@@ -25,6 +25,7 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
     world.shoot({
       x: hero.x, y: hero.y, dx: Math.cos(angle), dy: Math.sin(angle),
       speed: row.speed!, range: row.range!, damage: row.damage!, pierce: row.pierce!, homing: row.homing! > 0, source: state.source,
+      width: row.width, armorPen: row.armorPen,
     });
   }
 };

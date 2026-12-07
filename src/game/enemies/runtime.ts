@@ -53,6 +53,8 @@ export interface EnemyInstance {
   wardTimer?: number;
   /** Hunter elite periodic dash cooldown. */
   huntCooldown?: number;
+  /** Mark stacks per source card slot; a full stack bursts and resets (w_verdict, plan U3/KTD4). */
+  marks?: Record<number, number>;
   /** Inherited 0.3x cut moves and schedule state for elites. */
   eliteMoves?: BossMove[];
   cutWait?: number;

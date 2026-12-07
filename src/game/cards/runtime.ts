@@ -71,7 +71,10 @@ export function stepRunCards(
         // Every shot carries the damage, speed and crit the passives give it.
         const crit = bonus.critChance > 0 && run.rng() < bonus.critChance;
         const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
-        pendingShots.push({ ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit });
+        const out: Shot = { ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit };
+        // Mark burst damage scales like the swing itself; gold shares never scale (plan U3, AS6).
+        if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
+        pendingShots.push(out);
       },
     };
     behaviour(state, row, capturedWorld, dt / (1 - bonus.cooldown));

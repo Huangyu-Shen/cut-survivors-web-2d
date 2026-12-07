@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { createRun, type Run } from '../../../src/game';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import type { Shot } from '../../../src/game/cards';
@@ -7,7 +7,7 @@ import type { Shot } from '../../../src/game/cards';
 const def = ENEMIES[0]!;
 
 function arena(at: [number, number][]): Run {
-  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT });
+  const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING });
   run.cardStates.length = 0;
   for (const [x, y] of at) run.enemies.enemies.push({ kind: def.id, ai: def.ai, x, y, hp: 100, radius: 12, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
   return run;
@@ -57,5 +57,99 @@ describe('bullets in flight', () => {
     fillField(run.field, run.enemies, 0, 0);
     launch(run, run.field, [shot({ speed: 0, range: 120 })]);
     expect(run.enemies.enemies.map(e => e.hp)).toEqual([90, 90, 100]);
+  });
+});
+
+describe('area shot extras (U3)', () => {
+  it('cuts only the arc in front, and counts an enemy on the centre as inside', () => {
+    const run = arena([[100, 0], [Math.cos(0.6) * 100, Math.sin(0.6) * 100], [-100, 0], [Math.cos(0.8) * 100, Math.sin(0.8) * 100], [0, 0]]);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 140, arc: 1.4 })]);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([90, 90, 100, 100, 90]);
+  });
+
+  it('bursts a mark on the third hit and resets the count', () => {
+    const run = arena([[50, 0]]);
+    fillField(run.field, run.enemies, 0, 0);
+    const s = shot({ speed: 0, range: 120, damage: 10, mark: { max: 3, damage: 16 } });
+    launch(run, run.field, [s]);
+    launch(run, run.field, [s]);
+    expect(run.enemies.enemies[0]!.hp).toBe(80);
+    launch(run, run.field, [s]);
+    expect(run.enemies.enemies[0]!.hp).toBe(54);
+    expect(run.enemies.enemies[0]!.marks?.[0]).toBe(0);
+    launch(run, run.field, [s]);
+    expect(run.enemies.enemies[0]!.hp).toBe(44);
+    expect(run.enemies.enemies[0]!.marks?.[0]).toBe(1);
+  });
+
+  it('keeps the marks of two enemies and two sources apart', () => {
+    const run = arena([[50, 0], [300, 0]]);
+    fillField(run.field, run.enemies, 0, 0);
+    const s = shot({ speed: 0, range: 120, damage: 10, mark: { max: 3, damage: 16 } });
+    for (let i = 0; i < 3; i++) launch(run, run.field, [s]);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([54, 100]);
+    expect(run.enemies.enemies[1]!.marks).toBeUndefined();
+    launch(run, run.field, [{ ...s, source: 1 }]);
+    const a = run.enemies.enemies[0]!;
+    expect(a.hp).toBe(44);
+    expect(a.marks?.[0]).toBe(0);
+    expect(a.marks?.[1]).toBe(1);
+  });
+
+  it('drops one gold pickup per enemy hit', () => {
+    const run = arena([[50, 0], [0, 60]]);
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 120, goldPerHit: 3 })]);
+    const gold = run.pickups.filter(p => p.kind === 'gold');
+    expect(gold).toHaveLength(2);
+    for (const g of gold) expect(g.value).toBe(3);
+  });
+
+  it('Covers AE1. debt blade: a whiff costs nothing, a hit spends gold once and scales with the gold before the swing', () => {
+    const run = arena([[50, 0], [0, 60]]);
+    run.gold = 100;
+    fillField(run.field, run.enemies, 0, 0);
+    const swing = shot({ speed: 0, range: 110, damage: 0, goldPct: 0.35, goldCost: 150 });
+    launch(run, run.field, [{ ...swing, x: 2000, y: 2000 }]);
+    expect(run.gold).toBe(100);
+    launch(run, run.field, [swing]);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([65, 65]);
+    expect(run.gold).toBe(0);
+    for (const e of run.enemies.enemies) e.hp = 100;
+    launch(run, run.field, [swing]);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([100, 100]);
+    expect(run.gold).toBe(0);
+  });
+
+  it('records debt blade damage on its own slot', () => {
+    const run = arena([[50, 0]]);
+    run.gold = 100;
+    fillField(run.field, run.enemies, 0, 0);
+    launch(run, run.field, [shot({ speed: 0, range: 110, damage: 0, goldPct: 0.35, goldCost: 150, source: 2 })]);
+    expect(run.damageRecord.effective[2]).toBeCloseTo(35);
+  });
+});
+
+describe('wide and armour-piercing blades (U3)', () => {
+  it('a wide beam hits an enemy off the centre line that a plain blade misses', () => {
+    // Offset 27 sits inside the width-32 reach (12 + 16) but outside the plain reach (12 + 8).
+    const wide = arena([[300, 27]]);
+    fly(wide, [shot({ width: 32 })], 1);
+    expect(wide.enemies.enemies[0]!.hp).toBe(90);
+    const plain = arena([[300, 27]]);
+    fly(plain, [shot({})], 1);
+    expect(plain.enemies.enemies[0]!.hp).toBe(100);
+  });
+
+  it('ignores the share of armour it is told to pierce', () => {
+    const pen = arena([[300, 0]]);
+    pen.enemies.enemies[0]!.armor = 10;
+    fly(pen, [shot({ damage: 40, armorPen: 0.3 })], 1);
+    expect(pen.enemies.enemies[0]!.hp).toBe(100 - 33);
+    const plain = arena([[300, 0]]);
+    plain.enemies.enemies[0]!.armor = 10;
+    fly(plain, [shot({ damage: 40 })], 1);
+    expect(plain.enemies.enemies[0]!.hp).toBe(100 - 30);
   });
 });

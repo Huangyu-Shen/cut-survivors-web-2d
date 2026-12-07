@@ -6,6 +6,7 @@ import { makeGrid, type Grid } from '../../core';
 import type { BulletTuning } from '../../content';
 import type { Shot } from '../cards';
 import type { EnemyInstance, EnemyRuntime } from '../enemies/runtime';
+import { spawnPickup } from '../loot/pickups';
 import type { Run } from '../world/run';
 import { damageEnemy } from './routing';
 
@@ -22,6 +23,10 @@ export interface Bullet {
   homing: boolean;
   source: number;
   crit?: boolean;
+  /** Blade width; half of it widens the hit reach (w_lightbeam, plan U3). */
+  width?: number;
+  /** Extra share of enemy armour this blade ignores (w_piercethrow, plan U3). */
+  armorPen?: number;
   /** Enemies already hit, so one blade never hits the same enemy twice. */
   hit: Set<EnemyInstance>;
 }
@@ -57,10 +62,52 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
   for (const shot of shots) {
     if (shot.speed === 0 && shot.range > 0) {
       const n = field.grid.query(shot.x - field.ox, shot.y - field.oy, shot.range, field.near);
+      // Collect the living enemies inside the radius, and inside the fan when the shot has an arc.
+      const hits: EnemyInstance[] = [];
       for (let k = 0; k < n; k++) {
         const e = list[field.near[k]!];
         if (!e || e.hp <= 0) continue;
-        damageEnemy(run, e, shot.damage, shot.source, 0, shot.crit);
+        if (shot.arc !== undefined) {
+          const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy);
+          // An enemy standing on the centre is always inside the fan.
+          if (d > 0) {
+            const cos = (dx * shot.dx + dy * shot.dy) / d;
+            if (Math.acos(Math.max(-1, Math.min(1, cos))) > shot.arc / 2) continue;
+          }
+        }
+        hits.push(e);
+      }
+      if (shot.goldPct !== undefined) {
+        // Debt blade: a whiff spends nothing; a hit scales with the gold held before the swing (AE1).
+        if (hits.length === 0) continue;
+        const goldBefore = run.gold;
+        const bonus = goldBefore * shot.goldPct;
+        for (const e of hits) {
+          if (shot.damage > 0) damageEnemy(run, e, shot.damage, shot.source, 0, shot.crit);
+          if (bonus > 0) damageEnemy(run, e, bonus, shot.source);
+        }
+        run.gold -= Math.min(shot.goldCost ?? 0, goldBefore);
+      } else {
+        for (const e of hits) damageEnemy(run, e, shot.damage, shot.source, 0, shot.crit);
+      }
+      // Mark stacks live per enemy and per source slot; a full stack bursts once and resets (w_verdict).
+      if (shot.mark) {
+        for (const e of hits) {
+          if (e.hp <= 0) continue;
+          const marks = e.marks ?? (e.marks = {});
+          const count = (marks[shot.source] ?? 0) + 1;
+          if (count >= shot.mark.max) {
+            marks[shot.source] = 0;
+            damageEnemy(run, e, shot.mark.damage, shot.source);
+          } else {
+            marks[shot.source] = count;
+          }
+        }
+      }
+      if (shot.goldPerHit) {
+        for (const e of hits) spawnPickup(run, 'gold', e.x, e.y, shot.goldPerHit);
+      }
+      for (const e of hits) {
         if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }
         if (shot.push) {
           const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
@@ -73,7 +120,8 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
     } else {
       run.bullets.push({
         x: shot.x, y: shot.y, dx: shot.dx, dy: shot.dy, speed: shot.speed, left: shot.range > 0 ? shot.range : 0,
-        damage: shot.damage, pierce: Math.max(1, shot.pierce), homing: shot.homing, source: shot.source, crit: shot.crit, hit: new Set(),
+        damage: shot.damage, pierce: Math.max(1, shot.pierce), homing: shot.homing, source: shot.source, crit: shot.crit,
+        width: shot.width, armorPen: shot.armorPen, hit: new Set(),
       });
     }
   }
@@ -111,14 +159,16 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
     }
     const move = b.speed * dt;
     b.x += b.dx * move; b.y += b.dy * move; b.left -= move;
-    const n = field.grid.query(b.x - field.ox, b.y - field.oy, tuning.radius + reachPad, field.near);
+    // A wide blade reaches half its width beyond the centre line (w_lightbeam, plan U3).
+    const half = b.width ? b.width / 2 : tuning.radius;
+    const n = field.grid.query(b.x - field.ox, b.y - field.oy, Math.max(tuning.radius, half) + reachPad, field.near);
     for (let k = 0; k < n && b.pierce > 0; k++) {
       const e = list[field.near[k]!];
       if (!e || e.hp <= 0 || b.hit.has(e)) continue;
-      const reach = e.radius + tuning.radius;
+      const reach = e.radius + half;
       if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > reach * reach) continue;
       b.hit.add(e);
-      damageEnemy(run, e, b.damage, b.source, 0, b.crit);
+      damageEnemy(run, e, b.damage, b.source, b.armorPen ?? 0, b.crit);
       b.pierce -= 1;
     }
     if (b.pierce <= 0 || b.left <= 0) { bullets[i] = bullets[bullets.length - 1]!; bullets.pop(); }

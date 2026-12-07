@@ -26,6 +26,22 @@ export interface Shot {
   /** Area shots only: shield the hero gains, never taking the shield above `shieldCap`. */
   shield?: number;
   shieldCap?: number;
+  /** Area shots only: whole fan angle in radians around dx/dy; enemies outside it are not hit (plan U3, KTD4). */
+  arc?: number;
+  /** Flying shots only: blade width; the hit reach grows by half of it (w_lightbeam). */
+  width?: number;
+  /** Flying shots only: extra share of enemy armour this shot ignores (w_piercethrow). */
+  armorPen?: number;
+  /** Area shots only: each hit stacks a mark on the enemy; at `max` stacks the mark bursts for `damage` and resets (w_verdict). */
+  mark?: { max: number; damage: number };
+  /** Area shots only: each enemy hit drops a gold pickup of this value (e_banknote). */
+  goldPerHit?: number;
+  /** Area shots only: bonus damage per hit = gold before the swing × this share; a whiff spends nothing (e_debtblade). */
+  goldPct?: number;
+  /** Area shots only: gold spent once when a goldPct swing lands, capped at the gold held (e_debtblade). */
+  goldCost?: number;
+  /** Area shots only: enemy bullets cleared inside the radius, at most this many (w_erase, plan U7). */
+  clearMax?: number;
 }
 
 /** Target preference for nearest(): lower score = better match. */
@@ -65,6 +81,9 @@ export interface CardState {
   /** Economy cards: accumulated fractional gold or kill counter. */
   goldCarry?: number;
   killCarry?: number;
+  /** Melee burst cards: cuts still owed inside the current cooldown and seconds until the next one (w_frenzy, plan U3). */
+  burstLeft?: number;
+  burstWait?: number;
 }
 
 /** Advances one card by one fixed step. */

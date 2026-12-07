@@ -24,5 +24,6 @@ export const area = (): Behaviour => (state, row, world, dt) => {
     push: row.pull ? -row.pull : row.knockback,
     slow: row.slow, slowFor: row.slowDuration,
     shield: row.shield, shieldCap: row.shieldCap,
+    goldPerHit: row.goldPerHit,
   });
 };
