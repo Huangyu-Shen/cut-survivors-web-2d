@@ -2,7 +2,7 @@
 // shown is the same area the rules then test (plan KTD4).
 import type { Hazard } from '../core';
 import type { ActiveWarning, HazardShapeData, Run } from '../game';
-import type { Warning } from './fx';
+import type { PullFlow, Warning } from './fx';
 
 const TAU = Math.PI * 2;
 
@@ -48,4 +48,12 @@ export function enemyWarnings(run: Run): Warning[] {
     }
   }
   return out;
+}
+
+/**
+ * The BOSS's inward pulls that are announced right now: where the pull reaches and how far
+ * its warning has run. The pull itself is the rules'; this is only what the player reads.
+ */
+export function pullFlows(warnings: readonly ActiveWarning[]): PullFlow[] {
+  return warnings.flatMap(w => (w.pull ? [{ cx: w.pull.cx, cy: w.pull.cy, radius: w.pull.radius, strength: w.pull.strength, progress: Math.min(1, w.t / w.move.warning) }] : []));
 }

@@ -1,7 +1,8 @@
 // The battle effects in a scripted scene, for looking at and tuning them.
 // Open /fx.html under npm run dev.
-import { BLUE, ORANGE, RED, SAGE, WINE, outline, type ShapeName } from '../../core';
-import { createFxStage, cut, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, makeSummon, turn, type Warning } from '../../render';
+import { BLUE, ORANGE, RED, SAGE, WINE, makeEvents, outline, type ShapeName } from '../../core';
+import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_DODGE, EVT_EXPLOSION, EVT_HERO_HURT, EVT_HIT } from '../../game';
+import { createFxStage, cut, dispatchEvents, makeBlades, makeBoss, makeElite, makeEliteBars, makeHero, makeMerchant, makePickup, makePortal, makeSummon, orbitRing, turn, type Warning } from '../../render';
 
 const stage = await createFxStage(document.querySelector('canvas')!);
 const kinds = ['tri', 'dart', 'diamond', 'hex'] as const;
@@ -21,13 +22,28 @@ boss.learn('arrow', true);
 const merchant = makeMerchant(), elite = makeElite('hex'), helper = makeSummon('tri', SAGE);
 merchant.view.position.set(1410, 760);
 elite.view.position.set(640, 190);
-const pickups = (['gold', 'gold', 'gold', 'heal', 'magnet', 'nuke'] as const).map((kind, i) => {
+const pickups = (['xp', 'xp', 'gold', 'gold', 'heal', 'magnet', 'nuke'] as const).map((kind, i) => {
   const item = makePickup(kind);
-  item.view.position.set(430 + i * 70, 330);
-  stage.below.addChild(item.view);
+  item.view.position.set(400 + i * 60, 330);
+  stage.layers.actors.addChild(item.view);
   return item;
 });
 stage.above.addChild(merchant.view, elite.view, helper.view);
+// New battlefield looks: flying blades, a ground zone, a wall, a warden aura, an elite bar and the BOSS pull.
+stage.layers.strikes.addChild(blades.view);
+const eliteBar = makeEliteBars();
+stage.above.addChild(eliteBar.view);
+const ring = { template: 'orbit', levels: [{ count: 5, distance: 110, radius: 55, period: 3, inner: 0.25 }] };
+const events = makeEvents(64);
+const sinks = { attacks: stage.attacks, bursts: stage.bursts, camera: stage.camera, numbers: stage.numbers };
+const bossRadius = 96;
+const play = (): void => {
+  dispatchEvents(events, [], sinks, {
+    hero: { x: hero.view.x, y: hero.view.y }, elites: [{ x: 640, y: 190, radius: 34 }, { x: 1220, y: 420, radius: bossRadius }],
+    radiusOf: (_k, big) => (big ? bossRadius : 34), colorOf: () => RED,
+  });
+  events.clear();
+};
 
 let t = 0, hp = 100, safe = 0, strikes = 0, learned = 0;
 stage.onFrame(dt => {
@@ -38,7 +54,8 @@ stage.onFrame(dt => {
   hero.view.position.set(x, y);
   blades.view.position.set(x, y);
   hero.update({ vx, vy, hp, maxHp: 100, shield: Math.floor(t / 6) % 2 ? 0 : 12, safe: safe > 0 }, dt);
-  blades.update(3, 78, dt);
+  const orbit = orbitRing([{ card: ring, level: 0, clock: t, angle: t * 3.4 }])!;
+  blades.update(orbit.count, orbit.radius, dt, orbit.angle);
   boss.update(dt);
   portal.update(dt);
   helper.view.position.set(x - 90, y + 40);
@@ -72,6 +89,19 @@ stage.onFrame(dt => {
     { progress: beat, shape: { kind: 'ring', x: 280, y: 250, r: 165, width: 34, gaps: [[0.7, 0.8], [3.8, 0.8]] } },
   ] : [];
   stage.hazards.draw(warnings, dt);
+  stage.zones.draw(
+    [
+      { x: 520, y: 700, radius: 120, timeLeft: 5 },
+      { x: 780, y: 760, radius: 70, timeLeft: 5, blockLeft: 3 },
+      { x: 1020, y: 660, radius: 90, timeLeft: 5, fromEnemy: true },
+    ],
+    [{ x: 640, y: 190, radius: 160 }],
+    dt,
+  );
+  stage.flight.draw(Array.from({ length: 6 }, (_, i) => ({ x: 260 + ((t * 300 + i * 170) % 900), y: 120 + i * 24, dx: 1, dy: 0.05 * i, speed: 600, crit: i === 5 })));
+  stage.pulls.draw([{ cx: 1220, cy: 420, radius: 300, strength: 300, progress: Math.min(1, (t % 4) / 3) }], dt);
+  eliteBar.clear();
+  eliteBar.draw(640, 190, 34, 0.5 + Math.sin(t) * 0.4);
   const due = Math.floor((t + 0.6) / 2.4);
   if (due > strikes) {
     strikes = due;
@@ -88,6 +118,14 @@ const buttons: [string, () => void][] = [
   ['爆炸', () => { stage.attacks.blast(880, 330, 120); stage.camera.shake(0.4); }],
   ['格挡', () => stage.attacks.block(hero.view.x, hero.view.y, 46)],
   ['精英受击', () => elite.hit()],
+  ['命中数字', () => { for (let i = 0; i < 4; i++) events.push(EVT_HIT, 880 + i * 6, 380 + i * 4, 10 + i); play(); }],
+  ['暴击', () => { events.push(EVT_CRIT, 880, 380, 64); play(); }],
+  ['精英暴击', () => { events.push(EVT_CRIT, 645, 195, 120); events.push(EVT_HIT, 640, 190, 30); play(); }],
+  ['闪避', () => { events.push(EVT_DODGE, hero.view.x, hero.view.y, 0); play(); }],
+  ['格挡事件', () => { events.push(EVT_BLOCK, hero.view.x, hero.view.y, 8); play(); }],
+  ['受伤事件', () => { events.push(EVT_HERO_HURT, hero.view.x, hero.view.y, 14); play(); }],
+  ['炸弹', () => { events.push(EVT_EXPLOSION, hero.view.x, hero.view.y, 0); play(); }],
+  ['首领击碎事件', () => { events.push(EVT_BOSS_DEATH, boss.view.x, boss.view.y, 0); play(); }],
   ['击杀', () => { for (let i = 0; i < 12; i++) stage.bursts.shred(hero.view.x + (Math.random() - 0.5) * 260, hero.view.y + (Math.random() - 0.5) * 200, RED, 8); }],
   ['升级', () => stage.bursts.levelUp(hero.view.x, hero.view.y)],
   ['受伤', () => { hp = hp > 24 ? hp - 24 : 100; safe = 0.6; stage.camera.hurt(); }],

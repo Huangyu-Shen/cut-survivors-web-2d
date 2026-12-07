@@ -1,10 +1,14 @@
 // The battle canvas and its camera. The 1600×900 logical view follows the hero
 // over an unbounded table; the DOM UI layer scales itself independently.
-import { Sprite, Texture, type Container } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { ORANGE, RED, WINE, outline, type ShapeName } from '../core';
-import type { Run } from '../game';
-import { createFxStage, cut, makeBoss, makeHero, makeMerchant, makePortal, type Boss, type FxStage, type Hero } from './fx';
-import { enemyWarnings, warningShapes } from './warnings';
+import type { PickupKind as RunPickupKind, Run } from '../game';
+import {
+  createFxStage, cut, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, orbitRing,
+  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type PickupKind, type Thing,
+} from './fx';
+import { HEAVY_KINDS, enemyShape } from './looks';
+import { enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
@@ -25,9 +29,11 @@ export interface Stage {
   start(): void;
 }
 
-/** One enemy look per behaviour; unknown names fall back to the first. */
-const LOOK: Readonly<Record<string, ShapeName>> = { chase: 'tri', ranged: 'diamond', charge: 'dart', ward: 'hex', bomb: 'star' };
-const FALLBACK: ShapeName = 'tri';
+/** How each kind of ground pickup is drawn. */
+const PICKUP_LOOK: Readonly<Record<RunPickupKind, PickupKind>> = { xp: 'xp', gold: 'gold', heal: 'heal', magnet: 'magnet', bomb: 'nuke' };
+/** The elite figure each elite class is cut as. */
+const ELITE_LOOK: Readonly<Record<'hunter' | 'warden', EliteLook>> = { hunter: 'dart', warden: 'hex' };
+const BOSS_FALLBACK_RADIUS = 78, ENEMY_FALLBACK_RADIUS = 30;
 const WARM = [RED, ORANGE, WINE] as const;
 
 /** Enemy paper comes from the approved palette, chosen by kind so each kind keeps its colour. */
@@ -53,13 +59,19 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const W = 1600, H = 900;
   const fx: FxStage = await createFxStage(canvas, W, H);
   const hero: Hero = makeHero();
-  fx.above.addChild(hero.view);
+  // The actors layer, bottom to top: pickups, merchant, portal, elites, the BOSS, the hero.
+  const pickupLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
   const merchant = makeMerchant();
   merchant.view.visible = false;
-  fx.below.addChild(merchant.view);
   const portal = makePortal();
   portal.view.visible = false;
-  fx.below.addChild(portal.view);
+  fx.layers.actors.addChild(pickupLayer, merchant.view, portal.view, eliteLayer, bossSlot, eliteBars, hero.view);
+  const blades = makeBlades(8);
+  blades.view.visible = false;
+  fx.layers.strikes.addChild(blades.view);
+  const pickupPools = new Map<PickupKind, Thing[]>(), pickupUsed = new Map<PickupKind, number>();
+  const elitePools = new Map<string, ReturnType<typeof makeElite>[]>(), eliteUsed = new Map<string, number>();
+  const radii = new Map<string, number>();
   // The BOSS figure is built when its fight starts, sized to the BOSS's own radius.
   let boss = null as Boss | null, bossRadius = 0, hazardDt = 0, taped = 0;
 
@@ -77,8 +89,10 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   function look(kind: string, ai: string | undefined, radius: number): { body: Texture; shadow: Texture; lift: number } {
     let made = looks.get(kind);
     if (!made) {
-      const node = cut(outline(LOOK[ai ?? ''] ?? FALLBACK, radius * 1.15), paper(kind), 0, 0.6);
-      const shade = cut(outline(LOOK[ai ?? ''] ?? FALLBACK, radius * 1.15), '#372612', 0, 0.6);
+      const shape = enemyShape(kind, ai), node = new Container();
+      node.addChild(cut(outline(shape, radius * 1.15), paper(kind), 0, 0.6));
+      if (HEAVY_KINDS.has(kind)) node.addChild(cut(outline(shape, radius * 0.5), '#201B17', 0, 0.4));
+      const shade = cut(outline(shape, radius * 1.15), '#372612', 0, 0.6);
       made = { body: fx.bake(node), shadow: fx.bake(shade), lift: 4 };
       looks.set(kind, made);
     }
@@ -96,7 +110,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       const shadow = new Sprite(made.shadow), body = new Sprite(made.body);
       shadow.anchor.set(0.5); body.anchor.set(0.5);
       shadow.alpha = 0.24;
-      fx.below.addChild(shadow, body);
+      fx.layers.crowd.addChild(shadow, body);
       node = { shadow, body };
       pool.push(node);
     }
@@ -115,15 +129,22 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     portal.view.visible = state.boss.portal !== null;
     if (state.boss.portal) portal.view.position.set(state.boss.portal.x, state.boss.portal.y);
     used.clear();
+    eliteUsed.clear();
+    eliteBars.clear();
     let bossSeen = false;
+    const defs = new Map(state.enemyDefs.map(d => [d.id, d])), auras: AuraLook[] = [];
     for (const e of state.enemies.enemies) {
+      if (e.ai === 'ward' && e.hp > 0) {
+        const reach = defs.get(e.kind)?.auraRadius;
+        if (reach) auras.push({ x: e.x, y: e.y, radius: reach });
+      }
       if (e.boss) {
         bossSeen = true;
         if (!boss || bossRadius !== e.radius) {
           boss?.view.destroy({ children: true });
           boss = makeBoss(e.radius);
           bossRadius = e.radius;
-          fx.above.addChild(boss.view);
+          bossSlot.addChild(boss.view);
           taped = 0;
         }
         // Each card the player has cut gets taped on the BOSS, the newest slapping on.
@@ -131,6 +152,21 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         boss.view.visible = true;
         boss.view.position.set(e.x, e.y);
         if (e.flash > 0) boss.hit();
+        continue;
+      }
+      if (!radii.has(e.kind)) radii.set(e.kind, e.radius);
+      if (e.elite !== undefined) {
+        const look = ELITE_LOOK[e.elite], key = `${look}:${Math.round(e.radius)}`, index = eliteUsed.get(key) ?? 0;
+        eliteUsed.set(key, index + 1);
+        const pool = elitePools.get(key) ?? [];
+        elitePools.set(key, pool);
+        let figure = pool[index];
+        if (!figure) { figure = makeElite(look, e.radius); eliteLayer.addChild(figure.view); pool.push(figure); }
+        figure.view.visible = true;
+        figure.view.position.set(e.x, e.y);
+        figure.face(Math.atan2(p.y - e.y, p.x - e.x));
+        if (e.flash > 0) figure.hit();
+        drawEliteBar(eliteBars, e.x, e.y, e.radius, e.hp / (e.maxHp ?? e.hp));
         continue;
       }
       const node = piece(e.kind, e.ai, e.radius), look4 = looks.get(e.kind)!;
@@ -142,11 +178,32 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       node.body.rotation = node.shadow.rotation = heading;
     }
     if (!bossSeen && boss) boss.view.visible = false;
+    for (const [key, pool] of elitePools) for (let i = eliteUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
+    fx.zones.draw(state.zones, auras, hazardDt);
+    fx.flight.draw(state.bullets);
+    const ring = orbitRing(state.cardStates);
+    blades.view.visible = ring !== null;
+    if (ring) {
+      blades.view.position.set(p.x, p.y);
+      blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle);
+    }
+    pickupUsed.clear();
+    for (const pick of state.pickups) {
+      const kind = PICKUP_LOOK[pick.kind], pool = pickupPools.get(kind) ?? [], index = pickupUsed.get(kind) ?? 0;
+      pickupPools.set(kind, pool);
+      pickupUsed.set(kind, index + 1);
+      let thing = pool[index];
+      if (!thing) { thing = makePickup(kind); pickupLayer.addChild(thing.view); pool.push(thing); }
+      thing.view.visible = true;
+      thing.view.position.set(pick.x, pick.y);
+    }
+    for (const [kind, pool] of pickupPools) for (let i = pickupUsed.get(kind) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
+    fx.pulls.draw(pullFlows(state.boss.warnings), hazardDt);
     fx.hazards.draw([...warningShapes(state.boss.warnings), ...enemyWarnings(state)], hazardDt);
     shotTexture ??= fx.bake(cut(outline('diamond', 12), RED, 0, 0.4));
     state.enemyShots.forEach((s, i) => {
       let sprite = shotPool[i];
-      if (!sprite) { sprite = new Sprite(shotTexture!); sprite.anchor.set(0.5); fx.above.addChild(sprite); shotPool.push(sprite); }
+      if (!sprite) { sprite = new Sprite(shotTexture!); sprite.anchor.set(0.5); fx.layers.warnings.addChild(sprite); shotPool.push(sprite); }
       sprite.visible = true;
       sprite.position.set(s.x, s.y);
       sprite.rotation = Math.atan2(s.dy, s.dx);
@@ -161,15 +218,17 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   function fire(state: Run): void {
     const p = state.player;
     if (lastHp < 0) { lastHp = p.hp; lastLevel = state.level; }
+    // Projectile shots are drawn in flight from run.bullets; only area shots need their own look.
     for (const shot of state.pendingShots) {
       if (shot.speed === 0 && shot.range > 0) fx.attacks.pulse(shot.x, shot.y, shot.range);
-      else fx.attacks.beam(shot.x, shot.y, Math.atan2(shot.dy, shot.dx), shot.range > 0 ? shot.range : 120, 10);
     }
-    for (const kill of state.killEvents) {
-      const big = kill.isBoss === true;
-      fx.bursts.shred(kill.x, kill.y, paper(kill.kind), big ? 60 : 6);
-      if (big) fx.camera.shake?.(1);
-    }
+    const elites = state.enemies.enemies.filter(e => e.hp > 0 && (e.elite !== undefined || e.boss === true));
+    dispatchEvents(state.events, state.killEvents, fx, {
+      hero: p,
+      elites,
+      radiusOf: (kind, big) => (big ? bossRadius || BOSS_FALLBACK_RADIUS : radii.get(kind) ?? ENEMY_FALLBACK_RADIUS),
+      colorOf: kind => (kind ? paper(kind) : RED),
+    });
     if (p.hp < lastHp) fx.camera.hurt();
     if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);
     lastHp = p.hp;
@@ -183,7 +242,11 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     animate(dt, state) {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
       hazardDt += dt;
-      if (!frozen) { merchant.update(dt); portal.update(dt); boss?.update(dt); }
+      if (!frozen) {
+        merchant.update(dt); portal.update(dt); boss?.update(dt);
+        for (const pool of pickupPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
+        for (const pool of elitePools.values()) for (const figure of pool) if (figure.view.visible) figure.update(dt);
+      }
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0 }, frozen ? 0 : dt);
     },
     render() { fx.render(); },
