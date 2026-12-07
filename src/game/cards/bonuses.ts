@@ -1,6 +1,6 @@
 // What the held passive cards add to every other card (plan U19). Read from the cards' rows
 // each step, so a card the hero cut and sealed keeps adding its share.
-import type { Template } from '../../content';
+import type { EssenceTuning, Template } from '../../content';
 import type { PlayerStats, StatModifier } from '../player/stats';
 import type { CardState } from './behaviour';
 
@@ -105,6 +105,22 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
   sum.cooldown = Math.min(cooldownCap, sum.cooldown);
   sum.critChance = Math.min(1, sum.critChance);
   return sum;
+}
+
+/** Folds accumulated school essence bonuses into compiled passive bonuses. */
+export function applyEssenceBonuses(
+  bonus: Bonuses,
+  essence: Readonly<Record<string, number>>,
+  tuning: EssenceTuning | null,
+  cooldownCap = 1,
+): Bonuses {
+  if (!tuning) return bonus;
+  bonus.critChance = Math.min(1, bonus.critChance + (essence.precision ?? 0) * tuning.precisionCritChance);
+  bonus.cooldown = Math.min(cooldownCap, bonus.cooldown + (essence.barrage ?? 0) * tuning.barrageCooldown);
+  bonus.radius += (essence.melee ?? 0) * tuning.meleeRadius;
+  bonus.durationBonus += (essence.element ?? 0) * tuning.elementDuration;
+  bonus.damage += (essence.summon ?? 0) * tuning.summonDamage;
+  return bonus;
 }
 
 /**

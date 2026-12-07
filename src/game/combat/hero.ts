@@ -1,8 +1,8 @@
 // Hero damage resolution, single-highest-hit queuing, and kill reward hooks.
 import type { Player } from '../player';
-import type { LootTuning } from '../../content';
-import { addXp, layerTime, type Run } from '../world/run';
-import { EVT_BLOCK, EVT_DODGE, EVT_HERO_HURT, EVT_LEVEL_UP, EVT_SHIELD_BREAK } from './events';
+import { spawnKillPickups } from '../loot/pickups';
+import type { Run } from '../world/run';
+import { EVT_BLOCK, EVT_DODGE, EVT_HERO_HURT, EVT_SHIELD_BREAK } from './events';
 
 /** Returns true if the hero is currently invulnerable. */
 export function isInvulnerable(player: Player): boolean {
@@ -140,41 +140,9 @@ export function enemyContactDamage(run: Run): void {
 
 // --- Loot from kills ---
 
-/** The XP face value of a kill this far into the floor: linear between the tuning's key points. */
-function xpFace(curve: LootTuning['xpTime'], t: number): number {
-  if (t <= curve[0]![0]) return curve[0]![1];
-  for (let i = 1; i < curve.length; i++) {
-    const [t1, v1] = curve[i]!, [t0, v0] = curve[i - 1]!;
-    if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
-  }
-  return curve[curve.length - 1]![1];
-}
-
-/** Processes all kills recorded this step: grants xp (with level-ups) and gold.
+/** Spawns ground pickups for all kills recorded this step (U2).
  *  Call AFTER cleanupDead (which fills killsThisStep) and BEFORE clearing it. */
 export function grantKillRewards(run: Run): number {
-  const loot = run.loot;
-  if (!loot || run.enemies.killsThisStep.length === 0) return 0;
-  const face = xpFace(loot.xpTime, layerTime(run));
-  const bonus = run.bonuses;
-  let xp = 0;
-  for (const kill of run.enemies.killsThisStep) {
-    const def = run.enemyDefs.find(d => d.id === kill.kind);
-    xp += face * (def?.xpFactor ?? 1);
-    if (def?.goldAlways) run.gold += Math.round(loot.goldGuaranteed * (1 + bonus.goldBonus));
-    else if (run.rng() < loot.goldChance) run.gold += Math.round(loot.goldAmount * (1 + bonus.goldBonus));
-    if (bonus.enemiesPerSummon > 0) {
-      run.leftoverKills += 1;
-      while (run.leftoverKills >= bonus.enemiesPerSummon) {
-        run.leftoverKills -= bonus.enemiesPerSummon;
-        run.summonCredits += bonus.summonCount;
-      }
-    }
-  }
-  const ups = addXp(run, Math.round(xp * (1 + bonus.xpBonus) * 100) / 100);
-  if (ups > 0) {
-    run.telemetry.levelUps += ups;
-    run.events.push(EVT_LEVEL_UP, run.player.x, run.player.y, run.level);
-  }
-  return ups;
+  spawnKillPickups(run);
+  return 0;
 }

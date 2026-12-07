@@ -3,7 +3,7 @@
 // when it opens. It uses only the rules (no browser), at the fixed step the game runs at.
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT_PRICES,
+  ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT_PRICES,
   OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SLOT_CAPS, SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION,
   allCards, type Card,
 } from '../../src/content';
@@ -76,6 +76,14 @@ function steer(run: Run): { x: number; y: number } {
   if (portal && run.phase === 'field') {
     const dx = portal.x - p.x, dy = portal.y - p.y, d = Math.hypot(dx, dy) || 1;
     x += (dx / d) * 12; y += (dy / d) * 12;
+  } else if (run.pickups.length > 0) {
+    let best = run.pickups[0]!, bestD2 = Infinity;
+    for (const pk of run.pickups) {
+      const dx = pk.x - p.x, dy = pk.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) { bestD2 = d2; best = pk; }
+    }
+    const d = Math.sqrt(bestD2) || 1;
+    x += ((best.x - p.x) / d) * 2.5; y += ((best.y - p.y) / d) * 2.5;
   }
   return { x, y };
 }
@@ -88,7 +96,7 @@ export function playRun(options: BotOptions): BotReport {
     schools: SCHOOLS, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
     fieldTuning: FIELD_TUNING, offerTuning: OFFER_TUNING, cutTuning: CUT_TUNING, merchantPrices: MERCHANT_PRICES,
     ai: AI_TUNING, bossScaling: BOSS_SCALING, summonTuning: SUMMON_TUNING, pickupTuning: PICKUP_TUNING,
-    xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
+    essenceTuning: ESSENCE_TUNING, xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
   });
   const limit = options.limit ?? 40 * 60;
   const bossSeconds: number[] = [];

@@ -1,9 +1,10 @@
 // The BOSS fight: portal confirmation, warned hazards, and floor transitions.
 import type { BossDef, Card, CutMoveTuning } from '../../content';
-import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_VICTORY } from '../combat/events';
+import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT, EVT_LEVEL_UP, EVT_VICTORY } from '../combat/events';
 import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { isInside, type HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
+import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { cutMoves } from './cutmoves';
 import { advanceLayer, hasNextLayer } from '../layers/transition';
@@ -122,7 +123,9 @@ function startFight(run: Run, def: BossDef): void {
   run.enemies.enemies.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
   run.enemies.enemies.length = Math.min(run.enemies.enemies.length, run.enemies.cap - 1);
   const angle = run.rng() * Math.PI * 2;
-  const mult = run.bossScaling ? levelCorrection(run.level, def.level, run.bossScaling) : 1;
+  const effLv = effectiveLevel(run);
+  collectGroundXpForBoss(run);
+  const mult = run.bossScaling ? levelCorrection(effLv, def.level, run.bossScaling) : 1;
   const hp = def.hp * mult;
   boss.maxHp = hp;
   boss.warnings = [];
@@ -196,7 +199,11 @@ export function stepBossLifecycle(run: Run): void {
   if (run.bossScaling) {
     const bounty = bossBounty(layerTime(run), run.bossScaling);
     run.gold += bounty.gold;
-    addXp(run, bounty.xp);
+    const ups = addXp(run, bounty.xp);
+    if (ups > 0) {
+      run.telemetry.levelUps += ups;
+      run.events.push(EVT_LEVEL_UP, run.player.x, run.player.y, run.level);
+    }
   }
   boss.warnings = [];
   if (hasNextLayer(run)) { advanceLayer(run, def); return; }

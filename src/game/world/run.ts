@@ -1,11 +1,11 @@
 import type {
   AiTuning, BossDef, BossScalingTuning, BulletTuning, Card, Character, CombatTuning,
-  CutMoveTuning, CutTuning, EnemyDef, FieldTuning, Layer, LootTuning, MerchantPriceTuning,
-  OfferTuning, PickupTuning, School, SummonTuning,
+  CutMoveTuning, CutTuning, EnemyDef, EssenceTuning, FieldTuning, Layer, LootTuning,
+  MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning,
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
-import { compileStats, createPlayer, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
-import { buildCardStates, cardBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
+import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
+import { applyEssenceBonuses, buildCardStates, cardBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, nearestEnemy, cleanupDead, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
@@ -14,6 +14,7 @@ import { fillField, launch, makeField, stepBullets, type Bullet, type Field } fr
 import { makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
+import { stepPickups } from '../loot/pickups';
 import { createBossState, stepBossConsume, stepBossLifecycle, stepBossProduce, stepPortal, type BossState } from '../boss/fight';
 import { collectContactHits, grantKillRewards, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryRevive } from '../combat/hero';
 import type { ActiveZone, HeroDamageHook, PendingHeroHit, PickupInstance, RunTelemetry, SummonInstance } from './contracts';
@@ -59,6 +60,7 @@ export interface Run {
   summons: SummonInstance[];
   /** Ground pickups (xp/gold/heal/magnet/bomb) (U2). */
   pickups: PickupInstance[];
+  nextPickupId: number;
   /** Persistent area/wall zones (U4). */
   zones: ActiveZone[];
   /** Accumulated school essence from cuts and full-slot offers (U2). */
@@ -115,6 +117,7 @@ export interface Run {
   readonly bossScaling: BossScalingTuning | null;
   readonly summonTuning: SummonTuning | null;
   readonly pickupTuning: PickupTuning | null;
+  readonly essenceTuning: EssenceTuning | null;
   readonly xpExtrapolation: number;
   readonly maxLevelCap: number;
   /** Blades in the air. */
@@ -164,6 +167,8 @@ export interface RunOptions {
   summonTuning?: SummonTuning;
   /** Pickup drop chances and radii. */
   pickupTuning?: PickupTuning;
+  /** School essence attribute scaling. */
+  essenceTuning?: EssenceTuning;
   xpExtrapolation?: number;
   maxLevelCap?: number;
   /** The BOSS table; a floor with no row has no portal. */
@@ -197,12 +202,13 @@ export function createRun(options: RunOptions): Run {
     player: createPlayer(options.character),
     cards: { owned: [], sealed: [] },
     cardStates: [],
-    baseStats: null,
+    baseStats: statsFromCharacter(options.character, options.combat?.critFactor ?? options.bullets?.critBase ?? 1),
     bonuses: cardBonuses([], options.bullets?.cooldownCap),
     pendingShots: [],
     enemies: createEnemyRuntime(),
     summons: [],
     pickups: [],
+    nextPickupId: 1,
     zones: [],
     essence: {},
     damageRecord: makeRecord(32),
@@ -247,6 +253,7 @@ export function createRun(options: RunOptions): Run {
     bossScaling: options.bossScaling ?? null,
     summonTuning: options.summonTuning ?? null,
     pickupTuning: options.pickupTuning ?? null,
+    essenceTuning: options.essenceTuning ?? null,
     xpExtrapolation: options.xpExtrapolation ?? 1.3,
     maxLevelCap: options.maxLevelCap ?? 100,
     bullets: [],
@@ -257,21 +264,37 @@ export function createRun(options: RunOptions): Run {
   if (options.cards) {
     if (!run.cards.owned.includes(run.startingWeapon)) run.cards.owned.unshift(run.startingWeapon);
     run.cardStates = buildCardStates(run.cards.owned, options.cards);
-    run.baseStats = statsFromCharacter(options.character, options.combat?.critFactor ?? options.bullets?.critBase ?? 1);
     refreshRunStats(run);
   }
   return run;
 }
 
+const ESSENCE_SCHOOLS = new Set(['precision', 'barrage', 'melee', 'element', 'summon', 'guard']);
+
+/** Credits `amount` essence to `school` (mapping non-combat/functional to mainSchool) and refreshes stats. */
+export function grantEssence(run: Run, school: string, amount: number): string {
+  const resolved = ESSENCE_SCHOOLS.has(school) ? school : run.character.school;
+  if (Number.isFinite(amount) && amount > 0) {
+    run.essence[resolved] = (run.essence[resolved] ?? 0) + amount;
+    refreshRunStats(run);
+  }
+  return resolved;
+}
+
 /**
  * Re-sums the passive loadout and rewrites the hero's stats. Called after a
- * card is picked or levelled; the stance base is fixed for the whole run.
+ * card or essence is picked or levelled; the stance base is fixed for the whole run.
  */
 export function refreshRunStats(run: Run): void {
   const base = run.baseStats;
   if (!base) return;
-  const bonus = cardBonuses(run.cardStates, run.bulletTuning?.cooldownCap);
-  const next = compileStats(base, statModifiers(bonus, base));
+  const bonus = applyEssenceBonuses(
+    cardBonuses(run.cardStates, run.bulletTuning?.cooldownCap),
+    run.essence,
+    run.essenceTuning,
+    run.bulletTuning?.cooldownCap,
+  );
+  const next = compileStats(base, statModifiers(bonus, base).concat(essenceStatModifiers(run.essence, run.essenceTuning)));
   const hpGain = Math.max(0, next.maxHp - run.player.maxHp);
   const shieldGain = Math.max(0, next.maxShield - run.player.maxShield);
   run.player.maxHp = next.maxHp;
@@ -341,6 +364,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   if (run.enemyDefs.length > 0) {
     stepEnemiesMoveOnly(run, dt);
   }
+  stepPickups(run, dt);
 
   // 3. Produce
   if (run.enemyDefs.length > 0) {

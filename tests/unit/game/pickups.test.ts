@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BOSSES, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, ESSENCE_TUNING,
+  LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards, characterById,
+} from '../../../src/content';
+import {
+  EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP, applyOffer, collectGroundXpForBoss, createRun,
+  effectiveLevel, enterPortal, grantEssence, grantKillRewards, pickupRadius, sealUnownedCard,
+  spawnPickup, stepPickups, stepRun,
+} from '../../../src/game';
+import { refreshRunStats } from '../../../src/game';
+import { buildCardStates } from '../../../src/game/cards';
+import type { Run } from '../../../src/game';
+
+const CARDS = allCards();
+const chaser = ENEMIES.find(e => e.id === 'chaser')!;
+
+function makePickupRun(held: string[] = []): Run {
+  const run = createRun({
+    character: characterById('sword-precision'),
+    layers: LAYERS,
+    seed: 11,
+    xpCurve: XP_CURVE,
+    cards: CARDS,
+    enemies: ENEMIES,
+    bullets: BULLETS,
+    loot: LOOT,
+    combat: COMBAT_TUNING,
+    bossDefs: BOSSES,
+    bossScaling: BOSS_SCALING,
+    cutMoves: CUT_MOVES,
+    cutTuning: CUT_TUNING,
+    pickupTuning: PICKUP_TUNING,
+    essenceTuning: ESSENCE_TUNING,
+  });
+  if (held.length > 0) {
+    run.cards.owned.push(...held);
+    run.cardStates = buildCardStates(run.cards.owned, CARDS);
+    refreshRunStats(run);
+  }
+  return run;
+}
+
+describe('U2 ground pickups pool & essence', () => {
+  it('spawns XP orbs on kills instead of granting immediate XP, and collects them when within pickup radius', () => {
+    const run = makePickupRun();
+    run.enemies.killsThisStep.push({ kind: chaser.id, x: 500, y: 0 });
+    grantKillRewards(run);
+
+    expect(run.xp).toBe(0);
+    expect(run.pickups.some(p => p.kind === 'xp')).toBe(true);
+
+    // Hero stays far away: XP orb remains on the ground.
+    stepPickups(run, 1 / 60);
+    expect(run.xp).toBe(0);
+
+    // Move hero within basePickupRadius; orb pulls in and grants XP + EVT_PICKUP.
+    run.player.x = 500 - PICKUP_TUNING.basePickupRadius + 10;
+    for (let i = 0; i < 30 && run.pickups.some(p => p.kind === 'xp'); i++) {
+      stepPickups(run, 1 / 60);
+    }
+    expect(run.xp).toBeGreaterThan(0);
+    const kinds = Array.from(run.events.kind.slice(0, run.events.length));
+    expect(kinds).toContain(EVT_PICKUP);
+  });
+
+  it('merges XP orbs losslessly when pool capacity is reached', () => {
+    const run = makePickupRun();
+    const totalToSpawn = PICKUP_TUNING.poolCapacity + 25;
+    let expectedTotal = 0;
+    for (let i = 0; i < totalToSpawn; i++) {
+      const value = 3.5;
+      expectedTotal += value;
+      spawnPickup(run, 'xp', 400 + (i % 20) * 15, 200 + Math.floor(i / 20) * 15, value);
+    }
+    expect(run.pickups.length).toBeLessThanOrEqual(PICKUP_TUNING.poolCapacity);
+    const groundSum = run.pickups.filter(p => p.kind === 'xp').reduce((sum, p) => sum + p.value, 0);
+    expect(groundSum).toBeCloseTo(expectedTotal, 6);
+  });
+
+  it('never overwrites a sole XP orb when poolCapacity is full of non-XP pickups', () => {
+    const run = makePickupRun();
+    spawnPickup(run, 'xp', 100, 100, 77);
+    for (let i = 1; i < PICKUP_TUNING.poolCapacity; i++) {
+      spawnPickup(run, 'heal', 200 + i, 200, PICKUP_TUNING.healFraction);
+    }
+    spawnPickup(run, 'bomb', 300, 300, PICKUP_TUNING.bombEliteHpFraction);
+    expect(run.pickups.length).toBe(PICKUP_TUNING.poolCapacity);
+    const groundSum = run.pickups.filter(p => p.kind === 'xp').reduce((sum, p) => sum + p.value, 0);
+    expect(groundSum).toBe(77);
+  });
+
+  it('expands pickup radius with p_magnet and pulls field XP/gold orbs when magnet pickup is collected', () => {
+    const base = makePickupRun();
+    const magnetized = makePickupRun(['p_magnet']);
+    expect(pickupRadius(magnetized)).toBeGreaterThan(pickupRadius(base));
+
+    spawnPickup(base, 'xp', 900, 900, 20);
+    spawnPickup(base, 'gold', -800, 600, 10);
+    spawnPickup(base, 'magnet', 0, 0, 1);
+
+    stepPickups(base, 1 / 60);
+    expect(base.pickups.filter(p => p.kind === 'xp' || p.kind === 'gold').every(p => p.magnetized === true)).toBe(true);
+
+    for (let i = 0; i < 300 && base.pickups.length > 0; i++) {
+      stepPickups(base, 1 / 60);
+    }
+    expect(base.xp).toBe(20);
+    expect(base.gold).toBe(10);
+  });
+
+  it('bomb kills normal enemies, deals bombEliteHpFraction maxHp to elites without one-shotting, ignores BOSS, and emits EVT_EXPLOSION', () => {
+    const run = makePickupRun();
+    run.enemies.enemies.push(
+      { kind: 'chaser', x: 300, y: 0, hp: 50, maxHp: 50, radius: 10, speed: 50, damage: 5, armor: 0, flash: 0, windup: 0, chargeTimer: 0 },
+      { kind: 'hunter', elite: 'hunter', x: 350, y: 0, hp: 400, maxHp: 400, radius: 16, speed: 60, damage: 12, armor: 2, flash: 0, windup: 0, chargeTimer: 0 },
+      { kind: BOSSES[0]!.id, boss: true, x: 400, y: 0, hp: 2000, maxHp: 2000, radius: 30, speed: 40, damage: 20, armor: 2, flash: 0, windup: 0, chargeTimer: 0 },
+    );
+    spawnPickup(run, 'bomb', 0, 0, PICKUP_TUNING.bombEliteHpFraction);
+    stepPickups(run, 1 / 60);
+
+    const normal = run.enemies.enemies.find(e => e.kind === 'chaser')!;
+    const elite = run.enemies.enemies.find(e => e.elite === 'hunter')!;
+    const boss = run.enemies.enemies.find(e => e.boss === true)!;
+    expect(normal.hp).toBe(0);
+    expect(elite.hp).toBe(Math.round(400 * (1 - PICKUP_TUNING.bombEliteHpFraction)));
+    expect(elite.hp).toBeGreaterThan(0);
+    expect(boss.hp).toBe(2000);
+    const kinds = Array.from(run.events.kind.slice(0, run.events.length));
+    expect(kinds).toContain(EVT_EXPLOSION);
+  });
+
+  it('sweeps ground XP orbs into effectiveLevel and raises BOSS maxHp when portal opens and fight starts', () => {
+    const withoutOrbs = makePickupRun();
+    const withOrbs = makePickupRun();
+    spawnPickup(withOrbs, 'xp', 900, 900, 1500);
+
+    const eff = effectiveLevel(withOrbs);
+    expect(eff).toBeGreaterThan(withOrbs.level);
+
+    withoutOrbs.clock.elapsed = BOSSES[0]!.portal.appearAt;
+    withOrbs.clock.elapsed = BOSSES[0]!.portal.appearAt;
+    stepRun(withoutOrbs, { x: 0, y: 0 }, 1 / 60);
+    stepRun(withOrbs, { x: 0, y: 0 }, 1 / 60);
+
+    enterPortal(withoutOrbs);
+    enterPortal(withOrbs);
+
+    expect(withOrbs.pickups.filter(p => p.kind === 'xp')).toHaveLength(0);
+    expect(withOrbs.level).toBeGreaterThan(1);
+    expect(withOrbs.boss.maxHp).toBeGreaterThan(withoutOrbs.boss.maxHp);
+
+    // Direct helper check returns collected orb telemetry cleanly
+    spawnPickup(withoutOrbs, 'xp', 200, 200, 300);
+    const swept = collectGroundXpForBoss(withoutOrbs);
+    expect(swept.orbsCollected).toBe(1);
+    expect(swept.xpFace).toBe(300);
+    const evts = Array.from(withoutOrbs.events.kind.slice(0, withoutOrbs.events.length));
+    expect(evts).toContain(EVT_LEVEL_UP);
+  });
+
+  it('applies school essence from applyOffer and sealUnownedCard directly into stats and bonuses, mapping functional to mainSchool', () => {
+    const run = makePickupRun();
+    const armorBefore = run.player.armor;
+    const critBefore = run.bonuses.critChance;
+    const cdrBefore = run.bonuses.cooldown;
+    const radiusBefore = run.bonuses.radius;
+    const durationBefore = run.bonuses.durationBonus;
+    const damageBefore = run.bonuses.damage;
+
+    applyOffer(run, { kind: 'essence', school: 'guard', amount: 2 }, CARDS);
+    expect(run.essence.guard).toBe(2);
+    expect(run.player.armor).toBe(armorBefore + 2 * ESSENCE_TUNING.guardArmor);
+
+    applyOffer(run, { kind: 'essence', school: 'barrage', amount: 1 }, CARDS);
+    applyOffer(run, { kind: 'essence', school: 'melee', amount: 1 }, CARDS);
+    applyOffer(run, { kind: 'essence', school: 'element', amount: 1 }, CARDS);
+    applyOffer(run, { kind: 'essence', school: 'summon', amount: 1 }, CARDS);
+    expect(run.bonuses.cooldown).toBeCloseTo(cdrBefore + ESSENCE_TUNING.barrageCooldown);
+    expect(run.bonuses.radius).toBeCloseTo(radiusBefore + ESSENCE_TUNING.meleeRadius);
+    expect(run.bonuses.durationBonus).toBeCloseTo(durationBefore + ESSENCE_TUNING.elementDuration);
+    expect(run.bonuses.damage).toBeCloseTo(damageBefore + ESSENCE_TUNING.summonDamage);
+
+    // Functional card sealed grants mainSchool ('precision') essence on sword-precision stance.
+    const functionalCard = CARDS.find(c => c.school === 'functional')!;
+    const cutRes = sealUnownedCard(run, functionalCard);
+    expect(cutRes.school).toBe('precision');
+    expect(run.essence.precision).toBe(CUT_TUNING.unownedEssence);
+    expect(run.bonuses.critChance).toBeCloseTo(critBefore + CUT_TUNING.unownedEssence * ESSENCE_TUNING.precisionCritChance);
+
+    // Stepping simulation preserves essence bonuses on run.bonuses
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.bonuses.critChance).toBeCloseTo(critBefore + CUT_TUNING.unownedEssence * ESSENCE_TUNING.precisionCritChance);
+
+    // Explicit grantEssence helper handles unknown school by falling back to mainSchool
+    const resolved = grantEssence(run, 'unknown', 1);
+    expect(resolved).toBe(run.character.school);
+  });
+});

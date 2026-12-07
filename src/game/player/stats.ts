@@ -1,6 +1,6 @@
 // 属性汇总：姿态基础 + 卡牌加成 + 精华加成 → 最终属性。
 // 调用方在每次卡组变化或精华变化时调用 compileStats；结果写入 Player。
-import type { Character } from '../../content';
+import type { Character, EssenceTuning } from '../../content';
 
 /** 玩家的最终属性集合。Player 持有运行时值，Stats 是它们的来源。 */
 export interface PlayerStats {
@@ -60,6 +60,18 @@ export function compileStats(base: PlayerStats, modifiers: readonly StatModifier
     if (m.dodge !== undefined) result.dodge = Math.min(1, result.dodge + m.dodge);
   }
   return result;
+}
+
+/** Converts accumulated school essence counts into flat StatModifiers (`precision` -> critChance, `guard` -> armor). */
+export function essenceStatModifiers(
+  essence: Readonly<Record<string, number>>,
+  tuning: EssenceTuning | null,
+): StatModifier[] {
+  if (!tuning) return [];
+  const critChance = (essence.precision ?? 0) * tuning.precisionCritChance;
+  const armor = (essence.guard ?? 0) * tuning.guardArmor;
+  if (critChance === 0 && armor === 0) return [];
+  return [{ critChance, armor }];
 }
 
 /**

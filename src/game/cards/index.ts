@@ -9,7 +9,7 @@ import { trigger } from './trigger';
 import { economy } from './economy';
 
 export type { Behaviour, Behaviours, CardState, CardWorld, Point, Shot, TargetPreference } from './behaviour';
-export { cardBonuses, shotDamage, statModifiers, type Bonuses } from './bonuses';
+export { applyEssenceBonuses, cardBonuses, shotDamage, statModifiers, type Bonuses } from './bonuses';
 export { buildCardStates, stepRunCards, addOwnedCard } from './runtime';
 
 /** One behaviour for every template declared in TEMPLATES (content/cards.ts). */

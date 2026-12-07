@@ -1,6 +1,6 @@
 // Puts a taken level-up offer into the run: a new card, a card's next level, or a fallback reward.
 import type { Card } from '../../content';
-import { refreshRunStats, type Run } from '../world/run';
+import { grantEssence, refreshRunStats, type Run } from '../world/run';
 import type { OfferChoice } from './offers';
 import { addOwnedCard } from './runtime';
 import { cardBonuses } from './bonuses';
@@ -13,6 +13,7 @@ import { cardBonuses } from './bonuses';
 export function applyOffer(run: Run, choice: OfferChoice, book: readonly Card[]): void {
   if (choice.kind === 'heal') run.player.hp = Math.min(run.player.maxHp, run.player.hp + choice.amount);
   else if (choice.kind === 'gold') run.gold += choice.amount;
+  else if (choice.kind === 'essence') grantEssence(run, choice.school, choice.amount);
   else if (choice.kind === 'card') {
     const owned = run.cardStates.some(s => s.card.id === choice.card.id);
     if (!owned) addOwnedCard(run, choice.card.id, book, run.cardStates);

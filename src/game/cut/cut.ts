@@ -1,7 +1,7 @@
 // 剪卡（Card Sealing）core logic.
 // 剪卡把一张卡从卡池中移除（玩家不再抽到/买到），并按规则给 BOSS 和精英使用。
 import type { Card, CutTuning } from '../../content';
-import type { Run } from '../world/run';
+import { grantEssence, type Run } from '../world/run';
 
 /** 剪已持有卡（攻击槽满强制时）：零收益。 */
 export function sealOwnedCard(run: Run, cardId: string): void {
@@ -20,7 +20,8 @@ export function sealUnownedCard(
   const essence = tuning?.unownedEssence ?? 0;
   run.gold += gold;
   run.cards.sealed.push(card.id);
-  return { gold, essence, school: card.school };
+  const school = essence > 0 ? grantEssence(run, card.school, essence) : card.school;
+  return { gold, essence, school };
 }
 
 /** 剩余剪卡次数（当前层）。剪卡跨层保留 → 累计扣减。 */

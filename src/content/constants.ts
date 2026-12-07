@@ -232,6 +232,24 @@ export const PICKUP_TUNING: PickupTuning = {
   bombEliteHpFraction: constants.pickups.bomb_elite_hp_fraction,
 };
 
+export interface EssenceTuning {
+  precisionCritChance: number;
+  barrageCooldown: number;
+  meleeRadius: number;
+  elementDuration: number;
+  summonDamage: number;
+  guardArmor: number;
+}
+
+export const ESSENCE_TUNING: EssenceTuning = {
+  precisionCritChance: constants.essence.precision_crit_chance,
+  barrageCooldown: constants.essence.barrage_cooldown,
+  meleeRadius: constants.essence.melee_radius,
+  elementDuration: constants.essence.element_duration,
+  summonDamage: constants.essence.summon_damage,
+  guardArmor: constants.essence.guard_armor,
+};
+
 /** Returns the XP needed to reach level `level` (1-based). */
 export function xpForLevel(level: number): number {
   if (level <= 1) return 0;

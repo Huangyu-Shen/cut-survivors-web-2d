@@ -149,5 +149,13 @@
     "bomb_drop_chance": 0.0005,
     "heal_fraction": 0.25,
     "bomb_elite_hp_fraction": 0.5
+  },
+  "essence": {
+    "precision_crit_chance": 0.02,
+    "barrage_cooldown": 0.03,
+    "melee_radius": 0.04,
+    "element_duration": 0.04,
+    "summon_damage": 0.03,
+    "guard_armor": 1
   }
 }

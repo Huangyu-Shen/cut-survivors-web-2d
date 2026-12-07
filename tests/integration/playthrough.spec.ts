@@ -33,7 +33,7 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
     interface Sample { enemies: number; kills: number; level: number; hp: number; cards: number; shots: number }
     // A player who backs away from the crowd while the card fires: keys follow the way
     // from the nearest enemy, re-chosen every ten steps.
-    type Walker = { player: { x: number; y: number }; enemies: { enemies: { x: number; y: number }[] } };
+    type Walker = { player: { x: number; y: number }; enemies: { enemies: { x: number; y: number }[] }; pickups: { kind: string; x: number; y: number }[] };
     const keys: [string, string][] = [['ArrowLeft', 'ArrowRight'], ['ArrowUp', 'ArrowDown']];
     let maxEnemies = 0, shotSteps = 0, choices = 0;
     const first = peek();
@@ -45,8 +45,16 @@ test('a minute of play shows enemies, kills, a starting card and no errors', asy
           const d = (e.x - r.player.x) ** 2 + (e.y - r.player.y) ** 2;
           if (d < bestD) { bestD = d; best = e; }
         }
-        const away = best ? [r.player.x - best.x, r.player.y - best.y] : [1, 0];
-        keys.forEach(([neg, pos], axis) => { const v = away[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
+        let dir: [number, number] = best ? [r.player.x - best.x, r.player.y - best.y] : [1, 0];
+        if (bestD > 110 * 110 && r.pickups.length > 0) {
+          let orb: { x: number; y: number } | null = null, orbD = Infinity;
+          for (const p of r.pickups) {
+            const d = (p.x - r.player.x) ** 2 + (p.y - r.player.y) ** 2;
+            if (d < orbD) { orbD = d; orb = p; }
+          }
+          if (orb) dir = [orb.x - r.player.x, orb.y - r.player.y];
+        }
+        keys.forEach(([neg, pos], axis) => { const v = dir[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
       }
       if ((g.state as { phase: string }).phase === 'settlement') break;
       if (g.scene === 'choice') {
