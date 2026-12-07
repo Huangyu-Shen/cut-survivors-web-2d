@@ -32,7 +32,9 @@ function panel(stage: HTMLElement, title: string): { layer: HTMLDivElement; done
 export type Setting =
   | { key: string; name: string; note: string; kind: 'switch'; value: boolean }
   /** value is 0 to 10. */
-  | { key: string; name: string; note: string; kind: 'level'; value: number };
+  | { key: string; name: string; note: string; kind: 'level'; value: number }
+  /** A button; change(key, true) is called each time it is pressed. */
+  | { key: string; name: string; note: string; kind: 'action'; action: string };
 
 /** Shows the settings; change is called as soon as one is touched. */
 export function showSettings(stage: HTMLElement, settings: readonly Setting[], change: (key: string, value: boolean | number) => void): Promise<void> {
@@ -57,6 +59,11 @@ export function showSettings(stage: HTMLElement, settings: readonly Setting[], c
       };
       draw();
       node.onclick = () => { on = !on; void slap(draw()); change(setting.key, on); };
+    } else if (setting.kind === 'action') {
+      const node = button(row, 800, 18, 160, 52, '');
+      node.setAttribute('aria-label', setting.name);
+      label(paper(node, 0, 0, 160, 52, { color: RED, lift: 4, jag: 1 }).face, setting.action, 80, 12, 'serif light s21', 'center');
+      node.onclick = () => { void slap(node); change(setting.key, true); };
     } else {
       let value = setting.value;
       const pips = at(el('', row), 580, 22);
