@@ -1,7 +1,7 @@
 // The game's rules: plain TypeScript with no browser in it (tsconfig.core.json
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
-export { createRun, currentLayer, grantEssence, refreshRunStats, stepRun, xpFor, type CardLoadout, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
+export { createRun, currentLayer, essencePreview, grantEssence, refreshRunStats, stepRun, xpFor, type CardLoadout, type EssencePreview, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
 export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, HeroShieldHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
 export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, enemyTargetKind, isAttachment, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
@@ -12,18 +12,24 @@ export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
 export { hpReaction, shieldReaction, reactionOf, reactionShot, type ReactionKind } from './combat/reactions';
 export type { Bullet } from './combat/bullets';
 export { makeRecord, recordHit, type DamageRecord } from './combat/record';
+export { damageBreakdown, type DamageBreakdown, type DamageBreakdownRow } from './combat/breakdown';
 export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';
 export { stepEnemies, stepEnemiesMoveOnly, type EnemyShot } from './enemies/ai';
 export { collectContactHits, enemyContactDamage, grantKillRewards, healFromDamage, hurtHero, isInvulnerable, queueHeroHit, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryHurtHero, tryRevive, type HeroHit } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';
 export { buildOffers, type OfferChoice, type OfferConfig } from './cards/offers';
+export {
+  cardReadout, currentBonuses, shotDamage, PASSIVE_ROW_BONUS,
+  READOUT_FIELD_COVERAGE, READOUT_INTERNAL_FIELDS, READOUT_METRIC_UNITS,
+  type Bonuses, type CardReadout, type ReadoutMetric, type ReadoutUnit,
+} from './cards';
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
 export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export {
   classify as classifySummon, damageSummon, focusOf, queueSummonHit, reapSummons, spendSummonCredits,
-  splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonRoom, type SummonArchetype,
+  splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonDamage, summonRoom, type SummonArchetype,
 } from './summons';
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
 export type { ExpandingRingAction, HelixAction, OwnAction, RearrangeAction, SequenceAction } from './boss/actions';

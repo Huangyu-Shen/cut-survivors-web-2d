@@ -3,7 +3,7 @@
 // incoming hits settle in Phase 4 through damageSummon. No if-check ever looks at a card id,
 // and every gameplay number comes from the row snapshot or SummonTuning. Serves R7, R9, R14.
 import type { SummonTuning } from '../../content';
-import { shotDamage } from '../cards/bonuses';
+import { shotDamage, type Bonuses } from '../cards/bonuses';
 import type { Shot } from '../cards/behaviour';
 import { nearestEnemy } from '../enemies/runtime';
 import type { EnemyInstance } from '../enemies/runtime';
@@ -13,8 +13,8 @@ import { classify } from './archetypes';
 import { damageSummon } from './damage';
 
 /** Damage a summon's shot deals after the summon template's passive scaling (no crit, no resonance). */
-function summonDamage(run: Run, summon: SummonInstance, base: number): number {
-  return shotDamage(base, 'summon', run.bonuses, 0, false, run.bulletTuning?.critBase ?? 1);
+export function summonDamage(run: Run, base: number, bonus: Bonuses = run.bonuses): number {
+  return shotDamage(base, 'summon', bonus, 0, false, run.bulletTuning?.critBase ?? 1);
 }
 
 /** Pushes an area shot (speed 0) that damages everything inside `range` of the summon.
@@ -25,7 +25,7 @@ function areaShot(run: Run, summon: SummonInstance, range: number, damage: numbe
     dx: 0, dy: 0,
     speed: 0,
     range,
-    damage: summonDamage(run, summon, damage),
+    damage: summonDamage(run, damage),
     pierce: 0,
     homing: false,
     source: summon.source,
@@ -42,7 +42,7 @@ function flyingShot(run: Run, summon: SummonInstance, dx: number, dy: number, sp
     dx, dy,
     speed,
     range,
-    damage: summonDamage(run, summon, damage),
+    damage: summonDamage(run, damage),
     pierce: 1,
     homing: false,
     source: summon.source,

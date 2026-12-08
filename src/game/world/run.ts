@@ -5,7 +5,7 @@ import type {
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
 import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
-import { applyEssenceBonuses, buildCardStates, cardBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
+import { buildCardStates, cardBonuses, currentBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
@@ -331,9 +331,71 @@ export function createRun(options: RunOptions): Run {
 
 const ESSENCE_SCHOOLS = new Set(['precision', 'barrage', 'melee', 'element', 'summon', 'guard']);
 
+/** Which hero attribute each essence school feeds; the label comes from `data/ui_text.json`. */
+const ESSENCE_STAT: Readonly<Record<string, string>> = {
+  precision: 'critChance',
+  barrage: 'cooldown',
+  melee: 'radius',
+  element: 'duration',
+  summon: 'damage',
+  guard: 'armor',
+};
+
+/** Functional/non-combat schools inherit the character's main school before crediting essence. */
+function resolveEssenceSchool(run: Run, school: string): string {
+  return ESSENCE_SCHOOLS.has(school) ? school : run.character.school;
+}
+
+/** What one unowned-card cut is worth before it happens (plan U4/KTD5). */
+export interface EssencePreview {
+  /** The school that actually receives the essence (functional maps to the main school). */
+  school: string;
+  /** Attribute key the essence feeds: critChance | cooldown | radius | duration | damage | armor. */
+  stat: string;
+  /** Raw increase before caps. */
+  gain: number;
+  /** Real increase after the shared caps (crit ≤ 100%, cooldown ≤ cooldownCap). */
+  effective: number;
+}
+
+/**
+ * The essence an unowned-card cut would grant, computed through the same
+ * essence tuning and caps as `grantEssence`; pure, so the confirm dialog can
+ * show exactly what the cut will change (plan U4/KTD5).
+ */
+export function essencePreview(run: Run, school: string, amount: number): EssencePreview {
+  const resolved = resolveEssenceSchool(run, school);
+  const tuning = run.essenceTuning;
+  const stat = ESSENCE_STAT[resolved] ?? 'damage';
+  let gain = 0;
+  let effective = 0;
+  if (tuning && Number.isFinite(amount) && amount > 0) {
+    const current = currentBonuses(run);
+    switch (resolved) {
+      case 'precision': {
+        gain = amount * tuning.precisionCritChance;
+        effective = Math.min(1, current.critChance + gain) - current.critChance;
+        break;
+      }
+      case 'barrage': {
+        const cap = run.bulletTuning?.cooldownCap ?? 1;
+        gain = amount * tuning.barrageCooldown;
+        effective = Math.min(cap, current.cooldown + gain) - current.cooldown;
+        break;
+      }
+      case 'melee': gain = amount * tuning.meleeRadius; effective = gain; break;
+      case 'element': gain = amount * tuning.elementDuration; effective = gain; break;
+      case 'summon': gain = amount * tuning.summonDamage; effective = gain; break;
+      case 'guard': gain = amount * tuning.guardArmor; effective = gain; break;
+      default: break;
+    }
+  }
+  return { school: resolved, stat, gain, effective: Math.max(0, effective) };
+}
+
 /** Credits `amount` essence to `school` (mapping non-combat/functional to mainSchool) and refreshes stats. */
 export function grantEssence(run: Run, school: string, amount: number): string {
-  const resolved = ESSENCE_SCHOOLS.has(school) ? school : run.character.school;
+  const resolved = resolveEssenceSchool(run, school);
   if (Number.isFinite(amount) && amount > 0) {
     run.essence[resolved] = (run.essence[resolved] ?? 0) + amount;
     refreshRunStats(run);
@@ -348,12 +410,7 @@ export function grantEssence(run: Run, school: string, amount: number): string {
 export function refreshRunStats(run: Run): void {
   const base = run.baseStats;
   if (!base) return;
-  const bonus = applyEssenceBonuses(
-    cardBonuses(run.cardStates, run.bulletTuning?.cooldownCap),
-    run.essence,
-    run.essenceTuning,
-    run.bulletTuning?.cooldownCap,
-  );
+  const bonus = currentBonuses(run);
   const next = compileStats(base, statModifiers(bonus, base).concat(essenceStatModifiers(run.essence, run.essenceTuning)));
   const hpGain = Math.max(0, next.maxHp - run.player.maxHp);
   const shieldGain = Math.max(0, next.maxShield - run.player.maxShield);

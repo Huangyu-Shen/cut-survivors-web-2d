@@ -1,10 +1,17 @@
 // The battle's standing information. Call update with the whole view whenever it
 // may have changed; only what differs is touched.
 import type { DebuffKind } from '../../game';
-import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, paper, scissors, shape, tape, type ShapeName } from '../paper';
+import { rough } from '../../core';
+import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, paper, polygon, scissors, shape, tape, type ShapeName } from '../paper';
 import { dropIn, jolt, slap } from '../motion';
 
-export interface SlotView { name: string; level: number; shape: ShapeName; sealed: boolean; detail: string }
+export interface SlotView {
+  name: string; level: number; shape: ShapeName; sealed: boolean;
+  /** Tooltip lines: the card face text first, then the live readout lines (plan U3/KTD3). */
+  lines: readonly string[];
+  /** Summon cards only: real seconds until redeploy and the share still to wait. */
+  cooldown?: { left: number; ratio: number } | undefined;
+}
 /** One live debuff chip: its shape and the exact seconds left (KTD12). */
 export interface DebuffChip { kind: DebuffKind; shape: ShapeName; timeLeft: number; maxTime: number }
 export interface HudView {
@@ -21,6 +28,18 @@ export interface HudView {
   debuffs: readonly DebuffChip[];
   /** Things off the screen worth walking to, such as the portal; angle from the hero in radians. */
   pointers?: readonly { angle: number; text: string; color: 'blue' | 'gold' | 'red' }[] | undefined;
+}
+
+/** One drawn slot: its view index (for in-place refreshes), face nodes and hover hit area. */
+interface SlotRef {
+  state: SlotView;
+  kind: 'attack' | 'support' | 'sealed';
+  index: number;
+  hover: HTMLButtonElement;
+  levelText: HTMLDivElement;
+  cool: HTMLDivElement;
+  coolTrack: HTMLDivElement;
+  coolFill: HTMLElement;
 }
 
 export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view: HudView): void } {
@@ -56,7 +75,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const hpText = label(life.face, '', 314, 14, 'num s21', 'right');
 
   // Four debuff chips fixed above the life card: a 32px icon and a remaining-time sliver.
-  const debuffLayer = el('', root);
+  const debuffLayer = el('hud-debuffs', root);
   const debuffPool = Array.from({ length: 4 }, (_, i) => {
     const chip = paper(debuffLayer, 40 + 44 * i, 778, 32, 32, { lift: 3, jag: 0.8 });
     const icon = el('', chip.face);
@@ -91,38 +110,148 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     });
   }
 
-  const slots = el('', root), bossLayer = el('boss', root), tip = el('', root);
+  const slots = el('hud-slots', root), bossLayer = el('boss', root), tip = el('hud-tip', root);
   let slotKey = '', bossKey = '', bossName = '', last: HudView | undefined;
   let bossBar: HTMLElement | undefined, bossNotice: HTMLDivElement | undefined;
   let bossSlots: HTMLDivElement[] = [];
   let bossCast = -2, bossNoticeOn: boolean | undefined;
 
+  // One persistent tooltip: a hover only moves/refills it, so its nodes survive
+  // live number changes (plan U3/KTD3).
+  const tipPanel = paper(tip, 0, 0, 360, 96, { lift: 10, jag: 1.4 });
+  tipPanel.box.style.display = 'none';
+  tipPanel.box.style.zIndex = '40';
+  // Rows stack in normal flow: a long card-face line wraps and pushes the live
+  // numbers down instead of overlapping them (M1 review B2).
+  const tipBody = at(el('', tipPanel.face), 16, 12, 328);
+  Object.assign(tipBody.style, { display: 'flex', flexDirection: 'column', gap: '4px' });
+  const tipHeader = el('t serif s18', tipBody);
+  tipHeader.style.whiteSpace = 'pre-line';
+  const tipLinePool: HTMLDivElement[] = [];
+  let tipOwner: SlotRef | null = null;
+  let tipSignature = '';
+  let slotRefs: SlotRef[] = [];
+
+  function refreshTip(ref: SlotRef) {
+    const slot = ref.state;
+    const lines = slot.lines;
+    const left = Math.max(8, Math.min((parseFloat(ref.hover.style.left) || 0) - 20, 1600 - 368));
+    // The bottom edge stays fixed above the hovered row; the paper grows upwards.
+    // A sealed row (y=736) lifts the tip clear of the card being read.
+    const bottom = Math.min(770, (parseFloat(ref.hover.style.top) || 0) - 8);
+    // RK3: live numbers refresh often, so leave the DOM and clip path alone until
+    // the words, the level or the anchor actually change.
+    const signature = JSON.stringify([slot.name, slot.level, slot.sealed, lines, left, bottom]);
+    if (signature === tipSignature) return;
+    tipSignature = signature;
+    tipHeader.textContent = `${slot.name}　Lv.${slot.level}${slot.sealed ? '（已归 BOSS）' : ''}`;
+    while (tipLinePool.length < lines.length) {
+      const node = el('t s16 mid', tipBody);
+      node.style.whiteSpace = 'pre-line';
+      node.style.lineHeight = '20px';
+      tipLinePool.push(node);
+    }
+    tipLinePool.forEach((node, i) => {
+      node.textContent = lines[i] ?? '';
+      node.style.display = i < lines.length ? '' : 'none';
+    });
+    // Measure the flowed content; the fake-DOM unit test has no layout, so keep a
+    // deterministic fallback there (22px header + 24px per line).
+    const measured = tipBody.offsetHeight;
+    const height = 24 + (Number.isFinite(measured) && measured > 0 ? measured : 22 + lines.length * 24);
+    at(tipPanel.box, left, bottom - height, 360, height);
+    tipPanel.face.style.clipPath = polygon(rough([[0, 0], [360, 0], [360, height], [0, height]], 1.4));
+  }
+
+  function showTip(ref: SlotRef) {
+    tipOwner = ref;
+    tipPanel.box.style.display = '';
+    refreshTip(ref);
+  }
+
+  function hideTip(ref: SlotRef) {
+    if (tipOwner !== ref) return;
+    tipOwner = null;
+    tipPanel.box.style.display = 'none';
+  }
+
+  /** Applies the live summon countdown and tooltip text without rebuilding a slot.
+   *  The countdown takes the level's place while it runs, so the two never overlap. */
+  function syncSlot(ref: SlotRef) {
+    const cooldown = ref.state.cooldown;
+    const on = cooldown !== undefined && cooldown.left > 0;
+    ref.levelText.style.display = on ? 'none' : '';
+    ref.cool.style.display = on ? '' : 'none';
+    ref.cool.textContent = on ? `${cooldown.left.toFixed(1)}s` : '';
+    ref.cool.setAttribute('data-left', on ? cooldown.left.toFixed(2) : '');
+    ref.coolTrack.style.display = on ? '' : 'none';
+    ref.coolFill.style.transform = `scaleX(${on ? Math.max(0, Math.min(1, cooldown.ratio)) : 0})`;
+  }
+
+  function drawSlot(slot: SlotView, kind: SlotRef['kind'], index: number, x: number, y: number, color: string) {
+    const card = paper(slots, x, y, 44, 52, { color: slot.sealed ? '#CFC6B2' : '#FBF7EC', lift: 4, jag: 0.9, rotate: ((index % 3) - 1) * 0.03 });
+    shape(card.face, slot.shape, 22, 21, 11, color, 2);
+    const levelText = label(card.face, slot.sealed ? '封' : `${slot.level}`, 22, 33, slot.sealed ? 'serif red s14' : 'num s14', 'center');
+    const cool = label(card.face, '', 22, 32, 'num s14 cool', 'center');
+    cool.style.display = 'none';
+    const coolTrack = at(el('cool-track', card.face), 4, 47, 36, 3);
+    coolTrack.style.background = 'rgba(32,27,23,.14)';
+    coolTrack.style.display = 'none';
+    const coolFill = document.createElement('i');
+    coolFill.style.display = 'block';
+    coolFill.style.height = '3px';
+    coolFill.style.background = RED;
+    coolFill.style.transformOrigin = 'left';
+    coolTrack.append(coolFill);
+    const hover = button(slots, x, y, 44, 52, '');
+    hover.tabIndex = 0;
+    hover.setAttribute('aria-label', slot.name);
+    const ref: SlotRef = { state: slot, kind, index, hover, levelText, cool, coolTrack, coolFill };
+    hover.onmouseenter = hover.onfocus = () => showTip(ref);
+    hover.onmouseleave = hover.onblur = () => hideTip(ref);
+    slotRefs.push(ref);
+    syncSlot(ref);
+  }
+
   function drawSlots(view: HudView) {
     slots.replaceChildren();
-    tip.replaceChildren();
-    const row = (list: HudView['attack'], title: string, x: number, color: string) => {
-      const held = list.filter(s => !s.sealed).length;
-      label(slots, `${title} ${held}/6`, x, 792, 'serif mid s16');
-      const empty = Math.max(0, 6 - held);
-      for (let i = 0; i < list.length + empty; i++) {
-        const cx = x + i * 50, slot = list[i];
+    slotRefs = [];
+    if (tipOwner) { tipOwner = null; tipPanel.box.style.display = 'none'; }
+    const row = (list: readonly SlotView[], title: string, x: number, color: string, kind: 'attack' | 'support') => {
+      const held = list.filter(s => !s.sealed);
+      label(slots, `${title} ${held.length}/6`, x, 792, 'serif mid s16');
+      for (let i = 0; i < 6; i++) {
+        const cx = x + i * 50, slot = held[i];
         if (!slot) { at(el('', slots), cx, 822, 42, 50).style.border = '1.5px dashed rgba(32,27,23,.35)'; continue; }
-        const card = paper(slots, cx, 822, 44, 52, { color: slot.sealed ? '#CFC6B2' : '#FBF7EC', lift: 4, jag: 0.9, rotate: ((i % 3) - 1) * 0.03 });
-        shape(card.face, slot.shape, 22, 21, 11, color, 2);
-        label(card.face, slot.sealed ? '封' : `${slot.level}`, 22, 33, slot.sealed ? 'serif red s14' : 'num s14', 'center');
-        const hover = button(slots, cx, 822, 44, 52, '');
-        hover.setAttribute('aria-label', slot.name);
-        hover.onmouseenter = hover.onfocus = () => {
-          tip.replaceChildren();
-          const note = paper(tip, Math.min(cx - 20, 1240), 670, 330, 100);
-          label(note.face, `${slot.name}　Lv.${slot.level}${slot.sealed ? '（已归 BOSS）' : ''}`, 20, 16, 'serif s18');
-          label(note.face, slot.detail, 20, 56, 's16 mid');
-        };
-        hover.onmouseleave = hover.onblur = () => tip.replaceChildren();
+        drawSlot(slot, kind, i, cx, 822, color);
       }
     };
-    row(view.attack, '▲ 攻击', 420, BLUE);
-    row(view.support, '■ 辅助', 880, SAGE);
+    // Sealed cards get their own row above the held rows, clear of both the
+    // support row and the bottom-left debuff chips (plan U3/KTD3).
+    const sealed = [...view.attack.filter(s => s.sealed), ...view.support.filter(s => s.sealed)];
+    if (sealed.length > 0) {
+      const fromAttack = view.attack.filter(s => s.sealed).length;
+      label(slots, `已归 BOSS ${sealed.length}`, 420, 706, 'serif red s16');
+      sealed.forEach((slot, i) => drawSlot(slot, 'sealed', i, 420 + i * 50, 736, i < fromAttack ? BLUE : SAGE));
+    }
+    row(view.attack, '▲ 攻击', 420, BLUE, 'attack');
+    row(view.support, '■ 辅助', 880, SAGE, 'support');
+  }
+
+  /** Re-points every drawn slot at the current view values, then refreshes its live text. */
+  function syncSlots(view: HudView) {
+    const lists: Record<SlotRef['kind'], readonly SlotView[]> = {
+      attack: view.attack.filter(s => !s.sealed),
+      support: view.support.filter(s => !s.sealed),
+      sealed: [...view.attack.filter(s => s.sealed), ...view.support.filter(s => s.sealed)],
+    };
+    for (const ref of slotRefs) {
+      const next = lists[ref.kind][ref.index];
+      if (!next) continue;
+      ref.state = next;
+      syncSlot(ref);
+      if (tipOwner === ref) refreshTip(ref);
+    }
   }
 
   /** Builds the plate for one BOSS: name, life, cut strip and the hidden critical banner. */
@@ -183,8 +312,11 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       hp.style.transform = `scaleX(${Math.max(0, view.hp / view.maxHp)})`;
       hpText.textContent = `${Math.ceil(view.hp)}${view.shield > 0 ? ` +${Math.ceil(view.shield)}` : ''}`;
       life.face.classList.toggle('low', view.hp / view.maxHp < 0.3);
-      const nextSlots = JSON.stringify([view.attack, view.support]);
+      // Rebuild only when structure changes; labels, numbers and cooldowns update in place.
+      const structure = (list: readonly SlotView[]) => list.map(s => [s.name, s.level, s.shape, s.sealed]);
+      const nextSlots = JSON.stringify([structure(view.attack), structure(view.support)]);
       if (nextSlots !== slotKey) { slotKey = nextSlots; drawSlots(view); }
+      syncSlots(view);
       const boss = view.boss;
       // Only a first appearance or a different BOSS rebuilds the plate and replays dropIn.
       // Cast switches and the critical banner are updated in place (M3 review B6).

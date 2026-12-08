@@ -23,6 +23,8 @@ export interface NumberTracker {
   readonly items: readonly Floating[];
   add(x: number, y: number, value: number, kind: NumberKind): void;
   update(dt: number): void;
+  /** Drops every live number (used when damage numbers are switched off). */
+  clear(): void;
 }
 
 /** The merging and ageing, with nothing drawn. At most `max` numbers; the oldest goes first. */
@@ -50,6 +52,7 @@ export function makeTracker(max = 48): NumberTracker {
         if (items[i]!.age >= NUMBER_SECONDS) items.splice(i, 1);
       }
     },
+    clear() { items.length = 0; },
   };
 }
 
@@ -65,6 +68,8 @@ export interface Numbers {
   view: Container;
   add(x: number, y: number, value: number, kind: NumberKind): void;
   update(dt: number): void;
+  /** Turns damage numbers on/off; disabling clears them at once but keeps "闪避" (plan U6/KTD6). */
+  configure(options: { enabled: boolean }): void;
   /** How many numbers are showing. */
   showing(): number;
 }
@@ -101,10 +106,19 @@ export function makeNumbers(max = 48): Numbers {
     });
     for (let i = list.length; i < pool.length; i++) pool[i]!.text.visible = false;
   }
+  let enabled = true;
   return {
     view,
-    add: tracker.add,
+    add(x, y, value, kind) {
+      // "闪避" is feedback, not a damage number; it survives the switch (AS2).
+      if (!enabled && kind !== 'dodge') return;
+      tracker.add(x, y, value, kind);
+    },
     update(dt) { tracker.update(dt); sync(); },
+    configure(options) {
+      enabled = options.enabled;
+      if (!enabled) { tracker.clear(); sync(); }
+    },
     showing: () => tracker.items.length,
   };
 }

@@ -30,6 +30,10 @@ export interface Stage {
   render(): void;
   /** Starts the frame loop. */
   start(): void;
+  /** Applies the player's screen-feedback preferences (plan U6/KTD6). */
+  configure(options: { screenShake: boolean; damageNumbers: boolean }): void;
+  /** Read-only effect counts for the end-to-end checks. */
+  stats(): { numbers: number; trauma: number };
 }
 
 /** How each kind of ground pickup is drawn. */
@@ -279,5 +283,10 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     },
     render() { fx.render(); },
     start() { fx.start(); },
+    configure(options) {
+      fx.camera.configure({ shake: options.screenShake });
+      fx.numbers.configure({ enabled: options.damageNumbers });
+    },
+    stats() { return { numbers: fx.numbers.showing(), trauma: fx.camera.trauma() }; },
   };
 }

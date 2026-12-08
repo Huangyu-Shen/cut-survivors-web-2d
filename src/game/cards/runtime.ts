@@ -4,7 +4,7 @@ import type { Run } from '../world/run';
 import { enqueueSpawn } from '../combat/spawns';
 import { summonRequests } from '../summons/deploy';
 import { ringPoints, summonRoom } from '../summons/credits';
-import { applyEssenceBonuses, cardBonuses, shotDamage, type Bonuses } from './bonuses';
+import { currentBonuses, shotDamage, type Bonuses } from './bonuses';
 import { heroAttackClockScale } from '../combat/debuffs';
 
 /**
@@ -84,12 +84,7 @@ export function stepRunCards(
 ): void {
   // We own the production lifecycle: clear last step's shots before firing.
   pendingShots.length = 0;
-  const bonus = applyEssenceBonuses(
-    cardBonuses(states, run.bulletTuning?.cooldownCap),
-    run.essence,
-    run.essenceTuning,
-    run.bulletTuning?.cooldownCap,
-  );
+  const bonus = currentBonuses(run, states);
   const critBase = run.bulletTuning?.critBase ?? 1;
   run.bonuses = bonus;
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.

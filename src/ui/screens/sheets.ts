@@ -52,10 +52,22 @@ export function showSheet(stage: HTMLElement, view: SheetView): Promise<SheetPic
       void lay(node, 220 + i * 90);
     });
     if (view.rows) {
-      const results = paper(layer, 380, 214, 840, view.rows.length * 44 + 48, { lift: 12, jag: 2 });
+      // Row values may carry `\n`; each row grows to its line count so the sheet
+      // height (and the space above the buttons) stays correct (plan U5).
+      const heights = view.rows.map(([, value]) => Math.max(44, value.split('\n').length * 22 + 22));
+      const height = heights.reduce((sum, row) => sum + row, 0) + 48;
+      const results = paper(layer, 380, 214, 840, height, { lift: 12, jag: 2 });
+      let y = 30;
       view.rows.forEach(([name, value], i) => {
-        label(results.face, name, 48, 30 + i * 44, 'serif mid s18');
-        label(results.face, value, 792, 30 + i * 44, 's18', 'right');
+        label(results.face, name, 48, y, 'serif mid s18');
+        const valueNode = label(results.face, value, 792, y, 's18', 'right');
+        valueNode.style.whiteSpace = 'pre-line';
+        valueNode.style.lineHeight = '22px';
+        valueNode.style.textAlign = 'right';
+        // A wrapped value keeps its right edge on the paper's value column and
+        // grows leftwards over the row instead of shrinking to a 48px sliver (plan U5).
+        valueNode.style.width = '560px';
+        y += heights[i]!;
       });
       void lay(results.box, 220);
     }

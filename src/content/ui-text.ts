@@ -1,0 +1,55 @@
+// Every word the interface can show comes from data/ui_text.json (plan U1/KTD4).
+// The reader throws on a missing section or a malformed entry, so a typo in the
+// data file fails at boot instead of silently rendering a raw key.
+import raw from '../../data/ui_text.json';
+
+/** The typed shape of the interface word table. */
+export interface UiText {
+  /** Metric label by readout key (e.g. `damage` → 伤害). */
+  readonly metrics: Readonly<Record<string, string>>;
+  /** Unit suffix by unit key (e.g. `seconds` → " 秒"). Empty strings are legal. */
+  readonly units: Readonly<Record<string, string>>;
+  /** Suffix words such as the passive "合计" marker. */
+  readonly suffixes: { readonly total: string };
+  /** Essence attribute label by stat key (e.g. `damage` → 全部伤害). */
+  readonly essence: Readonly<Record<string, string>>;
+  /** Behaviour-family label by template key. */
+  readonly templates: Readonly<Record<string, string>>;
+}
+
+function words(value: unknown, where: string, allowEmpty = false): Readonly<Record<string, string>> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`ui_text: ${where} must be an object`);
+  }
+  const out: Record<string, string> = {};
+  for (const [key, text] of Object.entries(value)) {
+    if (typeof text !== 'string') throw new Error(`ui_text: ${where}.${key} must be a string`);
+    if (!allowEmpty && text.length === 0) throw new Error(`ui_text: ${where}.${key} must not be empty`);
+    out[key] = text;
+  }
+  if (Object.keys(out).length === 0) throw new Error(`ui_text: ${where} must not be empty`);
+  return out;
+}
+
+/**
+ * Validates one raw word table. Exported so tests can prove that a missing key
+ * or a wrong value type throws; the app itself uses the module-level `UI_TEXT`.
+ */
+export function readUiText(value: unknown): UiText {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('ui_text: root must be an object');
+  }
+  const root = value as Record<string, unknown>;
+  const suffixes = words(root.suffixes, 'suffixes');
+  if (!suffixes.total) throw new Error('ui_text: suffixes.total is missing');
+  return {
+    metrics: words(root.metrics, 'metrics'),
+    units: words(root.units, 'units', true),
+    suffixes: { total: suffixes.total },
+    essence: words(root.essence, 'essence'),
+    templates: words(root.templates, 'templates'),
+  };
+}
+
+/** The single source of interface words, validated once at module load. */
+export const UI_TEXT: UiText = readUiText(raw);

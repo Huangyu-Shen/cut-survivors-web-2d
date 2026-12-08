@@ -11,7 +11,7 @@ import { trigger } from './trigger';
 import { economy } from './economy';
 
 export type { Behaviour, Behaviours, CardState, CardWorld, Point, Shot, TargetPreference, ZoneSpec } from './behaviour';
-export { applyEssenceBonuses, cardBonuses, shotDamage, statModifiers, type Bonuses } from './bonuses';
+export { applyEssenceBonuses, cardBonuses, currentBonuses, shotDamage, statModifiers, PASSIVE_ROW_BONUS, type Bonuses } from './bonuses';
 export { buildCardStates, stepRunCards, addOwnedCard, resolveRow, resonanceStacks, makeShooter } from './runtime';
 
 /** Stance trait behaviours that wrap the starting weapon, selected by Character.trait (plan U6/KTD6). */
@@ -31,3 +31,8 @@ export const BEHAVIOURS: Behaviours = {
   trigger: trigger(),
   economy: economy(),
 };
+
+export {
+  cardReadout, READOUT_FIELD_COVERAGE, READOUT_INTERNAL_FIELDS, READOUT_METRIC_UNITS,
+  type CardReadout, type ReadoutMetric, type ReadoutUnit,
+} from './readout';

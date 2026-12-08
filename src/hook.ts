@@ -26,6 +26,10 @@ export interface GameHook {
   step(n?: number, draw?: boolean): void;
   /** The core loop's log: the loop() steps (act, result, reward). A check empties it after each step. */
   readonly events?: unknown[];
+  /** Live effect counts (damage numbers on screen, camera shake energy), for checks. */
+  stats?(): { numbers: number; trauma: number };
+  /** The prefs the settings screen saved, so checks can assert persistence. */
+  readonly prefs?: unknown;
 }
 
 /** A clock in seconds. */

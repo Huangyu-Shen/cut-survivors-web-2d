@@ -3,6 +3,7 @@
 import type { EssenceTuning, Template } from '../../content';
 import type { PlayerStats, StatModifier } from '../player/stats';
 import type { CardState } from './behaviour';
+import type { Run } from '../world/run';
 
 /** Shares and flat numbers summed over every passive card in the loadout. */
 export interface Bonuses {
@@ -125,6 +126,56 @@ export function applyEssenceBonuses(
   bonus.damage += (essence.summon ?? 0) * tuning.summonDamage;
   return bonus;
 }
+
+/**
+ * The live passive + essence totals for a run. The one place the card clock,
+ * the hero stat refresh and the HUD readout share (plan U2/KTD1); callers may
+ * pass an explicit state list when driving `stepRunCards` directly.
+ */
+export function currentBonuses(run: Run, states: readonly CardState[] = run.cardStates): Bonuses {
+  const cap = run.bulletTuning?.cooldownCap;
+  return applyEssenceBonuses(cardBonuses(states, cap), run.essence, run.essenceTuning, cap);
+}
+
+/**
+ * Passive row key → the `Bonuses` field it feeds. The readout uses it to show
+ * "this card's share" and "current total" from one table; a consistency test
+ * locks it to `cardBonuses` so the two can't drift (plan U2/KTD2).
+ */
+export const PASSIVE_ROW_BONUS: Readonly<Record<string, keyof Bonuses>> = {
+  damageBonus: 'damage',
+  cooldownReduction: 'cooldown',
+  countBonus: 'count',
+  radiusBonus: 'radius',
+  projSpeedBonus: 'projSpeed',
+  critChance: 'critChance',
+  critFactorBonus: 'critFactor',
+  maxHpBonus: 'maxHpBonus',
+  armorBonus: 'armorBonus',
+  maxShield: 'maxShield',
+  dodgeBonus: 'dodgeBonus',
+  speedBonus: 'speedBonus',
+  regenPerSec: 'regenPerSec',
+  reviveCount: 'reviveCount',
+  reviveHpPercent: 'reviveHpPercent',
+  lifestealPercent: 'lifesteal',
+  invulnPeriod: 'invulnPeriod',
+  invulnDuration: 'invulnDuration',
+  armorPenBonus: 'armorPen',
+  resonanceBonus: 'resonanceBonus',
+  maxStacks: 'maxStacks',
+  rangeBonus: 'rangeBonus',
+  slowRadius: 'slowRadius',
+  slowAmount: 'slowAmount',
+  summonDamageBonus: 'summonDamage',
+  durationBonus: 'durationBonus',
+  xpBonus: 'xpBonus',
+  goldBonus: 'goldBonus',
+  autoLevelUpChance: 'autoLevelUpChance',
+  enemiesPerSummon: 'enemiesPerSummon',
+  summonCount: 'summonCount',
+  offerBonus: 'offerBonus',
+};
 
 /**
  * Turns the share-based passive bonuses into flat mods against the stance base.

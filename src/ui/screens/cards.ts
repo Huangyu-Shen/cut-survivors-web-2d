@@ -11,9 +11,13 @@ export interface OfferView {
   boss: string;
   /** Already held: cutting it asks a second time. */
   owned: boolean;
+  /** The confirm dialog's lines: what cutting this card really does (plan U4). */
+  cutLines: readonly string[];
+  /** False for fallback supplies, which the scissors never touch. */
+  cuttable: boolean;
 }
 export interface ChoiceView {
-  offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number; reward: string;
+  offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
   /** The shapes of the cards the BOSS already carries. */
   bossCuts: readonly ShapeName[];
 }
@@ -178,15 +182,20 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
       const veil = at(el('veil', confirm), -900, -450, 3400, 2250);
       veil.onclick = () => confirm?.remove();
       const card = at(el('', confirm), 0, 0);
-      const note = paper(confirm, 460, 300, 680, 340, { lift: 18, jag: 2.2 });
-      tape(confirm, 800, 302, 150, -0.03);
+      // The note grows with its lines so the last "BOSS 多了" line never runs under
+      // the buttons; the whole block stays centred on the card's 470px pivot.
+      const lineTop = 116, lineStep = 38, buttonGap = 24, buttonH = 58;
+      const bossTop = lineTop + offer.cutLines.length * lineStep + 10;
+      const noteH = bossTop + 46;
+      const noteY = 470 - (noteH + buttonGap + buttonH) / 2;
+      const note = paper(confirm, 460, noteY, 680, noteH, { lift: 18, jag: 2.2 });
+      tape(confirm, 800, noteY + 2, 150, -0.03);
       label(note.face, `剪掉「${offer.name}」？`, 340, 36, 'serif s46', 'center');
-      label(note.face, '失去：以后再也不能升级它（现有效果保留，腾出一格）', 340, 116, 's18', 'center');
-      label(note.face, `BOSS 多了：${offer.boss}`, 340, 154, 's18 red', 'center');
-      label(note.face, `你得到：${view.reward}`, 340, 192, 's18', 'center');
+      offer.cutLines.forEach((line, i) => label(note.face, line, 340, lineTop + i * lineStep, 's18', 'center'));
+      label(note.face, `BOSS 多了：${offer.boss}`, 340, bossTop, 's18 red', 'center');
       const choose = (x: number, text: string, color: string, ink: string, run: () => void) => {
-        const node = button(confirm!, x, 548, 220, 58);
-        label(paper(node, 0, 0, 220, 58, { color }).face, text, 110, 15, `serif s21 ${ink}`, 'center');
+        const node = button(confirm!, x, noteY + noteH + buttonGap, 220, buttonH);
+        label(paper(node, 0, 0, 220, buttonH, { color }).face, text, 110, 15, `serif s21 ${ink}`, 'center');
         node.onclick = run;
         return node;
       };
@@ -199,8 +208,7 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
     function pick(index: number) {
       if (busy || !view.offers[index]) return;
       if (!cutting) void done({ kind: 'take', index });
-      else if (view.offers[index]!.owned) ask(index);
-      else void done({ kind: 'cut', index });
+      else if (view.offers[index]!.cuttable) ask(index);
     }
     async function done(choice: Choice) {
       if (busy) return;

@@ -11,11 +11,12 @@ import {
   EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, createRun, enterPortal, stepRun,
   type ActiveWarning, type ExpandingRingAction, type RearrangeAction, type Run,
 } from '../../../src/game';
-import { EVENT_LOOK, LAYER_ORDER, dashCaps, dispatchEvents, makeHero, makeLayers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
+import { EVENT_LOOK, LAYER_ORDER, dashCaps, dispatchEvents, makeCamera, makeHero, makeLayers, makeNumbers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
 import { bossLayers, enemyShape } from '../../../src/render/looks';
 import { ACTOR_ORDER } from '../../../src/render/stage';
 import { actionWarnings, pullFlows, warningShapes } from '../../../src/render/warnings';
 import { bossPlate, hudDebuffs } from '../../../src/app/hud-view';
+import { createPrefsStore } from '../../../src/platform';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers', () => {
@@ -345,5 +346,67 @@ describe('U12 readability wiring', () => {
     const plate = bossPlate(run, [])!;
     expect(plate.castIndex).toBeGreaterThanOrEqual(0);
     expect(run.cards.sealed[plate.castIndex]).toBe(run.boss.tracks.cut.moves[plate.castIndex]!.cast.cardId);
+  });
+});
+
+describe('effect preferences (U6/KTD6)', () => {
+  it('switching screen shake off clears it but keeps the red hurt edge', () => {
+    const camera = makeCamera(1600, 900);
+    camera.configure({ shake: false });
+    camera.hurt();
+    camera.shake(1);
+    expect(camera.trauma()).toBe(0);
+
+    const world = new Container();
+    camera.update(world, 1 / 60);
+    expect(camera.frame.alpha).toBeGreaterThan(0);
+    expect(world.position.x).toBe(0);
+    expect(world.position.y).toBe(0);
+  });
+
+  it('starts shaking again when the switch is turned back on', () => {
+    const camera = makeCamera(1600, 900);
+    camera.configure({ shake: false });
+    camera.hurt();
+    camera.configure({ shake: true });
+    camera.hurt();
+    expect(camera.trauma()).toBeGreaterThan(0);
+  });
+
+  it('switching damage numbers off clears them and blocks hit/crit/hurt, but keeps 闪避', () => {
+    const numbers = makeNumbers();
+    numbers.configure({ enabled: false });
+    numbers.add(10, 0, 5, 'hit');
+    numbers.add(20, 0, 9, 'crit');
+    numbers.add(0, 0, 7, 'hurt');
+    numbers.add(0, 0, 0, 'dodge');
+    expect(numbers.showing()).toBe(1);
+
+    numbers.configure({ enabled: true });
+    numbers.add(30, 0, 3, 'hit');
+    expect(numbers.showing()).toBe(2);
+  });
+
+  it('clears numbers already on screen when the switch goes off', () => {
+    const numbers = makeNumbers();
+    numbers.add(0, 0, 5, 'hit');
+    expect(numbers.showing()).toBe(1);
+    numbers.configure({ enabled: false });
+    expect(numbers.showing()).toBe(0);
+  });
+
+  it('keeps both switches through a prefs-store round trip', () => {
+    const memory = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => { memory.set(key, value); },
+      removeItem: (key: string) => { memory.delete(key); },
+      clear: () => { memory.clear(); },
+      key: () => null,
+      get length() { return memory.size; },
+    } as Storage;
+    const store = createPrefsStore(() => storage);
+    store.save({ screenShake: false, damageNumbers: false });
+    expect(createPrefsStore(() => storage).load()).toMatchObject({ screenShake: false, damageNumbers: false });
   });
 });

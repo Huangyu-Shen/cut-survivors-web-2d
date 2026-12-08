@@ -19,6 +19,7 @@ export const SEED: number = config.seed;
 export const VOLUME: number = config.volume.value;
 
 export { DEBUFF_FIELDS, FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, TRIGGER_FIELDS, allCards, readCards, type Card, type DebuffField, type Family, type Prototype, type RosterEntry, type Row, type School, type Template, type TriggerField } from './cards';
+export { UI_TEXT, readUiText, type UiText } from './ui-text';
 export {
   AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, ESSENCE_TUNING, FIELD_TUNING, LOOT,
   MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES, OFFER_POOL_WEIGHTS,

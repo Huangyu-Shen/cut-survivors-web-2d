@@ -6,19 +6,19 @@ import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
   MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
-  SUMMON_TUNING, TRIGGER_TUNING, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
+  SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, createRun, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  cardPrice, cardReadout, createRun, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
   remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
 import { createStage, type Screen } from '../render';
 import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type Setting, type SlotView } from '../ui';
-import { bossPlate, hudDebuffs } from './hud-view';
+import { bossPlate, hudDebuffs, pauseSummary, slotLines } from './hud-view';
 import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
@@ -142,15 +142,19 @@ export async function startGame(): Promise<void> {
     return to > from ? Math.max(0, Math.min(1, (run.xp - from) / (to - from))) : 0;
   }
 
-  /** The held cards of one kind, as the HUD shows them. */
+  /** The held cards of one kind, as the HUD shows them: face text first, then live numbers. */
   function slots(kind: 'attack' | 'support'): SlotView[] {
-    return run.cardStates.filter(s => s.card.slot === kind).map(s => ({
-      name: s.card.name,
-      level: s.level + 1,
-      shape: cardShape(s.card.id),
-      sealed: run.cards.sealed.includes(s.card.id),
-      detail: s.card.text,
-    }));
+    return run.cardStates.filter(s => s.card.slot === kind).map(s => {
+      const readout = cardReadout(run, s);
+      return {
+        name: s.card.name,
+        level: s.level + 1,
+        shape: cardShape(s.card.id),
+        sealed: run.cards.sealed.includes(s.card.id),
+        lines: [s.card.text, ...slotLines(readout, UI_TEXT)],
+        cooldown: readout.cooldown,
+      };
+    });
   }
 
   function draw(): void {
@@ -212,11 +216,15 @@ export async function startGame(): Promise<void> {
   }
 
   function pauseSheet(): ReturnType<typeof showSheet> {
+    const summary = pauseSummary(run, CARDS_TABLE);
     return showSheet(ui.root, {
       title: '先歇一下',
       subtitle: '战斗已经停住',
       buttons: ['继续', '图鉴', '设置', '结束这一局'],
-      rows: [['姿态', run.character.name], ['层级', currentLayer(run).name], ['存活时间', hudView().clock]],
+      rows: [
+        ['姿态', run.character.name], ['层级', currentLayer(run).name], ['存活时间', hudView().clock],
+        ['攻击卡', summary.attack], ['辅助卡', summary.support], ['已归 BOSS', summary.sealed], ['最高伤害', summary.topDamage],
+      ],
     });
   }
 
@@ -252,8 +260,8 @@ export async function startGame(): Promise<void> {
     if (key === 'volume' && typeof value === 'number') { sfx.setLevel(value); savePrefs({ volume: sfx.getVolume() }); }
     else if (key === 'muted') { sfx.setMuted(value === true); savePrefs({ muted: sfx.isMuted() }); }
     else if (key === 'holdMove') { holdMove = value === true; savePrefs({ holdMove }); }
-    else if (key === 'screenShake') savePrefs({ screenShake: value === true });
-    else if (key === 'damageNumbers') savePrefs({ damageNumbers: value === true });
+    else if (key === 'screenShake') { savePrefs({ screenShake: value === true }); stage.configure({ screenShake: value === true, damageNumbers: loadPrefs().damageNumbers }); }
+    else if (key === 'damageNumbers') { savePrefs({ damageNumbers: value === true }); stage.configure({ screenShake: loadPrefs().screenShake, damageNumbers: value === true }); }
     else if (key === 'guides') resetSeenGuides();
   }
 
@@ -344,7 +352,7 @@ export async function startGame(): Promise<void> {
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, reward: `${CUT_TUNING.unownedGold} 金币 + 精华`, bossCuts: cutShapes() });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutShapes() });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -494,6 +502,7 @@ export async function startGame(): Promise<void> {
 
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
   const stage = await createStage(canvas);
+  stage.configure({ screenShake: prefs.screenShake, damageNumbers: prefs.damageNumbers });
   const advance = makeFixedStep(step);
   let lastFrame = clock.now();
   stage.onFrame(() => {
@@ -510,12 +519,14 @@ export async function startGame(): Promise<void> {
   install({
     get scene() { return scene; },
     get state() { return run; },
+    get prefs() { return loadPrefs(); },
     press: keys.press,
     hold: keys.hold,
     step(n = 1, shouldDraw = true) {
       for (let i = 0; i < n; i++) step();
       if (shouldDraw) { draw(); stage.render(); }
     },
+    stats: () => stage.stats(),
   });
 
   // Losing focus is an automatic pause, never a silent death while away.

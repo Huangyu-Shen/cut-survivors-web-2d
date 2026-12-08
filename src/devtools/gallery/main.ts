@@ -19,11 +19,11 @@ bossFigure(field, 1230, 440, 96, ['pent', 'arrow']);
 const hudView: HudView = {
   clock: '03:12', layerName: '第一层 · 寒渊外廓', level: 8, xp: 0.52, hp: 68, maxHp: 100, shield: 12, gold: 146, cuts: 2,
   attack: [
-    { name: '追踪剑', level: 3, shape: 'star', sealed: false, detail: '伤害 20 · 每 1.05 秒 2 枚' },
-    { name: '反射球', level: 1, shape: 'pent', sealed: true, detail: '伤害 14 · 在屏幕边缘反弹' },
-    { name: '飞剑连射', level: 2, shape: 'arrow', sealed: false, detail: '伤害 14 · 一排 2 把' },
+    { name: '追踪剑', level: 3, shape: 'star', sealed: false, lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
+    { name: '反射球', level: 1, shape: 'pent', sealed: true, lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
+    { name: '纸鹤', level: 1, shape: 'diamond', sealed: false, lines: ['召唤一只会远程攻击的纸鹤', '伤害 9 · 数量 1 · 持续 14 秒', '射击间隔 0.8 秒 · 弹速 420', '再部署 8 秒'], cooldown: { left: 4.6, ratio: 0.58 } },
   ],
-  support: [{ name: '力量', level: 2, shape: 'plus', sealed: false, detail: '全部伤害 +17%' }],
+  support: [{ name: '力量', level: 2, shape: 'plus', sealed: false, lines: ['全部伤害 +17%', '伤害 17% · 冷却缩减 8%'] }],
   boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: ['pent', 'arrow'], castIndex: 1, noticeLeft: 0.7 },
   debuffs: [{ kind: 'slow', shape: 'hex', timeLeft: 2.4, maxTime: 5 }],
   pointers: [{ angle: 2.75, text: '传送门', color: 'blue' }, { angle: -0.15, text: '商人', color: 'gold' }],
@@ -32,16 +32,16 @@ makeHud(root).update(hudView);
 
 // The choice screen can show 3–6 cards (?s=choice&n=4) so the adaptive layout can be inspected.
 const offerPool: ChoiceView['offers'] = [
-  { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', shape: 'star', boss: '定时放出慢速追踪弹', owned: true },
-  { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', shape: 'pent', boss: '放出沿场地边缘反弹的慢球', owned: false },
-  { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', shape: 'plus', boss: '定期回血 2 秒，可以打断', owned: false },
-  { name: '毒气', kind: '▲ 攻击 · 元素', levelText: '新卡 Lv.1', core: '在前方释放持续伤害的毒气云', next: 'Lv.3 范围更大', shape: 'hex', boss: '留下持续掉血的毒雾', owned: false },
-  { name: '城墙', kind: '▲ 攻击 · 护盾', levelText: '新卡 Lv.1', core: '在身前部署一道挡住敌弹的屏障', next: 'Lv.3 挡更多弹', shape: 'diamond', boss: '竖起挡弹的墙', owned: false },
-  { name: '幸运', kind: '■ 辅助 · 通用', levelText: '新卡 Lv.1', core: '升级抽卡时多几张候选', next: 'Lv.5 多 3 张', shape: 'dart', boss: '更多样的剪牌选项', owned: false },
+  { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', shape: 'star', boss: '定时放出慢速追踪弹', owned: true, cutLines: ['失去：以后再也不能升级它（现有效果保留，腾出一格）'], cuttable: true },
+  { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', shape: 'pent', boss: '放出沿场地边缘反弹的慢球', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
+  { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', shape: 'plus', boss: '定期回血 2 秒，可以打断', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '护甲 +10'], cuttable: true },
+  { name: '毒气', kind: '▲ 攻击 · 元素', levelText: '新卡 Lv.1', core: '在前方释放持续伤害的毒气云', next: 'Lv.3 范围更大', shape: 'hex', boss: '留下持续掉血的毒雾', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
+  { name: '城墙', kind: '▲ 攻击 · 护盾', levelText: '新卡 Lv.1', core: '在身前部署一道挡住敌弹的屏障', next: 'Lv.3 挡更多弹', shape: 'diamond', boss: '竖起挡弹的墙', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
+  { name: '幸运', kind: '■ 辅助 · 通用', levelText: '新卡 Lv.1', core: '升级抽卡时多几张候选', next: 'Lv.5 多 3 张', shape: 'dart', boss: '更多样的剪牌选项', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
 ];
 const choiceCount = Math.min(6, Math.max(3, Number(new URLSearchParams(location.search).get('n') ?? 3) || 3));
 const choice: ChoiceView = {
-  cuts: 3, bossCuts: ['arrow', 'plus'], gold: 146, rerollCost: 20, reward: '25 金币 + 暴击率 +2%',
+  cuts: 3, bossCuts: ['arrow', 'plus'], gold: 146, rerollCost: 20,
   offers: offerPool.slice(0, choiceCount),
 };
 

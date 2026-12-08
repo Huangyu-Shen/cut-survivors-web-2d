@@ -128,7 +128,8 @@ test('the pause menu opens the codex and the settings', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&scene=pause', errors);
   await page.getByRole('button', { name: '图鉴' }).click();
-  await expect(page.getByText('追踪剑')).toBeVisible();
+  // The pause summary also names 追踪剑 now, so wait for a codex-only line.
+  await expect(page.getByText('指一张卡看看')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '设置' }).click();
   await expect(page.getByText('按住左键移动')).toBeVisible();
