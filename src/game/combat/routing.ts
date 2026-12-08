@@ -46,7 +46,9 @@ export function damageEnemy(
   };
   e.hp -= hit.dealt;
   e.flash = run.combat?.enemyFlashSeconds ?? 0;
-  if (sourceSlot >= 0 && sourceSlot < run.damageRecord.effective.length) {
+  // Any non-negative integer slot is recorded; recordHit grows the arrays past the
+  // old 32-slot cap instead of dropping late sources (plan U7/KTD7).
+  if (Number.isInteger(sourceSlot) && sourceSlot >= 0) {
     recordHit(run.damageRecord, sourceSlot, hit);
   }
   healFromDamage(run, hit.dealt);

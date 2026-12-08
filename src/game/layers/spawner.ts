@@ -21,6 +21,12 @@ export function spawnRateAt(layer: Layer, t: number): number {
   return lerpPoints(layer.spawnRate, t);
 }
 
+/** True once the floor's spawn curve has ended: the spawner is in its rage phase.
+ *  Shared with `rageMultipliers` so telemetry and spawning agree (plan U7/KTD8). */
+export function isFrenzied(layer: Layer, t: number): boolean {
+  return t >= layer.curve[layer.curve.length - 1]![0];
+}
+
 /**
  * Rage multipliers:
  *   1. After the curve's last point, add targetIncrement enemies every targetInterval seconds.
@@ -32,7 +38,7 @@ export function spawnRateAt(layer: Layer, t: number): number {
 export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: number; targetCount: number } {
   const lastPt = layer.curve[layer.curve.length - 1]!;
   const baseCount = lastPt[1];
-  const rageElapsed = Math.max(0, t - lastPt[0]);
+  const rageElapsed = isFrenzied(layer, t) ? t - lastPt[0] : 0;
   const rageSteps = Math.floor(rageElapsed / layer.rage.targetInterval);
   const uncappedCount = baseCount + rageSteps * layer.rage.targetIncrement;
   const targetCount = Math.min(uncappedCount, layer.rage.targetCap);

@@ -31,6 +31,17 @@ async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(60);
 }
 
+/** Finishes the paper animations without touching scroll positions, so a test can
+ *  prove the UI frame never scrolled on its own (plan U10 review B1). */
+async function finishAnimations(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      try { animation.finish(); } catch { /* endless loops such as turn/breathe never finish */ }
+    }
+  });
+  await page.waitForTimeout(60);
+}
+
 /** Saves one 1600×900 evidence screenshot after settling the paper animations. */
 async function shot(page: Page, name: string): Promise<void> {
   await settle(page);
@@ -531,6 +542,10 @@ test.describe('Area C readability (M1)', () => {
     expect(sheet.text).toContain('辅助卡');
     expect(sheet.text).toContain('已归 BOSS');
     expect(sheet.text).toContain('最高伤害');
+    // The pause sheet carries the damage entry and keeps its older actions (plan U8).
+    await expect(page.getByRole('button', { name: '伤害构成' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '图鉴' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '设置' })).toBeVisible();
     // Six held cards fit on two lines each instead of hiding two behind "等 6 张".
     expect(sheet.text, 'a full loadout is never clipped').not.toContain('等 6 张');
     expect(values.attack.split('\n'), 'six attack cards take two lines').toHaveLength(2);
@@ -543,6 +558,412 @@ test.describe('Area C readability (M1)', () => {
     expect(sheet.primary).not.toBeNull();
     expect(sheet.results!.bottom, 'the rows never run under the buttons').toBeLessThanOrEqual(sheet.primary!.top);
     await shot(page, 'c-m1-pause-summary.png');
+
+    // The pause entry opens the same damage panel and returns to the pause sheet (plan U8).
+    await page.getByRole('button', { name: '伤害构成' }).click();
+    await expect(page.getByText('伤害记录')).toBeVisible();
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        try { animation.finish(); } catch { /* endless loops never finish */ }
+      }
+    });
+    await key(page, 'Escape');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    await expect(page.getByRole('button', { name: '伤害构成' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Covers C-AE3. Tab opens the damage panel with the real ranking, the frozen clock and its three exits', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    await open(page, 'manual=1&seed=7&scene=play', errors);
+
+    const setup = await page.evaluate(() => {
+      const r = window.game!.state as any;
+      const book: any[] = r.boss.cards;
+      const homing = book.find(c => c.id === r.startingWeapon);
+      const chain = book.find(c => c.id === 'w_chain');
+      if (!homing || !chain) throw new Error('the attribution fixture cards are missing');
+      r.cardStates = [
+        { card: homing, level: 0, source: 0, wait: 0 },
+        { card: chain, level: 0, source: 1, wait: 0 },
+      ];
+      r.cards.owned = [homing.id, chain.id];
+      // The sealed card still fights and still counts, on its own row.
+      r.cards.sealed = [chain.id];
+      return { homing: homing.name, chain: chain.name };
+    });
+    await prepareArena(page);
+    await stepPinned(page, 180);
+
+    const expected = await page.evaluate(() => {
+      const r = window.game!.state as any;
+      const merged = new Map<string, { name: string; effective: number }>();
+      const record = r.damageRecord;
+      for (let i = 0; i < record.effective.length; i++) {
+        if ((record.hits[i] ?? 0) <= 0) continue;
+        const state = (r.cardStates as any[]).find(s => s.source === i);
+        const cardId = (record.keys[i] as string | undefined) || state?.card.id;
+        const key = cardId ?? `slot:${i}`;
+        const name = cardId
+          ? (r.boss.cards as any[]).find(c => c.id === cardId)?.name ?? cardId
+          : key === 'bomb' ? '炸弹拾取' : '其他来源';
+        const row = merged.get(name) ?? { name, effective: 0 };
+        row.effective += record.effective[i];
+        merged.set(name, row);
+      }
+      if (record.bomb.hits > 0) merged.set('炸弹拾取', { name: '炸弹拾取', effective: record.bomb.effective });
+      const names = [...merged.values()].sort((a, b) => b.effective - a.effective || a.name.localeCompare(b.name)).map(row => row.name);
+      return { names, hits: record.hits[1] ?? 0, t: r.t };
+    });
+    expect(setup.chain.length).toBeGreaterThan(0);
+    expect(expected.hits, 'the sealed card dealt real stepRun damage').toBeGreaterThan(0);
+    expect(expected.names.length).toBeGreaterThanOrEqual(2);
+
+    // Opening with the real Tab key pauses the clock and shows the frozen ranking.
+    await key(page, 'Tab');
+    await page.evaluate(() => window.game!.step(1, true));
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
+    await page.waitForTimeout(400);
+    const pausedT = await page.evaluate(() => (window.game!.state as any).t);
+    await page.evaluate(() => window.game!.step(20, false));
+    expect(await page.evaluate(() => (window.game!.state as any).t), 'the clock is frozen').toBe(pausedT);
+
+    const panel = await page.evaluate(() => {
+      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '260px');
+      if (!paper) return null;
+      const face = paper.querySelector<HTMLElement>('.pp-face')!;
+      const names = [...face.querySelectorAll<HTMLElement>('.t')]
+        .filter(node => node.style.left === '100px')
+        .map(node => ({ text: node.textContent ?? '', red: getComputedStyle(node).color === 'rgb(216, 56, 31)' }));
+      const percents = [...face.querySelectorAll<HTMLElement>('.t')]
+        .filter(node => node.style.left === '710px').map(node => node.textContent ?? '');
+      const overkill = [...face.querySelectorAll<HTMLElement>('.t')]
+        .filter(node => node.style.left === '830px').map(node => node.textContent ?? '');
+      const box = face.getBoundingClientRect();
+      return {
+        names, percents, overkill,
+        paper: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+        rows: [...face.querySelectorAll<HTMLElement>('.t')].map(node => node.getBoundingClientRect()),
+        frame: paper.getBoundingClientRect(),
+      };
+    });
+    expect(panel, 'the damage panel is open').not.toBeNull();
+    const shown = panel!.names.map(row => row.text.replace('（已归 BOSS）', ''));
+    expect(shown, 'rows follow the real effective damage, largest first').toEqual(expected.names);
+    expect(panel!.names[0]!.red, 'the top row is highlighted').toBe(true);
+    expect(panel!.names[1]?.red, 'only the top row is highlighted').toBe(false);
+    expect(panel!.names.some(row => row.text.endsWith('（已归 BOSS）')), 'the sealed card says where it went').toBe(true);
+    expect(panel!.percents.length).toBe(shown.length);
+    for (const percent of panel!.percents) expect(percent).toMatch(/^\d+%$/);
+    expect(panel!.overkill.length).toBe(shown.length);
+    for (const line of panel!.overkill) expect(line).toContain('过量');
+    expect(panel!.paper.left).toBeGreaterThanOrEqual(0);
+    expect(panel!.paper.right).toBeLessThanOrEqual(1600);
+    expect(panel!.paper.top).toBeGreaterThanOrEqual(0);
+    expect(panel!.paper.bottom).toBeLessThanOrEqual(900);
+    for (const row of panel!.rows) {
+      expect(row.left).toBeGreaterThanOrEqual(panel!.frame.left - 0.5);
+      expect(row.right).toBeLessThanOrEqual(panel!.frame.right + 0.5);
+      expect(row.top).toBeGreaterThanOrEqual(panel!.frame.top - 0.5);
+      expect(row.bottom).toBeLessThanOrEqual(panel!.frame.bottom + 0.5);
+    }
+    await shot(page, 'c-m2-damage-panel.png');
+
+    // Tab (real key) closes it, the clock resumes, and the closing Tab never reopens it.
+    await key(page, 'Tab');
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await page.evaluate(() => window.game!.step(120, false));
+    expect(await page.evaluate(() => (window.game!.state as any).t), 'the clock runs again').toBeGreaterThan(pausedT);
+    expect(await page.evaluate(() => window.game!.scene)).toBe('play');
+    await finishAnimations(page);
+
+    // The pause entry opens the same panel and returns to the pause sheet.
+    await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1, true); });
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
+    await page.getByRole('button', { name: '伤害构成' }).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
+    await expect(page.getByText('伤害记录')).toBeVisible();
+    await finishAnimations(page);
+    await key(page, 'Escape');
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    await page.getByRole('button', { name: '继续' }).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+
+    // More than one page: the pager shows the rest and keeps the top-row highlight off page two.
+    const many = await page.evaluate(() => {
+      const r = window.game!.state as any;
+      const book: any[] = r.boss.cards;
+      const ids = book.slice(0, 12);
+      const record = r.damageRecord;
+      ids.forEach((card, i) => {
+        record.keys[i] = card.id;
+        record.hits[i] = 1;
+        record.effective[i] = 100 + i * 10;
+        record.overkill[i] = 0;
+      });
+      return ids.map(card => card.name);
+    });
+    await key(page, 'Tab');
+    await page.evaluate(() => window.game!.step(1, true));
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
+    await expect(page.getByText('第 1 / 2 页')).toBeVisible();
+    await page.getByRole('button', { name: '下一页' }).click();
+    await expect(page.getByText('第 2 / 2 页')).toBeVisible();
+    const pageTwo = await page.evaluate(() => {
+      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '260px')!;
+      return [...paper.querySelectorAll<HTMLElement>('.pp-face .t')]
+        .filter(node => node.style.left === '100px')
+        .map(node => ({ text: node.textContent ?? '', red: getComputedStyle(node).color === 'rgb(216, 56, 31)' }));
+    });
+    expect(pageTwo.length, 'the second page holds the remaining rows').toBe(3);
+    // Twelve rows sorted by effective damage, nine per page: page two is the tail.
+    expect(pageTwo[0]!.text).toBe(many[2]);
+    expect(pageTwo[1]!.text).toBe(many[1]);
+    expect(pageTwo[2]!.text).toBe(many[0]);
+    expect(pageTwo.every(row => !row.red), 'the top-row highlight stays on page one').toBe(true);
+    await key(page, 'Tab');
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+
+    // A level-up window owns Tab: it must not open the panel underneath it.
+    await forceLevelUp(page);
+    await key(page, 'Tab');
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => window.game!.scene)).toBe('choice');
+    expect(await page.getByText('伤害记录').count(), 'Tab never pierces a choice sheet').toBe(0);
+    await key(page, 'Digit1');
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    expect(errors).toEqual([]);
+  });
+
+  test('Covers C-AE5. the settlement shows every report field, survives a refused clipboard and returns from the damage panel', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) },
+      });
+    });
+    await open(page, 'manual=1&seed=7&scene=play', errors);
+    await prepareArena(page);
+    await stepPinned(page, 120);
+
+    const setup = await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      const book: any[] = r.boss.cards;
+      const attacks = book.filter((c: any) => c.slot === 'attack');
+      const supports = book.filter((c: any) => c.slot === 'support');
+      const held = [...attacks.slice(0, 6), ...supports.slice(0, 6)];
+      const sealed = [attacks[6], attacks[7], supports[6]].filter(Boolean);
+      r.cardStates = held.map((card: any, i: number) => ({ card, level: i % 4, source: i, wait: 0 }));
+      r.cards.owned = held.map((card: any) => card.id);
+      r.cards.sealed = sealed.map((card: any) => card.id);
+      const stats = r.telemetry.layerStats;
+      stats.length = 0;
+      // Coherent times: every summon and clear sits inside the 03:20 survival.
+      stats.push({ layerIndex: 0, enteredAt: 0, bossSummonedAt: 20, bossClearedAt: 50, frenzied: false });
+      stats.push({ layerIndex: 1, enteredAt: 50, bossSummonedAt: 80, bossClearedAt: 130, frenzied: true });
+      stats.push({ layerIndex: 2, enteredAt: 130, bossSummonedAt: 160, frenzied: true });
+      r.layerIndex = 2;
+      r.layerStart = 130;
+      r.clock.elapsed = 200;
+      r.telemetry.cutsHistory = sealed.map((card: any, i: number) => ({
+        cardId: card.id, school: card.school, layerIndex: i % 2, levelAtCut: 5 + i, owned: i === 0,
+      }));
+      r.telemetry.damageTaken = 345;
+      r.telemetry.lastHitSource = { phase: 'field', kind: 'enemy_shot', sourceId: 'chaser' };
+      r.player.hp = 0;
+      r.player.safeFor = 0;
+      g.step(1, true);
+      return { held: held.length, sealed: sealed.length, cutNames: sealed.map((card: any) => card.name) };
+    });
+    expect(setup.held).toBe(12);
+    expect(setup.sealed).toBe(3);
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+    await page.waitForTimeout(700);
+    await finishAnimations(page);
+
+    const pageText = await page.evaluate(() => document.body.innerText);
+    for (const marker of [
+      '这一局先到这里', '版本', '种子', '姿态', '主 / 副流派', '等级', '总击杀', '生存时间',
+      '总有效伤害', '总承伤', '死亡来源', '召唤', 'BOSS 战', '狂暴', '持卡',
+      '再来一局', '查看伤害', '一键复制战报', '回到标题',
+    ]) {
+      expect(pageText, `${marker} is on the settlement`).toContain(marker);
+    }
+    expect(pageText).toContain('这一局先到这里');
+    expect(pageText, 'the survival and the boss summon agree').toContain('生存 03:20');
+    expect(pageText).toContain('召唤 00:20');
+    expect(pageText).toContain('BOSS 战 00:30');
+
+    // Full loadout: every text stays inside its paper and all buttons stay below both.
+    const layout = async () => page.evaluate(() => {
+      const papers = [...document.querySelectorAll<HTMLElement>('.screen .pp')]
+        .filter(node => ['140px', '820px'].includes(node.style.left));
+      const box = (node: Element) => {
+        const b = node.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const texts = papers.flatMap(paper => [...paper.querySelectorAll<HTMLElement>('.t')]
+        .map(node => ({ ...box(node), paper: box(paper), text: node.textContent ?? '' })));
+      const buttons = [...document.querySelectorAll<HTMLElement>('.screen button')]
+        .filter(node => ['再来一局', '查看伤害', '一键复制战报', '回到标题'].some(text => (node.textContent ?? '').includes(text)))
+        .map(box);
+      return { papers: papers.map(box), texts, buttons };
+    });
+    const checkLayout = (value: Awaited<ReturnType<typeof layout>>) => {
+      expect(value.papers).toHaveLength(2);
+      for (const paper of value.papers) {
+        expect(paper.left).toBeGreaterThanOrEqual(0);
+        expect(paper.right).toBeLessThanOrEqual(1600);
+        expect(paper.top).toBeGreaterThanOrEqual(0);
+        expect(paper.bottom).toBeLessThanOrEqual(900);
+      }
+      expect(value.buttons).toHaveLength(4);
+      const paperBottom = Math.max(...value.papers.map(paper => paper.bottom));
+      for (const button of value.buttons) {
+        expect(button.top, 'no button hides under a list').toBeGreaterThanOrEqual(paperBottom - 0.5);
+        expect(button.bottom).toBeLessThanOrEqual(900);
+      }
+      for (const text of value.texts) {
+        expect(text.top, `"${text.text}" stays inside its paper`).toBeGreaterThanOrEqual(text.paper.top - 0.5);
+        expect(text.bottom).toBeLessThanOrEqual(text.paper.bottom + 0.5);
+        expect(text.left).toBeGreaterThanOrEqual(text.paper.left - 0.5);
+        expect(text.right).toBeLessThanOrEqual(text.paper.right + 0.5);
+      }
+    };
+    checkLayout(await layout());
+    await shot(page, 'c-m2-settlement.png');
+
+    // Max loadout pages: the cuts move to the last page, still inside the paper.
+    for (let i = 0; i < 6; i++) {
+      const text = await page.evaluate(() => document.body.innerText);
+      const pageNo = text.match(/第 (\d+) \/ (\d+) 页/);
+      if (!pageNo || pageNo[1] === pageNo[2]) break;
+      await page.getByRole('button', { name: '下一页' }).click();
+    }
+    await finishAnimations(page);
+    expect(await page.getByText('已剪卡').count(), 'the cut list is reachable by paging').toBeGreaterThan(0);
+    for (const name of setup.cutNames) await expect(page.getByText(name, { exact: false }).first()).toBeVisible();
+    checkLayout(await layout());
+
+    // A refused clipboard opens the manual fallback, fully selected and copyable.
+    // Do NOT settle or reset scroll here: the frame itself must never scroll (B1).
+    await page.getByRole('button', { name: '一键复制战报' }).click();
+    const area = page.locator('textarea.copy-text');
+    await expect(area).toBeVisible();
+    await expect(page.getByText('剪贴板不可用')).toBeVisible();
+    await finishAnimations(page);
+    const fallback = await page.evaluate(() => {
+      const field = document.querySelector<HTMLTextAreaElement>('textarea.copy-text')!;
+      const style = getComputedStyle(field);
+      const rect = field.getBoundingClientRect();
+      const close = [...document.querySelectorAll<HTMLElement>('.screen button')]
+        .find(node => (node.textContent ?? '').includes('关闭'))!;
+      const closeBox = close.getBoundingClientRect();
+      const frame = document.querySelector<HTMLElement>('.ui-frame')!;
+      return {
+        value: field.value,
+        readOnly: field.readOnly,
+        focused: document.activeElement === field,
+        start: field.selectionStart,
+        end: field.selectionEnd,
+        userSelect: style.userSelect,
+        pointerEvents: style.pointerEvents,
+        scrollTop: frame.scrollTop,
+        scrollLeft: frame.scrollLeft,
+        rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+        closeTop: closeBox.top,
+      };
+    });
+    expect(fallback.scrollTop, 'the UI frame never scrolls to reveal the focused field').toBe(0);
+    expect(fallback.scrollLeft).toBe(0);
+    expect(fallback.readOnly, 'the fallback field is read-only').toBe(true);
+    for (const marker of [
+      '结果：', '版本：', '种子：7', '姿态：', '主 / 副流派：', '等级：', '总击杀：', '生存时长：',
+      '逐层：', '召唤 ', 'BOSS 战 ', '狂暴 ', '总有效伤害：', '总承伤：', '死亡来源：', '持卡：', '已剪卡：',
+    ]) {
+      expect(fallback.value, `${marker} is in the fallback report`).toContain(marker);
+    }
+    expect(fallback.value).not.toContain('{');
+    expect(fallback.focused, 'the fallback field is focused').toBe(true);
+    expect(fallback.start).toBe(0);
+    expect(fallback.end, 'the whole report is selected').toBe(fallback.value.length);
+    expect(fallback.userSelect).toBe('text');
+    expect(fallback.pointerEvents).toBe('auto');
+    expect(fallback.rect.left).toBeGreaterThanOrEqual(0);
+    expect(fallback.rect.right).toBeLessThanOrEqual(1600);
+    expect(fallback.rect.top, 'the field sits inside the viewport, not above it').toBeGreaterThanOrEqual(0);
+    expect(fallback.rect.bottom).toBeLessThanOrEqual(900);
+    expect(fallback.rect.bottom, 'the field never covers the close button').toBeLessThanOrEqual(fallback.closeTop);
+    await shot(page, 'c-m2-copy-fallback.png');
+    await key(page, 'Escape');
+    await expect(area).toHaveCount(0);
+    await finishAnimations(page);
+    expect(
+      await page.evaluate(() => document.querySelector<HTMLElement>('.ui-frame')!.scrollTop),
+      'closing the fallback never scrolls the settlement away',
+    ).toBe(0);
+    const buttonsAfter = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.screen button')]
+      .filter(node => ['再来一局', '查看伤害', '一键复制战报', '回到标题'].some(text => (node.textContent ?? '').includes(text)))
+      .map(node => {
+        const b = node.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      }));
+    expect(buttonsAfter).toHaveLength(4);
+    for (const button of buttonsAfter) {
+      expect(button.top, 'the settlement buttons are back in the viewport').toBeGreaterThanOrEqual(0);
+      expect(button.bottom).toBeLessThanOrEqual(900);
+      expect(button.left).toBeGreaterThanOrEqual(0);
+      expect(button.right).toBeLessThanOrEqual(1600);
+    }
+    await expect(page.getByText('总有效伤害')).toBeVisible();
+
+    // 查看伤害 opens above the settlement and closes back to it.
+    await page.getByRole('button', { name: '查看伤害' }).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
+    await expect(page.getByText('伤害记录')).toBeVisible();
+    await finishAnimations(page);
+    await key(page, 'Escape');
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+    await expect(page.getByText('总有效伤害')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Covers C-AE5. a granted clipboard copies the same report the page shows and confirms with a banner', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    await page.addInitScript(() => {
+      (window as any).__copied = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (text: string) => { (window as any).__copied.push(text); return Promise.resolve(); } },
+      });
+    });
+    await open(page, 'manual=1&seed=7&scene=play', errors);
+    await prepareArena(page);
+    await stepPinned(page, 60);
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      r.player.hp = 0;
+      r.player.safeFor = 0;
+      g.step(1, true);
+    });
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+    await page.waitForTimeout(600);
+
+    await page.getByRole('button', { name: '一键复制战报' }).click();
+    await expect(page.getByText('已复制')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as any).__copied.length)).toBe(1);
+    const copied = await page.evaluate(() => (window as any).__copied[0] as string);
+    expect(copied).toContain('剪纸幸存者 · 战报');
+    expect(copied).toContain('种子：7');
+    expect(copied).toContain('总有效伤害');
+    expect(copied).not.toContain('{');
+    await expect(page.locator('textarea.copy-text')).toHaveCount(0);
+    await expect(page.getByText('总有效伤害')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

@@ -1,7 +1,10 @@
-.ui-frame { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.ui-frame { position: fixed; inset: 0; overflow: clip; pointer-events: none; }
 .ui-stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; color: #201B17; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; user-select: none; }
 .pp, .pp-face { pointer-events: none; }
 .pp-face { position: absolute; inset: 0; }
+/* The manual-copy field must beat the stage's selection ban and the paper's
+   pointer-events ban, or the player cannot select the report (plan U10). */
+.copy-text { user-select: text; pointer-events: auto; }
 .t { white-space: nowrap; line-height: 1.25; }
 .num { font-family: Bahnschrift, "Noto Sans SC", sans-serif; font-weight: 700; }
 .serif { font-family: "Noto Serif SC", "SimSun", serif; font-weight: 900; }

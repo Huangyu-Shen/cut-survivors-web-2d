@@ -11,7 +11,7 @@ import { HEAVY_KINDS, enemyShape, summonShape } from './looks';
 import { actionWarnings, enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
-export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'settlement';
+export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'damage' | 'settlement';
 
 /** The actors inside the actors layer, bottom to top (plan U13: summons sit above pickups, below elites). */
 export const ACTOR_ORDER = ['pickupLayer', 'summonLayer', 'merchant', 'portal', 'eliteLayer', 'bossSlot', 'eliteBars', 'hero'] as const;

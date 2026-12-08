@@ -2,16 +2,18 @@
 // the damage breakdown.
 import { BLUE, CARD, INK, MID, RED, at, button, el, label, paper, shape, sheet, tape, type ShapeName } from '../paper';
 import { dropIn, lay, slap, slideDown, slideUp } from '../motion';
+import { paginate } from './paging';
 
 /** A sheet with a title and a back button; resolves done after it has left. */
-function panel(stage: HTMLElement, title: string): { layer: HTMLDivElement; done: Promise<void> } {
+function panel(stage: HTMLElement, title: string, closeKeys: readonly string[] = ['Escape']): { layer: HTMLDivElement; done: Promise<void> } {
   const { screen, layer } = sheet(stage);
   const head = at(el('', layer), 0, 0);
   const strip = paper(head, 120, 40, 1360, 96, { lift: 10, jag: 2 });
   tape(head, 180, 42, 110, -0.35);
   label(strip.face, title, 48, 16, 'serif s46');
   const back = button(head, 1250, 62, 190, 54);
-  label(paper(back, 0, 0, 190, 54, { color: RED }).face, '[Esc] 返回', 95, 13, 'serif light s21', 'center');
+  const hint = closeKeys.includes('Tab') ? '[Esc/Tab] 返回' : '[Esc] 返回';
+  label(paper(back, 0, 0, 190, 54, { color: RED }).face, hint, 95, 13, 'serif light s21', 'center');
   const done = new Promise<void>(resolve => {
     const leave = async () => {
       removeEventListener('keydown', key);
@@ -20,7 +22,10 @@ function panel(stage: HTMLElement, title: string): { layer: HTMLDivElement; done
       screen.remove();
       resolve();
     };
-    const key = (event: KeyboardEvent) => { if (event.code === 'Escape') void leave(); };
+    // Holding a key must not close the same sheet twice (plan U8/KTD9).
+    const key = (event: KeyboardEvent) => {
+      if (!event.repeat && closeKeys.includes(event.code)) void leave();
+    };
     addEventListener('keydown', key);
     back.onclick = () => void leave();
   });
@@ -130,25 +135,68 @@ export function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promis
   return done;
 }
 
-/** One source of damage; share is 0 to 1 of the largest. */
-export interface DamageRow { name: string; shape: ShapeName; share: number; value: string; sealed: boolean }
+/** One source of damage; share is 0 to 1 of the largest row, percent is 0 to 100 of the run. */
+export interface DamageRow {
+  name: string;
+  shape: ShapeName;
+  /** Bar fill, 0 to 1 of the largest row. */
+  share: number;
+  /** Share of the run's total effective damage, already formatted ("62%"). */
+  percent: string;
+  /** Overkill damage, already formatted ("过量 1,234"). */
+  overkill: string;
+  value: string;
+  sealed: boolean;
+}
 
-/** What each card has done in this run, largest first. */
+/** Rows per page; the remaining rows are one click away (plan U8/KTD9). */
+const DAMAGE_PAGE_SIZE = 9;
+
+/** What each card has done in this run, largest first, with paging and an empty state. */
 export function showDamage(stage: HTMLElement, rows: readonly DamageRow[]): Promise<void> {
-  const { layer, done } = panel(stage, '伤害记录');
+  const { layer, done } = panel(stage, '伤害记录', ['Escape', 'Tab']);
   const face = paper(layer, 260, 176, 1080, 680, { lift: 12, jag: 2 }).face;
-  rows.slice(0, 11).forEach((row, i) => {
-    const y = 28 + i * 58;
-    shape(face, row.shape, 60, y + 20, 15, row.sealed ? MID : BLUE, 3);
-    label(face, row.sealed ? `${row.name}（已归 BOSS）` : row.name, 100, y + 7, 'serif s18');
-    const track = at(el('bar', face), 360, y + 8, 540, 24);
-    track.style.background = '#DDD3BC';
-    const fill = document.createElement('i');
-    fill.style.background = i === 0 ? RED : BLUE;
-    fill.style.transform = `scaleX(${row.share})`;
-    track.append(fill);
-    fill.animate([{ transform: 'scaleX(0)' }, { transform: `scaleX(${row.share})` }], { duration: 600, delay: 260 + i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
-    label(face, row.value, 1036, y + 7, 'num s21', 'right');
-  });
+  const body = at(el('', face), 0, 0);
+  const foot = at(el('', face), 0, 0);
+  let page = 0;
+
+  function drawPage(): void {
+    body.replaceChildren();
+    foot.replaceChildren();
+    if (rows.length === 0) {
+      label(body, '本局还没有造成伤害', 540, 300, 'serif mid s28', 'center');
+      return;
+    }
+    const shown = paginate(rows, DAMAGE_PAGE_SIZE, page);
+    page = shown.page;
+    shown.items.forEach((row, i) => {
+      const y = 30 + i * 56, rank = shown.page * DAMAGE_PAGE_SIZE + i;
+      shape(body, row.shape, 60, y + 18, 15, row.sealed ? MID : BLUE, 3);
+      label(body, row.sealed ? `${row.name}（已归 BOSS）` : row.name, 100, y + 5, `serif s18${rank === 0 ? ' red' : ''}`);
+      const track = at(el('bar', body), 368, y + 7, 330, 22);
+      track.style.background = '#DDD3BC';
+      const fill = document.createElement('i');
+      fill.style.background = rank === 0 ? RED : BLUE;
+      fill.style.transform = `scaleX(${row.share})`;
+      track.append(fill);
+      fill.animate([{ transform: 'scaleX(0)' }, { transform: `scaleX(${row.share})` }], { duration: 600, delay: 260 + i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      label(body, row.percent, 710, y + 5, 'num mid s16');
+      label(body, row.overkill, 830, y + 5, 'num mid s16');
+      label(body, row.value, 1036, y + 5, 'num s21', 'right');
+    });
+    if (shown.pages > 1) {
+      const prevOn = page > 0;
+      const prev = button(foot, 40, 600, 160, 48);
+      label(paper(prev, 0, 0, 160, 48, { color: prevOn ? BLUE : '#DDD3BC', lift: 3 }).face, '上一页', 80, 11, `serif ${prevOn ? 'light' : 'mid'} s18`, 'center');
+      prev.onclick = () => { if (page > 0) { page -= 1; drawPage(); } };
+      const nextOn = page < shown.pages - 1;
+      const next = button(foot, 880, 600, 160, 48);
+      label(paper(next, 0, 0, 160, 48, { color: nextOn ? BLUE : '#DDD3BC', lift: 3 }).face, '下一页', 80, 11, `serif ${nextOn ? 'light' : 'mid'} s18`, 'center');
+      next.onclick = () => { if (page < shown.pages - 1) { page += 1; drawPage(); } };
+      label(foot, `第 ${page + 1} / ${shown.pages} 页`, 540, 612, 'serif mid s18', 'center');
+    }
+  }
+
+  drawPage();
   return done;
 }

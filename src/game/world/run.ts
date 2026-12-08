@@ -11,7 +11,7 @@ import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { stepEnemiesMoveOnly, materializeEnemyShots, type EnemyShot } from '../enemies/ai';
 import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
-import { rageMultipliers } from '../layers/spawner';
+import { rageMultipliers, isFrenzied } from '../layers/spawner';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
@@ -20,7 +20,7 @@ import { stepDashes } from '../boss/dash';
 import { stepTriggerWindows } from '../boss/windows';
 import { purgeCasterArtifacts, stepHostileSummonsMove, syncHostileSummons } from '../summons/hostile';
 import { hpReaction, shieldReaction } from '../combat/reactions';
-import { makeRecord, type DamageRecord } from '../combat/record';
+import { bindSource, makeRecord, type DamageRecord } from '../combat/record';
 import { EVT_BOSS_DEATH, EVT_DEFEAT, EVT_KILL } from '../combat/events';
 import { createMerchantState, stepMerchant, type MerchantPlan, type MerchantState } from '../loot/merchant';
 import { stepPickups } from '../loot/pickups';
@@ -47,6 +47,8 @@ export interface CardLoadout {
 export interface Run {
   readonly character: Character;
   readonly layers: readonly Layer[];
+  /** The seed this run was created with, kept for the battle report (plan U7/KTD8). */
+  readonly seed: number;
   readonly rng: () => number;
   readonly events: Events;
   clock: RunClock;
@@ -239,6 +241,7 @@ export function createRun(options: RunOptions): Run {
   const run: Run = {
     character: options.character,
     layers: options.layers,
+    seed: options.seed,
     rng,
     events: options.events ?? makeEvents(256),
     clock: createClock(),
@@ -324,6 +327,8 @@ export function createRun(options: RunOptions): Run {
   if (options.cards) {
     if (!run.cards.owned.includes(run.startingWeapon)) run.cards.owned.unshift(run.startingWeapon);
     run.cardStates = buildCardStates(run.cards.owned, options.cards);
+    // Every state is bound to its card id, so attribution survives later list changes (plan U7/KTD7).
+    for (const state of run.cardStates) bindSource(run.damageRecord, state.source, state.card.id);
     refreshRunStats(run);
   }
   return run;
@@ -557,6 +562,12 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   // 5. Cleanup + Record
   const layer = currentLayer(run);
   const rage = rageMultipliers(layer, layerTime(run));
+  // Telemetry only: the field floor records that its rage phase has begun. The boss
+  // floor never writes it, and a new floor starts its own record (plan U7/KTD8).
+  if (run.phase === 'field' && isFrenzied(layer, layerTime(run))) {
+    const stat = run.telemetry.layerStats.find(s => s.layerIndex === run.layerIndex);
+    if (stat) stat.frenzied = true;
+  }
   reapZones(run);
   cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
   for (const casterId of run.enemies.deadEliteCasters.splice(0)) purgeCasterArtifacts(run, casterId);

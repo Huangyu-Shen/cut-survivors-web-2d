@@ -149,14 +149,26 @@ export function spawnKillPickups(run: Run): void {
 
 function applyBomb(run: Run, eliteHpFraction: number): void {
   const flash = run.combat?.enemyFlashSeconds ?? 0;
+  const barrel = run.damageRecord.bomb;
   for (const e of run.enemies.enemies) {
     if (e.hp <= 0 || e.boss || isAttachment(e)) continue; // attachments are not bomb trash (KTD9)
+    let effective = 0;
+    let overkill = 0;
     if (e.elite) {
       const dmg = Math.round((e.maxHp ?? e.hp) * eliteHpFraction);
+      effective = Math.min(dmg, e.hp);
+      overkill = Math.max(0, dmg - e.hp);
       e.hp = Math.max(0, e.hp - dmg);
       if (flash > 0) e.flash = flash;
     } else if (!e.immuneToExecute) {
+      effective = e.hp;
       e.hp = 0;
+    }
+    // The result above is the old one; only the bookkeeping is new (plan U7/KTD7).
+    if (effective > 0) {
+      barrel.effective += effective;
+      barrel.overkill += overkill;
+      barrel.hits += 1;
     }
   }
   run.events.push(EVT_EXPLOSION, run.player.x, run.player.y, 0);

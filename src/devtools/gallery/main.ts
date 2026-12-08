@@ -1,6 +1,6 @@
 // Every screen with made-up values, for looking at and tuning the interface.
 // Open /gallery.html under npm run dev; ?s=<name> opens one screen.
-import { PAPER, banner, bossFigure, grain, makeHud, makeStage, shape, showChoice, showCodex, showDamage, showSettings, showSheet, type ChoiceView, type HudView } from '../../ui';
+import { PAPER, banner, bossFigure, grain, makeHud, makeStage, shape, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, type ChoiceView, type HudView } from '../../ui';
 
 const { root } = makeStage(document.body);
 const field = document.createElement('div');
@@ -56,8 +56,24 @@ const screens: Record<string, [string, () => void]> = {
     { title: '追踪剑', lines: ['买下升到 Lv.4', '飞剑能多穿一个'], tag: '150 金', shape: 'star', disabled: true },
     { title: '伤药', lines: ['回复 15% 生命'], tag: '50 金', shape: 'plus' },
   ] })],
-  end: ['结算', () => void showSheet(root, { title: '纸尽人亡', subtitle: '第二层 · 14:06', buttons: ['再来一局', '复制战报'], rows: [['姿态', '追锋'], ['主 / 副流派', '点杀 / 元素'], ['等级', '17'], ['剪掉的卡', '反射球、吐纳'], ['总伤害', '48,210'], ['承受伤害', '412'], ['死于', '裂隙中枢 · 折返撞角']] })],
-  pause: ['暂停', () => void showSheet(root, { title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续', '图鉴', '设置'], rows: [['攻击卡', '追踪剑 Lv.3、飞剑连射 Lv.2'], ['辅助卡', '力量 Lv.2'], ['已归 BOSS', '反射球'], ['本局伤害最高', '追踪剑 · 62%']] })],
+  end: ['结算', () => void showSettlement(root, {
+    title: '纸尽人亡',
+    subtitle: '生存 14:06　·　第二层 · 裂隙核心',
+    stats: [
+      { name: '版本', value: 'dev' }, { name: '种子', value: '7' }, { name: '姿态', value: '追锋' },
+      { name: '主 / 副流派', value: '点杀 / 元素' }, { name: '等级', value: '17（升级 16 次）' },
+      { name: '总击杀', value: '1,204' }, { name: '生存时间', value: '14:06' },
+      { name: '总有效伤害', value: '48,210' }, { name: '总承伤', value: '412' },
+      { name: '死亡来源', value: 'BOSS 冲锋（裂隙中枢）' },
+    ],
+    lists: [
+      { name: '第一层 · 寒渊外廓', value: '召唤 01:00 · BOSS 战 00:35 · 狂暴 否' },
+      { name: '第二层 · 裂隙核心', value: '召唤 04:00 · BOSS 战 01:12 · 狂暴 是' },
+      { name: '持卡', value: '追踪剑 Lv3、飞剑连射 Lv2、反射球 Lv1、力量 Lv2、吐纳 Lv1、连锁闪电 Lv1' },
+      { name: '已剪卡', value: '反射球（弹幕）、吐纳（护盾）、火球（点杀）' },
+    ],
+  }, { damage: () => void showDamage(root, []), copy: () => void showCopyFallback(root, '剪纸幸存者 · 战报\n结果：败北\n版本：dev') })],
+  pause: ['暂停', () => void showSheet(root, { title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续', '伤害构成', '图鉴', '设置', '结束这一局'], rows: [['攻击卡', '追踪剑 Lv.3、飞剑连射 Lv.2'], ['辅助卡', '力量 Lv.2'], ['已归 BOSS', '反射球'], ['本局伤害最高', '追踪剑 · 62%']] })],
   codex: ['图鉴', () => void showCodex(root, ['点杀', '弹幕', '环绕', '元素', '召唤', '护盾', '通用'].map((name, s) => ({ name, entries: Array.from({ length: s === 6 ? 16 : 14 }, (_, i) => ({ name: ['追踪剑', '反射球', '贯穿掷', '飞剑连射'][i % 4]!, shape: (['star', 'pent', 'dart', 'arrow'] as const)[i % 4]!, seen: i % 5 !== 3, core: '发射会拐弯追最近敌人的飞剑', boss: '定时放出慢速追踪弹' })) })))],
   settings: ['设置', () => void showSettings(root, [
     { key: 'volume', name: '音量', note: '全部音效', kind: 'level', value: 7 },
@@ -66,9 +82,17 @@ const screens: Record<string, [string, () => void]> = {
     { key: 'numbers', name: '伤害数字', note: '怪多时可以关掉', kind: 'switch', value: false },
   ], () => {})],
   damage: ['伤害记录', () => void showDamage(root, [
-    { name: '追踪剑', shape: 'star', share: 1, value: '29,870', sealed: false },
-    { name: '飞剑连射', shape: 'arrow', share: 0.52, value: '15,640', sealed: false },
-    { name: '反射球', shape: 'pent', share: 0.09, value: '2,700', sealed: true },
+    { name: '追踪剑', shape: 'star', share: 1, percent: '48%', overkill: '过量 1,240', value: '29,870', sealed: false },
+    { name: '飞剑连射', shape: 'arrow', share: 0.52, percent: '25%', overkill: '过量 0', value: '15,640', sealed: false },
+    { name: '反射球', shape: 'pent', share: 0.09, percent: '4%', overkill: '过量 320', value: '2,700', sealed: true },
+    { name: '炸弹拾取', shape: 'plus', share: 0.05, percent: '2%', overkill: '过量 0', value: '1,500', sealed: false },
+    { name: '连锁闪电', shape: 'dart', share: 0.04, percent: '2%', overkill: '过量 60', value: '1,200', sealed: false },
+    { name: '火球', shape: 'hex', share: 0.04, percent: '2%', overkill: '过量 0', value: '1,100', sealed: false },
+    { name: '冰锥', shape: 'diamond', share: 0.03, percent: '1%', overkill: '过量 12', value: '900', sealed: false },
+    { name: '暗球', shape: 'pent', share: 0.03, percent: '1%', overkill: '过量 0', value: '860', sealed: false },
+    { name: '毒雾', shape: 'hex', share: 0.02, percent: '1%', overkill: '过量 0', value: '640', sealed: false },
+    { name: '光柱', shape: 'arrow', share: 0.02, percent: '1%', overkill: '过量 0', value: '520', sealed: false },
+    { name: '回旋刃', shape: 'tri', share: 0.01, percent: '1%', overkill: '过量 0', value: '410', sealed: false },
   ])],
   banner: ['警示条', () => void banner(root, '兽潮来了', '从左边涌来', true)],
 };

@@ -15,6 +15,10 @@ export interface UiText {
   readonly essence: Readonly<Record<string, string>>;
   /** Behaviour-family label by template key. */
   readonly templates: Readonly<Record<string, string>>;
+  /** Death-source name by hit kind: the 11 death kinds plus the elite cut wording. */
+  readonly deaths: Readonly<Record<string, string>>;
+  /** Non-card damage source names (the bomb pickup and unbound slots). */
+  readonly sources: Readonly<Record<string, string>>;
 }
 
 function words(value: unknown, where: string, allowEmpty = false): Readonly<Record<string, string>> {
@@ -31,6 +35,16 @@ function words(value: unknown, where: string, allowEmpty = false): Readonly<Reco
   return out;
 }
 
+/** Every death kind the report must be able to name (plan U9/KTD10). */
+const REQUIRED_DEATHS = [
+  'enemy_contact', 'enemy_shot', 'enemy_zone', 'bomber',
+  'boss_contact', 'boss_hazard', 'boss_dash', 'boss_cut', 'boss_trigger', 'boss_retaliate', 'boss_summon',
+  'elite_move',
+] as const;
+
+/** The non-card damage sources the damage panel must be able to name. */
+const REQUIRED_SOURCES = ['bomb', 'other'] as const;
+
 /**
  * Validates one raw word table. Exported so tests can prove that a missing key
  * or a wrong value type throws; the app itself uses the module-level `UI_TEXT`.
@@ -42,12 +56,22 @@ export function readUiText(value: unknown): UiText {
   const root = value as Record<string, unknown>;
   const suffixes = words(root.suffixes, 'suffixes');
   if (!suffixes.total) throw new Error('ui_text: suffixes.total is missing');
+  const deaths = words(root.deaths, 'deaths');
+  for (const kind of REQUIRED_DEATHS) {
+    if (!deaths[kind]) throw new Error(`ui_text: deaths.${kind} is missing`);
+  }
+  const sources = words(root.sources, 'sources');
+  for (const key of REQUIRED_SOURCES) {
+    if (!sources[key]) throw new Error(`ui_text: sources.${key} is missing`);
+  }
   return {
     metrics: words(root.metrics, 'metrics'),
     units: words(root.units, 'units', true),
     suffixes: { total: suffixes.total },
     essence: words(root.essence, 'essence'),
     templates: words(root.templates, 'templates'),
+    deaths,
+    sources,
   };
 }
 

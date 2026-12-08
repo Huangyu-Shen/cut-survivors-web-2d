@@ -123,5 +123,23 @@
     "passive": "辅助",
     "trigger": "反击",
     "economy": "经济"
+  },
+  "deaths": {
+    "enemy_contact": "敌人近身",
+    "enemy_shot": "敌方弹幕",
+    "enemy_zone": "敌方区域",
+    "bomber": "自爆",
+    "boss_contact": "BOSS 近身",
+    "boss_hazard": "BOSS 招式",
+    "boss_dash": "BOSS 冲锋",
+    "boss_cut": "BOSS 剪卡招式",
+    "boss_trigger": "BOSS 反击",
+    "boss_retaliate": "BOSS 反伤",
+    "boss_summon": "BOSS 召唤物",
+    "elite_move": "精英招式"
+  },
+  "sources": {
+    "bomb": "炸弹拾取",
+    "other": "其他来源"
   }
 }

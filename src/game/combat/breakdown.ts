@@ -1,17 +1,18 @@
 // Damage attribution aggregated by card for the pause summary, damage panel and
-// report (plan KTD7). M1 ships the aggregation only; source binding, record
-// growth and the bomb bucket arrive with U7, so this reads the existing record.
+// report (plan KTD7). Source slots are bound to card ids at run creation and on
+// every card gain; the bomb pickup has its own bucket (plan U7).
 import type { Run } from '../world/run';
 
 /** One card (or unbound source slot) in the damage ranking. */
 export interface DamageBreakdownRow {
-  /** Card id when the source resolves to a held card, otherwise `slot:<index>`. */
+  /** Card id when the source resolves to a held card, `bomb` for the bomb pickup,
+   *  otherwise `slot:<index>`. */
   key: string;
   cardId?: string;
   /** Damage that removed enemy HP. */
   effective: number;
   overkill: number;
-  /** Share of the run's total effective card damage, 0..1. */
+  /** Share of the run's total effective damage, 0..1. */
   share: number;
   /** True when the card has been cut and sealed (it still deals damage). */
   sealed: boolean;
@@ -24,22 +25,24 @@ export interface DamageBreakdown {
 }
 
 /**
- * Aggregates `run.damageRecord` by card id, falling back to the state whose
- * `source` matches the record index; rows with zero hits are omitted. Sorted by
- * effective damage descending, ties by key (plan KTD7).
+ * Aggregates `run.damageRecord` by card id (bound at creation and card gain, with a
+ * `cardStates` fallback for unbound slots), adds the bomb bucket, omits rows with
+ * zero hits and sorts by effective damage descending, ties by key (plan KTD7).
  */
 export function damageBreakdown(run: Run): DamageBreakdown {
   const merged = new Map<string, { cardId?: string; effective: number; overkill: number }>();
   const record = run.damageRecord;
   for (let i = 0; i < record.effective.length; i++) {
     if ((record.hits[i] ?? 0) <= 0) continue;
-    const state = run.cardStates.find(s => s.source === i);
-    const cardId = state?.card.id;
+    const cardId = record.keys[i] || run.cardStates.find(s => s.source === i)?.card.id;
     const key = cardId ?? `slot:${i}`;
     const row = merged.get(key) ?? { cardId, effective: 0, overkill: 0 };
     row.effective += record.effective[i] ?? 0;
     row.overkill += record.overkill[i] ?? 0;
     merged.set(key, row);
+  }
+  if (record.bomb.hits > 0) {
+    merged.set('bomb', { effective: record.bomb.effective, overkill: record.bomb.overkill });
   }
   let total = 0;
   for (const row of merged.values()) total += row.effective;

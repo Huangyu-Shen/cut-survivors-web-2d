@@ -3,12 +3,20 @@
 import { describe, expect, it } from 'vitest';
 import { UI_TEXT, readUiText } from '../../../src/content/ui-text';
 
+const DEATHS = {
+  enemy_contact: '敌人近身', enemy_shot: '敌方弹幕', enemy_zone: '敌方区域', bomber: '自爆',
+  boss_contact: 'BOSS 近身', boss_hazard: 'BOSS 招式', boss_dash: 'BOSS 冲锋', boss_cut: 'BOSS 剪卡招式',
+  boss_trigger: 'BOSS 反击', boss_retaliate: 'BOSS 反伤', boss_summon: 'BOSS 召唤物', elite_move: '精英招式',
+};
+
 const raw = () => ({
   metrics: { damage: '伤害' },
   units: { damage: '', seconds: ' 秒' },
   suffixes: { total: '合计' },
   essence: { critChance: '暴击率' },
   templates: { projectile: '弹幕' },
+  deaths: { ...DEATHS },
+  sources: { bomb: '炸弹拾取', other: '其他来源' },
 });
 
 describe('ui text data (U1)', () => {
@@ -43,6 +51,24 @@ describe('ui text data (U1)', () => {
     expect(() => readUiText({ ...raw(), templates: {} })).toThrow(/templates/);
     expect(() => readUiText({ ...raw(), suffixes: {} })).toThrow(/suffixes/);
     expect(() => readUiText({ ...raw(), suffixes: { other: '别的' } })).toThrow(/suffixes\.total/);
+  });
+
+  it('throws when a required death or source name is missing (plan KTD4)', () => {
+    const noElite = raw();
+    delete (noElite.deaths as Record<string, string>).elite_move;
+    expect(() => readUiText(noElite)).toThrow(/deaths\.elite_move/);
+
+    const noCut = raw();
+    delete (noCut.deaths as Record<string, string>).boss_cut;
+    expect(() => readUiText(noCut)).toThrow(/deaths\.boss_cut/);
+
+    const noBomb = raw();
+    delete (noBomb.sources as Record<string, string>).bomb;
+    expect(() => readUiText(noBomb)).toThrow(/sources\.bomb/);
+
+    const noOther = raw();
+    delete (noOther.sources as Record<string, string>).other;
+    expect(() => readUiText(noOther)).toThrow(/sources\.other/);
   });
 
   it('allows an empty unit suffix, which is a legal unit word', () => {

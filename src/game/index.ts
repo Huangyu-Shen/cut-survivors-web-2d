@@ -11,7 +11,7 @@ export { enqueueSpawn, materializeSpawns, type SpawnOwner, type SpawnRequest, ty
 export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
 export { hpReaction, shieldReaction, reactionOf, reactionShot, type ReactionKind } from './combat/reactions';
 export type { Bullet } from './combat/bullets';
-export { makeRecord, recordHit, type DamageRecord } from './combat/record';
+export { bindSource, makeRecord, recordHit, type DamageBarrel, type DamageRecord } from './combat/record';
 export { damageBreakdown, type DamageBreakdown, type DamageBreakdownRow } from './combat/breakdown';
 export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';
 export { stepEnemies, stepEnemiesMoveOnly, type EnemyShot } from './enemies/ai';
@@ -27,6 +27,7 @@ export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
 export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
+export { isFrenzied } from './layers/spawner';
 export {
   classify as classifySummon, damageSummon, focusOf, queueSummonHit, reapSummons, spendSummonCredits,
   splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonDamage, summonRoom, type SummonArchetype,

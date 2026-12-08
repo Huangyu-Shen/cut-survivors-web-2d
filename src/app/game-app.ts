@@ -11,21 +11,29 @@ import {
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, cardReadout, createRun, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
-  remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type Run,
+  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type DamageBreakdownRow, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
-import { DEFAULT_PREFS, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
+import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
 import { createStage, type Screen } from '../render';
-import { makeHud, makeStage, showChoice, showCodex, showSettings, showSheet, showStance, type CodexTab, type HudView, type Setting, type SlotView } from '../ui';
+import {
+  banner, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SlotView,
+} from '../ui';
 import { bossPlate, hudDebuffs, pauseSummary, slotLines } from './hud-view';
 import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
+import { buildReport, mmss, reportText, type Report } from './report';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const CARDS_TABLE = allCards();
 /** How close the hero must come for the stall to open, in world units. */
 const MERCHANT_REACH = FIELD_TUNING.merchantReach;
+/** Thousands separators for the damage numbers (plan U8). */
+const NUMBER = new Intl.NumberFormat('en-US');
+/** Card lookup by id for the damage panel and the report (plan U8/U9). */
+const CARDS_BY_ID = new Map(CARDS_TABLE.map(card => [card.id, card]));
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -158,10 +166,59 @@ export async function startGame(): Promise<void> {
   }
 
   function draw(): void {
-    const inRun = scene === 'play' || scene === 'choice' || scene === 'shop' || scene === 'pause' || scene === 'settlement';
+    const inRun = scene === 'play' || scene === 'choice' || scene === 'shop' || scene === 'pause'
+      || scene === 'damage' || scene === 'settlement';
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
     stage?.show(scene, run, cutShapes());
+  }
+
+  /** The damage panel's rows: effective damage per card, largest first (plan U8). */
+  function damageRows(): DamageRow[] {
+    const summary = damageBreakdown(run);
+    const top = summary.rows[0]?.effective ?? 0;
+    return summary.rows.map(row => ({
+      name: damageSourceName(row),
+      shape: row.cardId ? cardShape(row.cardId) : 'plus',
+      share: top > 0 ? row.effective / top : 0,
+      percent: `${Math.round(row.share * 100)}%`,
+      overkill: `过量 ${NUMBER.format(Math.round(row.overkill))}`,
+      value: NUMBER.format(Math.round(row.effective)),
+      sealed: row.sealed,
+    }));
+  }
+
+  /** A card's name, or the table's word for the bomb and other unbound sources. */
+  function damageSourceName(row: DamageBreakdownRow): string {
+    if (row.cardId) return CARDS_BY_ID.get(row.cardId)?.name ?? row.cardId;
+    if (row.key === 'bomb') return UI_TEXT.sources.bomb ?? 'bomb';
+    return UI_TEXT.sources.other ?? row.key;
+  }
+
+  /**
+   * The damage breakdown from the battle, the pause menu or the settlement screen.
+   * It freezes the clock and returns to whichever screen opened it (plan U8/KTD9).
+   */
+  async function openDamage(from: 'play' | 'pause' | 'settlement'): Promise<void> {
+    const ticket = generation;
+    scene = 'damage';
+    modal = true;
+    run.clock.paused = true;
+    run.player.vx = 0;
+    run.player.vy = 0;
+    pointer.release();
+    draw();
+    await showDamage(ui.root, damageRows());
+    if (ticket !== generation) return;
+    scene = from;
+    if (from === 'play') {
+      modal = false;
+      run.clock.paused = false;
+      pointer.release();
+      // The Tab that closed the panel must not reopen it on the next step.
+      keys.endStep();
+    }
+    draw();
   }
 
   /** Removes any leftover sheets when navigation is invalidated. */
@@ -220,7 +277,7 @@ export async function startGame(): Promise<void> {
     return showSheet(ui.root, {
       title: '先歇一下',
       subtitle: '战斗已经停住',
-      buttons: ['继续', '图鉴', '设置', '结束这一局'],
+      buttons: ['继续', '伤害构成', '图鉴', '设置', '结束这一局'],
       rows: [
         ['姿态', run.character.name], ['层级', currentLayer(run).name], ['存活时间', hudView().clock],
         ['攻击卡', summary.attack], ['辅助卡', summary.support], ['已归 BOSS', summary.sealed], ['最高伤害', summary.topDamage],
@@ -276,20 +333,70 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     let pick = await pauseSheet();
-    while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2)) {
-      if (pick.button === 1) await showCodex(ui.root, codexTabs());
+    while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2 || pick.button === 3)) {
+      if (pick.button === 1) await openDamage('pause');
+      else if (pick.button === 2) await showCodex(ui.root, codexTabs());
       else await showSettings(ui.root, settingsView(), changeSetting);
       pick = await pauseSheet();
     }
     if (ticket !== generation) return;
     modal = false;
-    if ('button' in pick && pick.button === 3) endRun();
+    if ('button' in pick && pick.button === 4) endRun();
     else {
       scene = 'play';
       run.clock.paused = false;
       pointer.release();
       draw();
     }
+  }
+
+  /**
+   * The battle report, built once per ending so the settlement page and the
+   * clipboard show exactly the same numbers (plan U9/KTD10).
+   */
+  function settlementView(report: Report): SettlementView {
+    const stats: SettlementRow[] = [
+      { name: '版本', value: report.build },
+      { name: '种子', value: String(report.seed) },
+      { name: '姿态', value: report.stance },
+      { name: '主 / 副流派', value: `${report.mainSchool} / ${report.subSchool}` },
+      { name: '等级', value: `${report.level}（升级 ${report.levelUps} 次）` },
+      { name: '总击杀', value: NUMBER.format(report.kills) },
+      { name: '生存时间', value: mmss(report.survived) },
+      { name: '总有效伤害', value: NUMBER.format(Math.round(report.totalEffective)) },
+      { name: '总承伤', value: NUMBER.format(Math.round(report.damageTaken)) },
+    ];
+    if (report.deathSource) stats.push({ name: '死亡来源', value: report.deathSource });
+    const lists: SettlementRow[] = report.layers.map(layer => ({
+      name: layer.name,
+      value: `召唤 ${layer.summonSeconds === null ? '未召唤' : mmss(layer.summonSeconds)} · `
+        + `BOSS 战 ${layer.bossSeconds === null ? '未开始' : mmss(layer.bossSeconds)} · `
+        + `狂暴 ${layer.frenzied ? '是' : '否'}`,
+    }));
+    lists.push({ name: '持卡', value: report.cards.length === 0 ? '暂无' : `${report.cards.length} 张` });
+    for (const card of report.cards) lists.push({ name: `· ${card.name}`, value: `Lv${card.level}` });
+    lists.push({ name: '已剪卡', value: report.cuts.length === 0 ? '暂无' : `${report.cuts.length} 张` });
+    for (const cut of report.cuts) lists.push({ name: `· ${cut.name}`, value: cut.school });
+    return {
+      title: run.result === 'victory' ? `${bossDef(run)?.name ?? 'BOSS'}倒下了` : '这一局先到这里',
+      subtitle: `生存 ${hudView().clock}　·　${currentLayer(run).name}`,
+      stats,
+      lists,
+    };
+  }
+
+  /** Copies the report; success shows a banner, refusal opens the manual fallback (plan U10). */
+  async function copyReport(report: Report): Promise<void> {
+    // A slow clipboard rejection must never land a fallback on a newer screen (review P2).
+    const ticket = generation;
+    const text = reportText(report);
+    const copied = await copyText(text, () => navigator.clipboard);
+    if (ticket !== generation) return;
+    if (copied) {
+      void banner(ui.root, '已复制', '战报已在剪贴板里');
+      return;
+    }
+    await showCopyFallback(ui.root, text);
   }
 
   function endRun(): void {
@@ -300,13 +407,12 @@ export async function startGame(): Promise<void> {
     run.clock.paused = true;
     pointer.release();
     draw();
-    void showSheet(ui.root, {
-      title: run.result === 'victory' ? `${bossDef(run)?.name ?? 'BOSS'}倒下了` : '这一局先到这里',
-      subtitle: `生存 ${hudView().clock}　·　${currentLayer(run).name}`,
-      buttons: ['再来一局', '回到标题'],
-      rows: [['姿态', run.character.name], ['等级', String(run.level)], ['击杀', String(run.kills)]],
+    const report = buildReport(run, BUILD, UI_TEXT);
+    void showSettlement(ui.root, settlementView(report), {
+      damage: () => openDamage('settlement'),
+      copy: () => copyReport(report),
     }).then(pick => {
-      if (ticket !== generation || !('button' in pick)) return;
+      if (ticket !== generation) return;
       modal = false;
       if (pick.button === 0) void chooseStance();
       else void showTitle();
@@ -362,15 +468,9 @@ export async function startGame(): Promise<void> {
       if (pick.kind === 'cut') {
         if (choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
           const owned = run.cardStates.some(state => state.card.id === choice.card.id);
+          // Cut history is recorded inside the cut primitives, one entry per cut (plan U7).
           if (owned) sealOwnedCard(run, choice.card.id);
           else sealUnownedCard(run, choice.card, CUT_TUNING);
-          run.telemetry.cutsHistory.push({
-            cardId: choice.card.id,
-            school: choice.card.school,
-            layerIndex: run.layerIndex,
-            levelAtCut: run.level,
-            owned,
-          });
           run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
           handledLevel += 1;
         }
@@ -481,6 +581,7 @@ export async function startGame(): Promise<void> {
       // would start two title transitions from one key press.
       if (!onControl && (keys.pressed('Enter') || keys.pressed('Space'))) activateTitle();
     } else if (scene === 'play') {
+      if (keys.pressed('Tab')) { keys.endStep(); void openDamage('play'); return; }
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
       stage?.fire(run);
@@ -531,6 +632,13 @@ export async function startGame(): Promise<void> {
 
   // Losing focus is an automatic pause, never a silent death while away.
   window.addEventListener('blur', () => { if (scene === 'play' && !modal) void pauseGame(); });
+
+  // Tab belongs to the damage panel in battle; every other screen keeps native
+  // keyboard focus order (plan U8/KTD9).
+  addEventListener('keydown', event => {
+    if (event.code !== 'Tab') return;
+    if (scene === 'damage' || (scene === 'play' && !modal)) event.preventDefault();
+  });
 
   const asked = params.get('scene');
   if (asked === 'play') {

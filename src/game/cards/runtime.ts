@@ -1,6 +1,7 @@
 import type { Card, Row } from '../../content';
 import { BEHAVIOURS, TRAIT_BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
+import { bindSource } from '../combat/record';
 import { enqueueSpawn } from '../combat/spawns';
 import { summonRequests } from '../summons/deploy';
 import { ringPoints, summonRoom } from '../summons/credits';
@@ -151,5 +152,8 @@ export function addOwnedCard(
   const card = cards.find(c => c.id === cardId);
   if (!card) return;
   run.cards.owned.push(cardId);
-  states.push({ card, level: 0, source: slot ?? states.length, wait: 0 });
+  const state: CardState = { card, level: 0, source: slot ?? states.length, wait: 0 };
+  states.push(state);
+  // Bind the slot to the card id so attribution never depends on state order (plan U7/KTD7).
+  bindSource(run.damageRecord, state.source, cardId);
 }
