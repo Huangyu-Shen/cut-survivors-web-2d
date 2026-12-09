@@ -141,5 +141,20 @@
   "sources": {
     "bomb": "炸弹拾取",
     "other": "其他来源"
+  },
+  "guides": {
+    "displaySeconds": 4,
+    "gapSeconds": 1.5,
+    "portalDistanceFactor": 0.4,
+    "nodes": {
+      "move": "用 WASD 或方向键走位，按住左键可朝光标移动。",
+      "upgrade": "挑一张带走，同名卡再拿会升级。",
+      "cut": "剪掉的卡会交给 BOSS，想清楚再下剪。",
+      "frenzy": "怪潮狂暴了，尽快找门。",
+      "layer3": "最后一层了，留好走位的余地。",
+      "layer2": "进到第二层，怪更硬了。",
+      "portal": "门里是这层的守关者，准备好再进。",
+      "merchant": "商人来了，跟着箭头去看看。"
+    }
   }
 }

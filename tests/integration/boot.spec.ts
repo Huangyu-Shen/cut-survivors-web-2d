@@ -226,7 +226,7 @@ test('title, stance, movement and pause screens render without errors', async ({
   const output = process.env.UPDATE_U1_EVIDENCE === '1' ? evidence : testInfo.outputPath('screens');
   mkdirSync(output, { recursive: true });
   await open(page, 'manual=1');
-  await expect(page.locator('.screen button')).toBeVisible();
+  await expect(page.locator('.screen button').first()).toBeVisible();
   await settleInterface(page);
   await page.screenshot({ path: resolve(output, 'title.png') });
   await page.locator('.screen .hit').first().click();

@@ -1,12 +1,19 @@
 // The interface word table is data (plan U1/KTD4): a missing section, a non-string
 // label or an empty required map must fail loudly at boot instead of rendering keys.
 import { describe, expect, it } from 'vitest';
-import { UI_TEXT, readUiText } from '../../../src/content/ui-text';
+import { GUIDE_IDS, UI_TEXT, readUiText } from '../../../src/content/ui-text';
 
 const DEATHS = {
   enemy_contact: '敌人近身', enemy_shot: '敌方弹幕', enemy_zone: '敌方区域', bomber: '自爆',
   boss_contact: 'BOSS 近身', boss_hazard: 'BOSS 招式', boss_dash: 'BOSS 冲锋', boss_cut: 'BOSS 剪卡招式',
   boss_trigger: 'BOSS 反击', boss_retaliate: 'BOSS 反伤', boss_summon: 'BOSS 召唤物', elite_move: '精英招式',
+};
+
+const GUIDES = {
+  displaySeconds: 4,
+  gapSeconds: 1.5,
+  portalDistanceFactor: 0.4,
+  nodes: Object.fromEntries(GUIDE_IDS.map(id => [id, `提示 ${id}`])),
 };
 
 const raw = () => ({
@@ -17,6 +24,7 @@ const raw = () => ({
   templates: { projectile: '弹幕' },
   deaths: { ...DEATHS },
   sources: { bomb: '炸弹拾取', other: '其他来源' },
+  guides: structuredClone(GUIDES),
 });
 
 describe('ui text data (U1)', () => {
@@ -74,5 +82,21 @@ describe('ui text data (U1)', () => {
   it('allows an empty unit suffix, which is a legal unit word', () => {
     const table = raw();
     expect(readUiText(table).units.damage).toBe('');
+  });
+
+  it('Covers C-AE7. validates the guide timings, the portal factor and all eight node lines', () => {
+    expect(readUiText(raw()).guides.nodes.move).toBe('提示 move');
+    const noMove = raw();
+    delete (noMove.guides.nodes as Record<string, string>).move;
+    expect(() => readUiText(noMove)).toThrow(/guides\.nodes\.move/);
+    const typo = raw();
+    (typo.guides.nodes as Record<string, string>).murchant = '拼错的节点';
+    expect(() => readUiText(typo)).toThrow(/guides\.nodes\.murchant/);
+    const noFactor = raw();
+    delete (noFactor.guides as Record<string, unknown>).portalDistanceFactor;
+    expect(() => readUiText(noFactor)).toThrow(/portalDistanceFactor/);
+    const slow = raw();
+    (slow.guides as Record<string, unknown>).displaySeconds = 0;
+    expect(() => readUiText(slow)).toThrow(/displaySeconds/);
   });
 });

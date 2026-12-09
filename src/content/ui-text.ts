@@ -3,6 +3,22 @@
 // data file fails at boot instead of silently rendering a raw key.
 import raw from '../../data/ui_text.json';
 
+/** The guide nodes the first run may show (plan KTD13). */
+export const GUIDE_IDS = ['move', 'upgrade', 'cut', 'frenzy', 'layer3', 'layer2', 'portal', 'merchant'] as const;
+export type GuideId = (typeof GUIDE_IDS)[number];
+
+/** Guide words and timings; every number here is data, never a code literal. */
+export interface GuideText {
+  /** Seconds one banner stays up. */
+  readonly displaySeconds: number;
+  /** Seconds between two banners. */
+  readonly gapSeconds: number;
+  /** The share of a BOSS portal's spawn distance that triggers the portal hint. */
+  readonly portalDistanceFactor: number;
+  /** One short line per node. */
+  readonly nodes: Readonly<Record<GuideId, string>>;
+}
+
 /** The typed shape of the interface word table. */
 export interface UiText {
   /** Metric label by readout key (e.g. `damage` → 伤害). */
@@ -19,6 +35,8 @@ export interface UiText {
   readonly deaths: Readonly<Record<string, string>>;
   /** Non-card damage source names (the bomb pickup and unbound slots). */
   readonly sources: Readonly<Record<string, string>>;
+  /** The low-interruption guide lines and their timings. */
+  readonly guides: GuideText;
 }
 
 function words(value: unknown, where: string, allowEmpty = false): Readonly<Record<string, string>> {
@@ -44,6 +62,34 @@ const REQUIRED_DEATHS = [
 
 /** The non-card damage sources the damage panel must be able to name. */
 const REQUIRED_SOURCES = ['bomb', 'other'] as const;
+
+function positive(value: unknown, where: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) throw new Error(`ui_text: ${where} must be a positive number`);
+  return value;
+}
+
+/** Validates the guide block: timings, the portal factor and all eight node lines. */
+function readGuides(value: unknown): GuideText {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('ui_text: guides must be an object');
+  const root = value as Record<string, unknown>;
+  const gapSeconds = root.gapSeconds;
+  if (typeof gapSeconds !== 'number' || !Number.isFinite(gapSeconds) || gapSeconds < 0) {
+    throw new Error('ui_text: guides.gapSeconds must be zero or a positive number');
+  }
+  const nodes = words(root.nodes, 'guides.nodes');
+  for (const key of Object.keys(nodes)) {
+    if (!(GUIDE_IDS as readonly string[]).includes(key)) throw new Error(`ui_text: guides.nodes.${key} is not a guide id`);
+  }
+  for (const id of GUIDE_IDS) {
+    if (!nodes[id]) throw new Error(`ui_text: guides.nodes.${id} is missing`);
+  }
+  return {
+    displaySeconds: positive(root.displaySeconds, 'guides.displaySeconds'),
+    gapSeconds,
+    portalDistanceFactor: positive(root.portalDistanceFactor, 'guides.portalDistanceFactor'),
+    nodes: nodes as Record<GuideId, string>,
+  };
+}
 
 /**
  * Validates one raw word table. Exported so tests can prove that a missing key
@@ -72,6 +118,7 @@ export function readUiText(value: unknown): UiText {
     templates: words(root.templates, 'templates'),
     deaths,
     sources,
+    guides: readGuides(root.guides),
   };
 }
 

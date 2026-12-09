@@ -159,3 +159,85 @@ describe('U1 cut-card data contract', () => {
     expect(BOSS_SCALING.aboveRefPerLevel).toBe(0.07);
   });
 });
+
+describe('Covers C-AE6. BOSS codex data', () => {
+  it('Covers C-AE6. explains every move id any list can fire and keeps the threshold in code only', () => {
+    for (const def of BOSSES) {
+      const ids = new Set([
+        ...def.moves.map(move => move.id),
+        ...def.critical.entry.map(move => move.id),
+        ...def.critical.moves.map(move => move.id),
+      ]);
+      for (const id of ids) expect(def.codex.moves[id], `${def.id}: ${id}`).toBeTruthy();
+      expect(def.codex.summary.length).toBeGreaterThan(0);
+      expect(def.codex.critical.length).toBeGreaterThan(0);
+      expect(def.codex.critical).not.toMatch(/\d+%/);
+      expect(def.codex.summary).not.toMatch(/\d+%/);
+    }
+  });
+
+  it('Covers C-AE6. rejects a codex that misses one move line', () => {
+    const copy = structuredClone(bossesFile) as { bosses: { codex: { moves: Record<string, string> } }[] };
+    delete copy.bosses[0]!.codex.moves['cross-lines'];
+    expect(() => readBosses(copy)).toThrow('codex.moves is missing cross-lines');
+    const empty = structuredClone(bossesFile) as { bosses: { codex: { moves: Record<string, string> } }[] };
+    empty.bosses[2]!.codex.moves.entry = '';
+    expect(() => readBosses(empty)).toThrow('must be a non-empty string');
+  });
+
+  it('Covers C-AE6. rejects a missing or empty codex', () => {
+    const missing = structuredClone(bossesFile) as { bosses: { codex?: unknown }[] };
+    delete missing.bosses[1]!.codex;
+    expect(() => readBosses(missing)).toThrow('codex is missing');
+    const empty = structuredClone(bossesFile) as { bosses: { codex: { summary: string } }[] };
+    empty.bosses[0]!.codex.summary = '';
+    expect(() => readBosses(empty)).toThrow('codex.summary is missing');
+  });
+
+  it('Covers C-AE6. leaves every numeric field untouched when only codex words change', () => {
+    const copy = structuredClone(bossesFile) as {
+      bosses: { codex: { summary: string; critical: string; moves: Record<string, string> } }[];
+    };
+    copy.bosses[0]!.codex.summary = '改写的说明';
+    copy.bosses[0]!.codex.critical = '改写的临界说明';
+    copy.bosses[0]!.codex.moves['cross-lines'] = '改写的招式说明';
+    const changed = readBosses(copy)[0]!;
+    const { codex: _changed, ...restChanged } = changed;
+    const { codex: _original, ...restOriginal } = BOSSES[0]!;
+    expect(restChanged).toEqual(restOriginal);
+  });
+
+  it('Covers C-AE6. keeps every move line consistent with the action it really runs', () => {
+    // Refraction draws every leg in the first warning; per-leg warnings would be a lie.
+    const prism = BOSSES.find(def => def.id === 'prism')!;
+    const cross = prism.moves.find(move => move.id === 'prism-cross')!;
+    const crossText = prism.codex.moves['prism-cross']!;
+    expect(cross.action).toBe('sequence');
+    expect(cross.params?.legInterval).toBeGreaterThan(0);
+    expect(crossText).toContain('全部折腿');
+    expect(crossText).toContain('预警');
+    expect(crossText).not.toMatch(/先看第一段|逐段预警|每段预警/);
+
+    // The judgement move is three ticking circles, not a grid.
+    const core = BOSSES.find(def => def.id === 'core')!;
+    const grid = core.moves.find(move => move.id === 'grid-judgement')!;
+    const gridText = core.codex.moves['grid-judgement']!;
+    expect(grid.action).toBe('zones');
+    expect(grid.params?.tickInterval).toBeGreaterThan(0);
+    expect(gridText).toContain('红圈');
+    expect(gridText).toContain('跳伤');
+    expect(gridText).not.toContain('网格');
+
+    const WORDS: Partial<Record<string, RegExp>> = {
+      expandingRing: /环/, charge: /冲锋/, volley: /扇射|弹幕/, zones: /圈/,
+      helix: /旋转|扫射/, collapse: /牵引|爆发/, rearrange: /重排/, sequence: /预警|落下/,
+    };
+    for (const def of BOSSES) {
+      for (const move of [...def.moves, ...def.critical.entry, ...def.critical.moves]) {
+        const expected = move.action ? WORDS[move.action] : undefined;
+        expect(def.codex.moves[move.id], `${def.id}:${move.id} (${move.action ?? 'shapes'})`).toBeTruthy();
+        if (expected) expect(def.codex.moves[move.id], `${def.id}:${move.id} (${move.action})`).toMatch(expected);
+      }
+    }
+  });
+});

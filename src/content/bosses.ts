@@ -47,6 +47,16 @@ export interface BossCriticalDef {
   moves: BossMoveDef[];
 }
 
+/** The codex page of one BOSS: its hook, one line per move id and the critical change (plan KTD12). */
+export interface BossCodexDef {
+  /** The core mechanic in one sentence. */
+  summary: string;
+  /** One explanation for every move id any of its lists can fire. */
+  moves: Readonly<Record<string, string>>;
+  /** What changes below the threshold; the percentage is read from `critical.threshold`. */
+  critical: string;
+}
+
 /** One floor's BOSS and its portal. */
 export interface BossDef {
   /** Id of the layer it guards (see data/layers.json). */
@@ -76,6 +86,8 @@ export interface BossDef {
   moves: BossMoveDef[];
   /** The permanent below-50% phase. */
   critical: BossCriticalDef;
+  /** What the codex says about it; every move id must be explained. */
+  codex: BossCodexDef;
 }
 
 /** Every cap the cut executor obeys (data/bosses.json cutMoves.caps). */
@@ -245,6 +257,24 @@ function readMoveList(raw: unknown, id: string, where: string, allowEmpty: boole
   });
 }
 
+/** Checks the codex block: a summary, a non-empty line for every move id, and the critical text. */
+function readCodex(raw: unknown, id: string, moveIds: readonly string[]): BossCodexDef {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new Error(`boss ${id}: codex is missing`);
+  const row = raw as Record<string, unknown>;
+  if (typeof row.summary !== 'string' || row.summary.length === 0) throw new Error(`boss ${id}: codex.summary is missing`);
+  if (typeof row.critical !== 'string' || row.critical.length === 0) throw new Error(`boss ${id}: codex.critical is missing`);
+  if (typeof row.moves !== 'object' || row.moves === null || Array.isArray(row.moves)) throw new Error(`boss ${id}: codex.moves is missing`);
+  const moves: Record<string, string> = {};
+  for (const [moveId, text] of Object.entries(row.moves)) {
+    if (typeof text !== 'string' || text.length === 0) throw new Error(`boss ${id}: codex.moves.${moveId} must be a non-empty string`);
+    moves[moveId] = text;
+  }
+  for (const moveId of new Set(moveIds)) {
+    if (!moves[moveId]) throw new Error(`boss ${id}: codex.moves is missing ${moveId}`);
+  }
+  return { summary: row.summary, moves, critical: row.critical };
+}
+
 /** Checks data/bosses.json and returns its rows. */
 export function readBosses(raw: unknown): BossDef[] {
   const list = (raw as { bosses?: unknown }).bosses;
@@ -264,6 +294,11 @@ export function readBosses(raw: unknown): BossDef[] {
     const criticalMoves = criticalRaw.moves === undefined
       ? moves
       : readMoveList(criticalRaw.moves, id, 'critical.moves', false);
+    const codex = readCodex(row.codex, id, [
+      ...moves.map(move => move.id),
+      ...entry.map(move => move.id),
+      ...criticalMoves.map(move => move.id),
+    ]);
     return {
       layer: row.layer, id, name: row.name,
       level: positive(row, 'level', id), hp: positive(row, 'hp', id), speed: positive(row, 'speed', id), radius: positive(row, 'radius', id),
@@ -277,6 +312,7 @@ export function readBosses(raw: unknown): BossDef[] {
         entry,
         moves: criticalMoves,
       },
+      codex,
     };
   });
 }

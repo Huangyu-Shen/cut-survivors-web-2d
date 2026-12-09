@@ -88,13 +88,34 @@ export function showSettings(stage: HTMLElement, settings: readonly Setting[], c
   return done;
 }
 
-export interface CodexEntry { name: string; shape: ShapeName; seen: boolean; core: string; boss: string }
+/** One codex grid entry; a locked entry's name and detail are never written to the DOM. */
+export interface CodexEntry {
+  name: string;
+  shape: ShapeName;
+  seen: boolean;
+  /** The detail heading: type/school/family for a card, the floor for a BOSS. */
+  kind: string;
+  /** The detail description paragraph. */
+  core: string;
+  /** Two-column detail rows, e.g. Lv1 / 伤害 10 · 冷却 1.1 秒. */
+  rows: readonly (readonly [string, string])[];
+  /** The text inside the dark note at the bottom of the detail column. */
+  note: string;
+  /** The heading of that note. */
+  noteTitle: string;
+}
 export interface CodexTab { name: string; entries: readonly CodexEntry[] }
 
-/** All the cards by school; unseen ones stay face down. Hover to read one. */
+/** Twelve entries a page: six columns by two rows (plan KTD12). */
+const CODEX_PAGE_SIZE = 12;
+
+/** All cards by school plus the BOSS tab, paged; unseen entries stay face down. */
 export function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promise<void> {
   const { layer, done } = panel(stage, '图鉴');
-  const grid = at(el('', layer), 0, 0), detail = at(el('', layer), 0, 0), bar = at(el('', layer), 0, 0);
+  const bar = at(el('', layer), 0, 0), grid = at(el('codex-grid', layer), 0, 0);
+  const foot = at(el('', layer), 0, 0), detail = at(el('', layer), 0, 0);
+  let active = 0, page = 0;
+
   function read(entry: CodexEntry | undefined) {
     detail.replaceChildren();
     const face = paper(detail, 1090, 240, 390, 600, { lift: 12, jag: 2 }).face;
@@ -103,25 +124,37 @@ export function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promis
       label(face, entry ? '还没见过' : '指一张卡看看', 195, 280, 'serif mid s28', 'center');
       return;
     }
-    shape(face, entry.shape, 195, 140, 56, BLUE, 8).classList.add('breathe');
-    label(face, entry.name, 195, 240, 'serif s46', 'center');
-    at(el('t wrap s18', face, entry.core), 30, 320, 330);
-    const warn = paper(face, 28, 440, 334, 130, { color: INK, lift: 3, jag: 2.4 }).face;
-    label(warn, '若剪掉 · BOSS 会', 20, 18, 'serif coral s16');
-    at(el('t wrap light s16', warn, entry.boss), 16, 56, 302);
+    shape(face, entry.shape, 195, 64, 30, BLUE, 5).classList.add('breathe');
+    label(face, entry.name, 195, 112, 'serif s32', 'center');
+    label(face, entry.kind, 195, 158, 'mid s16', 'center');
+    at(el('t wrap s16', face, entry.core), 24, 190, 342);
+    entry.rows.forEach(([name, value], i) => {
+      label(face, name, 24, 296 + i * 30, 'serif mid s16');
+      at(el('t wrap s14', face, value), 76, 297 + i * 30, 290);
+    });
+    const warn = paper(face, 24, 462, 342, 118, { color: INK, lift: 3, jag: 2.4 }).face;
+    label(warn, entry.noteTitle, 16, 10, 'serif coral s14');
+    at(el('t wrap light s14', warn, entry.note), 14, 38, 314);
   }
-  function open(index: number) {
+
+  function drawTabs() {
     bar.replaceChildren();
     tabs.forEach((tab, i) => {
-      const node = button(bar, 120 + i * 138, 162, 128, 52, i === index ? '' : 'lifts');
-      label(paper(node, 0, 0, 128, 52, { color: i === index ? INK : CARD, lift: i === index ? 2 : 6 }).face, tab.name, 64, 13, `serif s21 ${i === index ? 'light' : ''}`, 'center');
-      node.onclick = () => open(i);
+      const node = button(bar, 100 + i * 140, 162, 132, 52, i === active ? 'codex-tab' : 'lifts codex-tab');
+      node.setAttribute('aria-label', tab.name);
+      label(paper(node, 0, 0, 132, 52, { color: i === active ? INK : CARD, lift: i === active ? 2 : 6 }).face, tab.name, 66, 13, `serif s18 ${i === active ? 'light' : ''}`, 'center');
+      node.onclick = () => { active = i; page = 0; drawTabs(); drawGrid(); drawPager(); read(undefined); };
     });
+  }
+
+  function drawGrid() {
     grid.replaceChildren();
-    tabs[index]!.entries.forEach((entry, i) => {
-      const node = button(grid, 120 + (i % 6) * 158, 240 + Math.floor(i / 6) * 122, 142, 108);
+    const shown = paginate(tabs[active]?.entries ?? [], CODEX_PAGE_SIZE, page);
+    page = shown.page;
+    shown.items.forEach((entry, i) => {
+      const node = button(grid, 120 + (i % 6) * 158, 240 + Math.floor(i / 6) * 122, 142, 108, 'lifts codex-tile');
       node.setAttribute('aria-label', entry.seen ? entry.name : '未见过的卡');
-      const face = paper(node, 0, 0, 142, 108, { color: entry.seen ? CARD : '#8C8272', lift: 5, jag: 1.2, rotate: ((i % 3) - 1) * 0.015 }).face;
+      const face = paper(node, 0, 0, 142, 108, { color: entry.seen ? CARD : MID, lift: 5, jag: 1.2, rotate: ((i % 3) - 1) * 0.015 }).face;
       if (entry.seen) {
         shape(face, entry.shape, 71, 40, 19, BLUE, 3);
         label(face, entry.name, 71, 74, 'serif s18', 'center');
@@ -129,9 +162,28 @@ export function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promis
       node.onmouseenter = node.onfocus = () => read(entry);
       void lay(node, Math.min(i, 17) * 22);
     });
-    read(undefined);
   }
-  open(0);
+
+  function drawPager() {
+    foot.replaceChildren();
+    const shown = paginate(tabs[active]?.entries ?? [], CODEX_PAGE_SIZE, page);
+    if (shown.pages <= 1) return;
+    const prevOn = page > 0, nextOn = page < shown.pages - 1;
+    const prev = button(foot, 360, 500, 150, 46, 'codex-prev');
+    prev.setAttribute('aria-label', '上一页');
+    label(paper(prev, 0, 0, 150, 46, { color: prevOn ? BLUE : CARD, lift: 3 }).face, '上一页', 75, 10, `serif ${prevOn ? 'light' : 'mid'} s18`, 'center');
+    prev.onclick = () => { if (page > 0) { page -= 1; drawGrid(); drawPager(); } };
+    const next = button(foot, 790, 500, 150, 46, 'codex-next');
+    next.setAttribute('aria-label', '下一页');
+    label(paper(next, 0, 0, 150, 46, { color: nextOn ? BLUE : CARD, lift: 3 }).face, '下一页', 75, 10, `serif ${nextOn ? 'light' : 'mid'} s18`, 'center');
+    next.onclick = () => { if (page < shown.pages - 1) { page += 1; drawGrid(); drawPager(); } };
+    label(foot, `第 ${page + 1} / ${shown.pages} 页`, 640, 513, 'serif mid s18', 'center');
+  }
+
+  drawTabs();
+  drawGrid();
+  drawPager();
+  read(undefined);
   return done;
 }
 

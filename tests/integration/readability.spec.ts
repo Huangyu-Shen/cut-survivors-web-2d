@@ -1051,4 +1051,328 @@ test.describe('Area C readability (M1)', () => {
     expect(on.trauma, 'screen shake comes back on').toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
+
+  test('Covers C-AE6. the codex stays locked before a run, persists real unlocks, pages and never leaks locked names', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    // Only the first document clears storage; a reload must keep the collection.
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('m3-codex-seeded')) {
+        localStorage.clear();
+        sessionStorage.setItem('m3-codex-seeded', '1');
+      }
+    });
+    const TABS: Record<string, string> = {
+      precision: '点杀', barrage: '弹幕', melee: '近战', element: '元素', summon: '召唤', guard: '护盾', functional: '通用',
+    };
+    await open(page, 'manual=1', errors);
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeVisible();
+    await finishAnimations(page);
+
+    const book = await page.evaluate(() => (window.game!.state as any).boss.cards.map((card: any) => ({ id: card.id, name: card.name, school: card.school })));
+    const start = await page.evaluate(() => ({ id: (window.game!.state as any).startingWeapon, name: (window.game!.state as any).boss.cards.find((card: any) => card.id === (window.game!.state as any).startingWeapon)!.name }));
+
+    // The title's placeholder run must not unlock anything, even after reading the codex.
+    expect(await page.evaluate(() => localStorage.getItem('cut-survivors.codex.v1'))).toBeNull();
+    await page.getByRole('button', { name: '图鉴' }).click();
+    await expect(page.getByText('指一张卡看看')).toBeVisible();
+    const lockedGrid = await page.locator('.codex-grid').innerText();
+    expect(lockedGrid).toContain('？');
+    for (const card of book) expect(lockedGrid, `${card.name} must stay hidden`).not.toContain(card.name);
+    await key(page, 'Escape');
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeVisible();
+    // The synthetic Escape must not live into the first play step and pause the run.
+    await page.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Escape' })); window.game!.step(1, false); });
+    expect(await page.evaluate(() => localStorage.getItem('cut-survivors.codex.v1'))).toBeNull();
+
+    // A real run: choose a stance, take one offer, then step through the door.
+    await page.getByRole('button', { name: '开始游戏' }).click();
+    await expect(page.getByText('选一种姿态开始这一局')).toBeVisible();
+    await finishAnimations(page);
+    await page.locator('.screen .hit').first().click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await forceLevelUp(page);
+    const offered = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.screen button.card')].map(node => node.getAttribute('aria-label')!));
+    const takenName = offered.find(name => name !== start.name) ?? offered[0]!;
+    const taken = book.find((card: any) => card.name === takenName)!;
+    await page.locator('.screen button.card').nth(offered.indexOf(takenName)).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      r.player.safeFor = 1_000_000;
+      r.boss.portal = { x: r.player.x, y: r.player.y };
+      g.step(1, true);
+    });
+    await expect(page.getByText('传送门已开启')).toBeVisible();
+    await page.getByRole('button', { name: '立即挑战' }).click();
+    await expect.poll(() => page.evaluate(() => (window.game!.state as any).phase)).toBe('boss');
+    const bossId = await page.evaluate(() => (window.game!.state as any).boss.defs[(window.game!.state as any).layerIndex].id);
+
+    // Reload: the collection survives; the title and its codex show only real unlocks.
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => typeof window.game?.step)).toBe('function');
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeVisible();
+    await finishAnimations(page);
+    await shot(page, 'c-m3-title.png');
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cut-survivors.codex.v1')!) as { seenCards: string[]; seenBosses: string[] });
+    expect(new Set(stored.seenCards)).toEqual(new Set([start.id, taken.id]));
+    expect(stored.seenBosses).toEqual([bossId]);
+    const defs = await page.evaluate(() => (window.game!.state as any).boss.defs.map((def: any) => ({ id: def.id, name: def.name })));
+    const hunter = defs.find((def: any) => def.id === bossId)!;
+    const lockedBoss = defs.find((def: any) => def.id !== bossId)!;
+
+    await page.getByRole('button', { name: '图鉴' }).click();
+    await expect(page.getByText('指一张卡看看')).toBeVisible();
+    await finishAnimations(page);
+
+    // The taken card's school shows its name; a locked card's school shows no name at all.
+    await page.getByRole('button', { name: TABS[taken.school]!, exact: true }).click();
+    await page.getByRole('button', { name: taken.name, exact: true }).hover();
+    await finishAnimations(page);
+    await expect(page.getByText(taken.name, { exact: true }).first()).toBeVisible();
+    await shot(page, 'c-m3-codex-cards.png');
+    const detail = await page.evaluate(() => {
+      const box = (node: Element) => {
+        const b = node.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '1090px');
+      const face = paper?.querySelector<HTMLElement>('.pp-face');
+      return {
+        face: face ? box(face) : null,
+        rows: face ? [...face.querySelectorAll<HTMLElement>('.t')].map(node => ({ ...box(node), text: node.textContent ?? '' })) : [],
+        tiles: [...document.querySelectorAll<HTMLElement>('.codex-grid .codex-tile')].map(box),
+      };
+    });
+    expect(detail.face, 'the detail column is open').not.toBeNull();
+    expect(detail.face!.left).toBeGreaterThanOrEqual(0);
+    expect(detail.face!.right).toBeLessThanOrEqual(1600);
+    expect(detail.face!.top).toBeGreaterThanOrEqual(0);
+    expect(detail.face!.bottom).toBeLessThanOrEqual(900);
+    for (const tile of detail.tiles) {
+      expect(tile.left).toBeGreaterThanOrEqual(0);
+      expect(tile.right).toBeLessThanOrEqual(1600);
+      expect(tile.top).toBeGreaterThanOrEqual(0);
+      expect(tile.bottom).toBeLessThanOrEqual(900);
+    }
+    expect(detail.rows.length, 'level rows are in the detail column').toBeGreaterThanOrEqual(3);
+    for (const row of detail.rows) {
+      expect(row.left).toBeGreaterThanOrEqual(detail.face!.left - 0.5);
+      expect(row.right).toBeLessThanOrEqual(detail.face!.right + 0.5);
+      expect(row.top).toBeGreaterThanOrEqual(detail.face!.top - 0.5);
+      expect(row.bottom).toBeLessThanOrEqual(detail.face!.bottom + 0.5);
+    }
+    const lockedCard = book.find((card: any) => !stored.seenCards.includes(card.id))!;
+    await page.getByRole('button', { name: TABS[lockedCard.school]!, exact: true }).click();
+    const lockedTab = await page.evaluate(() => ({
+      grid: document.querySelector('.codex-grid')!.innerHTML,
+      body: document.body.innerText,
+      only: [...document.querySelectorAll<HTMLElement>('.codex-grid .codex-tile')].map(node => node.getAttribute('aria-label')),
+    }));
+    expect(lockedTab.grid).toContain('？');
+    expect(lockedTab.grid, 'a locked card name is never in the DOM').not.toContain(lockedCard.name);
+    expect(lockedTab.body).not.toContain(lockedCard.name);
+    expect(lockedTab.only).not.toContain(lockedCard.name);
+
+    // The functional school really flips to page two, and its pager contrast flips too.
+    await page.getByRole('button', { name: '通用', exact: true }).click();
+    await expect(page.getByText('第 1 / 2 页')).toBeVisible();
+    expect(await page.locator('.codex-grid .codex-tile').count()).toBe(12);
+    const pageOneColors = await page.evaluate(() => {
+      const bg = (selector: string) => {
+        const pp = document.querySelector<HTMLElement>(`${selector} .pp-face`);
+        return pp ? getComputedStyle(pp).backgroundColor : '';
+      };
+      return { prev: bg('.codex-prev'), next: bg('.codex-next') };
+    });
+    expect(pageOneColors.prev).not.toBe(pageOneColors.next);
+    await page.getByRole('button', { name: '下一页' }).click();
+    await expect(page.getByText('第 2 / 2 页')).toBeVisible();
+    expect(await page.locator('.codex-grid .codex-tile').count()).toBe(4);
+    const pageTwoColors = await page.evaluate(() => {
+      const bg = (selector: string) => {
+        const pp = document.querySelector<HTMLElement>(`${selector} .pp-face`);
+        return pp ? getComputedStyle(pp).backgroundColor : '';
+      };
+      return { prev: bg('.codex-prev'), next: bg('.codex-next') };
+    });
+    expect(pageTwoColors.prev).not.toBe(pageTwoColors.next);
+    await shot(page, 'c-m3-codex-page2.png');
+
+    // The eighth tab shows the real BOSS, its moves and the data-driven critical share.
+    await page.getByRole('button', { name: 'BOSS 机制', exact: true }).click();
+    await page.getByRole('button', { name: hunter.name, exact: true }).hover();
+    await expect(page.getByText('临界变化')).toBeVisible();
+    await expect(page.getByText('十字锋线预警后落下，站在线外即可。')).toBeVisible();
+    await expect(page.getByText('50%：临界后十字成双，剑环缺口逐次转动。')).toBeVisible();
+    const bossGrid = await page.locator('.codex-grid').innerText();
+    expect(bossGrid).toContain(hunter.name);
+    expect(bossGrid).not.toContain(lockedBoss.name);
+    expect(await page.getByText('？', { exact: true }).count()).toBeGreaterThan(0);
+    await finishAnimations(page);
+    await shot(page, 'c-m3-codex-boss.png');
+    await key(page, 'Escape');
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeVisible();
+
+    // The pause entry returns to the pause sheet; resetting guides never touches the collection.
+    await page.getByRole('button', { name: '开始游戏' }).click();
+    await expect(page.getByText('选一种姿态开始这一局')).toBeVisible();
+    await finishAnimations(page);
+    await page.locator('.screen .hit').first().click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1, true); });
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
+    await page.getByRole('button', { name: '图鉴' }).click();
+    await expect(page.getByText('指一张卡看看')).toBeVisible();
+    await key(page, 'Escape');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    await page.getByRole('button', { name: '设置' }).click();
+    await expect(page.getByRole('button', { name: '重置指引' })).toBeVisible();
+    await page.getByRole('button', { name: '重置指引' }).click();
+    await key(page, 'Escape');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    await page.getByRole('button', { name: '图鉴' }).click();
+    const afterReset = await page.evaluate(() => JSON.parse(localStorage.getItem('cut-survivors.codex.v1')!));
+    expect(afterReset).toEqual(stored);
+    await expect(page.getByRole('button', { name: hunter.name, exact: true })).toHaveCount(0);
+    await key(page, 'Escape');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Covers C-AE7. the first-run guides stay low-interruption: a moving strip, inline hints and a reset that brings them back', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    await page.addInitScript(() => { localStorage.clear(); });
+    await open(page, 'manual=1&seed=7&scene=play', errors);
+
+    // The move strip appears while the battle runs and never eats the pointer.
+    await expect(page.getByText('用 WASD 或方向键走位，按住左键可朝光标移动。')).toBeVisible();
+    expect(await page.evaluate(() => window.game!.scene)).toBe('play');
+    expect(await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('.guide-strip');
+      return root ? getComputedStyle(root).pointerEvents : '';
+    })).toBe('none');
+    const moved = await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      const x0 = r.player.x;
+      g.hold('KeyD', true);
+      for (let i = 0; i < 40; i++) {
+        r.enemies.enemies.length = 0;
+        r.pickups.length = 0;
+        r.player.safeFor = 1_000_000;
+        g.step(1, false);
+      }
+      g.hold('KeyD', false);
+      g.step(1, true);
+      return { x0, x1: r.player.x, scene: g.scene };
+    });
+    expect(moved.scene).toBe('play');
+    expect(moved.x1 - moved.x0, 'the hero really kept moving under the strip').toBeGreaterThan(20);
+    await expect(page.getByText('用 WASD 或方向键走位，按住左键可朝光标移动。')).toBeVisible();
+    await shot(page, 'c-m3-guide-strip.png');
+
+    // Once read, it goes away and is remembered.
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      for (let i = 0; i < 360; i++) {
+        r.enemies.enemies.length = 0;
+        r.pickups.length = 0;
+        r.player.safeFor = 1_000_000;
+        g.step(1, false);
+      }
+      g.step(1, true);
+    });
+    await expect(page.locator('.guide-strip .pp')).toBeHidden();
+    expect(await page.evaluate(() => window.game!.prefs.seenGuides)).toContain('move');
+
+    // The first level-up carries the two inline notes in its own sheet, no extra veil,
+    // and neither the cards nor the bottom buttons are covered.
+    await page.evaluate(() => { (window.game!.state as any).gold = 999; });
+    await forceLevelUp(page);
+    const hint = await page.evaluate(() => {
+      const box = (node: Element) => {
+        const b = node.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      };
+      const note = document.querySelector<HTMLElement>('.screen .choice-hint');
+      return {
+        text: note?.innerText ?? '',
+        box: note ? box(note) : null,
+        cards: [...document.querySelectorAll<HTMLElement>('.screen button.card')].map(box),
+        buttons: [...document.querySelectorAll<HTMLElement>('.screen button')]
+          .filter(node => ['拿起剪刀', '刷新'].some(text => (node.textContent ?? '').includes(text)))
+          .map(box),
+        veils: document.querySelectorAll('.screen .veil').length,
+      };
+    });
+    expect(hint.text).toContain('挑一张带走，同名卡再拿会升级。');
+    expect(hint.text).toContain('剪掉的卡会交给 BOSS，想清楚再下剪。');
+    expect(hint.veils, 'the inline note adds no blocking veil').toBe(0);
+    expect(hint.box).not.toBeNull();
+    expect(Math.min(...hint.cards.map(card => card.top)), 'the note never covers a card').toBeGreaterThanOrEqual(hint.box!.bottom);
+    expect(Math.min(...hint.buttons.map(button => button.top)), 'the note never covers the buttons').toBeGreaterThanOrEqual(hint.box!.bottom);
+    await finishAnimations(page);
+    await shot(page, 'c-m3-guide-inline.png');
+    // A reroll keeps the same level-up note until this level is actually answered.
+    await page.locator('.screen button').filter({ hasText: '刷新' }).first().click();
+    await expect(page.locator('.screen .choice-hint')).toBeVisible();
+    await expect(page.locator('.screen .choice-hint')).toContainText('挑一张带走');
+    await finishAnimations(page);
+    await page.locator('.screen button.card').first().click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+
+    // A second level-up stays clean: each note was marked read when it first showed.
+    await forceLevelUp(page);
+    expect(await page.locator('.screen .choice-hint').count()).toBe(0);
+    await page.locator('.screen button.card').first().click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+
+    // The merchant and the portal announce themselves on the same strip.
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      r.clock.elapsed = 64;
+      for (let i = 0; i < 120; i++) {
+        r.enemies.enemies.length = 0;
+        r.pickups.length = 0;
+        r.player.safeFor = 1_000_000;
+        g.step(1, false);
+      }
+      g.step(1, true);
+    });
+    await expect(page.getByText('商人来了，跟着箭头去看看。')).toBeVisible();
+    expect(await page.evaluate(() => window.game!.scene)).toBe('play');
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      for (let i = 0; i < 360; i++) {
+        r.enemies.enemies.length = 0;
+        r.pickups.length = 0;
+        r.player.safeFor = 1_000_000;
+        g.step(1, false);
+      }
+      r.boss.portal = { x: r.player.x + 300, y: r.player.y };
+      g.step(1, true);
+    });
+    await expect(page.getByText('门里是这层的守关者，准备好再进。')).toBeVisible();
+    expect(await page.evaluate(() => window.game!.scene)).toBe('play');
+
+    // Resetting the guides makes the same line return on the next real run.
+    await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1, true); });
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
+    await page.getByRole('button', { name: '设置' }).click();
+    await expect(page.getByRole('button', { name: '重置指引' })).toBeVisible();
+    await page.getByRole('button', { name: '重置指引' }).click();
+    await key(page, 'Escape');
+    await expect(page.getByText('先歇一下')).toBeVisible();
+    await page.getByRole('button', { name: '结束这一局' }).click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: '再来一局' }).click();
+    await expect(page.getByText('选一种姿态开始这一局')).toBeVisible();
+    await finishAnimations(page);
+    await page.locator('.screen .hit').first().click();
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await expect(page.getByText('用 WASD 或方向键走位，按住左键可朝光标移动。')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

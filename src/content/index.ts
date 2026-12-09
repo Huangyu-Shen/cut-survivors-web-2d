@@ -7,7 +7,7 @@ export { CHARACTERS, LAYERS, TRAITS, characterById, readCharacters, readLayers, 
 export {
   BOSSES, BOSS_ACTIONS, BOSS_SUMMON_TUNING, CUT_MOVES, DEBUFF_TUNING, TRIGGER_TUNING,
   readBosses, readBossSummonTuning, readCutMoves, readDebuffTuning, readTriggerTuning,
-  type BossAction, type BossCriticalDef, type BossDef, type BossMoveDef, type BossSummonTuning,
+  type BossAction, type BossCodexDef, type BossCriticalDef, type BossDef, type BossMoveDef, type BossSummonTuning,
   type CutCaps, type CutMoveTuning, type DebuffTuning, type ShapeDef, type TriggerTuning,
 } from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
@@ -19,7 +19,7 @@ export const SEED: number = config.seed;
 export const VOLUME: number = config.volume.value;
 
 export { DEBUFF_FIELDS, FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, TRIGGER_FIELDS, allCards, readCards, type Card, type DebuffField, type Family, type Prototype, type RosterEntry, type Row, type School, type Template, type TriggerField } from './cards';
-export { UI_TEXT, readUiText, type UiText } from './ui-text';
+export { GUIDE_IDS, UI_TEXT, readUiText, type GuideId, type GuideText, type UiText } from './ui-text';
 export {
   AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, ESSENCE_TUNING, FIELD_TUNING, LOOT,
   MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES, OFFER_POOL_WEIGHTS,

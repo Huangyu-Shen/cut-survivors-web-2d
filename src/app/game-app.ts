@@ -4,9 +4,10 @@
 import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
+  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
   MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
   SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
+  type GuideId,
 } from '../content';
 import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
@@ -15,14 +16,16 @@ import {
   remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type DamageBreakdownRow, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
-import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadPrefs, resetSeenGuides, savePrefs } from '../platform';
+import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
 import { createStage, type Screen } from '../render';
 import {
-  banner, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  banner, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
   type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SlotView,
 } from '../ui';
+import { codexTabs, seenFromRun } from './codex';
+import { createGuides, guideNodesFor } from './guides';
 import { bossPlate, hudDebuffs, pauseSummary, slotLines } from './hud-view';
-import { SCHOOL, bossLine, cardShape, offerViews } from './offers';
+import { SCHOOL, cardShape, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
@@ -50,6 +53,13 @@ export async function startGame(): Promise<void> {
   const ui = makeStage(document.body);
   const hud = makeHud(ui.root);
   hud.root.style.display = 'none';
+  const guideStrip = createGuideStrip(hud.root);
+  const guides = createGuides({
+    nodes: GUIDE_IDS.map(id => ({ id, text: UI_TEXT.guides.nodes[id], seconds: UI_TEXT.guides.displaySeconds })),
+    seen: () => loadPrefs().seenGuides,
+    markSeen: id => savePrefs({ seenGuides: [...new Set([...loadPrefs().seenGuides, id])] }),
+    gapSeconds: UI_TEXT.guides.gapSeconds,
+  });
 
   const seed = seedFrom(SEED);
   const runConfig = {
@@ -91,6 +101,10 @@ export async function startGame(): Promise<void> {
   /** Level-ups already answered with a choice, and rerolls spent in this run. */
   let handledLevel = 1;
   let handledLayer = 0;
+  /** The layer the guide layer-entry trigger has already seen. */
+  let observedLayer = 0;
+  /** Nodes already offered this run, so standing states do not re-read prefs at 60Hz. */
+  const firedGuides = new Set<GuideId>();
   let rerolls = 0;
   /** Increments whenever navigation invalidates a sheet still animating out. */
   let generation = 0;
@@ -99,6 +113,8 @@ export async function startGame(): Promise<void> {
     run = createRun({ character, ...runConfig });
     handledLevel = 1;
     handledLayer = 0;
+    observedLayer = 0;
+    firedGuides.clear();
     rerolls = 0;
     return run;
   }
@@ -171,6 +187,7 @@ export async function startGame(): Promise<void> {
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
     stage?.show(scene, run, cutShapes());
+    guideStrip.update(guides.current()?.text ?? '');
   }
 
   /** The damage panel's rows: effective damage per card, largest first (plan U8). */
@@ -211,12 +228,13 @@ export async function startGame(): Promise<void> {
     await showDamage(ui.root, damageRows());
     if (ticket !== generation) return;
     scene = from;
+    // The Tab or Escape that closed the panel must not fire again on the next step,
+    // whichever screen opened it (review P2).
+    keys.endStep();
     if (from === 'play') {
       modal = false;
       run.clock.paused = false;
       pointer.release();
-      // The Tab that closed the panel must not reopen it on the next step.
-      keys.endStep();
     }
     draw();
   }
@@ -229,22 +247,32 @@ export async function startGame(): Promise<void> {
   async function showTitle(): Promise<void> {
     const ticket = ++generation;
     clearSheets();
+    guides.clear();
+    firedGuides.clear();
     scene = 'title';
     modal = true;
     run.clock.paused = true;
     pointer.release();
     draw();
-    const pick = await showSheet(ui.root, {
-      title: 'Cut Survivor',
-      subtitle: '剪纸幸存者 · 第一次朋友试玩',
-      buttons: ['开始游戏'],
-      rows: [
-        ['操作', 'WASD / 方向键 · 按住左键朝光标移动'],
-        ['暂停', 'P / Esc　·　M 静音'],
-        ['版本', BUILD],
-      ],
-    });
-    if (ticket !== generation || !('button' in pick)) return;
+    for (;;) {
+      const pick = await showSheet(ui.root, {
+        title: 'Cut Survivor',
+        subtitle: '剪纸幸存者 · 第一次朋友试玩',
+        buttons: ['开始游戏', '图鉴'],
+        rows: [
+          ['操作', 'WASD / 方向键 · 按住左键朝光标移动'],
+          ['暂停', 'P / Esc　·　M 静音'],
+          ['版本', BUILD],
+        ],
+      });
+      if (ticket !== generation || !('button' in pick)) return;
+      if (pick.button === 1) {
+        await showCodex(ui.root, codexView());
+        if (ticket !== generation) return;
+        continue;
+      }
+      break;
+    }
     modal = false;
     await chooseStance();
   }
@@ -259,7 +287,11 @@ export async function startGame(): Promise<void> {
     if (ticket !== generation) return;
     modal = false;
     newRun(character);
+    syncCodex(run);
+    guides.clear();
+    firedGuides.clear();
     scene = 'play';
+    triggerGuide('move');
     run.clock.paused = false;
     sfx.play('pickup');
     draw();
@@ -285,18 +317,27 @@ export async function startGame(): Promise<void> {
     });
   }
 
-  /** Every card by school; a card shows its details once the hero has held or cut it. */
-  function codexTabs(): CodexTab[] {
-    return SCHOOLS.map(school => ({
-      name: SCHOOL[school] ?? school,
-      entries: CARDS_TABLE.filter(card => card.school === school).map(card => ({
-        name: card.name,
-        shape: cardShape(card.id),
-        seen: run.cardStates.some(state => state.card.id === card.id) || run.cards.sealed.includes(card.id),
-        core: card.text,
-        boss: bossLine(card),
-      })),
-    })).filter(tab => tab.entries.length > 0);
+  /** Writes any newly met card or BOSS into the cross-run codex (plan KTD11). */
+  function syncCodex(current: Run): void {
+    const seen = seenFromRun(current);
+    if (seen.cards.length === 0 && seen.bosses.length === 0) return;
+    unlockCodex({ seenCards: seen.cards, seenBosses: seen.bosses });
+  }
+
+  /** Offers a guide once per run; the queue still skips it when it was already read. */
+  function triggerGuide(id: GuideId): void {
+    if (firedGuides.has(id)) return;
+    firedGuides.add(id);
+    guides.trigger(id);
+  }
+
+  /** The codex's eight tabs, read fresh from the persisted collection. */
+  function codexView(): CodexTab[] {
+    const seen = loadCodex();
+    return codexTabs({
+      cards: CARDS_TABLE, bosses: BOSSES, layers: LAYERS,
+      seenCards: seen.seenCards, seenBosses: seen.seenBosses,
+    });
   }
 
   /** The settings rows, read from the live state each time the sheet opens. */
@@ -319,7 +360,7 @@ export async function startGame(): Promise<void> {
     else if (key === 'holdMove') { holdMove = value === true; savePrefs({ holdMove }); }
     else if (key === 'screenShake') { savePrefs({ screenShake: value === true }); stage.configure({ screenShake: value === true, damageNumbers: loadPrefs().damageNumbers }); }
     else if (key === 'damageNumbers') { savePrefs({ damageNumbers: value === true }); stage.configure({ screenShake: loadPrefs().screenShake, damageNumbers: value === true }); }
-    else if (key === 'guides') resetSeenGuides();
+    else if (key === 'guides') { resetSeenGuides(); guides.clear(); firedGuides.clear(); }
   }
 
   async function pauseGame(): Promise<void> {
@@ -335,7 +376,7 @@ export async function startGame(): Promise<void> {
     let pick = await pauseSheet();
     while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2 || pick.button === 3)) {
       if (pick.button === 1) await openDamage('pause');
-      else if (pick.button === 2) await showCodex(ui.root, codexTabs());
+      else if (pick.button === 2) await showCodex(ui.root, codexView());
       else await showSettings(ui.root, settingsView(), changeSetting);
       pick = await pauseSheet();
     }
@@ -445,6 +486,20 @@ export async function startGame(): Promise<void> {
     draw();
   }
 
+  /** The first-run notes for a choice sheet; each is marked read as it is shown (plan KTD13). */
+  function takeHints(cuts: number): { upgrade?: string; cut?: string } {
+    const now = loadPrefs();
+    const read = new Set(now.seenGuides);
+    const hints: { upgrade?: string; cut?: string } = {};
+    if (!read.has('upgrade')) hints.upgrade = UI_TEXT.guides.nodes.upgrade;
+    if (cuts > 0 && !read.has('cut')) hints.cut = UI_TEXT.guides.nodes.cut;
+    if (!hints.upgrade && !hints.cut) return hints;
+    if (hints.upgrade) read.add('upgrade');
+    if (hints.cut) read.add('cut');
+    savePrefs({ seenGuides: [...read] });
+    return hints;
+  }
+
   /** Level-up: pause, offer three cards, and repeat until every pending level is answered. */
   async function levelUp(): Promise<void> {
     const ticket = ++generation;
@@ -455,10 +510,12 @@ export async function startGame(): Promise<void> {
     run.player.vy = 0;
     pointer.release();
     draw();
+    // One note strip per pending level: a refresh keeps it, an answered level clears it.
+    let hints = takeHints(remainingCuts(run));
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutShapes() });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutShapes(), hints });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -473,11 +530,15 @@ export async function startGame(): Promise<void> {
           else sealUnownedCard(run, choice.card, CUT_TUNING);
           run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
           handledLevel += 1;
+          syncCodex(run);
+          hints = takeHints(remainingCuts(run));
         }
         continue;
       }
       applyOffer(run, choice, CARDS_TABLE);
       handledLevel += 1;
+      syncCodex(run);
+      hints = takeHints(remainingCuts(run));
     }
     modal = false;
     scene = 'play';
@@ -520,6 +581,7 @@ export async function startGame(): Promise<void> {
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
         if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
+        syncCodex(run);
       } else buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount);
     }
     modal = false;
@@ -555,6 +617,7 @@ export async function startGame(): Promise<void> {
     pointer.release();
     if ('button' in pick && pick.button === 0) enterPortal(run);
     else dismissPortal(run);
+    syncCodex(run);
     draw();
   }
 
@@ -564,6 +627,14 @@ export async function startGame(): Promise<void> {
     const near = m.phase === 'present' && Math.hypot(m.x - run.player.x, m.y - run.player.y) < MERCHANT_REACH;
     if (!near) { if (m.phase !== 'present' || Math.hypot(m.x - run.player.x, m.y - run.player.y) > MERCHANT_REACH * 2) shopLatch = false; return; }
     if (!shopLatch) void shop();
+  }
+
+  /** Queues the guide lines the current state has earned, once per run (plan KTD13). */
+  function guideTriggers(): void {
+    if (scene !== 'play' || modal) return;
+    const batch = guideNodesFor(run, observedLayer, UI_TEXT.guides.portalDistanceFactor);
+    observedLayer = batch.observedLayer;
+    for (const id of batch.nodes) triggerGuide(id);
   }
 
   /** Keyboard activation for the title's only primary button. */
@@ -584,6 +655,7 @@ export async function startGame(): Promise<void> {
       if (keys.pressed('Tab')) { keys.endStep(); void openDamage('play'); return; }
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       stepRun(run, pointer.input(keys), STEP);
+      if (!modal && !run.clock.paused) guides.tick(STEP);
       stage?.fire(run);
       playEventsFrom(run.events, sfx);
       run.events.clear();
@@ -592,6 +664,8 @@ export async function startGame(): Promise<void> {
       else if (run.level > handledLevel) void levelUp();
       else if (run.boss.portalPrompt) void portalConfirm();
       else nearMerchant();
+      syncCodex(run);
+      guideTriggers();
     } else if (scene === 'pause' && (keys.pressed('KeyP') || keys.pressed('Escape'))) {
       keys.endStep();
       void resumeGame();
@@ -643,17 +717,21 @@ export async function startGame(): Promise<void> {
   const asked = params.get('scene');
   if (asked === 'play') {
     newRun();
+    syncCodex(run);
     scene = 'play';
     modal = false;
     run.clock.paused = false;
+    triggerGuide('move');
   } else if (asked === 'pause') {
     newRun();
+    syncCodex(run);
     scene = 'play';
     modal = false;
     run.clock.paused = false;
     void pauseGame();
   } else if (asked === 'settlement') {
     newRun();
+    syncCodex(run);
     endRun();
   } else if (asked === 'stance') {
     void chooseStance();

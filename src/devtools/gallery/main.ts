@@ -74,7 +74,33 @@ const screens: Record<string, [string, () => void]> = {
     ],
   }, { damage: () => void showDamage(root, []), copy: () => void showCopyFallback(root, '剪纸幸存者 · 战报\n结果：败北\n版本：dev') })],
   pause: ['暂停', () => void showSheet(root, { title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续', '伤害构成', '图鉴', '设置', '结束这一局'], rows: [['攻击卡', '追踪剑 Lv.3、飞剑连射 Lv.2'], ['辅助卡', '力量 Lv.2'], ['已归 BOSS', '反射球'], ['本局伤害最高', '追踪剑 · 62%']] })],
-  codex: ['图鉴', () => void showCodex(root, ['点杀', '弹幕', '环绕', '元素', '召唤', '护盾', '通用'].map((name, s) => ({ name, entries: Array.from({ length: s === 6 ? 16 : 14 }, (_, i) => ({ name: ['追踪剑', '反射球', '贯穿掷', '飞剑连射'][i % 4]!, shape: (['star', 'pent', 'dart', 'arrow'] as const)[i % 4]!, seen: i % 5 !== 3, core: '发射会拐弯追最近敌人的飞剑', boss: '定时放出慢速追踪弹' })) })))],
+  codex: ['图鉴', () => void showCodex(root, [
+    ...['点杀', '弹幕', '环绕', '元素', '召唤', '护盾', '通用'].map((name, s) => ({
+      name,
+      entries: Array.from({ length: s === 6 ? 16 : 14 }, (_, i) => ({
+        name: ['追踪剑', '反射球', '贯穿掷', '飞剑连射'][i % 4]!,
+        shape: (['star', 'pent', 'dart', 'arrow'] as const)[i % 4]!,
+        seen: i % 5 !== 3,
+        kind: '攻击 · 点杀 · 弹幕',
+        core: '发射会拐弯追最近敌人的飞剑',
+        rows: [['Lv1', '伤害 10 · 冷却 1.1 秒'], ['Lv2', '伤害 12 · 冷却 1 秒']] as const,
+        note: '定时放出慢速追踪弹',
+        noteTitle: '若剪掉 · BOSS 会',
+      })),
+    })),
+    {
+      name: 'BOSS 机制',
+      entries: [
+        {
+          name: '断律巡狩者', shape: 'boss', seen: true, kind: '所属层 · 第一层 · 寒渊外廓',
+          core: '以十字锋线与三缺口剑环封锁走位，逼你在缝隙里穿梭。',
+          rows: [['招式 1', '十字锋线预警后落下。'], ['招式 2', '剑环向外扩张，从缺口穿过。']] as const,
+          note: '50%：十字成双，剑环缺口转动。', noteTitle: '临界变化',
+        },
+        { name: '', shape: 'boss', seen: false, kind: '', core: '', rows: [], note: '', noteTitle: '临界变化' },
+      ],
+    },
+  ])],
   settings: ['设置', () => void showSettings(root, [
     { key: 'volume', name: '音量', note: '全部音效', kind: 'level', value: 7 },
     { key: 'hold', name: '按住左键移动', note: '主角朝光标方向走', kind: 'switch', value: true },

@@ -11,3 +11,4 @@ export { showCodex, showDamage, showSettings, type CodexEntry, type CodexTab, ty
 export { SETTLEMENT_BUTTONS, showCopyFallback, showSettlement, type SettlementActions, type SettlementPick, type SettlementRow, type SettlementView } from './screens/settlement';
 export { banner, showSheet, type SheetCard, type SheetPick, type SheetView } from './screens/sheets';
 export { showStance } from './screens/stance';
+export { createGuideStrip, type GuideStrip } from './screens/guide-strip';
