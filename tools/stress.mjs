@@ -25,7 +25,7 @@ const POWER_PROBLEMS = { battery: '测量时用的是电池供电', unknown: '�
 
 /** @typedef {{ name: string, title: string, flag: string | null }} Card */
 /** @typedef {{ passed: boolean, valid: boolean, invalid: string[], failures: string[], fps: number, slowShare: number, hitches: number, longestMs: number, gpu: string, canvas: { width: number, height: number } }} Result */
-/** @typedef {{ result: Result, shot: Uint8Array, fullscreen: 'cdp' | 'dom' | 'kiosk' }} Measured */
+/** @typedef {{ result: Result, shot: Uint8Array, fullscreen: 'cdp' | 'dom' | 'kiosk', chrome?: string }} Measured */
 
 const stamp = time => {
   const two = n => String(n).padStart(2, '0');
@@ -97,6 +97,7 @@ export function evidenceName(timeStamp, platform, card, label, extension) {
  * @param {string} [options.platform] the platform word in the evidence names
  * @param {Card[]} [options.cards] the cards to measure
  * @param {string} [options.label] the run label in the evidence names
+ * @param {() => string} [options.commit] the short commit hash the page was built from; 'unknown' when it cannot be told
  * @param {() => boolean} options.build true when the page was built
  * @param {() => string} options.power 'plugged', 'battery' or 'unknown'; asked before and after each run
  * @param {(card: Card) => Promise<Measured>} options.measure
@@ -104,7 +105,7 @@ export function evidenceName(timeStamp, platform, card, label, extension) {
  * @param {(line: string) => void} options.log
  * @returns {Promise<{ ok: boolean }>}
  */
-export async function stressRun({ time, platform = process.platform, cards = cardsFor(platform), label = 'run', build, power, measure, save, log }) {
+export async function stressRun({ time, platform = process.platform, cards = cardsFor(platform), label = 'run', commit = () => 'unknown', build, power, measure, save, log }) {
   if (!build()) {
     log('压力页面没有构建成功，具体原因见上面的输出；没有开始测量。');
     return { ok: false };
@@ -114,11 +115,11 @@ export async function stressRun({ time, platform = process.platform, cards = car
     log(`\n正在测${card.title}，大约需要 70 秒……`);
     try {
       const before = power();
-      const { result, shot, fullscreen = 'unknown' } = await measure(card);
+      const { result, shot, fullscreen = 'unknown', chrome = 'unknown' } = await measure(card);
       const source = before === 'plugged' ? power() : before;
       const invalid = source === 'plugged' ? result.invalid : [...result.invalid, POWER_PROBLEMS[source] ?? POWER_PROBLEMS.unknown];
       const valid = invalid.length === 0, passed = result.passed && valid;
-      const report = { ...result, fullscreen, valid, passed, invalid, power: source, card: card.name, flag: card.flag, platform, label, time: time.toISOString() };
+      const report = { ...result, fullscreen, valid, passed, invalid, power: source, card: card.name, flag: card.flag, platform, label, chrome, commit: commit(), time: time.toISOString() };
       save(evidenceName(stamp(time), platform, card.name, label, 'json'), `${JSON.stringify(report, null, 2)}\n`);
       save(evidenceName(stamp(time), platform, card.name, label, 'png'), shot);
       ok &&= passed;
@@ -266,6 +267,22 @@ export async function acquireFullscreen({
   throw await fullscreenFailure(cdp, adapter, windowId, 'unknown');
 }
 
+/**
+ * The short hash of the commit the working tree sits on, so a result can be traced to its code.
+ * Asks git (or `run`, in a test); anything that goes wrong reads 'unknown'.
+ *
+ * @example
+ * shortCommit(() => ({ status: 0, stdout: 'abc1234\n' })); // 'abc1234'
+ */
+export function shortCommit(run = () => spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' })) {
+  try {
+    const out = run();
+    return out.status === 0 && out.stdout.trim() ? out.stdout.trim() : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 async function measureInChrome(card) {
   const { chromium } = await import('@playwright/test');
   let fullscreenFailureSeen;
@@ -290,7 +307,7 @@ async function measureInChrome(card) {
       const shot = await page.screenshot();
       const result = await page.evaluate(() => window.stressResult);
       if (errors.length) throw new Error(`页面报错：${errors.join('；')}`);
-      return { result, shot, fullscreen };
+      return { result, shot, fullscreen, chrome: browser.version() };
     } catch (error) {
       // Only a full-screen failure earns the kiosk relaunch; a measured run's own
       // timeout must be reported as the failure it is, not retried.
@@ -328,6 +345,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       platform,
       cards,
       label: options.label,
+      commit: shortCommit,
       build: () => options.noBuild || spawnSync('npm run build:stress', { shell: true, stdio: 'inherit' }).status === 0,
       power: () => powerSource(),
       measure: measureInChrome,

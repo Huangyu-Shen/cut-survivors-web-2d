@@ -32,22 +32,6 @@ export function crowdPaper(kind: string): string {
   return fadePaper(paper(kind), RENDER_LOOKS.crowd.fade_share);
 }
 
-/** Card shapes minus the hero's and the BOSS's, so summons never wear those silhouettes. */
-const SUMMON_SHAPES = (Object.keys(SHAPES) as ShapeName[]).filter(name => name !== 'hero' && name !== 'boss');
-
-/** Stable hash of a summon kind; the same card always gets the same paper shape. */
-function summonHash(kind: string): number {
-  return [...kind].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
-}
-
-/**
- * The paper shape a summon of this kind is cut as (plan U13). Render owns this mapping:
- * the game layer never imports render, and the kind alone decides the look.
- */
-export function summonShape(kind: string): ShapeName {
-  return SUMMON_SHAPES[summonHash(kind) % SUMMON_SHAPES.length]!;
-}
-
 /** The four debuff silhouettes read as hex / diamond / pent / star (KTD12). */
 export const DEBUFF_SHAPE: Readonly<Record<DebuffKind, ShapeName>> = {
   slow: 'hex', vulnerable: 'diamond', attackSlow: 'pent', pull: 'star',

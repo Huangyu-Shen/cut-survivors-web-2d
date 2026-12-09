@@ -3,10 +3,11 @@
 export { cut, easeBack, easeOut, turn } from './cut';
 export { makeBlades, makeBoss, makeHero, makePortal, type Blades, type Boss, type Hero, type HeroView, type Portal } from './figures';
 export { dashCaps, makeHazards, type Hazards, type Warning } from './hazards';
+export { makeLabel } from './label';
 export { makeBursts, type Bursts } from './bursts';
 export { makeCamera, type Camera } from './camera';
 export { makeAttacks, type Attacks } from './attacks';
-export { drawEliteBar, makeElite, makeEliteBars, makeMerchant, makePickup, makeSummon, type EliteLook, type PickupKind, type Thing } from './things';
+export { drawEliteBar, makeElite, makeEliteBars, makeMerchant, makePickup, type EliteLook, type PickupKind, type Thing } from './things';
 export { createFxStage, type FxStage } from './stage';
 export { LAYER_ORDER, LAYER_STEP, makeLayers, type LayerName, type Layers } from './layers';
 export { makeNumbers, makeTracker, type Floating, type NumberKind, type NumberTracker, type Numbers } from './numbers';

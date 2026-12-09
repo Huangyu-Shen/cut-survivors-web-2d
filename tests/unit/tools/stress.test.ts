@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FullscreenError, acquireFullscreen, cardsFor, evidenceName, parseArgs, powerSource, selectCards,
-  shouldRetryWithKiosk, stressRun, type Measured,
+  shortCommit, shouldRetryWithKiosk, stressRun, type Measured,
 } from '../../../tools/stress.mjs';
 
 const time = new Date(2026, 0, 6, 9, 5, 7); // local time, every part needs its zero
@@ -95,6 +95,25 @@ describe('stressRun', () => {
     const { report } = await attempt({ power: () => (++asked === 2 ? 'battery' : 'plugged') });
     expect(report('intel')).toMatchObject({ valid: false, passed: false });
     expect(report('nvidia')).toMatchObject({ valid: true, passed: true });
+  });
+
+  it('records the Chrome version and the commit in every report, and says unknown when neither is known', async () => {
+    const lines: string[] = [], saved: Record<string, unknown> = {};
+    await stressRun({
+      time, platform: 'darwin', label: 'm2', cards: cardsFor('darwin'), commit: () => 'abc1234', build: () => true, power: () => 'plugged',
+      measure: async () => ({ ...passing('gpu'), chrome: 'Chrome/150.0.1' }),
+      save: (name, content) => { saved[name] = content; }, log: line => { lines.push(line); },
+    });
+    expect(JSON.parse(saved['20260106-090507-darwin-gpu-m2.json'] as string)).toMatchObject({ chrome: 'Chrome/150.0.1', commit: 'abc1234' });
+    const bare = await attempt({ platform: 'darwin' });
+    expect(bare.report('gpu')).toMatchObject({ chrome: 'unknown', commit: 'unknown' });
+  });
+
+  it('reads the short commit from git output and falls back when git fails', () => {
+    expect(shortCommit(() => ({ status: 0, stdout: 'abc1234\n' }))).toBe('abc1234');
+    expect(shortCommit(() => ({ status: 128, stdout: '' }))).toBe('unknown');
+    expect(shortCommit(() => ({ status: 0, stdout: '\n' }))).toBe('unknown');
+    expect(shortCommit(() => { throw new Error('no git'); })).toBe('unknown');
   });
 
   it('opens no browser when the build fails', async () => {

@@ -1,6 +1,10 @@
 {
   "seed": 1,
-  "load": { "normals": 2000, "elites": 3, "foe_shots": 150, "xp": 400, "warnings": 3 },
+  "load": {
+    "normals": 2000, "elites": 3, "foe_shots": 150, "xp": 400, "warnings": 3,
+    "hostile_summons": 6,
+    "hostile_cards": ["w_drone", "w_turret", "s_duck", "s_firefly", "s_hero", "s_cerberus"]
+  },
   "build": ["w_volley", "w_nway", "w_fan", "w_burst", "s_imp", "s_firefly", "s_boar", "p_amount"],
   "route": { "leg_seconds": 1.5 },
   "frame": { "per_second": 60 },

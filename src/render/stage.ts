@@ -4,17 +4,19 @@
 // from one pre-baked atlas (Area D plan KTD1–KTD5); everything else keeps its
 // own figure.
 import { Container, Graphics } from 'pixi.js';
-import { RED, SAGE, type ShapeName } from '../core';
+import { RED, type ShapeName } from '../core';
 import { ENEMIES, LAYERS, PICKUP_TUNING, RENDER_LOOKS } from '../content';
 import { isAttachment, type Run } from '../game';
 import {
-  createFxStage, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePortal, makeSummon, orbitRing,
+  createFxStage, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePortal, orbitRing,
   type AuraLook, type Boss, type EliteLook, type FxStage, type Hero,
 } from './fx';
 import { paintBatchAtlas, type BatchAtlas } from './batch/atlas';
 import { makeBatch, type Batch, type BatchStats } from './batch/containers';
 import { facingIndex } from './batch/facing';
-import { crowdPaper, summonShape } from './looks';
+import { crowdPaper } from './looks';
+import { makeFigurePool } from './summons/figure';
+import { makeSummonBaker } from './summons';
 import { actionWarnings, enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
@@ -40,7 +42,7 @@ export interface Stage {
   /** Applies the player's screen-feedback preferences (plan U6/KTD6). */
   configure(options: { screenShake: boolean; damageNumbers: boolean }): void;
   /** Read-only effect counts for the end-to-end checks. */
-  stats(): { numbers: number; trauma: number; batch: BatchStats };
+  stats(): { numbers: number; trauma: number; batch: BatchStats; summons: { ally: number; enemy: number } };
   /** The graphics card and driver the battle is drawn with, for the stress evidence. */
   gpu(): string;
 }
@@ -89,7 +91,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const blades = makeBlades(8);
   blades.view.visible = false;
   fx.layers.strikes.addChild(blades.view);
-  const summonPools = new Map<string, ReturnType<typeof makeSummon>[]>(), summonUsed = new Map<string, number>();
+  const summons = makeFigurePool(makeSummonBaker(fx.bake), summonLayer);
   const elitePools = new Map<string, ReturnType<typeof makeElite>[]>(), eliteUsed = new Map<string, number>();
   const radii = new Map<string, number>();
   // The BOSS figure is built when its fight starts, sized and shaped by its own def id.
@@ -173,23 +175,14 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     batch.crowd.parkFrom(crowdN);
     if (!bossSeen && boss) boss.view.visible = false;
     for (const [key, pool] of elitePools) for (let i = eliteUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
-    // Friendly summons are sage, BOSS-cut ones are red; each keeps its kind's paper shape.
-    summonUsed.clear();
+    // Friendly summons are sage paper, BOSS-cut ones red with ink cuts; each kind keeps its own layered figure.
+    summons.begin();
     for (const summon of state.summons) {
-      const key = `${summon.kind}:${summon.fromCut === true ? 'cut' : 'ally'}`, pool = summonPools.get(key) ?? [], index = summonUsed.get(key) ?? 0;
-      summonPools.set(key, pool);
-      summonUsed.set(key, index + 1);
-      let thing = pool[index];
-      if (!thing) {
-        thing = makeSummon(summonShape(summon.kind), summon.fromCut === true ? RED : SAGE);
-        summonLayer.addChild(thing.view);
-        pool.push(thing);
-      }
-      thing.view.visible = true;
-      thing.view.position.set(summon.x, summon.y - (summon.hopZ ?? 0));
-      thing.face(summon.facing);
+      const figure = summons.acquire(summon);
+      figure.view.position.set(summon.x, summon.y);
+      figure.update(summon, batchT);
     }
-    for (const [key, pool] of summonPools) for (let i = summonUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
+    summons.end();
     fx.zones.draw(state.zones, auras, hazardDt);
     fx.flight.draw(state.bullets);
     const ring = orbitRing(state.cardStates);
@@ -255,7 +248,6 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       if (!frozen) {
         batchT += dt;
         merchant.update(dt); portal.update(dt); boss?.update(dt);
-        for (const pool of summonPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
         for (const pool of elitePools.values()) for (const figure of pool) if (figure.view.visible) figure.update(dt);
       }
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, frozen ? 0 : dt);
@@ -271,6 +263,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         numbers: fx.numbers.showing(),
         trauma: fx.camera.trauma(),
         batch: { ...batch.counts(), flash: flashed, overflow: batch.overflow, leaks: batch.leaks() },
+        summons: summons.drawn(),
       };
     },
     gpu: () => fx.gpu(),

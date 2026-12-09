@@ -1,0 +1,53 @@
+{
+  "figures": {
+    "w_drone":     { "scale": 0.9, "accent": "blue" },
+    "w_turret":    { "scale": 1.1, "accent": "gold" },
+    "s_bull":      { "scale": 1.4, "accent": "orange" },
+    "s_duck":      { "scale": 0.8, "accent": "orange" },
+    "s_firefly":   { "scale": 0.7, "accent": "gold" },
+    "s_mistletoe": { "scale": 1.0, "accent": "gold" },
+    "s_imp":       { "scale": 0.8, "accent": "orange" },
+    "s_hopper":    { "scale": 0.9, "accent": "orange" },
+    "s_boar":      { "scale": 1.2, "accent": "blue" },
+    "s_hero":      { "scale": 1.9, "accent": "gold" },
+    "s_cerberus":  { "scale": 1.8, "accent": "orange" }
+  },
+  "camps": {
+    "ally":  { "body": "sage", "trim": "card", "shade": "mid", "mark": "ink" },
+    "enemy": { "body": "red", "trim": "wine", "shade": "wine", "mark": "ink", "accent": "wine" }
+  },
+  "states": {
+    "unit": 12,
+    "kick_seconds": 0.22,
+    "windup_share": 0.3,
+    "windup_squat": 0.78,
+    "windup_shake": 1.4,
+    "shake_hz": 30,
+    "charge_lean": 1.32,
+    "charge_trail": 0.55,
+    "imp_alarm_share": 0.3,
+    "imp_flash_hz_min": 4,
+    "imp_flash_hz_max": 14,
+    "hop_shadow_min": 0.55,
+    "hop_stretch": 0.22,
+    "land_squash": 0.2,
+    "ear_press_rad": 0.5,
+    "bob_amp": 2.2,
+    "bob_hz": 1.8,
+    "waddle_rad": 0.2,
+    "waddle_hz": 3.2,
+    "rotor_hz": 16,
+    "flap_hz": 9,
+    "glow_hz": 3,
+    "spark_hz": 11,
+    "spin_hz": 0.35,
+    "kick_reach": 0.7,
+    "swing_rad": 1.0,
+    "petal_open": 0.45,
+    "ring_burst": 0.5,
+    "default_heads": 3,
+    "max_heads": 8,
+    "silhouette_max_iou": 0.75,
+    "legacy_max_iou": 0.75
+  }
+}

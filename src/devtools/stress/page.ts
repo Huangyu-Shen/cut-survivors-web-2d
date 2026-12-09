@@ -50,6 +50,7 @@ declare global {
 const LOAD: LoadCounts = {
   normals: settings.load.normals, elites: settings.load.elites, foe_shots: settings.load.foe_shots,
   xp: settings.load.xp, warnings: settings.load.warnings,
+  hostile_summons: settings.load.hostile_summons, hostile_cards: settings.load.hostile_cards,
 };
 const RULES: Rules = {
   warmupSeconds: settings.measure.warmup_seconds, seconds: settings.measure.seconds,
@@ -113,7 +114,7 @@ export async function startStress(): Promise<void> {
     const move = phase === 'measuring' ? LEGS[Math.floor(steps / LEG_STEPS) % LEGS.length]! : arrows;
     mark = performance.now();
     stepRun(state, move, STEP);
-    keepLoad(state, LOAD);
+    keepLoad(state, LOAD, config.cards);
     passed('sim');
     steps++;
     keys.endStep();
@@ -143,7 +144,7 @@ export async function startStress(): Promise<void> {
     const lines = [
       `帧数 ${(panelFrames / panelSeconds).toFixed(1)}   最长间隔 ${(panelLongest * 1000).toFixed(1)} 毫秒`,
       ...PARTS.map(p => `${NAMES[p]}  ${(panelSpent[p] / panelFrames).toFixed(2)} 毫秒`),
-      `小怪 ${crowdCount()}  精英 ${eliteCount()}  敌弹 ${state.enemyShots.length}  经验 ${state.pickups.length}  召唤 ${state.summons.length}`,
+      `小怪 ${crowdCount()}  精英 ${eliteCount()}  敌弹 ${state.enemyShots.length}  经验 ${state.pickups.length}  召唤 ${state.summons.length}（敌方 ${state.summons.filter(s => s.fromCut === true).length}）`,
       `合批 人群 ${batch.crowd}  掉落 ${batch.loot}  敌弹 ${batch.foeShots}  闪白 ${batch.flash}  增长 ${batch.overflow}  残留 ${batch.leaks}`,
       `画面 ${canvas.width}×${canvas.height}`,
       stage.gpu(),
@@ -210,6 +211,7 @@ export async function startStress(): Promise<void> {
       shots: state.bullets.length,
       xp: state.pickups.filter(p => p.kind === 'xp').length, pickups: state.pickups.length,
       warnings: state.boss.warnings.length, summons: state.summons.length,
+      hostileSummons: state.summons.filter(s => s.fromCut === true).length,
       numbers: stage.stats().numbers,
       crowd: batch.crowd, loot: batch.loot, shotParticles: batch.foeShots, flash: batch.flash,
       overflow: batch.overflow, leaks: batch.leaks,

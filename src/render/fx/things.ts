@@ -1,5 +1,5 @@
-// The smaller figures: things to pick up, elites, summoned helpers and the
-// merchant.
+// The smaller figures: things to pick up, elites and the merchant. Summons live
+// in ../summons.
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, GOLD, INK, ORANGE, RED, SAGE, WINE, outline, regular, star, type ShapeName } from '../../core';
 import { cut, turn } from './cut';
@@ -55,28 +55,6 @@ export function makeElite(look: EliteLook, radius = 34): Thing & { face(angle: n
       flinch = Math.max(0, flinch - dt * 8);
       base.view.scale.set(1 + flinch * 0.07);
       base.update(dt);
-    },
-  };
-}
-
-/** A helper folded from paper that fights for its owner. */
-export function makeSummon(look: ShapeName, color: string = SAGE): Thing & { face(angle: number): void } {
-  const outer = cut(outline(look, 15), color, 6, 0.8), inner = cut(outline(look, 7), CARD, 1, 0.4);
-  let angle = 0;
-  const base = thing([outer, inner], t => {
-    turn(outer, angle);
-    turn(inner, angle);
-    base.view.pivot.y = Math.sin(t * 6) * 2.5;
-  });
-  return {
-    view: base.view,
-    update: base.update,
-    face(a) {
-      angle = a;
-      // Turn immediately so a freshly landed summon is drawn facing the right way this frame,
-      // not one frame later after update(dt) (plan M2 review P2-1).
-      turn(outer, angle);
-      turn(inner, angle);
     },
   };
 }

@@ -2,7 +2,7 @@
 // enemies, elites, enemy shots, ground pickups and BOSS warnings, all through the
 // game's own exported entry points, so the measurement drives the shipped rules
 // rather than a stand-in horde.
-import { applyOffer, isAttachment, placeEnemy, spawnElite, spawnPickup, timeAtTargetCap, type ActiveWarning, type Run } from '../../game';
+import { applyOffer, enqueueSpawn, isAttachment, placeEnemy, spawnElite, spawnPickup, timeAtTargetCap, type ActiveWarning, type Run } from '../../game';
 import type { Card } from '../../content';
 
 /** How much of each thing the measured field holds. */
@@ -12,6 +12,10 @@ export interface LoadCounts {
   foe_shots: number;
   xp: number;
   warnings: number;
+  /** BOSS-cut summons kept alive (Area D M2); 0 or absent for none. */
+  hostile_summons?: number;
+  /** The cards those summons are cut from, handed out in turn. */
+  hostile_cards?: readonly string[];
 }
 
 /** The hero's post-hit shield in a measured run, so a full field can never wipe it. */
@@ -62,15 +66,47 @@ export function loadRun(run: Run, book: readonly Card[], load: LoadCounts, build
   run.clock.elapsed = run.layerStart + timeAtTargetCap(layer);
   run.player.safeFor = SAFE_FOR;
   applyBuild(run, book, build);
-  keepLoad(run, load);
+  keepLoad(run, load, book);
+}
+
+/** A caster id no elite or BOSS carries, so the elite's one-summon limit never applies to the stress summons. */
+const NO_CASTER = -1;
+
+/** The cast id of one hostile summon slot; a slot is refilled once its summon is gone. */
+const slotCast = (slot: number): string => `stress-summon-${slot}`;
+
+/**
+ * Asks for a BOSS-cut summon in every empty slot, through the same request the cut
+ * executor makes, so the game's own caps and attachment rules apply. The numbers
+ * are the card's own BOSS parameters, as a cut would use them.
+ */
+function keepHostileSummons(run: Run, load: LoadCounts, book: readonly Card[]): void {
+  const want = load.hostile_summons ?? 0, cards = load.hostile_cards ?? [];
+  if (want <= 0 || cards.length === 0) return;
+  const radius = run.summonTuning?.defaultRadius ?? 0;
+  for (let slot = 0; slot < want; slot++) {
+    const cast = slotCast(slot);
+    if (run.summons.some(s => s.fromCut === true && s.castId === cast)) continue;
+    const card = book.find(c => c.id === cards[slot % cards.length]);
+    if (!card) continue;
+    const p = card.boss.params, at = ringPoint(run, slot);
+    enqueueSpawn(run, {
+      kind: 'summon', owner: 'boss', cardId: card.id, source: 0,
+      x: at.x, y: at.y, facing: Math.atan2(run.player.y - at.y, run.player.x - at.x),
+      hp: p.hp ?? 1, radius, maxTime: p.duration ?? 1, damage: p.damage ?? 0, speed: p.speed ?? 0, armor: 0,
+      row: {}, archetype: p.fireRate !== undefined ? 'ranged' : p.speed !== undefined ? 'melee' : 'turret',
+      fireRate: p.fireRate ?? 0, range: p.range ?? 0, castId: cast, casterId: NO_CASTER,
+    });
+  }
 }
 
 /**
  * Tops the field back up to the load each step: the game's own spawning keeps
  * pacing the crowd, and this only replaces what the hero has cleared.
  */
-export function keepLoad(run: Run, load: LoadCounts): void {
+export function keepLoad(run: Run, load: LoadCounts, book: readonly Card[] = []): void {
   run.player.safeFor = SAFE_FOR;
+  keepHostileSummons(run, load, book);
   // One pass over the field: the stress shell must not add GC noise of its own.
   let normals = 0, elites = 0;
   for (const e of run.enemies.enemies) {
