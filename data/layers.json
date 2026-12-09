@@ -15,28 +15,28 @@
         ],
         [
           60,
-          80
+          60
         ],
         [
           120,
-          180
+          120
         ],
         [
           240,
-          400
+          240
         ],
         [
           300,
-          550
+          320
         ],
         [
           420,
-          800
+          480
         ]
       ],
       "rage": {
-        "targetIncrement": 120,
-        "targetInterval": 20,
+        "targetIncrement": 200,
+        "targetInterval": 12,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06,
@@ -44,29 +44,41 @@
       },
       "maxEnemyShots": 150,
       "elites": [
-        { "kind": "hunter", "at": 180 },
-        { "kind": "warden", "at": 300 }
+        {
+          "kind": "hunter",
+          "at": 180
+        },
+        {
+          "kind": "warden",
+          "at": 300
+        }
       ],
       "hordeWaves": [
-        { "at": 120, "count": 24 },
-        { "at": 240, "count": 36 }
+        {
+          "at": 120,
+          "count": 12
+        },
+        {
+          "at": 240,
+          "count": 20
+        }
       ],
       "spawnRate": [
         [
           0,
-          2
+          1.5
         ],
         [
           120,
-          3
+          2
         ],
         [
           240,
-          6
+          4
         ],
         [
           420,
-          12
+          8
         ]
       ]
     },
@@ -75,30 +87,30 @@
       "index": 2,
       "name": "第二层 · 裂隙中枢",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.25,
+      "damageMultiplier": 1.15,
       "bossCastGap": 1.2,
       "paper": "#E7E0D2",
       "curve": [
         [
           0,
-          150
+          100
         ],
         [
           120,
-          450
+          260
         ],
         [
           300,
-          900
+          520
         ],
         [
           420,
-          1200
+          650
         ]
       ],
       "rage": {
-        "targetIncrement": 120,
-        "targetInterval": 20,
+        "targetIncrement": 200,
+        "targetInterval": 12,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06,
@@ -106,29 +118,41 @@
       },
       "maxEnemyShots": 150,
       "elites": [
-        { "kind": "hunter", "at": 180 },
-        { "kind": "warden", "at": 300 }
+        {
+          "kind": "hunter",
+          "at": 180
+        },
+        {
+          "kind": "warden",
+          "at": 300
+        }
       ],
       "hordeWaves": [
-        { "at": 120, "count": 24 },
-        { "at": 240, "count": 36 }
+        {
+          "at": 120,
+          "count": 14
+        },
+        {
+          "at": 240,
+          "count": 24
+        }
       ],
       "spawnRate": [
         [
           0,
-          3
+          1.8
         ],
         [
           120,
-          5
+          3
         ],
         [
           240,
-          9
+          5
         ],
         [
           420,
-          16
+          8
         ]
       ]
     },
@@ -138,7 +162,7 @@
       "name": "第三层 · 终律核心",
       "hpMultiplier": 3.2,
       "damageMultiplier": 1.45,
-      "bossCastGap": 1,
+      "bossCastGap": 0.9,
       "paper": "#E2D9C9",
       "curve": [
         [
@@ -159,8 +183,8 @@
         ]
       ],
       "rage": {
-        "targetIncrement": 120,
-        "targetInterval": 20,
+        "targetIncrement": 200,
+        "targetInterval": 12,
         "targetCap": 2000,
         "hpPerMinute": 0.12,
         "damagePerMinute": 0.06,
@@ -168,12 +192,24 @@
       },
       "maxEnemyShots": 150,
       "elites": [
-        { "kind": "hunter", "at": 180 },
-        { "kind": "warden", "at": 300 }
+        {
+          "kind": "hunter",
+          "at": 180
+        },
+        {
+          "kind": "warden",
+          "at": 300
+        }
       ],
       "hordeWaves": [
-        { "at": 120, "count": 24 },
-        { "at": 240, "count": 36 }
+        {
+          "at": 120,
+          "count": 24
+        },
+        {
+          "at": 240,
+          "count": 36
+        }
       ],
       "spawnRate": [
         [

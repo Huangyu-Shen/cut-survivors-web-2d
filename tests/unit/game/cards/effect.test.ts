@@ -2,7 +2,7 @@
 // that fails here is not finished: give its template a behaviour, or extend
 // CardWorld so the effect can be seen. No card level is left without a check.
 import { describe, expect, it } from 'vitest';
-import { ROSTER, allCards, type Card } from '../../../../src/content';
+import { LEGACY_LIAN_SHE, LEGACY_ZHUI_FENG, ROSTER, allCards, type Card } from '../../../../src/content';
 import { BEHAVIOURS, cardBonuses, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
 import { zhuiFengPref, lianSheTrait } from '../../../../src/game/cards/posture';
 import { projectile } from '../../../../src/game/cards/projectile';
@@ -123,7 +123,7 @@ describe('card pool', () => {
       if (kind === 'economy') {
         const row = card.levels[level]!;
         it(`${card.id} level ${level + 1} pays gold while still or moving`, () => {
-          const seconds = Math.max(10, (row.goldInterval ?? 0) + 1);
+          const seconds = Math.max(20, (row.goldInterval ?? 0) + 1);
           const still = playGold(card, level, 0, seconds, 30);
           const moving = playGold(card, level, 100, seconds, 30);
           expect(still.length + moving.length, `${card.id} level ${level + 1} never paid out`).toBeGreaterThan(0);
@@ -159,8 +159,8 @@ describe('economy cards pay only in their own movement state', () => {
 
   it('e_roam pays while moving and never while still', () => {
     roam!.levels.forEach((_, level) => {
-      expect(playGold(roam!, level, 100, 10).length, `e_roam level ${level + 1} moving`).toBeGreaterThan(0);
-      expect(playGold(roam!, level, 0, 10), `e_roam level ${level + 1} still`).toEqual([]);
+      expect(playGold(roam!, level, 100, 20).length, `e_roam level ${level + 1} moving`).toBeGreaterThan(0);
+      expect(playGold(roam!, level, 0, 20), `e_roam level ${level + 1} still`).toEqual([]);
     });
   });
 });
@@ -176,12 +176,13 @@ describe('stance traits', () => {
 
   it('追锋 projectile 优先选择精英/远程目标 (zhuiFengPref)', () => {
     // threat-kind bonus (-500) dominates any reasonable distance.
+    const pref = zhuiFengPref(LEGACY_ZHUI_FENG);
     const elite = { x: 0, y: 0, kind: 'elite' as const };
     const normalClose = { x: 10, y: 0, kind: 'normal' as const };
     const ranged = { x: 200, y: 0, kind: 'ranged' as const };
     // zhuiFengPref on elite → -500; on normal close → 10 (distance). elite wins.
-    expect(zhuiFengPref(elite, 0)).toBeLessThan(zhuiFengPref(normalClose, 10));
-    expect(zhuiFengPref(ranged, 200)).toBeLessThan(zhuiFengPref(normalClose, 10));
+    expect(pref(elite, 0)).toBeLessThan(pref(normalClose, 10));
+    expect(pref(ranged, 200)).toBeLessThan(pref(normalClose, 10));
   });
 
   it('连射: 3 次无受击后 grantExtraOnNext 触发额外 1 发', () => {
@@ -190,7 +191,7 @@ describe('stance traits', () => {
     const level0 = { ...card.levels[0]! };
     // level0 count = 1, cooldown = 0.85.
     const base = projectile();
-    const wrapped = lianSheTrait(base);
+    const wrapped = lianSheTrait(base, LEGACY_LIAN_SHE);
     const enemy: Point = { x: 100, y: 0, kind: 'normal' };
     let hitFlag = false;
     const shots: Shot[] = [];
@@ -231,7 +232,7 @@ describe('stance traits', () => {
     for (let i = 0; i < 10000; i++) {
       if (fires === 1) hitFlag = true;
       const before = state.wait;
-      lianSheTrait(base)(state, { ...card.levels[0]! }, world, 1 / 60);
+      lianSheTrait(base, LEGACY_LIAN_SHE)(state, { ...card.levels[0]! }, world, 1 / 60);
       if (state.wait > before && state.wait === card.levels[0]!.cooldown!) {
         fires++;
         hitFlag = false;
@@ -243,7 +244,7 @@ describe('stance traits', () => {
 
   it('连射: two cards sharing one wrapped behaviour keep independent streaks (plan U6)', () => {
     const card = w_volley!;
-    const wrapped = lianSheTrait(projectile());
+    const wrapped = lianSheTrait(projectile(), LEGACY_LIAN_SHE);
     const enemy: Point = { x: 100, y: 0 };
     const mk = (source: number) => {
       const shots: Shot[] = [];

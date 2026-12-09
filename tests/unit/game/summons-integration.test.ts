@@ -200,7 +200,7 @@ describe('M2 review B3: split children deal their real (halved) damage', () => {
     const childStart = childTarget.hp;
     for (let i = 0; i < 300 && childTarget.hp === childStart; i++) stepRun(childRun, ZERO, STEP);
     const childHit = childStart - childTarget.hp;
-    expect(childHit).toBeCloseTo(parentHit * SUMMON_TUNING.splitChildShare);
+    expect(childHit).toBe(Math.round(parentHit * SUMMON_TUNING.splitChildShare));
   });
 });
 

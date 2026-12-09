@@ -176,7 +176,7 @@ describe('U8 hunter', () => {
       stepRun(onLine, ZERO, STEP);
       if (onLine.player.hp < hp0) break;
     }
-    expect(drop(onLine, hp0)).toBe(22);
+    expect(drop(onLine, hp0)).toBe(BOSSES[0]!.hazardDamage);
 
     const quadrant = makeRun();
     startFight(quadrant);
@@ -214,7 +214,7 @@ describe('U8 hunter', () => {
         if (edge.player.hp < hpEdge) break;
       }
       expect(drop(edge, hpEdge), inside ? 'inside the body edge' : 'beyond the body edge')
-        .toBe(inside ? 22 : 0);
+        .toBe(inside ? BOSSES[0]!.hazardDamage : 0);
     }
   });
 
@@ -253,9 +253,9 @@ describe('U8 hunter', () => {
       stepRun(bandRun, ZERO, STEP);
       if (bandRun.player.hp < bandHp) break;
     }
-    expect(drop(bandRun, bandHp)).toBe(22);
+    expect(drop(bandRun, bandHp)).toBe(BOSSES[0]!.hazardDamage);
     for (let i = 0; i < Math.round(1 / STEP); i++) { bandRun.enemies.enemies = bandRun.enemies.enemies.filter(e => e.boss); stepRun(bandRun, ZERO, STEP); }
-    expect(drop(bandRun, bandHp)).toBe(22);
+    expect(drop(bandRun, bandHp)).toBe(BOSSES[0]!.hazardDamage);
   });
 
   it('critical twin re-warns the 45° second cross after the first lands', () => {
@@ -296,12 +296,13 @@ describe('U8 hunter', () => {
     expect(settledAt, 'first cross settles').toBeGreaterThan(0);
     expect(progressEarly, 'second cross starts at 0 progress').toBeGreaterThanOrEqual(0);
     expect(progressEarly).toBeLessThan(0.1);
-    expect(progressLater, 'second cross counts its 0.75s re-warning up').toBeGreaterThan(progressEarly);
+    const rewarn = BOSSES[0]!.critical.moves[0]!.params!.rewarn!;
+    expect(progressLater, `second cross counts its ${rewarn}s re-warning up`).toBeGreaterThan(progressEarly);
     expect(progressLater).toBeLessThan(1);
     expect(run.player.hp).toBeLessThan(hp0);
-    expect(drop(run, hp0)).toBe(22);
-    expect(dropAt - settledAt, 'second cross waits its re-warning').toBeGreaterThanOrEqual(0.7);
-    expect(dropAt - settledAt).toBeLessThanOrEqual(0.85);
+    expect(drop(run, hp0)).toBe(BOSSES[0]!.hazardDamage);
+    expect(dropAt - settledAt, 'second cross waits its re-warning').toBeGreaterThanOrEqual(rewarn - 0.1);
+    expect(dropAt - settledAt).toBeLessThanOrEqual(rewarn + 0.1);
   }, 60_000);
 
   it('critical sword-ring shifts its gaps by gapStep every cast', () => {

@@ -628,7 +628,7 @@ describe('U11 review round 1: frozen dash, exclusivity, guard fairness, caps and
     });
     run.enemies.enemies = [elite];
     // Keep the crowd share wide enough that this elite survives the shrink to the door.
-    run.enemies.cap = 10;
+    run.enemies.cap = 400;
 
     run.boss.portal = { x: run.player.x, y: run.player.y };
     expect(enterPortal(run)).toBe(true);

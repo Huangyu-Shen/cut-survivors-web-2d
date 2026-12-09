@@ -1,125 +1,609 @@
-// A scripted player for whole-run balance checks (plan U23): backs away from the crowd,
-// sidesteps announced attacks, takes the best card at each level-up, walks into the portal
-// when it opens. It uses only the rules (no browser), at the fixed step the game runs at.
+// A scripted player for whole-run balance checks (Area E plan U1/U2/U3). It is
+// not a second rule set: it builds the exact same run config as the app
+// (`buildRunConfig`), shops through the same merchant primitives, and cuts
+// through the same cut primitives. It backs away from the crowd, sidesteps
+// announced attacks, walks into the portal, and answers level-ups.
 import {
-  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
-  MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SLOT_CAPS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE,
-  XP_EXTRAPOLATION, ZONE_TUNING, allCards, type Card,
+  CUT_TUNING, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT_PRICES, OFFER_TUNING, REFRESH_PRICES, SLOT_CAPS,
+  allCards, characterById, type Card,
 } from '../../src/content';
-import { applyOffer, buildOffers, createRun, enterPortal, isInside, stepRun, type Run } from '../../src/game';
+import {
+  EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun,
+  damageBreakdown, enterPortal, healPrice, isInside, refreshPrice, refreshShelf, remainingCuts,
+  sealUnownedCard, shelfBook, stepRun, type HazardShapeData, type OfferChoice, type Run,
+} from '../../src/game';
+import { buildRunConfig } from '../../src/app/run-config';
+import { MAX_LEVEL_REROLLS, NEVER_SHOP, OFFER_HEAL_BELOW, SMART_SHOP, type ShopPolicy } from './policy';
 
 const STEP = 1 / 60;
 const CARDS = allCards();
 
 export interface BotOptions {
   seed: number;
+  /** Stance id; defaults to 追锋. */
   character?: string;
+  /** Preferred main school for offers; defaults to the stance's own school. */
+  mainSchool?: string;
   /** Seconds of play after which the run is called over. */
   limit?: number;
   /** Stand still the whole run (the test of "doing nothing loses"). */
   stationary?: boolean;
+  /** Cut a non-main unowned offer when a scissors charge is left. */
+  cutPolicy?: 'smart' | 'never';
+  /** Buy, refresh and heal at the merchant. */
+  shopPolicy?: 'smart' | 'never';
 }
 
+/** One BOSS fight observed in the run. */
+export interface BossFightRecord {
+  floor: number;
+  /** BOSS id, or null when the floor has no BOSS row. */
+  boss: string | null;
+  seconds: number;
+  /** False when the hero fell inside the fight or the run timed out. */
+  cleared: boolean;
+}
+
+/** One floor's split between field time and BOSS time. */
+export interface LayerRecord {
+  floor: number;
+  field: number;
+  boss: number | null;
+  cleared: boolean;
+  frenzied: boolean;
+}
+
+/** What the bot did at the merchant. */
+export interface MerchantRecord {
+  arrivals: number;
+  purchases: number;
+  refreshes: number;
+  heals: number;
+  goldSpent: number;
+}
+
+/** The v2 run report the gates and the report read (plan U1/U4). */
 export interface BotReport {
+  version: 2;
   seed: number;
+  stance: string;
+  mainSchool: string;
+  subSchool: string | null;
   result: 'victory' | 'defeat' | 'timeout';
   /** Seconds of play when it ended. */
   t: number;
+  /** Floor at the end of the run. */
   floor: number;
+  /** Floor on which the hero fell, or null. */
+  diedFloor: number | null;
+  /** The phase the hero was in when the fall happened. */
+  diedPhase: 'field' | 'boss' | null;
   level: number;
   kills: number;
+  gold: number;
+  damageTaken: number;
+  /** Any floor entered its rage phase. */
+  frenzied: boolean;
+  /** True when the hero reached floor 2 or further. */
   cards: string[];
-  /** Seconds the BOSS fight lasted on each floor it was reached. */
-  bossSeconds: number[];
-  /** Where the hero died: 'field' or 'boss', null if not dead. */
-  diedIn: string | null;
+  bossFights: BossFightRecord[];
+  layerSeconds: LayerRecord[];
+  merchant: MerchantRecord;
+  /** Cuts recorded by the game's own telemetry. */
+  cuts: number;
+  /** Cuts this bot issued (must equal `cuts`; G6). */
+  cutEvents: number;
+  /** Largest share of max HP lost in one step inside a BOSS fight. */
+  bossMaxStepLoss: number;
+  /** Gold left at the end of each floor passed, in order. */
+  goldAtLayerEnd: number[];
+  /** Effective damage per card id over the whole run. */
+  damage: Record<string, number>;
 }
 
-/** How much a card offer is worth to the bot: upgrades of what it holds first, then attacks, then support. */
-function worth(run: Run, card: Card, isUpgrade: boolean): number {
-  if (isUpgrade) return card.slot === 'attack' ? 4 : 3;
-  return card.slot === 'attack' ? 2 : 1;
+/** A point-in-time summary of one run, used by the probes. */
+export interface RunSample {
+  totalDamage: number;
+  cardDamage: number;
+  kills: number;
+  gold: number;
+  damageTaken: number;
+  hpEnd: number;
 }
 
-function pickOffer(run: Run): void {
-  const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS);
-  let best = choices[0]!, bestScore = -1;
-  for (const c of choices) {
-    const score = c.kind === 'card' ? worth(run, c.card, c.isUpgrade) : 0;
-    if (score > bestScore) { best = c; bestScore = score; }
+/** The quickest way out of a hazard that already covers the hero, or null when safe.
+ *  A straight push away from a shape's centre fails on lines and crosses that are
+ *  centred on the hero itself, so each shape answers with its own nearest exit.
+ *  `noInward` forbids ducking inside a sword ring: a ring centred on a BOSS has
+ *  its safe hole inside the BOSS body, where contact damage is worse than the ring. */
+export function hazardEscape(
+  h: HazardShapeData, px: number, py: number, noInward = false,
+): { x: number; y: number } | null {
+  switch (h.shape) {
+    case 'circle': {
+      const dx = px - h.cx, dy = py - h.cy, d = Math.hypot(dx, dy) || 1;
+      // Leave a zone just before it becomes lethal, not after it starts ticking.
+      if (d > h.radius + 24) return null;
+      return { x: dx / d, y: dy / d };
+    }
+    case 'ring': {
+      if (!isInside(h, px, py)) return null;
+      const dx = px - h.cx, dy = py - h.cy, d = Math.hypot(dx, dy) || 1;
+      const inward = d - h.innerRadius, outward = h.outerRadius - d;
+      return inward < outward ? { x: -dx / d, y: -dy / d } : { x: dx / d, y: dy / d };
+    }
+    case 'swordRing': {
+      if (!isInside(h, px, py)) return null;
+      const dx = px - h.cx, dy = py - h.cy, d = Math.hypot(dx, dy) || 1;
+      const theta = Math.atan2(dy, dx);
+      let best = Infinity;
+      for (let i = 0; i < h.gaps; i++) {
+        const center = h.gapOffset + (2 * Math.PI * i) / h.gaps;
+        let delta = theta - center;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        if (Math.abs(delta) < Math.abs(best)) best = delta;
+      }
+      // Duck inside when that is shorter than rotating to the nearest gap —
+      // unless the hole is the BOSS body, where contact ticks are worse.
+      if (!noInward && d - h.innerRadius <= Math.abs(best) * d) return { x: -dx / d, y: -dy / d };
+      const sign = best >= 0 ? -1 : 1;
+      return { x: (-dy / d) * sign, y: (dx / d) * sign };
+    }
+    case 'line': {
+      const ax = h.x2 - h.x1, ay = h.y2 - h.y1, len2 = ax * ax + ay * ay;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - h.x1) * ax + (py - h.y1) * ay) / len2));
+      let dx = px - (h.x1 + t * ax), dy = py - (h.y1 + t * ay);
+      const d = Math.hypot(dx, dy);
+      // A line warning lands where the hero stands. Step off during the
+      // warning, not after it already covers the hero.
+      if (d > h.halfWidth + 60) return null;
+      if (d < 1e-6) {
+        // Exactly on the centreline: leave along the segment normal.
+        const n = Math.hypot(ax, ay) || 1;
+        dx = -ay / n; dy = ax / n;
+      } else {
+        dx /= d; dy /= d;
+      }
+      return { x: dx, y: dy };
+    }
+    case 'cone': {
+      if (!isInside(h, px, py)) return null;
+      const dx = px - h.cx, dy = py - h.cy, d = Math.hypot(dx, dy) || 1;
+      let delta = Math.atan2(dy, dx) - h.angle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      const sign = delta >= 0 ? 1 : -1;
+      const outward = d > h.radius * 0.8 ? 0.8 : 0.2;
+      return { x: (-dy / d) * sign + (dx / d) * outward, y: (dx / d) * sign + (dy / d) * outward };
+    }
   }
-  applyOffer(run, best, CARDS);
 }
 
-/** The way to walk this step, as a vector: away from the crowd and out of announced attacks, toward the portal. */
-function steer(run: Run): { x: number; y: number } {
+/** The way to walk this step, as a vector: away from the nearest crowd, out of attacks, toward gems, the merchant or the portal. */
+export function steer(run: Run): { x: number; y: number } {
   const p = run.player;
   let x = 0, y = 0;
+  // Only the closest few bodies push: summing a 2000-strong ring pins the bot
+  // in place, but ignoring them loses the kite. Four close bodies restore the
+  // old per-enemy weight without the crowd-wide deadlock.
+  let nearest: { dx: number; dy: number; d2: number }[] = [];
+  const inBoss = run.phase === 'boss';
   for (const e of run.enemies.enemies) {
+    if (inBoss && e.boss === true) continue; // held at working distance separately
     const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy;
-    if (d2 > 0 && d2 < 300 * 300) { const k = 1 / d2; x += dx * k * 4e4; y += dy * k * 4e4; }
+    const reach = inBoss ? 170 : 300;
+    if (d2 <= 0 || d2 > reach * reach) continue;
+    if (nearest.length < 4) {
+      nearest.push({ dx, dy, d2 });
+      nearest.sort((a, b) => a.d2 - b.d2);
+    } else if (d2 < nearest[3]!.d2) {
+      nearest[3] = { dx, dy, d2 };
+      nearest.sort((a, b) => a.d2 - b.d2);
+    }
+  }
+  for (const e of nearest) {
+    const weight = Math.min(inBoss ? 10 : 40, 4e4 / e.d2);
+    const d = Math.sqrt(e.d2);
+    x += (e.dx / d) * weight; y += (e.dy / d) * weight;
+  }
+  if (nearest.length > 0) {
+    // A straight retreat leaves every gem behind; a real kite slides around the
+    // front, so add a fixed counter-clockwise tangent over the nearest body.
+    const e = nearest[0]!, d = Math.sqrt(e.d2);
+    const swing = inBoss ? 6 : 15;
+    x += (-e.dy / d) * swing; y += (e.dx / d) * swing;
+  }
+  // In a BOSS fight, hold a working distance from the BOSS itself: a melee or
+  // aura build must stay inside its own range, and running from the BOSS is
+  // what turned some clears into eight-minute whittles.
+  const bossEntity = inBoss ? run.enemies.enemies.find(e => e.boss === true) : undefined;
+  if (bossEntity) {
+    const dx = bossEntity.x - p.x, dy = bossEntity.y - p.y, d = Math.hypot(dx, dy) || 1;
+    // The return pull has to out-muscle the crowd's outward push or a melee
+    // build drifts to body+120 and never lands a hit; the outward cap stays
+    // lower than a hazard escape so warnings still win.
+    const target = bossEntity.radius + 48;
+    const weight = Math.max(-50, Math.min(60, (d - target) * 3));
+    if (weight !== 0) { x += (dx / d) * weight; y += (dy / d) * weight; }
   }
   for (const s of run.enemyShots) {
-    const dx = p.x - s.x, dy = p.y - s.y, d2 = dx * dx + dy * dy;
-    if (d2 > 0 && d2 < 160 * 160) { x += (dx / Math.sqrt(d2)) * 3; y += (dy / Math.sqrt(d2)) * 3; }
+    // Sidestep the projectile's line instead of backing away from its muzzle:
+    // a shot that is already heading at the hero is beaten by a perpendicular
+    // step, and a shot flying past is ignored.
+    const n = Math.hypot(s.dx, s.dy) || 1;
+    const vx = s.dx / n, vy = s.dy / n;
+    const rx = p.x - s.x, ry = p.y - s.y;
+    const along = rx * vx + ry * vy;
+    if (along <= 0 || along > 260) continue;
+    const cross = rx * vy - ry * vx;
+    if (Math.abs(cross) > 44) continue;
+    // Move away from the shot's centreline: the sign of the cross product
+    // tells which side of the line the hero is on.
+    const sign = cross >= 0 ? -1 : 1;
+    const urgency = along < 80 ? 26 : 14;
+    x += -vy * sign * urgency;
+    y += vx * sign * urgency;
   }
+  const escape = (h: HazardShapeData, weight: number, noInward = false): void => {
+    const e = hazardEscape(h, p.x, p.y, noInward);
+    if (e) { x += e.x * weight; y += e.y * weight; }
+  };
   for (const w of run.boss.warnings) {
-    for (const h of w.hazards) {
-      if (!isInside(h, p.x, p.y)) continue;
-      const cx = 'cx' in h ? h.cx : (h.x1 + h.x2) / 2, cy = 'cy' in h ? h.cy : (h.y1 + h.y2) / 2;
-      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
-      x += (dx / d) * 6; y += (dy / d) * 6;
+    if (w.lethal === false) continue;
+    for (const h of w.hazards) escape(h, 60, bossEntity !== undefined);
+  }
+  for (const w of run.enemies.eliteWarnings) {
+    if (w.lethal === false) continue;
+    for (const h of w.hazards) escape(h, 50);
+  }
+  for (const zone of run.zones) {
+    if (zone.fromEnemy && zone.damage > 0) {
+      escape({ shape: 'circle', cx: zone.x, cy: zone.y, radius: zone.radius }, 36);
     }
+  }
+  for (const dash of run.boss.dashes ?? []) {
+    escape({
+      shape: 'line', x1: dash.startX, y1: dash.startY,
+      x2: dash.startX + dash.dirX * dash.distance, y2: dash.startY + dash.dirY * dash.distance,
+      halfWidth: Math.max(dash.halfWidth, dash.body.radius),
+    }, 60);
+  }
+  const merchant = run.merchant;
+  if (merchant.phase === 'present') {
+    const dx = merchant.x - p.x, dy = merchant.y - p.y, d = Math.hypot(dx, dy) || 1;
+    x += (dx / d) * 10; y += (dy / d) * 10;
   }
   const portal = run.boss.portal;
   if (portal && run.phase === 'field') {
     const dx = portal.x - p.x, dy = portal.y - p.y, d = Math.hypot(dx, dy) || 1;
     x += (dx / d) * 12; y += (dy / d) * 12;
   } else if (run.pickups.length > 0) {
+    const nearestEnemy = nearest.length > 0 ? Math.sqrt(nearest[0]!.d2) : Infinity;
     let best = run.pickups[0]!, bestD2 = Infinity;
     for (const pk of run.pickups) {
       const dx = pk.x - p.x, dy = pk.y - p.y, d2 = dx * dx + dy * dy;
       if (d2 < bestD2) { bestD2 = d2; best = pk; }
     }
     const d = Math.sqrt(bestD2) || 1;
-    x += ((best.x - p.x) / d) * 2.5; y += ((best.y - p.y) / d) * 2.5;
+    // Gems carry the level curve and the purse, but only when there is air:
+    // a real player kites first and scoops the trail once the front is clear.
+    const gemWeight = nearestEnemy > 140 ? 10 : 3;
+    x += ((best.x - p.x) / d) * gemWeight; y += ((best.y - p.y) / d) * gemWeight;
   }
   return { x, y };
 }
 
-/** Plays one whole run and reports how it went. */
-export function playRun(options: BotOptions): BotReport {
-  const character = CHARACTERS.find(c => c.id === options.character) ?? CHARACTERS[0]!;
-  const run = createRun({
-    character, layers: LAYERS, seed: options.seed, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    schools: SCHOOLS, bossDefs: BOSSES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING,
-    fieldTuning: FIELD_TUNING, offerTuning: OFFER_TUNING, cutTuning: CUT_TUNING, merchantPrices: MERCHANT_PRICES,
-    ai: AI_TUNING, bossScaling: BOSS_SCALING, summonTuning: SUMMON_TUNING, pickupTuning: PICKUP_TUNING,
-    essenceTuning: ESSENCE_TUNING, zoneTuning: ZONE_TUNING, xpExtrapolation: XP_EXTRAPOLATION, maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES,
-    debuffTuning: DEBUFF_TUNING, triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
+/** True when the run already holds this card (starting weapon counts). */
+function owns(run: Run, cardId: string): boolean {
+  return run.cards.owned.includes(cardId) || run.startingWeapon === cardId;
+}
+
+/** Is the card already at its last level? */
+function maxed(run: Run, card: Card): boolean {
+  const state = run.cardStates.find(s => s.card.id === card.id);
+  return state !== undefined && state.level >= card.levels.length - 1;
+}
+
+/** What one offer is worth to the bot under the chosen main school. */
+function offerWorth(run: Run, choice: OfferChoice, mainSchool: string): number {
+  if (choice.kind !== 'card') {
+    if (choice.kind === 'heal') return run.player.hp < run.player.maxHp * OFFER_HEAL_BELOW ? 6 : 0.5;
+    return 1;
+  }
+  const owned = owns(run, choice.card.id);
+  const main = choice.card.school === mainSchool;
+  if (owned) return (choice.card.slot === 'attack' ? 5 : 4.2) + (main ? 0.4 : 0);
+  return choice.card.slot === 'attack' ? (main ? 4.8 : 3.5) : (main ? 3.2 : 2.2);
+}
+
+/** The bot's answer to one level-up: cut this offer, or take that offer. */
+type LevelAnswer = { kind: 'cut'; card: Card } | { kind: 'offer'; choice: OfferChoice };
+
+/** The bot's answer to one level-up: a cut, or the best offer. */
+function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never'): LevelAnswer {
+  const offers = (): OfferChoice[] => buildOffers(run, {
+    slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool, tuning: OFFER_TUNING,
+  }, run.rng, CARDS);
+  let choices = offers();
+  // Paid rerolls match the app: the price index is the run-wide counter, and a
+  // reroll is only spent when the level offers no card at all.
+  let rerolls = 0;
+  while (choices.every(c => c.kind !== 'card') && rerolls < MAX_LEVEL_REROLLS) {
+    const cost = REFRESH_PRICES[Math.min(runRerolls(run), REFRESH_PRICES.length - 1)]!;
+    if (run.gold < cost) break;
+    run.gold -= cost;
+    bumpRerolls(run);
+    rerolls += 1;
+    choices = offers();
+  }
+  if (cutPolicy === 'smart' && run.phase !== 'boss' && remainingCuts(run) > 0) {
+    const victim = choices.find(c => c.kind === 'card' && !owns(run, c.card.id)
+      && c.card.school !== mainSchool && !alreadySealed(run, c.card.id));
+    // A cut spends the whole level-up, so skip it only when this level offers a
+    // brand-new main-school attack; an owned upgrade can wait while the pool thins.
+    const newMainAttack = choices.some(c => c.kind === 'card' && c.card.school === mainSchool
+      && c.card.slot === 'attack' && !owns(run, c.card.id));
+    if (victim && !newMainAttack) return { kind: 'cut', card: victim.card };
+  }
+  let best = choices[0]!, bestScore = -1;
+  for (const choice of choices) {
+    const score = offerWorth(run, choice, mainSchool);
+    if (score > bestScore) { best = choice; bestScore = score; }
+  }
+  return { kind: 'offer', choice: best };
+}
+
+/** The app's reroll counter is UI state; the bot keeps its own tally on the run object. */
+const REROLLS = new WeakMap<Run, number>();
+function runRerolls(run: Run): number { return REROLLS.get(run) ?? 0; }
+function bumpRerolls(run: Run): void { REROLLS.set(run, runRerolls(run) + 1); }
+
+/** What the bot thinks one shelf card is worth. */
+function shelfWorth(run: Run, card: Card, mainSchool: string): number {
+  const owned = owns(run, card.id);
+  const main = card.school === mainSchool;
+  if (owned) return (card.slot === 'attack' ? 6 : 5) + (main ? 1 : 0);
+  return card.slot === 'attack' ? (main ? 4.5 : 3) : (main ? 2.5 : 1.5);
+}
+
+/** The best affordable, not-maxed shelf card not yet bought this visit. */
+function bestShelfCard(
+  run: Run, shelf: readonly Card[], mainSchool: string, bought: ReadonlySet<string>, reserve: number,
+): Card | null {
+  let best: Card | null = null, bestScore = 0;
+  for (const card of shelf) {
+    if (bought.has(card.id) || maxed(run, card)) continue;
+    const price = cardPrice(run, card, run.merchant, MERCHANT_PRICES);
+    // Keep a heal's price in the purse while the hero is hurt: a card bought
+    // now is a heal the stall cannot afford later.
+    if (run.gold - price < reserve) continue;
+    const score = shelfWorth(run, card, mainSchool);
+    if (score > bestScore) { best = card; bestScore = score; }
+  }
+  return best;
+}
+
+/** Gold to hold back for one heal while the hero is below 60% HP. */
+function healReserve(run: Run): number {
+  return run.player.hp / Math.max(1, run.player.maxHp) < 0.6
+    ? healPrice(run.merchant, MERCHANT_PRICES)
+    : 0;
+}
+
+/** Buys, heals and refreshes through the same primitives the stall uses. */
+/** One merchant visit: heals, buys, refreshes, and buys again (B4). Exported
+ *  so the shop policy can be pinned without playing a full 20-minute run. */
+export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, record: MerchantRecord): void {
+  if (policy === NEVER_SHOP) return;
+  let shelf = buildShelf(run, run.merchant, shelfBook(run, CARDS), SLOT_CAPS);
+  const bought = new Set<string>();
+  let buys = 0, heals = 0, refreshes = 0;
+  for (let guard = 0; guard < 30; guard++) {
+    const heal = healPrice(run.merchant, MERCHANT_PRICES);
+    if (heals < policy.maxHeals && run.player.hp < run.player.maxHp
+      && run.player.hp / run.player.maxHp < policy.healBelow && run.gold >= heal) {
+      if (buyHeal(run, run.merchant, heal, MERCHANT_PRICES.healAmount)) {
+        record.heals += 1; record.goldSpent += heal; heals += 1;
+        continue;
+      }
+    }
+    if (buys < policy.maxBuys) {
+      const card = bestShelfCard(run, shelf.cards, mainSchool, bought, healReserve(run));
+      if (card) {
+        const price = cardPrice(run, card, run.merchant, MERCHANT_PRICES);
+        if (buyCard(run, card, run.merchant, price)) {
+          applyOffer(run, { kind: 'card', card, isUpgrade: owns(run, card.id) }, CARDS);
+          record.purchases += 1; record.goldSpent += price;
+          bought.add(card.id); buys += 1;
+          continue;
+        }
+      }
+    }
+    const refresh = refreshPrice(run.merchant, REFRESH_PRICES);
+    if (refreshes >= policy.maxRefreshes || run.gold < refresh + policy.refreshReserve) break;
+    // Only skip a refresh while the buy budget is unspent AND the shelf still
+    // holds something worth buying; once both buys are gone the shelf is stale.
+    const usefulLeft = buys < policy.maxBuys && shelf.cards.some(card => !bought.has(card.id) && !maxed(run, card)
+      && run.gold - cardPrice(run, card, run.merchant, MERCHANT_PRICES) >= healReserve(run));
+    if (usefulLeft) break;
+    if (!refreshShelf(run, run.merchant, refresh)) break;
+    record.refreshes += 1; record.goldSpent += refresh; refreshes += 1;
+    // policy.ts: a refresh grants a new buy budget for the new shelf.
+    buys = 0;
+    shelf = buildShelf(run, run.merchant, shelfBook(run, CARDS), SLOT_CAPS);
+  }
+}
+
+/** The BOSS id of a floor, or null when the floor has no BOSS row. */
+function bossIdOf(run: Run, floor: number): string | null {
+  const layer = run.layers[floor - 1];
+  return run.boss.defs.find(def => def.layer === layer?.id)?.id ?? null;
+}
+
+/** Builds the layer split from the run's own telemetry. */
+function layerRecords(run: Run, end: number): LayerRecord[] {
+  return run.telemetry.layerStats.map(stat => {
+    const bossStart = stat.bossSummonedAt;
+    const bossEnd = stat.bossClearedAt ?? (bossStart !== undefined ? end : null);
+    return {
+      floor: stat.layerIndex + 1,
+      field: (bossStart ?? end) - stat.enteredAt,
+      boss: bossStart !== undefined && bossEnd !== null ? Math.max(0, bossEnd - bossStart) : null,
+      cleared: stat.bossClearedAt !== undefined,
+      frenzied: stat.frenzied === true,
+    };
   });
-  const limit = options.limit ?? 40 * 60;
-  const bossSeconds: number[] = [];
-  let handled = run.level, bossStart = -1, lastDir = { x: 0, y: 0 }, tick = 0;
+}
+
+/**
+ * Plays one whole run and reports how it went.
+ *
+ * @example
+ * const r = playRun({ seed: 1, character: 'sword-barrage', mainSchool: 'barrage' });
+ */
+export function playRun(options: BotOptions): BotReport {
+  const character = characterById(options.character ?? 'sword-precision');
+  const run = createRun({ character, ...buildRunConfig(options.seed) });
+  const mainSchool = options.mainSchool ?? character.school;
+  const limit = options.limit ?? 30 * 60;
+  const cutPolicy = options.cutPolicy ?? 'smart';
+  const policy = options.shopPolicy === 'never' ? NEVER_SHOP : SMART_SHOP;
+  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0 };
+  const bossFights: BossFightRecord[] = [];
+  const goldAtLayerEnd: number[] = [];
+
+  let handled = run.level;
+  let bossStart = -1, bossFloor = 0;
+  let diedPhase: 'field' | 'boss' | null = null, diedFloor: number | null = null;
+  let lastDir = { x: 0, y: 0 }, tick = 0;
+  let lastMerchantVisit = -1, shoppedVisit = -1;
+  let observedLayer = run.layerIndex;
+  let bossMaxStepLoss = 0;
+  let cutEvents = 0;
+
   while (!run.result && run.t < limit) {
-    if (tick++ % 6 === 0) { const v = steer(run), n = Math.hypot(v.x, v.y); lastDir = n > 1e-6 ? { x: v.x / n, y: v.y / n } : { x: 0, y: 0 }; }
+    if (tick++ % 6 === 0) {
+      const v = steer(run), n = Math.hypot(v.x, v.y);
+      lastDir = n > 1e-6 ? { x: v.x / n, y: v.y / n } : { x: 0, y: 0 };
+    }
     const dir = options.stationary ? { x: 0, y: 0 } : lastDir;
-    const wasBoss = run.phase === 'boss';
+    const phaseBefore = run.phase, floorBefore = run.layerIndex + 1, hpBefore = run.player.hp;
     stepRun(run, dir, STEP);
+    if (phaseBefore === 'boss') {
+      bossMaxStepLoss = Math.max(bossMaxStepLoss, (hpBefore - run.player.hp) / Math.max(1, run.player.maxHp));
+    }
     if (run.boss.portalPrompt) enterPortal(run);
     run.events.clear();
-    if (!wasBoss && run.phase === 'boss') bossStart = run.t;
-    if (wasBoss && run.phase !== 'boss' && bossStart >= 0) { bossSeconds.push(run.t - bossStart); bossStart = -1; }
-    while (run.level > handled) { pickOffer(run); handled += 1; }
+
+    if (phaseBefore !== 'boss' && run.phase === 'boss') {
+      bossStart = run.t; bossFloor = run.layerIndex + 1;
+    }
+    if (phaseBefore === 'boss' && run.phase !== 'boss' && bossStart >= 0) {
+      bossFights.push({
+        floor: bossFloor, boss: bossIdOf(run, bossFloor), seconds: run.t - bossStart,
+        cleared: run.phase === 'field' || run.result === 'victory',
+      });
+      bossStart = -1;
+    }
+    if (run.result === 'defeat' && diedPhase === null) {
+      diedPhase = phaseBefore === 'boss' ? 'boss' : 'field';
+      diedFloor = floorBefore;
+    }
+    if (run.layerIndex !== observedLayer) {
+      goldAtLayerEnd.push(run.gold);
+      observedLayer = run.layerIndex;
+    }
+    if (run.merchant.phase === 'present' && run.merchant.visit !== lastMerchantVisit) {
+      merchant.arrivals += 1;
+      lastMerchantVisit = run.merchant.visit;
+    }
+
+    while (run.level > handled) {
+      const answer = answerLevel(run, mainSchool, cutPolicy);
+      if (answer.kind === 'cut') {
+        sealUnownedCard(run, answer.card, CUT_TUNING);
+        run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
+        cutEvents += 1;
+      } else {
+        applyOffer(run, answer.choice, CARDS);
+      }
+      handled += 1;
+    }
+
+    const nearMerchant = run.merchant.phase === 'present'
+      && Math.hypot(run.merchant.x - run.player.x, run.merchant.y - run.player.y) <= (run.fieldTuning?.merchantReach ?? 0);
+    if (!options.stationary && nearMerchant && shoppedVisit !== run.merchant.visit) {
+      shoppedVisit = run.merchant.visit;
+      shopVisit(run, mainSchool, policy, merchant);
+    }
   }
-  if (bossStart >= 0 && run.phase === 'boss') bossSeconds.push(run.t - bossStart);
+  if (bossStart >= 0) {
+    bossFights.push({ floor: bossFloor, boss: bossIdOf(run, bossFloor), seconds: run.t - bossStart, cleared: false });
+  }
+  const end = run.t;
+  const damage: Record<string, number> = {};
+  for (const row of damageBreakdown(run).rows) {
+    if (row.cardId) damage[row.cardId] = (damage[row.cardId] ?? 0) + row.effective;
+  }
   return {
+    version: 2,
     seed: options.seed,
+    stance: character.id,
+    mainSchool,
+    subSchool: run.subSchool,
     result: run.result ?? 'timeout',
-    t: run.t, floor: run.layerIndex + 1, level: run.level, kills: run.kills,
-    cards: run.cardStates.map(s => `${s.card.id}:${s.level + 1}`),
-    bossSeconds,
-    diedIn: run.result === 'defeat' ? (bossStart >= 0 ? 'boss' : 'field') : null,
+    t: end,
+    floor: run.layerIndex + 1,
+    diedFloor,
+    diedPhase,
+    frenzied: run.telemetry.layerStats.some(stat => stat.frenzied === true),
+    level: run.level,
+    kills: run.kills,
+    gold: run.gold,
+    damageTaken: run.telemetry.damageTaken,
+    cards: run.cardStates.map(state => `${state.card.id}:${state.level + 1}`),
+    bossFights,
+    layerSeconds: layerRecords(run, end),
+    merchant,
+    cuts: run.telemetry.cutsHistory.length,
+    cutEvents,
+    bossMaxStepLoss,
+    goldAtLayerEnd,
+    damage,
   };
 }
+
+/**
+ * Runs one fixed-length battle window and returns the sample the card probe
+ * compares. `cardId` selects the card whose own effective damage is reported.
+ */
+export function runWindow(run: Run, seconds: number, cardId?: string): RunSample {
+  const limit = run.t + seconds;
+  let lastDir = { x: 0, y: 0 }, tick = 0;
+  while (!run.result && run.t < limit) {
+    if (tick++ % 6 === 0) {
+      const v = steer(run), n = Math.hypot(v.x, v.y);
+      lastDir = n > 1e-6 ? { x: v.x / n, y: v.y / n } : { x: 0, y: 0 };
+    }
+    stepRun(run, lastDir, STEP);
+    run.events.clear();
+  }
+  return sampleRun(run, cardId);
+}
+
+/** Snapshot of the numbers a probe metric can read. */
+export function sampleRun(run: Run, cardId?: string): RunSample {
+  const breakdown = damageBreakdown(run);
+  const row = cardId === undefined ? undefined : breakdown.rows.find(r => r.cardId === cardId);
+  return {
+    totalDamage: breakdown.total,
+    cardDamage: row?.effective ?? 0,
+    kills: run.kills,
+    gold: run.gold,
+    damageTaken: run.telemetry.damageTaken,
+    hpEnd: Math.max(0, run.player.hp),
+  };
+}
+
+export { owns as botOwns };

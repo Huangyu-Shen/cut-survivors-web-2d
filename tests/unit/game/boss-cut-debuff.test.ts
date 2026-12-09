@@ -198,7 +198,7 @@ describe('U5 attack slow', () => {
       run.player.hp = run.player.maxHp = 1e6;
       if (withSlow) applyDebuff(run, 'attackSlow', 0.2, 5);
       const gold = run.gold;
-      for (let i = 0; i < Math.round(2 / STEP); i++) {
+      for (let i = 0; i < Math.round(20 / STEP); i++) {
         run.enemies.enemies.length = 0;
         stepRun(run, ZERO, STEP);
       }

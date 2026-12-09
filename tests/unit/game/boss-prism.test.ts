@@ -108,7 +108,7 @@ describe('U9 prism', () => {
       if (run.player.hp < hp0) { dropAt = run.clock.elapsed; break; }
     }
     expect(goneAt).toBeGreaterThan(0);
-    expect(hp0 - run.player.hp).toBe(30);
+    expect(hp0 - run.player.hp).toBeCloseTo(BOSSES[1]!.hazardDamage * 1.15);
     expect(dropAt - goneAt).toBeGreaterThanOrEqual(0.2);
     expect(dropAt - goneAt).toBeLessThanOrEqual(0.4);
   }, 60_000);
@@ -134,7 +134,7 @@ describe('U9 prism', () => {
       if (run.player.hp < hp0) { dropAt = run.clock.elapsed; break; }
     }
     expect(goneAt).toBeGreaterThan(0);
-    expect(hp0 - run.player.hp).toBe(30);
+    expect(hp0 - run.player.hp).toBeCloseTo(BOSSES[1]!.hazardDamage * 1.15);
     expect(dropAt - goneAt).toBeGreaterThanOrEqual(0.45);
     expect(dropAt - goneAt).toBeLessThanOrEqual(0.65);
   }, 60_000);
@@ -185,7 +185,7 @@ describe('U9 prism', () => {
       expect(returnedAt, `critical=${critical} returned`).toBeGreaterThan(0);
       expect(returnedAt - leftAt, `critical=${critical} return time`).toBeGreaterThanOrEqual(520 / returnSpeed - 0.1);
       expect(returnedAt - leftAt, `critical=${critical} return time`).toBeLessThanOrEqual(520 / returnSpeed + 0.2);
-      expect(hp0 - run.player.hp, `critical=${critical} one outbound hit only`).toBe(30);
+      expect(hp0 - run.player.hp, `critical=${critical} one outbound hit only`).toBeCloseTo(BOSSES[1]!.hazardDamage * 1.15);
     }
   }, 120_000);
 
@@ -207,7 +207,7 @@ describe('U9 prism', () => {
     for (let i = 0; i < Math.round(6 / STEP); i++) step(run);
     expect(boss.x).toBeCloseTo(start.x, 0);
     expect(boss.y).toBeCloseTo(start.y, 0);
-    expect(hp0 - run.player.hp).toBe(30);
+    expect(hp0 - run.player.hp).toBeCloseTo(BOSSES[1]!.hazardDamage * 1.15);
   }, 60_000);
 
   it('prism-barrage fires a fan whose gap is a static safe lane', () => {
@@ -239,7 +239,7 @@ describe('U9 prism', () => {
     hitRun.player.y = origin2.y + Math.sin(angle2) * 400;
     const hp1 = hitRun.player.hp;
     for (let i = 0; i < Math.round(3 / STEP); i++) { step(hitRun); if (hitRun.player.hp < hp1) break; }
-    expect(hp1 - hitRun.player.hp).toBe(30);
+    expect(hp1 - hitRun.player.hp).toBeCloseTo(BOSSES[1]!.hazardDamage * 1.15);
   }, 60_000);
 
   it('critical prism-barrage fires six shots', () => {
@@ -279,7 +279,7 @@ describe('U9 prism', () => {
       const hp0 = run.player.hp;
       for (let i = 0; i < Math.round(7 / STEP); i++) step(run);
       expect(hp0 - run.player.hp, inside ? 'inside the edge hits' : 'outside the edge is safe')
-        .toBe(inside ? 30 : 0);
+        .toBeCloseTo(inside ? BOSSES[1]!.hazardDamage * 1.15 : 0);
     }
   }, 60_000);
 

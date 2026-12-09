@@ -1,196 +1,649 @@
 {
   "cards": [
     {
-      "id": "p_might", "slot": "support", "template": "passive",
+      "id": "p_might",
+      "slot": "support",
+      "template": "passive",
       "text": "力量：所有攻击 +6% / +9% / +12% / +16% / +20% 伤害",
       "levels": [
-        { "damageBonus": 0.06 },
-        { "damageBonus": 0.09 },
-        { "damageBonus": 0.12 },
-        { "damageBonus": 0.16 },
-        { "damageBonus": 0.20 }
+        {
+          "damageBonus": 0.06
+        },
+        {
+          "damageBonus": 0.09
+        },
+        {
+          "damageBonus": 0.12
+        },
+        {
+          "damageBonus": 0.16
+        },
+        {
+          "damageBonus": 0.2
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_haste", "slot": "support", "template": "passive",
+      "id": "p_haste",
+      "slot": "support",
+      "template": "passive",
       "text": "迅捷：所有卡冷却 -8% / -12% / -16% / -20% / -25%",
       "levels": [
-        { "cooldownReduction": 0.08 },
-        { "cooldownReduction": 0.12 },
-        { "cooldownReduction": 0.16 },
-        { "cooldownReduction": 0.20 },
-        { "cooldownReduction": 0.25 }
+        {
+          "cooldownReduction": 0.08
+        },
+        {
+          "cooldownReduction": 0.12
+        },
+        {
+          "cooldownReduction": 0.16
+        },
+        {
+          "cooldownReduction": 0.2
+        },
+        {
+          "cooldownReduction": 0.25
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_resonance", "slot": "support", "template": "passive",
+      "id": "p_resonance",
+      "slot": "support",
+      "template": "passive",
       "text": "共鸣：同流派重复卡 +10% / +15% / +20% / +25% / +30% 伤害（最多叠 3 层）",
       "levels": [
-        { "resonanceBonus": 0.10, "maxStacks": 3 },
-        { "resonanceBonus": 0.15, "maxStacks": 3 },
-        { "resonanceBonus": 0.20, "maxStacks": 3 },
-        { "resonanceBonus": 0.25, "maxStacks": 3 },
-        { "resonanceBonus": 0.30, "maxStacks": 3 }
+        {
+          "resonanceBonus": 0.1,
+          "maxStacks": 3
+        },
+        {
+          "resonanceBonus": 0.15,
+          "maxStacks": 3
+        },
+        {
+          "resonanceBonus": 0.2,
+          "maxStacks": 3
+        },
+        {
+          "resonanceBonus": 0.25,
+          "maxStacks": 3
+        },
+        {
+          "resonanceBonus": 0.3,
+          "maxStacks": 3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_luck", "slot": "support", "template": "passive",
+      "id": "p_luck",
+      "slot": "support",
+      "template": "passive",
       "text": "幸运：升级抽卡时 +1 / +1 / +2 / +2 / +3 张候选",
       "levels": [
-        { "offerBonus": 1 },
-        { "offerBonus": 1 },
-        { "offerBonus": 2 },
-        { "offerBonus": 2 },
-        { "offerBonus": 3 }
+        {
+          "offerBonus": 1
+        },
+        {
+          "offerBonus": 1
+        },
+        {
+          "offerBonus": 2
+        },
+        {
+          "offerBonus": 2
+        },
+        {
+          "offerBonus": 3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_curse", "slot": "support", "template": "passive",
+      "id": "p_curse",
+      "slot": "support",
+      "template": "passive",
       "text": "增压：所有召唤物 +15% / +20% / +25% / +30% / +40% 伤害",
       "levels": [
-        { "summonDamageBonus": 0.15 },
-        { "summonDamageBonus": 0.20 },
-        { "summonDamageBonus": 0.25 },
-        { "summonDamageBonus": 0.30 },
-        { "summonDamageBonus": 0.40 }
+        {
+          "summonDamageBonus": 0.15
+        },
+        {
+          "summonDamageBonus": 0.2
+        },
+        {
+          "summonDamageBonus": 0.25
+        },
+        {
+          "summonDamageBonus": 0.3
+        },
+        {
+          "summonDamageBonus": 0.4
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_growth", "slot": "support", "template": "passive",
+      "id": "p_growth",
+      "slot": "support",
+      "template": "passive",
       "text": "成长：等级提升速度 +10% / +15% / +20% / +25% / +35%",
       "levels": [
-        { "xpBonus": 0.10 },
-        { "xpBonus": 0.15 },
-        { "xpBonus": 0.20 },
-        { "xpBonus": 0.25 },
-        { "xpBonus": 0.35 }
+        {
+          "xpBonus": 0.1
+        },
+        {
+          "xpBonus": 0.15
+        },
+        {
+          "xpBonus": 0.2
+        },
+        {
+          "xpBonus": 0.25
+        },
+        {
+          "xpBonus": 0.35
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_magnet", "slot": "support", "template": "passive",
+      "id": "p_magnet",
+      "slot": "support",
+      "template": "passive",
       "text": "吸引：所有弹体范围 +10% / +15% / +20% / +25% / +30%（拉怪聚集）",
       "levels": [
-        { "rangeBonus": 0.10 },
-        { "rangeBonus": 0.15 },
-        { "rangeBonus": 0.20 },
-        { "rangeBonus": 0.25 },
-        { "rangeBonus": 0.30 }
+        {
+          "rangeBonus": 0.1
+        },
+        {
+          "rangeBonus": 0.15
+        },
+        {
+          "rangeBonus": 0.2
+        },
+        {
+          "rangeBonus": 0.25
+        },
+        {
+          "rangeBonus": 0.3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"pullDebuff":35}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "pullDebuff": 35
+        }
+      }
     },
     {
-      "id": "p_speed", "slot": "support", "template": "passive",
+      "id": "p_speed",
+      "slot": "support",
+      "template": "passive",
       "text": "迅步：主角移速 +10% / +15% / +20% / +25% / +30%",
       "levels": [
-        { "speedBonus": 0.10 },
-        { "speedBonus": 0.15 },
-        { "speedBonus": 0.20 },
-        { "speedBonus": 0.25 },
-        { "speedBonus": 0.30 }
+        {
+          "speedBonus": 0.1
+        },
+        {
+          "speedBonus": 0.15
+        },
+        {
+          "speedBonus": 0.2
+        },
+        {
+          "speedBonus": 0.25
+        },
+        {
+          "speedBonus": 0.3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "slowDebuff": 0.25
+        }
+      }
     },
     {
-      "id": "p_greed", "slot": "support", "template": "passive",
+      "id": "p_greed",
+      "slot": "support",
+      "template": "passive",
       "text": "贪婪：金币收入 +15% / +25% / +35% / +50% / +70%",
       "levels": [
-        { "goldBonus": 0.15 },
-        { "goldBonus": 0.25 },
-        { "goldBonus": 0.35 },
-        { "goldBonus": 0.50 },
-        { "goldBonus": 0.70 }
+        {
+          "goldBonus": 0.15
+        },
+        {
+          "goldBonus": 0.25
+        },
+        {
+          "goldBonus": 0.35
+        },
+        {
+          "goldBonus": 0.5
+        },
+        {
+          "goldBonus": 0.7
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"pullDebuff":35}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "pullDebuff": 35
+        }
+      }
     },
     {
-      "id": "e_gamble", "slot": "support", "template": "economy",
-      "text": "赌运：每击杀 30 只敌人随机获得 50-200 金（卡面不填数值，上层 roll）",
+      "id": "e_gamble",
+      "slot": "support",
+      "template": "economy",
+      "text": "赌运：每击杀 260 / 240 / 220 / 200 / 180 只敌人随机获得 2-5 / 2-6 / 3-7 / 3-8 / 4-9 金",
       "levels": [
-        { "killInterval": 30, "minGold": 50, "maxGold": 200 },
-        { "killInterval": 25, "minGold": 60, "maxGold": 240 },
-        { "killInterval": 20, "minGold": 75, "maxGold": 300 },
-        { "killInterval": 18, "minGold": 90, "maxGold": 360 },
-        { "killInterval": 15, "minGold": 100, "maxGold": 400 }
+        {
+          "killInterval": 260,
+          "minGold": 2,
+          "maxGold": 5
+        },
+        {
+          "killInterval": 240,
+          "minGold": 2,
+          "maxGold": 6
+        },
+        {
+          "killInterval": 220,
+          "minGold": 3,
+          "maxGold": 7
+        },
+        {
+          "killInterval": 200,
+          "minGold": 3,
+          "maxGold": 8
+        },
+        {
+          "killInterval": 180,
+          "minGold": 4,
+          "maxGold": 9
+        }
       ],
-      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"wagerKills":2,"punishDamage":10,"bountyMin":10,"bountyMax":30,"cutBounty":20}}
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 0.6,
+          "radius": 200,
+          "duration": 2,
+          "wagerKills": 2,
+          "punishDamage": 10,
+          "bountyMin": 10,
+          "bountyMax": 30,
+          "cutBounty": 20
+        }
+      }
     },
     {
-      "id": "e_idle", "slot": "support", "template": "economy",
-      "text": "驻足生财：原地不动时每秒 +2 / +3 / +4 / +5 / +6 金币",
+      "id": "e_idle",
+      "slot": "support",
+      "template": "economy",
+      "text": "驻足生财：原地不动时每秒 +0.1 / +0.12 / +0.15 / +0.18 / +0.25 金币",
       "levels": [
-        { "goldPerSec": 2, "moveThreshold": 20, "whenStill": 1 },
-        { "goldPerSec": 3, "moveThreshold": 20, "whenStill": 1 },
-        { "goldPerSec": 4, "moveThreshold": 20, "whenStill": 1 },
-        { "goldPerSec": 5, "moveThreshold": 20, "whenStill": 1 },
-        { "goldPerSec": 6, "moveThreshold": 20, "whenStill": 1 }
+        {
+          "goldPerSec": 0.1,
+          "moveThreshold": 20,
+          "whenStill": 1
+        },
+        {
+          "goldPerSec": 0.12,
+          "moveThreshold": 20,
+          "whenStill": 1
+        },
+        {
+          "goldPerSec": 0.15,
+          "moveThreshold": 20,
+          "whenStill": 1
+        },
+        {
+          "goldPerSec": 0.18,
+          "moveThreshold": 20,
+          "whenStill": 1
+        },
+        {
+          "goldPerSec": 0.25,
+          "moveThreshold": 20,
+          "whenStill": 1
+        }
       ],
-      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"punishStillFor":0.8,"punishDamage":10,"cutBounty":20}}
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 0.6,
+          "radius": 200,
+          "duration": 2,
+          "punishStillFor": 0.8,
+          "punishDamage": 10,
+          "cutBounty": 20
+        }
+      }
     },
     {
-      "id": "e_roam", "slot": "support", "template": "economy",
-      "text": "奔走生财：持续移动时每秒 +2 / +3 / +4 / +5 / +6 金币",
+      "id": "e_roam",
+      "slot": "support",
+      "template": "economy",
+      "text": "奔走生财：持续移动时每秒 +0.08 / +0.1 / +0.12 / +0.15 / +0.2 金币",
       "levels": [
-        { "goldPerSec": 2, "moveThreshold": 80, "whenMoving": 1 },
-        { "goldPerSec": 3, "moveThreshold": 80, "whenMoving": 1 },
-        { "goldPerSec": 4, "moveThreshold": 80, "whenMoving": 1 },
-        { "goldPerSec": 5, "moveThreshold": 80, "whenMoving": 1 },
-        { "goldPerSec": 6, "moveThreshold": 80, "whenMoving": 1 }
+        {
+          "goldPerSec": 0.08,
+          "moveThreshold": 80,
+          "whenMoving": 1
+        },
+        {
+          "goldPerSec": 0.1,
+          "moveThreshold": 80,
+          "whenMoving": 1
+        },
+        {
+          "goldPerSec": 0.12,
+          "moveThreshold": 80,
+          "whenMoving": 1
+        },
+        {
+          "goldPerSec": 0.15,
+          "moveThreshold": 80,
+          "whenMoving": 1
+        },
+        {
+          "goldPerSec": 0.2,
+          "moveThreshold": 80,
+          "whenMoving": 1
+        }
       ],
-      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":3,"warning":0.6,"radius":200,"duration":2,"punishMoveFor":1.2,"punishDamage":10,"cutBounty":20}}
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 0.6,
+          "radius": 200,
+          "duration": 2,
+          "punishMoveFor": 1.2,
+          "punishDamage": 10,
+          "cutBounty": 20
+        }
+      }
     },
     {
-      "id": "e_debtblade", "slot": "attack", "template": "melee",
-      "text": "债刃：造成伤害等于当前金币的 15% / 20% / 25% / 30% / 35%，之后扣除 50 / 75 / 100 / 125 / 150 金币",
+      "id": "e_debtblade",
+      "slot": "attack",
+      "template": "melee",
+      "text": "债刃：造成 10-26 点伤害并附加当前金币的 15% / 20% / 25% / 30% / 35%，之后扣除 5 / 8 / 11 / 14 / 17 金币",
       "levels": [
-        { "damage": 0, "goldPercentDamage": 0.15, "goldCost": 50, "cooldown": 1.0, "radius": 100 },
-        { "damage": 0, "goldPercentDamage": 0.20, "goldCost": 75, "cooldown": 0.95, "radius": 100 },
-        { "damage": 0, "goldPercentDamage": 0.25, "goldCost": 100, "cooldown": 0.9, "radius": 100 },
-        { "damage": 0, "goldPercentDamage": 0.30, "goldCost": 125, "cooldown": 0.85, "radius": 100 },
-        { "damage": 0, "goldPercentDamage": 0.35, "goldCost": 150, "cooldown": 0.8, "radius": 110 }
+        {
+          "damage": 10,
+          "goldPercentDamage": 0.15,
+          "goldCost": 5,
+          "cooldown": 1,
+          "radius": 100
+        },
+        {
+          "damage": 14,
+          "goldPercentDamage": 0.2,
+          "goldCost": 8,
+          "cooldown": 0.95,
+          "radius": 100
+        },
+        {
+          "damage": 18,
+          "goldPercentDamage": 0.25,
+          "goldCost": 11,
+          "cooldown": 0.9,
+          "radius": 100
+        },
+        {
+          "damage": 22,
+          "goldPercentDamage": 0.3,
+          "goldCost": 14,
+          "cooldown": 0.85,
+          "radius": 100
+        },
+        {
+          "damage": 26,
+          "goldPercentDamage": 0.35,
+          "goldCost": 17,
+          "cooldown": 0.8,
+          "radius": 110
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 1.5, "warning": 0.9, "damage": 30, "radius": 120, "duration": 0.3 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 1.5,
+          "warning": 0.9,
+          "damage": 30,
+          "radius": 120,
+          "duration": 0.3
+        }
+      }
     },
     {
-      "id": "e_banknote", "slot": "attack", "template": "area",
+      "id": "e_banknote",
+      "slot": "attack",
+      "template": "area",
       "text": "钞雨：向前方砸下金币弹雨，命中后掉落小额金币",
       "levels": [
-        { "damage": 14, "cooldown": 2.0, "radius": 80, "duration": 0.6, "tick": 0.2, "count": 8, "goldPerHit": 3 },
-        { "damage": 17, "cooldown": 1.9, "radius": 90, "duration": 0.7, "tick": 0.2, "count": 9, "goldPerHit": 3 },
-        { "damage": 20, "cooldown": 1.8, "radius": 100, "duration": 0.8, "tick": 0.2, "count": 10, "goldPerHit": 4 },
-        { "damage": 24, "cooldown": 1.7, "radius": 110, "duration": 0.8, "tick": 0.2, "count": 12, "goldPerHit": 4 },
-        { "damage": 28, "cooldown": 1.6, "radius": 120, "duration": 0.9, "tick": 0.2, "count": 14, "goldPerHit": 5 }
+        {
+          "damage": 14,
+          "cooldown": 2,
+          "radius": 80,
+          "duration": 0.6,
+          "tick": 0.2,
+          "count": 8,
+          "goldPerHit": 1
+        },
+        {
+          "damage": 17,
+          "cooldown": 1.9,
+          "radius": 90,
+          "duration": 0.7,
+          "tick": 0.2,
+          "count": 9,
+          "goldPerHit": 1
+        },
+        {
+          "damage": 20,
+          "cooldown": 1.8,
+          "radius": 100,
+          "duration": 0.8,
+          "tick": 0.2,
+          "count": 10,
+          "goldPerHit": 2
+        },
+        {
+          "damage": 24,
+          "cooldown": 1.7,
+          "radius": 110,
+          "duration": 0.8,
+          "tick": 0.2,
+          "count": 12,
+          "goldPerHit": 2
+        },
+        {
+          "damage": 28,
+          "cooldown": 1.6,
+          "radius": 120,
+          "duration": 0.9,
+          "tick": 0.2,
+          "count": 14,
+          "goldPerHit": 3
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.5, "warning": 1.1, "damage": 15, "radius": 180, "duration": 0.6 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 2.5,
+          "warning": 1.1,
+          "damage": 15,
+          "radius": 180,
+          "duration": 0.6
+        }
+      }
     },
     {
-      "id": "p_chest", "slot": "support", "template": "economy",
-      "text": "补给箱：每 60 秒自动获得 30 / 40 / 50 / 70 / 100 金币",
+      "id": "p_chest",
+      "slot": "support",
+      "template": "economy",
+      "text": "补给箱：每 60 / 55 / 50 / 45 / 40 秒自动获得 4 / 6 / 8 / 10 / 14 金币",
       "levels": [
-        { "goldAmount": 30, "goldInterval": 60 },
-        { "goldAmount": 40, "goldInterval": 55 },
-        { "goldAmount": 50, "goldInterval": 50 },
-        { "goldAmount": 70, "goldInterval": 45 },
-        { "goldAmount": 100, "goldInterval": 40 }
+        {
+          "goldAmount": 4,
+          "goldInterval": 60
+        },
+        {
+          "goldAmount": 6,
+          "goldInterval": 55
+        },
+        {
+          "goldAmount": 8,
+          "goldInterval": 50
+        },
+        {
+          "goldAmount": 10,
+          "goldInterval": 45
+        },
+        {
+          "goldAmount": 14,
+          "goldInterval": 40
+        }
       ],
-      "boss": {"prototype":"trigger","params":{"count":1,"cooldown":4,"warning":0.8,"radius":180,"duration":2,"chestOffset":150,"chestRadius":40,"bountyGold":20,"cutBounty":20}}
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "radius": 180,
+          "duration": 2,
+          "chestOffset": 150,
+          "chestRadius": 40,
+          "bountyGold": 20,
+          "cutBounty": 20
+        }
+      }
     },
     {
-      "id": "p_comprehension", "slot": "support", "template": "passive",
+      "id": "p_comprehension",
+      "slot": "support",
+      "template": "passive",
       "text": "悟道：选卡后有 15% / 20% / 25% / 30% / 40% 概率直接升到 +1 级",
       "levels": [
-        { "autoLevelUpChance": 0.15 },
-        { "autoLevelUpChance": 0.20 },
-        { "autoLevelUpChance": 0.25 },
-        { "autoLevelUpChance": 0.30 },
-        { "autoLevelUpChance": 0.40 }
+        {
+          "autoLevelUpChance": 0.15
+        },
+        {
+          "autoLevelUpChance": 0.2
+        },
+        {
+          "autoLevelUpChance": 0.25
+        },
+        {
+          "autoLevelUpChance": 0.3
+        },
+        {
+          "autoLevelUpChance": 0.4
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     }
   ]
 }

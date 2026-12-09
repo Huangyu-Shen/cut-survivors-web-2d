@@ -27,10 +27,19 @@ const battle = (page: Page): Promise<Battle> => page.evaluate(() => window.game!
 
 test('the stress page keeps 2000 enemies on the field with everything else around them', async ({ page }) => {
   const errors = await stress(page, 'manual=1');
-  await page.evaluate(() => { window.game!.step(300, false); window.game!.step(30); });
+  const flashes = await page.evaluate(() => {
+    const g = window.game!;
+    g.step(300, false);
+    // A hit flash lives a handful of frames while a weapon fires about once a
+    // second, so sample a whole cycle: the last drawn frame need not be a hit.
+    let most = 0;
+    for (let i = 0; i < 90; i++) { g.step(1); most = Math.max(most, g.stats()?.batch?.flash ?? 0); }
+    return most;
+  });
   const now = await battle(page);
+  expect(flashes, 'the crowd batch draws hit-flash frames').toBeGreaterThan(0);
   expect(now.onField.normals).toBeGreaterThanOrEqual(2000);
-  for (const thing of ['elites', 'foeShots', 'xp', 'pickups', 'warnings', 'summons', 'numbers', 'crowd', 'loot', 'flash']) {
+  for (const thing of ['elites', 'foeShots', 'xp', 'pickups', 'warnings', 'summons', 'numbers', 'crowd', 'loot']) {
     expect(now.onField[thing]).toBeGreaterThan(0);
   }
   expect(now.onField.leaks).toBe(0);

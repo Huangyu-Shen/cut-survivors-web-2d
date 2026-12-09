@@ -248,8 +248,10 @@ test('an M3 mid-run battle holds a mixed loadout, a normal HUD and no errors', a
         keys.forEach(([neg, pos], axis) => { const v = dir[axis]!; g.hold(neg, v < -20); g.hold(pos, v > 20); });
       }
       if (g.scene === 'choice') {
+        // Rotate the pick so the evidence loadout genuinely mixes schools.
+        const digit = (choices % 3) + 1;
         choices += 1;
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: `Digit${digit}` }));
         for (let wait = 0; wait < 400 && g.scene === 'choice'; wait++) await new Promise(resolve => setTimeout(resolve, 5));
       }
       // Evidence only: keep the hero alive so the screenshot is a mid-run battle, not a defeat screen.

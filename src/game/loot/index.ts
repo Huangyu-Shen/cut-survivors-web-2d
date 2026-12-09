@@ -16,6 +16,7 @@ export {
   healPrice,
   refreshPrice,
   refreshShelf,
+  shelfBook,
   stepMerchant,
   type MerchantPlan,
   type MerchantState,

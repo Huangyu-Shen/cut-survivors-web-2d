@@ -78,85 +78,86 @@ function ring(run: Run, count: number, hp: number, radius: number): void {
 }
 
 describe('e_gamble pays per kill interval', () => {
-  it('level 1 pays nothing for 29 kills and one [50, 200] roll on the 30th', () => {
+  it('level 1 pays nothing for 259 kills and one [2, 5] roll on the 260th', () => {
     let kills = 0;
     const p = probe('e_gamble', 0, { kills: () => kills });
-    for (let i = 0; i < 29; i++) { kills = 1; p.step(); kills = 0; }
+    for (let i = 0; i < 259; i++) { kills = 1; p.step(); kills = 0; }
     expect(p.gold).toEqual([]);
     kills = 1;
     p.step();
-    expect(p.gold).toEqual([125]); // fixed rng 0.5: floor(0.5 × 151) + 50
+    expect(p.gold).toEqual([4]); // fixed rng 0.5: floor(0.5 × 4) + 2
     expect(p.state.killCarry).toBe(0);
   });
 
-  it('pays twice and carries the remainder for 65 kills in one step', () => {
-    const p = probe('e_gamble', 0, { kills: () => 65, rng: () => 0.5 });
+  it('pays twice and carries the remainder for 525 kills in one step', () => {
+    const p = probe('e_gamble', 0, { kills: () => 525, rng: () => 0.5 });
     p.step();
-    expect(p.gold).toEqual([125, 125]);
+    expect(p.gold).toEqual([4, 4]);
     expect(p.state.killCarry).toBe(5);
   });
 
   it('rolls inside [minGold, maxGold]', () => {
-    const low = probe('e_gamble', 4, { kills: () => 15, rng: () => 0 });
+    const low = probe('e_gamble', 4, { kills: () => 180, rng: () => 0 });
     low.step();
-    expect(low.gold).toEqual([100]);
-    const high = probe('e_gamble', 4, { kills: () => 15, rng: () => 0.999999 });
+    expect(low.gold).toEqual([4]);
+    const high = probe('e_gamble', 4, { kills: () => 180, rng: () => 0.999999 });
     high.step();
-    expect(high.gold).toEqual([400]);
+    expect(high.gold).toEqual([9]);
   });
 });
 
 describe('e_idle pays while the hero stands still', () => {
-  it('level 3 pays 4 gold for one still second and nothing at speed 30', () => {
+  it('level 3 pays 4 gold over 30 still seconds and nothing at speed 30', () => {
     const still = probe('e_idle', 2, { speed: () => 0 });
-    still.advance(1);
+    still.advance(30);
     expect(total(still.gold)).toBe(4);
     const moving = probe('e_idle', 2, { speed: () => 30 });
-    moving.advance(1);
+    moving.advance(30);
     expect(moving.gold).toEqual([]);
   });
 
   it('keeps the fraction of a partial second for the next step', () => {
-    const p = probe('e_idle', 2, { speed: () => 0 });
-    p.advance(0.3);
-    expect(p.gold).toEqual([1]);
+    // Level 5 pays 0.25/s: 2.4 s makes 0.6 gold, still short of one whole coin.
+    const p = probe('e_idle', 4, { speed: () => 0 });
+    p.advance(2.4);
+    expect(p.gold).toEqual([]);
+    expect(p.state.goldCarry).toBeCloseTo(0.6);
+    p.advance(2.4);
+    expect(total(p.gold)).toBe(1);
     expect(p.state.goldCarry).toBeCloseTo(0.2);
-    p.advance(0.3);
-    expect(total(p.gold)).toBe(2);
-    expect(p.state.goldCarry).toBeCloseTo(0.4);
   });
 });
 
 describe('e_roam pays while the hero moves', () => {
   const speedCheck = (speed: number): number => {
     const p = probe('e_roam', 0, { speed: () => speed });
-    p.advance(1);
+    p.advance(20);
     return total(p.gold);
   };
 
-  it('level 1 pays 2 gold at 100, nothing at 79, and pays at the exact 80 threshold', () => {
-    expect(speedCheck(100)).toBe(2);
+  it('level 1 pays 1 gold over 20s at 100, nothing at 79, and pays at the exact 80 threshold', () => {
+    expect(speedCheck(100)).toBe(1);
     expect(speedCheck(79)).toBe(0);
-    expect(speedCheck(80)).toBe(2);
+    expect(speedCheck(80)).toBe(1);
   });
 });
 
 describe('p_chest pays on a fixed interval', () => {
-  it('level 1 pays nothing at 59.9 s and 30 gold at 60 s', () => {
+  it('level 1 pays nothing at 59.9 s and 4 gold at 60 s', () => {
     const p = probe('p_chest', 0);
     p.advance(59.9);
     expect(p.gold).toEqual([]);
     p.step();
-    expect(p.gold).toEqual([30]);
+    expect(p.gold).toEqual([4]);
     expect(p.state.clock).toBeLessThan(1);
   });
 
-  it('level 5 pays 100 gold every 40 s', () => {
+  it('level 5 pays 14 gold every 40 s', () => {
     const p = probe('p_chest', 4);
     p.advance(39.9);
     expect(p.gold).toEqual([]);
     p.step();
-    expect(p.gold).toEqual([100]);
+    expect(p.gold).toEqual([14]);
   });
 });
 
@@ -165,7 +166,7 @@ describe('the run grants economy gold through its own adapter', () => {
     const run = bare(['p_chest', 'p_greed']);
     run.cardStates[1]!.level = 4;
     for (let i = 0; i < 3605; i++) stepRun(run, ZERO, STEP);
-    expect(run.gold).toBe(Math.round(30 * 1.7));
+    expect(run.gold).toBe(6);
   });
 
   it('does not let p_haste speed up income pacing', () => {
@@ -191,8 +192,8 @@ describe('small gold bonuses survive many 1-gold payouts (KTD9)', () => {
     const run = bare(['e_idle', 'p_greed']);
     run.cardStates[0]!.level = 4;
     for (let i = 0; i < 60 * 100; i++) stepRun(run, ZERO, STEP);
-    expect(run.gold).toBeGreaterThanOrEqual(688);
-    expect(run.gold).toBeLessThanOrEqual(691);
+    expect(run.gold).toBeGreaterThanOrEqual(27);
+    expect(run.gold).toBeLessThanOrEqual(28);
   });
 
   it('e_roam level 5 while moving with p_greed level 5 keeps the +70% bonus instead of doubling', () => {
@@ -201,20 +202,20 @@ describe('small gold bonuses survive many 1-gold payouts (KTD9)', () => {
     run.cardStates[1]!.level = 4;
     const move = { x: 1, y: 0 };
     for (let i = 0; i < 60 * 100; i++) stepRun(run, move, STEP);
-    expect(run.gold).toBeGreaterThanOrEqual(1018);
-    expect(run.gold).toBeLessThanOrEqual(1021);
+    expect(run.gold).toBeGreaterThanOrEqual(32);
+    expect(run.gold).toBeLessThanOrEqual(33);
   });
 });
 
 describe('e_gamble closes the real kill loop', () => {
-  it('turns 30 stepRun kills into one payout on the next step', () => {
+  it('turns 260 stepRun kills into one payout on the next step', () => {
     const run = battle(['e_gamble', 'w_quake']);
     (run as unknown as { rng: () => number }).rng = () => 0.5;
-    ring(run, 30, 1, 120);
+    ring(run, 260, 1, 120);
     stepRun(run, ZERO, STEP); // w_quake bursts in Phase 4; cleanupDead records in Phase 5
-    expect(run.killEvents).toHaveLength(30);
+    expect(run.killEvents).toHaveLength(260);
     expect(run.gold).toBe(0);
     stepRun(run, ZERO, STEP); // economy Phase 3 reads the previous step's kills
-    expect(run.gold).toBe(125);
+    expect(run.gold).toBe(4);
   });
 });

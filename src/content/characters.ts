@@ -9,6 +9,31 @@ import type { School } from './cards';
 export const TRAITS = ['zhuifeng', 'lianshe'] as const;
 export type Trait = (typeof TRAITS)[number];
 
+/** 追锋 tuning: which target kinds outrank distance, and by how much (plan U5/KTD6). */
+export interface ZhuiFengTuning {
+  /** Score bonus for a threat target; negative means "always first". */
+  threatBonus: number;
+  /** Enemy kinds treated as threats. */
+  threatKinds: readonly string[];
+}
+
+/** 连射 tuning: shots between volleys and the extra projectiles the volley gets. */
+export interface LianSheTuning {
+  streak: number;
+  extraShots: number;
+}
+
+/** The tuning of a stance trait; read from data/characters.json. */
+export interface TraitTuning {
+  zhuifeng?: ZhuiFengTuning;
+  lianshe?: LianSheTuning;
+}
+
+/** The pre-U5 posture literals, retained only as references for the migration
+ *  tests; the reader no longer falls back to them (plan U5/KTD6). */
+export const LEGACY_ZHUI_FENG: ZhuiFengTuning = { threatBonus: -500, threatKinds: ['elite', 'boss', 'ranged'] };
+export const LEGACY_LIAN_SHE: LianSheTuning = { streak: 3, extraShots: 1 };
+
 /** One playable stance and its starting values. */
 export interface Character {
   id: string;
@@ -18,6 +43,8 @@ export interface Character {
   school: Extract<School, 'precision' | 'barrage'>;
   /** Which stance trait wraps the starting weapon; must be one of TRAITS. */
   trait: Trait;
+  /** Values the trait behaviour reads; filled from data/characters.json. */
+  traitTuning?: TraitTuning;
   startingWeapon: string;
   maxHp: number;
   speed: number;
@@ -72,6 +99,51 @@ function number(row: Record<string, unknown>, key: string, id: string, positive 
   return value;
 }
 
+/** Checks a finite signed number and returns it. */
+function signed(row: Record<string, unknown>, key: string, id: string): number {
+  const value = row[key];
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${id}: ${key} must be a number`);
+  return value;
+}
+
+/** Reads the trait tuning for `trait`. Missing or malformed tuning throws: a
+ *  silent fallback to the old code literals would let data rot go unnoticed. */
+function readTraitTuning(row: Record<string, unknown>, trait: Trait, id: string): TraitTuning {
+  const raw = row.traitTuning;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(`${id}: traitTuning is required`);
+  }
+  const table = raw as Record<string, unknown>;
+  if (trait === 'zhuifeng') {
+    const own = table.zhuifeng;
+    if (own === null || typeof own !== 'object' || Array.isArray(own)) {
+      throw new Error(`${id}: traitTuning.zhuifeng is required for the zhuifeng trait`);
+    }
+    const rowTuning = own as Record<string, unknown>;
+    const kinds = rowTuning.threatKinds;
+    if (!Array.isArray(kinds) || kinds.length === 0 || kinds.some(kind => typeof kind !== 'string')) {
+      throw new Error(`${id}: zhuifeng.threatKinds must be a non-empty string list`);
+    }
+    return {
+      zhuifeng: {
+        threatBonus: signed(rowTuning, 'threatBonus', id),
+        threatKinds: kinds as string[],
+      },
+    };
+  }
+  const own = table.lianshe;
+  if (own === null || typeof own !== 'object' || Array.isArray(own)) {
+    throw new Error(`${id}: traitTuning.lianshe is required for the lianshe trait`);
+  }
+  const rowTuning = own as Record<string, unknown>;
+  return {
+    lianshe: {
+      streak: number(rowTuning, 'streak', id),
+      extraShots: number(rowTuning, 'extraShots', id, false),
+    },
+  };
+}
+
 /** Reads and validates data/characters.json, naming the bad stance. */
 export function readCharacters(raw: unknown): Character[] {
   const list = (raw as { characters?: unknown }).characters;
@@ -87,9 +159,11 @@ export function readCharacters(raw: unknown): Character[] {
     }
     if (!['star', 'arrow'].includes(String(row.shape))) throw new Error(`${id}: unsupported card shape`);
     if (!Array.isArray(row.lines) || row.lines.some(line => typeof line !== 'string')) throw new Error(`${id}: lines must be strings`);
+    const trait = row.trait as Trait;
     return {
       id, character: 'sword', name: row.name, shortName: row.shortName, school: row.school,
-      trait: row.trait as Trait,
+      trait,
+      traitTuning: readTraitTuning(row, trait, id),
       startingWeapon: row.startingWeapon, shape: row.shape as ShapeName, lines: row.lines as string[], tag: row.tag,
       maxHp: number(row, 'maxHp', id), speed: number(row, 'speed', id), armor: number(row, 'armor', id, false),
     };

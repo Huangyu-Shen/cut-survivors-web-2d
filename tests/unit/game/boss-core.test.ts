@@ -169,7 +169,7 @@ describe('U10 core', () => {
       if (staticRun.boss.warnings.length === 0) { enteredBurst = d <= 80 + 14; break; }
     }
     expect(enteredBurst, 'pulled inside the burst').toBe(true);
-    expect(sHp - staticRun.player.hp).toBeCloseTo(26 * 1.45, 6);
+    expect(sHp - staticRun.player.hp).toBeCloseTo(BOSSES[2]!.hazardDamage * 1.45, 6);
 
     const runOut = makeRun();
     startFight(runOut);

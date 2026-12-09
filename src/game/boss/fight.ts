@@ -481,6 +481,8 @@ export function stepBossLifecycle(run: Run): void {
   boss.warnings = [];
   if (hasNextLayer(run)) { advanceLayer(run, def); return; }
   clearHostileArtifacts(run);
+  // The run is over: nothing may still be queued to spawn after the settlement frame.
+  (run.pendingSpawns ??= []).length = 0;
   run.phase = 'settlement';
   run.result = 'victory';
   run.events.push(EVT_VICTORY, run.player.x, run.player.y, run.level);

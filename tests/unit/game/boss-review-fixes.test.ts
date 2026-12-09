@@ -156,7 +156,7 @@ describe('B2 cut-track liveness', () => {
   it('starts all 87 cut cards on an empty field at the lowest hero move speed', () => {
     const cutCards = CARDS.filter(c => c.boss);
     expect(cutCards).toHaveLength(87);
-    expect(CHARACTERS[0]!.speed).toBe(200);
+    expect(CHARACTERS[0]!.speed).toBe(Math.min(...CHARACTERS.map(c => c.speed)));
     const never: string[] = [];
     for (const card of cutCards) {
       const run = makeRun([card.id]);
@@ -357,7 +357,7 @@ describe('B6 s_boar lands damage and slow together', () => {
     const hp1 = layered.player.hp;
     waitForDamage(layered, hp1);
     expect(layered.debuffs.some(d => d.kind === 'slow')).toBe(true);
-    expect(hp1 - layered.player.hp).toBeCloseTo(8 * 1.25, 6);
+    expect(hp1 - layered.player.hp).toBeCloseTo(8 * 1.15, 6);
   });
 });
 

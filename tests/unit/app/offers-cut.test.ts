@@ -68,8 +68,9 @@ describe('cut confirm lines (U4)', () => {
     }
   });
 
-  it('keeps the offer number labels identical to the pre-data table', () => {
+  it('keeps the offer number labels in the authored damage/speed/range format', () => {
     const run = arena();
-    expect(viewFor('w_homing', run, true).next).toBe('伤害 24→28、弹速 340→360、射程 650→680');
+    const [from, to] = CARD('w_homing').levels;
+    expect(viewFor('w_homing', run, true).next).toBe(`伤害 ${from!.damage}→${to!.damage}、弹速 ${from!.speed}→${to!.speed}、射程 ${from!.range}→${to!.range}`);
   });
 });

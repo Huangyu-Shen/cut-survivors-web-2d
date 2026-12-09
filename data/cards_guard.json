@@ -1,148 +1,497 @@
 {
   "cards": [
     {
-      "id": "w_fist", "slot": "attack", "template": "melee",
+      "id": "w_fist",
+      "slot": "attack",
+      "template": "melee",
       "text": "怒拳：近战重击，造成高额伤害",
       "levels": [
-        { "damage": 28, "cooldown": 1.2, "radius": 80, "knockback": 60 },
-        { "damage": 32, "cooldown": 1.15, "radius": 85, "knockback": 65 },
-        { "damage": 38, "cooldown": 1.1, "radius": 90, "knockback": 70 },
-        { "damage": 44, "cooldown": 1.05, "radius": 95, "knockback": 75 },
-        { "damage": 52, "cooldown": 1.0, "radius": 100, "knockback": 80 }
+        {
+          "damage": 193,
+          "cooldown": 1.2,
+          "radius": 150,
+          "knockback": 60
+        },
+        {
+          "damage": 221,
+          "cooldown": 1.15,
+          "radius": 150,
+          "knockback": 65
+        },
+        {
+          "damage": 265,
+          "cooldown": 1.1,
+          "radius": 150,
+          "knockback": 70
+        },
+        {
+          "damage": 302,
+          "cooldown": 1.05,
+          "radius": 150,
+          "knockback": 75
+        },
+        {
+          "damage": 361,
+          "cooldown": 1,
+          "radius": 150,
+          "knockback": 80
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 1.8, "warning": 0.8, "damage": 22, "radius": 120, "duration": 0.3 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 1.8,
+          "warning": 0.8,
+          "damage": 22,
+          "radius": 120,
+          "duration": 0.3
+        }
+      }
     },
     {
-      "id": "p_vitality", "slot": "support", "template": "passive",
+      "id": "p_vitality",
+      "slot": "support",
+      "template": "passive",
       "text": "体魄：增加最大生命值 +15% / +20% / +25% / +30% / +35%",
       "levels": [
-        { "maxHpBonus": 0.15 },
-        { "maxHpBonus": 0.20 },
-        { "maxHpBonus": 0.25 },
-        { "maxHpBonus": 0.30 },
-        { "maxHpBonus": 0.35 }
+        {
+          "maxHpBonus": 0.15
+        },
+        {
+          "maxHpBonus": 0.2
+        },
+        {
+          "maxHpBonus": 0.25
+        },
+        {
+          "maxHpBonus": 0.3
+        },
+        {
+          "maxHpBonus": 0.35
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_regen", "slot": "support", "template": "passive",
+      "id": "p_regen",
+      "slot": "support",
+      "template": "passive",
       "text": "再生：每秒恢复最大生命的 1.5% / 2% / 2.5% / 3% / 3.5%",
       "levels": [
-        { "regenPerSec": 0.015 },
-        { "regenPerSec": 0.020 },
-        { "regenPerSec": 0.025 },
-        { "regenPerSec": 0.030 },
-        { "regenPerSec": 0.035 }
+        {
+          "regenPerSec": 0.015
+        },
+        {
+          "regenPerSec": 0.02
+        },
+        {
+          "regenPerSec": 0.025
+        },
+        {
+          "regenPerSec": 0.03
+        },
+        {
+          "regenPerSec": 0.035
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "slowDebuff": 0.25
+        }
+      }
     },
     {
-      "id": "p_armor", "slot": "support", "template": "passive",
+      "id": "p_armor",
+      "slot": "support",
+      "template": "passive",
       "text": "护甲：永久 +3 / +5 / +7 / +10 / +13 护甲",
       "levels": [
-        { "armorBonus": 3 },
-        { "armorBonus": 5 },
-        { "armorBonus": 7 },
-        { "armorBonus": 10 },
-        { "armorBonus": 13 }
+        {
+          "armorBonus": 3
+        },
+        {
+          "armorBonus": 5
+        },
+        {
+          "armorBonus": 7
+        },
+        {
+          "armorBonus": 10
+        },
+        {
+          "armorBonus": 13
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_shield", "slot": "support", "template": "passive",
+      "id": "p_shield",
+      "slot": "support",
+      "template": "passive",
       "text": "护盾：开局 +30 / +45 / +60 / +80 / +100 护盾值",
       "levels": [
-        { "maxShield": 30 },
-        { "maxShield": 45 },
-        { "maxShield": 60 },
-        { "maxShield": 80 },
-        { "maxShield": 100 }
+        {
+          "maxShield": 30
+        },
+        {
+          "maxShield": 45
+        },
+        {
+          "maxShield": 60
+        },
+        {
+          "maxShield": 80
+        },
+        {
+          "maxShield": 100
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_shieldbreak", "slot": "attack", "template": "area",
+      "id": "p_shieldbreak",
+      "slot": "attack",
+      "template": "area",
       "text": "破盾反击：护盾归零时对周围敌人造成伤害",
       "levels": [
-        { "damage": 40, "cooldown": 1.0, "radius": 140, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 },
-        { "damage": 50, "cooldown": 1.0, "radius": 150, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 },
-        { "damage": 62, "cooldown": 1.0, "radius": 160, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 },
-        { "damage": 78, "cooldown": 1.0, "radius": 170, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 },
-        { "damage": 98, "cooldown": 1.0, "radius": 180, "duration": 0.3, "tick": 0.1, "shieldBreakThreshold": 0.0 }
+        {
+          "damage": 197,
+          "cooldown": 1,
+          "radius": 140,
+          "duration": 0.3,
+          "tick": 0.1,
+          "shieldBreakThreshold": 0
+        },
+        {
+          "damage": 248,
+          "cooldown": 1,
+          "radius": 150,
+          "duration": 0.3,
+          "tick": 0.1,
+          "shieldBreakThreshold": 0
+        },
+        {
+          "damage": 305,
+          "cooldown": 1,
+          "radius": 160,
+          "duration": 0.3,
+          "tick": 0.1,
+          "shieldBreakThreshold": 0
+        },
+        {
+          "damage": 386,
+          "cooldown": 1,
+          "radius": 170,
+          "duration": 0.3,
+          "tick": 0.1,
+          "shieldBreakThreshold": 0
+        },
+        {
+          "damage": 484,
+          "cooldown": 1,
+          "radius": 180,
+          "duration": 0.3,
+          "tick": 0.1,
+          "shieldBreakThreshold": 0
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 3.0, "warning": 1.2, "damage": 30, "radius": 200, "duration": 0.5 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 1.2,
+          "damage": 30,
+          "radius": 200,
+          "duration": 0.5
+        }
+      }
     },
     {
-      "id": "p_revive", "slot": "support", "template": "passive",
-      "text": "复活：死亡时满生命复活一次，之后每次死亡 70% / 80% / 85% / 90% 生命",
+      "id": "p_revive",
+      "slot": "support",
+      "template": "passive",
+      "text": "复活：死亡时以 100% / 80% / 85% / 90% / 100% 生命复活 1 / 1 / 1 / 1 / 2 次",
       "levels": [
-        { "reviveCount": 1, "reviveHpPercent": 1.0 },
-        { "reviveCount": 1, "reviveHpPercent": 0.8 },
-        { "reviveCount": 1, "reviveHpPercent": 0.85 },
-        { "reviveCount": 1, "reviveHpPercent": 0.9 },
-        { "reviveCount": 2, "reviveHpPercent": 1.0 }
+        {
+          "reviveCount": 1,
+          "reviveHpPercent": 1
+        },
+        {
+          "reviveCount": 1,
+          "reviveHpPercent": 0.8
+        },
+        {
+          "reviveCount": 1,
+          "reviveHpPercent": 0.85
+        },
+        {
+          "reviveCount": 1,
+          "reviveHpPercent": 0.9
+        },
+        {
+          "reviveCount": 2,
+          "reviveHpPercent": 1
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":5,"warning":1,"duration":4,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 5,
+          "warning": 1,
+          "duration": 4,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_lifesteal", "slot": "support", "template": "passive",
+      "id": "p_lifesteal",
+      "slot": "support",
+      "template": "passive",
       "text": "吸血：所有攻击造成伤害的 3% / 5% / 7% / 10% / 13% 转化为生命",
       "levels": [
-        { "lifestealPercent": 0.03 },
-        { "lifestealPercent": 0.05 },
-        { "lifestealPercent": 0.07 },
-        { "lifestealPercent": 0.10 },
-        { "lifestealPercent": 0.13 }
+        {
+          "lifestealPercent": 0.03
+        },
+        {
+          "lifestealPercent": 0.05
+        },
+        {
+          "lifestealPercent": 0.07
+        },
+        {
+          "lifestealPercent": 0.1
+        },
+        {
+          "lifestealPercent": 0.13
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"vulnerableDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_invuln", "slot": "support", "template": "passive",
-      "text": "无敌帧：每 20 秒进入 1.5s / 2s / 2.5s / 3s / 3.5s 无敌状态",
+      "id": "p_invuln",
+      "slot": "support",
+      "template": "passive",
+      "text": "无敌帧：每 20 / 19 / 18 / 17 / 15 秒进入 1.5s / 2s / 2.5s / 3s / 3.5s 无敌状态",
       "levels": [
-        { "invulnPeriod": 20, "invulnDuration": 1.5 },
-        { "invulnPeriod": 19, "invulnDuration": 2.0 },
-        { "invulnPeriod": 18, "invulnDuration": 2.5 },
-        { "invulnPeriod": 17, "invulnDuration": 3.0 },
-        { "invulnPeriod": 15, "invulnDuration": 3.5 }
+        {
+          "invulnPeriod": 20,
+          "invulnDuration": 1.5
+        },
+        {
+          "invulnPeriod": 19,
+          "invulnDuration": 2
+        },
+        {
+          "invulnPeriod": 18,
+          "invulnDuration": 2.5
+        },
+        {
+          "invulnPeriod": 17,
+          "invulnDuration": 3
+        },
+        {
+          "invulnPeriod": 15,
+          "invulnDuration": 3.5
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":5,"warning":0.8,"duration":3,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 5,
+          "warning": 0.8,
+          "duration": 3,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "p_evasion", "slot": "support", "template": "passive",
+      "id": "p_evasion",
+      "slot": "support",
+      "template": "passive",
       "text": "灵巧：永久 +5% / +8% / +11% / +15% / +19% 闪避率",
       "levels": [
-        { "dodgeBonus": 0.05 },
-        { "dodgeBonus": 0.08 },
-        { "dodgeBonus": 0.11 },
-        { "dodgeBonus": 0.15 },
-        { "dodgeBonus": 0.19 }
+        {
+          "dodgeBonus": 0.05
+        },
+        {
+          "dodgeBonus": 0.08
+        },
+        {
+          "dodgeBonus": 0.11
+        },
+        {
+          "dodgeBonus": 0.15
+        },
+        {
+          "dodgeBonus": 0.19
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":4,"warning":0.8,"duration":5,"radius":200,"slowDebuff":0.25}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.8,
+          "duration": 5,
+          "radius": 200,
+          "slowDebuff": 0.25
+        }
+      }
     },
     {
-      "id": "s_wall", "slot": "attack", "template": "area",
+      "id": "s_wall",
+      "slot": "attack",
+      "template": "area",
       "text": "城墙：在身前部署一道 3 秒 / 4 秒 / 5 秒 / 6 秒 / 8 秒的防御屏障",
       "levels": [
-        { "damage": 0, "cooldown": 6.0, "radius": 120, "duration": 3, "tick": 0.3, "blockCount": 5 },
-        { "damage": 0, "cooldown": 5.8, "radius": 130, "duration": 4, "tick": 0.3, "blockCount": 6 },
-        { "damage": 0, "cooldown": 5.5, "radius": 140, "duration": 5, "tick": 0.3, "blockCount": 8 },
-        { "damage": 0, "cooldown": 5.2, "radius": 150, "duration": 6, "tick": 0.3, "blockCount": 10 },
-        { "damage": 0, "cooldown": 5.0, "radius": 160, "duration": 8, "tick": 0.3, "blockCount": 12 }
+        {
+          "damage": 0,
+          "cooldown": 6,
+          "radius": 120,
+          "duration": 3,
+          "tick": 0.3,
+          "blockCount": 5
+        },
+        {
+          "damage": 0,
+          "cooldown": 5.8,
+          "radius": 130,
+          "duration": 4,
+          "tick": 0.3,
+          "blockCount": 6
+        },
+        {
+          "damage": 0,
+          "cooldown": 5.5,
+          "radius": 140,
+          "duration": 5,
+          "tick": 0.3,
+          "blockCount": 8
+        },
+        {
+          "damage": 0,
+          "cooldown": 5.2,
+          "radius": 150,
+          "duration": 6,
+          "tick": 0.3,
+          "blockCount": 10
+        },
+        {
+          "damage": 0,
+          "cooldown": 5,
+          "radius": 160,
+          "duration": 8,
+          "tick": 0.3,
+          "blockCount": 12
+        }
       ],
-      "boss": { "prototype": "zone", "params": { "count": 1, "cooldown": 4.0, "warning": 1.1, "duration": 4, "damage": 5, "radius": 180 } }
+      "boss": {
+        "prototype": "zone",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 1.1,
+          "duration": 4,
+          "damage": 5,
+          "radius": 180
+        }
+      }
     },
     {
-      "id": "w_retaliate", "slot": "attack", "template": "trigger",
+      "id": "w_retaliate",
+      "slot": "attack",
+      "template": "trigger",
       "text": "反击：被击中时自动对附近敌人造成伤害",
       "levels": [
-        { "cooldown": 2.5, "damage": 30, "radius": 150 },
-        { "cooldown": 2.3, "damage": 36, "radius": 160 },
-        { "cooldown": 2.1, "damage": 42, "radius": 170 },
-        { "cooldown": 1.9, "damage": 50, "radius": 180 },
-        { "cooldown": 1.7, "damage": 60, "radius": 200 }
+        {
+          "cooldown": 2.5,
+          "damage": 94,
+          "radius": 150
+        },
+        {
+          "cooldown": 2.3,
+          "damage": 113,
+          "radius": 160
+        },
+        {
+          "cooldown": 2.1,
+          "damage": 129,
+          "radius": 170
+        },
+        {
+          "cooldown": 1.9,
+          "damage": 154,
+          "radius": 180
+        },
+        {
+          "cooldown": 1.7,
+          "damage": 185,
+          "radius": 200
+        }
       ],
-      "boss": {"prototype":"trigger","params":{"cooldown":4,"warning":0.6,"damage":25,"radius":180,"counterOnDamage":1,"duration":2}}
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "cooldown": 4,
+          "warning": 0.6,
+          "damage": 25,
+          "radius": 180,
+          "counterOnDamage": 1,
+          "duration": 2
+        }
+      }
     }
   ]
 }

@@ -7,12 +7,26 @@
       "shortName": "追锋",
       "school": "precision",
       "trait": "zhuifeng",
+      "traitTuning": {
+        "zhuifeng": {
+          "threatBonus": -500,
+          "threatKinds": [
+            "elite",
+            "boss",
+            "ranged"
+          ]
+        }
+      },
       "startingWeapon": "w_homing",
-      "maxHp": 200,
-      "speed": 200,
+      "maxHp": 330,
+      "speed": 215,
       "armor": 0,
       "shape": "star",
-      "lines": ["追踪剑起手", "优先打精英和远程", "生命 200 · 移速 200"],
+      "lines": [
+        "追踪剑起手",
+        "优先打精英和远程",
+        "生命 330 · 移速 215"
+      ],
       "tag": "点杀剑击"
     },
     {
@@ -22,12 +36,22 @@
       "shortName": "连射",
       "school": "barrage",
       "trait": "lianshe",
+      "traitTuning": {
+        "lianshe": {
+          "streak": 3,
+          "extraShots": 1
+        }
+      },
       "startingWeapon": "w_volley",
-      "maxHp": 90,
-      "speed": 205,
+      "maxHp": 300,
+      "speed": 215,
       "armor": 0,
       "shape": "arrow",
-      "lines": ["飞剑连射起手", "不挨打就多射一发", "生命 90 · 移速 205"],
+      "lines": [
+        "飞剑连射起手",
+        "不挨打就多射一发",
+        "生命 300 · 移速 215"
+      ],
       "tag": "弹幕射击"
     }
   ]

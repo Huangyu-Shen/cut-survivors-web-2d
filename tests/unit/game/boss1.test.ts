@@ -18,19 +18,19 @@ describe('U6 level-correction multiplier', () => {
 });
 
 describe('U6 BOSS time-bonus bounty', () => {
-  it('0:00 → gold 90', () => {
+  it('0:00 → the early bounty multiple', () => {
     const b = bossBounty(0, BOSS_SCALING);
-    expect(b.gold).toBe(90);
-    expect(b.xp).toBe(90);
+    const gold = Math.round(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyEarlyMult);
+    expect(b.gold).toBe(gold);
+    expect(b.xp).toBe(gold);
   });
-  it('7:00 → gold 45', () => {
+  it('7:00 → the base bounty', () => {
     const b = bossBounty(420, BOSS_SCALING);
-    expect(b.gold).toBe(45);
+    expect(b.gold).toBe(BOSS_SCALING.bountyBase);
   });
-  it('14:00 → gold ~22 (floor 0.5)', () => {
+  it('14:00 → the late floor', () => {
     const b = bossBounty(840, BOSS_SCALING);
-    expect(b.gold).toBeGreaterThanOrEqual(20);
-    expect(b.gold).toBeLessThanOrEqual(25);
+    expect(b.gold).toBe(Math.round(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyLateFloor));
   });
 });
 
@@ -68,7 +68,7 @@ describe('U6 BOSS1 move list (M2)', () => {
       return Math.atan2((h.y2 ?? 0) - (h.y1 ?? 0), (h.x2 ?? 0) - (h.x1 ?? 0));
     };
     expect(angleOf(groups[1]!) - angleOf(groups[0]!)).toBeCloseTo(0.7854, 6);
-    expect(twin.params!.rewarn).toBe(0.75);
+    expect(twin.params!.rewarn).toBe(BOSSES[0]!.critical.moves[0]!.params!.rewarn);
   });
   it('sword-ring sweeps 60→420 with 3 gaps and the planned timings', () => {
     const sr = BOSS1_MOVES.find(m => m.id === 'sword-ring')!;
@@ -79,7 +79,8 @@ describe('U6 BOSS1 move list (M2)', () => {
       expect(ring.innerRadius).toBe(60);
       expect(ring.outerRadius).toBe(420);
       const totalGap = ring.gaps * ring.gapWidth;
-      expect(totalGap).toBeCloseTo(0.6 * 2 * Math.PI, 3);
+      const gapShare = (BOSSES[0]!.critical.moves[1]!.shapes[0] as { gapShare?: number }).gapShare!;
+    expect(totalGap).toBeCloseTo(gapShare * 2 * Math.PI, 3);
     }
     expect(sr.params).toMatchObject({ band: 40, expand: 1.2 });
     const criticalRing = ownMoves(BOSSES[0]!.critical.moves).find(m => m.id === 'sword-ring')!;

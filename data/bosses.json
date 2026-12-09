@@ -5,11 +5,11 @@
       "id": "hunter",
       "name": "断律巡狩者",
       "level": 10,
-      "hp": 6500,
-      "speed": 45,
+      "hp": 11300,
+      "speed": 85,
       "radius": 78,
-      "contactDamage": 18,
-      "hazardDamage": 22,
+      "contactDamage": 16,
+      "hazardDamage": 18,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "portal": {
@@ -17,24 +17,24 @@
         "distance": 900,
         "radius": 64
       },
-      "enemyCapMax": 200,
+      "enemyCapMax": 16,
       "moves": [
         {
           "id": "cross-lines",
-          "warning": 0.75,
+          "warning": 1,
           "cooldown": 3,
           "action": "shapes",
           "shapes": [
             {
               "kind": "cross",
               "length": 1400,
-              "halfWidth": 26
+              "halfWidth": 22
             }
           ]
         },
         {
           "id": "sword-ring",
-          "warning": 0.85,
+          "warning": 1,
           "cooldown": 4,
           "action": "expandingRing",
           "params": {
@@ -48,7 +48,7 @@
               "inner": 60,
               "outer": 420,
               "gaps": 3,
-              "gapShare": 0.6
+              "gapShare": 0.75
             }
           ]
         }
@@ -60,29 +60,29 @@
         "moves": [
           {
             "id": "cross-lines-twin",
-            "warning": 0.75,
+            "warning": 1,
             "cooldown": 3,
             "action": "sequence",
             "params": {
-              "rewarn": 0.75
+              "rewarn": 1
             },
             "shapes": [
               {
                 "kind": "cross",
                 "length": 1400,
-                "halfWidth": 26
+                "halfWidth": 22
               },
               {
                 "kind": "cross",
                 "length": 1400,
-                "halfWidth": 26,
+                "halfWidth": 22,
                 "rotate": 0.7854
               }
             ]
           },
           {
             "id": "sword-ring",
-            "warning": 0.85,
+            "warning": 1,
             "cooldown": 4,
             "action": "expandingRing",
             "params": {
@@ -96,7 +96,7 @@
                 "inner": 60,
                 "outer": 420,
                 "gaps": 3,
-                "gapShare": 0.6
+                "gapShare": 0.75
               }
             ]
           }
@@ -112,21 +112,21 @@
         "critical": "临界后十字成双，剑环缺口逐次转动。"
       },
       "healShare": 0.5,
-      "armor": 3
+      "armor": 1
     },
     {
       "layer": "rift-core",
       "id": "prism",
       "name": "裂隙中枢",
       "level": 15,
-      "hp": 12000,
-      "speed": 40,
+      "hp": 16800,
+      "speed": 80,
       "radius": 84,
-      "contactDamage": 21,
-      "hazardDamage": 24,
+      "contactDamage": 18,
+      "hazardDamage": 20,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
-      "enemyCapMax": 200,
+      "enemyCapMax": 18,
       "portal": {
         "appearAt": 390,
         "distance": 900,
@@ -273,21 +273,21 @@
         "critical": "临界后折射腿数增加，冲锋停顿更久。"
       },
       "healShare": 0.5,
-      "armor": 5
+      "armor": 2
     },
     {
       "layer": "final-law",
       "id": "core",
       "name": "终律核心",
       "level": 20,
-      "hp": 19000,
-      "speed": 40,
+      "hp": 35000,
+      "speed": 75,
       "radius": 92,
-      "contactDamage": 24,
-      "hazardDamage": 26,
+      "contactDamage": 30,
+      "hazardDamage": 56,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
-      "enemyCapMax": 200,
+      "enemyCapMax": 20,
       "portal": {
         "appearAt": 420,
         "distance": 900,
@@ -461,7 +461,7 @@
         "critical": "临界开场重排安全区，之后循环其余招式。"
       },
       "healShare": 0.5,
-      "armor": 7
+      "armor": 1
     }
   ],
   "cutMoves": {

@@ -143,12 +143,18 @@ describe('area card extras', () => {
 });
 
 describe('stat passives reach the hero', () => {
+  const card = (id: string) => CARDS.find(c => c.id === id)!;
+  const baseHp = () => CHARACTERS[0]!.maxHp;
+  const baseSpeed = () => CHARACTERS[0]!.speed;
+
   it('p_vitality raises max hp and adds the same share to current hp once', () => {
+    const row = card('p_vitality').levels[0]!;
+    const expected = baseHp() * (1 + row.maxHpBonus!);
     const run = arena(['p_vitality']);
-    expect(run.player.maxHp).toBeCloseTo(230);
-    expect(run.player.hp).toBeCloseTo(230);
+    expect(run.player.maxHp).toBeCloseTo(expected);
+    expect(run.player.hp).toBeCloseTo(expected);
     refreshRunStats(run);
-    expect(run.player.hp).toBeCloseTo(230);
+    expect(run.player.hp).toBeCloseTo(expected);
   });
 
   it('p_armor raises armour', () => {
@@ -156,7 +162,8 @@ describe('stat passives reach the hero', () => {
   });
 
   it('p_speed raises speed by the stance share', () => {
-    expect(arena(['p_speed']).player.speed).toBeCloseTo(220);
+    const row = card('p_speed').levels[0]!;
+    expect(arena(['p_speed']).player.speed).toBeCloseTo(baseSpeed() * (1 + row.speedBonus!));
   });
 
   it('p_shield grants the shield once and never refills it', () => {
@@ -172,19 +179,20 @@ describe('stat passives reach the hero', () => {
     const dodged = arena(['p_evasion']);
     forceRng(dodged, 0);
     expect(tryHurtHero(dodged, 10).dodged).toBe(true);
-    expect(dodged.player.hp).toBe(200);
+    expect(dodged.player.hp).toBe(baseHp());
 
     const hit = arena(['p_evasion']);
     forceRng(hit, 0.99);
     expect(tryHurtHero(hit, 10).dodged).toBe(false);
-    expect(hit.player.hp).toBe(190);
+    expect(hit.player.hp).toBe(baseHp() - 10);
   });
 
   it('p_regen heals the card share of max hp each second and stops at the cap', () => {
+    const row = card('p_regen').levels[0]!;
     const run = bare(['p_regen']);
     run.player.hp = 100;
     for (let i = 0; i < 60; i++) stepRun(run, { x: 0, y: 0 }, 1 / 60);
-    expect(run.player.hp).toBeCloseTo(103);
+    expect(run.player.hp).toBeCloseTo(100 + baseHp() * row.regenPerSec!);
 
     const plain = bare([]);
     plain.player.hp = 100;
@@ -203,7 +211,7 @@ describe('survival passives', () => {
     const run = bare(['p_revive']);
     run.player.hp = 0;
     stepRun(run, { x: 0, y: 0 }, 1 / 60);
-    expect(run.player.hp).toBe(200);
+    expect(run.player.hp).toBe(CHARACTERS[0]!.maxHp);
     expect(run.result).toBeNull();
 
     run.player.hp = 0;
@@ -218,7 +226,7 @@ describe('survival passives', () => {
     for (let i = 0; i < 2; i++) {
       run.player.hp = 0;
       stepRun(run, { x: 0, y: 0 }, 1 / 60);
-      expect(run.player.hp).toBe(200);
+      expect(run.player.hp).toBe(CHARACTERS[0]!.maxHp);
     }
     run.player.hp = 0;
     stepRun(run, { x: 0, y: 0 }, 1 / 60);
@@ -262,12 +270,14 @@ describe('synergy passives', () => {
   it('p_resonance adds its share per duplicate of the same school, capped at maxStacks', () => {
     const plain = play(arena(['w_homing', 'p_resonance'], [[300, 0]]), 0.1).filter(s => s.source === 0);
     const duo = play(arena(['w_homing', 'w_chain', 'p_resonance'], [[300, 0]]), 0.1).filter(s => s.source === 0);
-    expect(plain[0]!.damage).toBeCloseTo(24);
-    expect(duo[0]!.damage).toBeCloseTo(24 * 1.1);
+    const base = CARDS.find(c => c.id === 'w_homing')!.levels[0]!.damage!;
+    const share = CARDS.find(c => c.id === 'p_resonance')!.levels[0]!.resonanceBonus!;
+    expect(plain[0]!.damage).toBeCloseTo(base);
+    expect(duo[0]!.damage).toBeCloseTo(base * (1 + share));
 
     const crowd = play(arena(['w_homing', 'w_chain', 'w_fireball', 'w_piercethrow', 'p_resonance'], [[300, 0]]), 0.1)
       .filter(s => s.source === 0);
-    expect(crowd[0]!.damage).toBeCloseTo(24 * 1.3);
+    expect(crowd[0]!.damage).toBeCloseTo(base * (1 + share * 3));
   });
 
   it('p_magnet lengthens every card range by the row share', () => {
@@ -373,11 +383,11 @@ describe('melee and projectile card extras (U3)', () => {
     expect(run.enemies.enemies[1]!.hp).toBe(1000);
   });
 
-  it('w_frenzy lands three cuts inside one cooldown, five at level 5', () => {
+  it('w_frenzy lands three cuts inside one cooldown, four at level 5', () => {
     expect(play(arena(['w_frenzy']), 0.55)).toHaveLength(3);
     const run5 = arena(['w_frenzy']);
     run5.cardStates[0]!.level = 4;
-    expect(play(run5, 0.45)).toHaveLength(5);
+    expect(play(run5, 0.45)).toHaveLength(4);
   });
 
   it('w_frenzy spreads its cuts evenly across the cooldown', () => {
@@ -404,7 +414,8 @@ describe('melee and projectile card extras (U3)', () => {
     expect(shots).toHaveLength(3);
     fillField(run.field, run.enemies, 0, 0);
     launch(run, run.field, shots);
-    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - 32 * 3 - 16);
+    const row = CARDS.find(c => c.id === 'w_verdict')!.levels[0]!;
+    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - row.damage! * 3 - row.stackDamage!);
   });
 
   it('w_lightbeam reaches enemies off the centre line', () => {
@@ -425,7 +436,8 @@ describe('melee and projectile card extras (U3)', () => {
     fillField(run.field, run.enemies, 0, 0);
     launch(run, run.field, shots);
     for (let i = 0; i < 60; i++) stepBullets(run, run.field, BULLETS, 1 / 60);
-    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - (22 - 10 * 0.8));
+    const row = CARDS.find(c => c.id === 'w_piercethrow')!.levels[0]!;
+    expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - (row.damage! - 10 * (1 - row.armorPen!)));
   });
 
   it('e_banknote drops gold on every enemy it hits', () => {
@@ -433,7 +445,7 @@ describe('melee and projectile card extras (U3)', () => {
     hit(run);
     const gold = run.pickups.filter(p => p.kind === 'gold');
     expect(gold).toHaveLength(2);
-    expect(gold.every(g => g.value === 3)).toBe(true);
+    expect(gold.every(g => g.value === 1)).toBe(true);
   });
 
   it('Covers AE1. e_debtblade spends gold only when the swing lands', () => {
@@ -449,15 +461,16 @@ describe('melee and projectile card extras (U3)', () => {
     run.gold = 100;
     run.cardStates[0]!.level = 4;
     hit(run);
-    expect(run.enemies.enemies.map(e => e.hp)).toEqual([965, 965]);
-    expect(run.gold).toBe(0);
-    expect(run.damageRecord.effective[0]).toBeCloseTo(70);
+    expect(run.enemies.enemies.map(e => e.hp)).toEqual([939, 939]);
+    expect(run.gold).toBe(83);
+    expect(run.damageRecord.effective[0]).toBeCloseTo(122);
 
+    // The next swing still lands with a smaller purse: base 26 + 83 × 0.35.
     for (const e of run.enemies.enemies) e.hp = 1000;
     run.cardStates[0]!.wait = 0;
     hit(run);
-    expect(run.enemies.enemies.map(e => e.hp)).toEqual([1000, 1000]);
-    expect(run.gold).toBe(0);
+    for (const e of run.enemies.enemies) expect(e.hp).toBe(945); // 26 base + round(83 × 0.35)
+    expect(run.gold).toBe(66);
   });
 });
 

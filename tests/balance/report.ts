@@ -1,0 +1,292 @@
+// The balance report (Area E plan U4): the sweep files write small parts, and
+// this module assembles them into one JSON, one Chinese summary, and the G1-G8
+// gate table. Assembly is pure, so a unit test can feed it synthetic parts.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fingerprintData } from '../../tools/balance-fingerprint.mjs';
+import { MERCHANT_PRICES, REFRESH_PRICES, allCards } from '../../src/content';
+import type { BotReport } from './bot';
+import {
+  GATE_BOUNDS, gateBosses, gateCards, gateCuts, gateDeterminism, gateEconomy, gateRunLength,
+  gateStanceBalance, gateStationary, mean, percentile, type CardGateRow, type GateResult, type RunSummary,
+} from './gates';
+import type { CardAuditRow } from './probe';
+
+export const EVIDENCE_DIR = 'production/qa/evidence/balance';
+export const PART_DIR = `${EVIDENCE_DIR}/parts`;
+export const REPORT_PATH = `${EVIDENCE_DIR}/report.json`;
+export const SUMMARY_PATH = `${EVIDENCE_DIR}/summary.md`;
+export const BASELINE_PATH = `${EVIDENCE_DIR}/baseline-pre-tune.json`;
+
+/** The parts the sweep tests leave behind for the report step. */
+export interface BalanceParts {
+  /** Standing still runs from both stances (G1). */
+  stationary: BotReport[];
+  /** Own-school runs over the matrix seeds (G4, G6). */
+  stance: BotReport[];
+  /** The same seeds with the scissors never used (G6). */
+  noCut: BotReport[];
+  /** Six main schools x stances x seeds (G2, G3, G5). */
+  schools: BotReport[];
+  /** Every card at every level (G7). */
+  cards: CardAuditRow[];
+}
+
+/** What one stance achieved in the matrix. */
+export interface StanceRow {
+  stance: string;
+  runs: number;
+  wins: number;
+  winRate: number;
+}
+
+/** One line per school sample, for eyeballing the spread. */
+export interface SchoolRow {
+  stance: string;
+  school: string;
+  seed: number;
+  result: string;
+  t: number;
+  floor: number;
+  level: number;
+  kills: number;
+  gold: number;
+  cuts: number;
+  buys: number;
+}
+
+/** One BOSS's observed fight length. */
+export interface BossRow {
+  boss: string;
+  fights: number;
+  median: number;
+  p90: number;
+  min: number;
+}
+
+/** The whole report, saved to report.json. */
+export interface BalanceReport {
+  schemaVersion: 2;
+  generatedAt: string;
+  fingerprint: string;
+  gates: GateResult[];
+  stances: StanceRow[];
+  schools: SchoolRow[];
+  bosses: BossRow[];
+  economy: {
+    arrivals: number;
+    purchases: number;
+    refreshes: number;
+    heals: number;
+    goldSpent: number;
+    avgBuysPerVisit: number;
+    maxGoldLeft: number;
+    refreshPrices: readonly number[];
+  };
+  cuts: { average: number; cutWinRate: number; neverCutWinRate: number };
+  cards: CardAuditRow[];
+  runs: BotReport[];
+}
+
+/** A part carries the data fingerprint it was produced from, so a later stage
+ *  (M2 packaging) cannot ship evidence generated against older numbers. */
+interface PartEnvelope<T> {
+  fingerprint: string;
+  data: T;
+}
+
+/** Writes one part, stamped with the current data fingerprint. */
+export function writePart(name: string, data: unknown): void {
+  mkdirSync(PART_DIR, { recursive: true });
+  const envelope: PartEnvelope<unknown> = { fingerprint: fingerprintData(), data };
+  writeFileSync(join(PART_DIR, `${name}.json`), `${JSON.stringify(envelope, null, 2)}\n`);
+}
+
+/** Reads one part's data, or null when its sweep has not run. */
+export function readPart<T>(name: string): T | null {
+  const envelope = readPartEnvelope<T>(name);
+  return envelope?.data ?? null;
+}
+
+/** The fingerprint a part was written from, or null when the part is missing. */
+export function readPartFingerprint(name: string): string | null {
+  return readPartEnvelope<unknown>(name)?.fingerprint ?? null;
+}
+
+function readPartEnvelope<T>(name: string): PartEnvelope<T> | null {
+  try {
+    return JSON.parse(readFileSync(join(PART_DIR, `${name}.json`), 'utf8')) as PartEnvelope<T>;
+  } catch {
+    return null;
+  }
+}
+
+/** Drops the own-school runs duplicated by both the stance and school slices. */
+function uniqueRuns(runs: readonly BotReport[]): BotReport[] {
+  const seen = new Map<string, BotReport>();
+  for (const run of runs) {
+    const key = `${run.stance}|${run.mainSchool}|${run.seed}`;
+    if (!seen.has(key)) seen.set(key, run);
+  }
+  return [...seen.values()];
+}
+
+/** The all-in-one matrix view the gates read. */
+function matrix(parts: BalanceParts): readonly RunSummary[] {
+  return uniqueRuns([...parts.schools, ...parts.stance]);
+}
+
+/** Groups runs by stance. */
+function stanceRows(runs: readonly RunSummary[]): StanceRow[] {
+  const stances = [...new Set(runs.map(r => r.stance))];
+  return stances.map(stance => {
+    const own = runs.filter(r => r.stance === stance);
+    const wins = own.filter(r => r.result === 'victory').length;
+    return { stance, runs: own.length, wins, winRate: own.length > 0 ? wins / own.length : 0 };
+  });
+}
+
+/** Every cleared fight, grouped by BOSS. */
+function bossRows(runs: readonly RunSummary[]): BossRow[] {  const cleared = runs.flatMap(r => r.bossFights.filter(f => f.cleared && f.boss !== null));
+  const byBoss = new Map<string, number[]>();
+  for (const fight of cleared) {
+    const list = byBoss.get(fight.boss!) ?? [];
+    list.push(fight.seconds);
+    byBoss.set(fight.boss!, list);
+  }
+  return [...byBoss].map(([boss, seconds]) => ({
+    boss, fights: seconds.length,
+    median: percentile(seconds, 0.5), p90: percentile(seconds, 0.9), min: Math.min(...seconds),
+  }));
+}
+
+/** How many cards a run holds, for the school table. */
+function buysOf(run: BotReport): number {
+  return run.merchant.purchases;
+}
+
+/**
+ * Assembles a report from the parts. `determinism` is a pair of runs played
+ * twice from the same seed; G8 compares them field by field.
+ *
+ * @example
+ * const report = buildReport(parts, fingerprint, new Date().toISOString(), determinism);
+ */
+export function buildReport(
+  parts: BalanceParts,
+  fingerprint: string,
+  generatedAt: string,
+  determinism: { first: unknown; second: unknown },
+): BalanceReport {
+  const runs = matrix(parts);
+  const rows = stanceRows(runs);
+  const economy = {
+    arrivals: runs.reduce((sum, r) => sum + r.merchant.arrivals, 0),
+    purchases: runs.reduce((sum, r) => sum + r.merchant.purchases, 0),
+    refreshes: runs.reduce((sum, r) => sum + r.merchant.refreshes, 0),
+    heals: runs.reduce((sum, r) => sum + r.merchant.heals, 0),
+    goldSpent: runs.reduce((sum, r) => sum + r.merchant.goldSpent, 0),
+    avgBuysPerVisit: 0,
+    maxGoldLeft: Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold])),
+    refreshPrices: REFRESH_PRICES,
+  };
+  economy.avgBuysPerVisit = economy.arrivals > 0 ? economy.purchases / economy.arrivals : Infinity;
+  const cutRate = runs.filter(r => r.cuts > 0);
+  const cutWinRate = cutRate.length > 0 ? cutRate.filter(r => r.result === 'victory').length / cutRate.length : NaN;
+  const neverWinRate = parts.noCut.length > 0
+    ? parts.noCut.filter(r => r.result === 'victory').length / parts.noCut.length
+    : NaN;
+  const gateRows: CardGateRow[] = parts.cards;
+  const gates: GateResult[] = [
+    gateStationary(parts.stationary),
+    gateStanceBalance(runs),
+    gateBosses(runs),
+    gateRunLength(runs),
+    gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew),
+    gateCuts(runs, parts.noCut, 6),
+    gateCards(gateRows, allCards().length),
+    gateDeterminism(determinism.first, determinism.second),
+  ];
+  return {
+    schemaVersion: 2,
+    generatedAt,
+    fingerprint,
+    gates,
+    stances: rows,
+    schools: uniqueRuns([...parts.schools, ...parts.stance]).map(run => ({
+      stance: run.stance, school: run.mainSchool, seed: run.seed, result: run.result, t: run.t,
+      floor: run.floor, level: run.level, kills: run.kills, gold: run.gold, cuts: run.cuts, buys: buysOf(run),
+    })),
+    bosses: bossRows(runs),
+    economy,
+    cuts: {
+      average: mean(runs.map(r => r.cuts)),
+      cutWinRate,
+      neverCutWinRate: neverWinRate,
+    },
+    cards: parts.cards,
+    runs,
+  };
+}
+
+/** Percent rendering that survives NaN. */
+function pct(value: number): string {
+  return Number.isFinite(value) ? `${(value * 100).toFixed(0)}%` : '—';
+}
+
+/** Fixed one-decimal number. */
+function num(value: number): string {
+  return Number.isFinite(value) ? value.toFixed(1) : '—';
+}
+
+/** The Chinese summary, conclusion first (plan U4). */
+export function summaryMarkdown(report: BalanceReport, baseline: BalanceReport | null): string {
+  const failed = report.gates.filter(g => !g.pass);
+  const lines: string[] = [];
+  lines.push('# 平衡报告', '');
+  lines.push(failed.length === 0
+    ? '**结论：G1–G8 全部通过，可以交付审查。**'
+    : `**结论：${failed.map(g => g.id).join('、')} 未通过，不能交付。**`, '');
+  lines.push(`数据指纹：\`${report.fingerprint}\``, '');
+  lines.push('## 硬门槛', '', '| 门槛 | 含义 | 实测 | 要求 | 结果 |', '| --- | --- | --- | --- | --- |');
+  for (const gate of report.gates) {
+    lines.push(`| ${gate.id} | ${gate.label} | ${gate.value} | ${gate.bound} | ${gate.pass ? '通过' : '未通过'} |`);
+  }
+  lines.push('', '## 双姿态', '', '| 姿态 | 局数 | 胜 | 胜率 |', '| --- | --- | --- | --- |');
+  for (const row of report.stances) lines.push(`| ${row.stance} | ${row.runs} | ${row.wins} | ${pct(row.winRate)} |`);
+  lines.push('', '## 流派采样', '', '| 姿态 | 主流派 | 种子 | 结果 | 时长 | 层 | 等级 | 击杀 | 金币 | 剪卡 | 购买 |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const row of report.schools) {
+    lines.push(`| ${row.stance} | ${row.school} | ${row.seed} | ${row.result} | ${row.t.toFixed(0)}s | ${row.floor} | ${row.level} | ${row.kills} | ${row.gold} | ${row.cuts} | ${row.buys} |`);
+  }
+  lines.push('', '## BOSS', '', '| BOSS | 场次 | 中位 | P90 | 最短 |', '| --- | --- | --- | --- | --- |');
+  for (const row of report.bosses) {
+    lines.push(`| ${row.boss} | ${row.fights} | ${row.median.toFixed(0)}s | ${row.p90.toFixed(0)}s | ${row.min.toFixed(0)}s |`);
+  }
+  lines.push('', '## 经济与剪卡', '');
+  lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);
+  lines.push(`- 平均每次到访购买 ${num(report.economy.avgBuysPerVisit)} 件，最高结余 ${report.economy.maxGoldLeft} 金`);
+  lines.push(`- 刷新价 ${report.economy.refreshPrices.join(' / ')}`);
+  lines.push(`- 平均剪卡 ${num(report.cuts.average)} 次；有剪卡胜率 ${pct(report.cuts.cutWinRate)}，从不剪卡 ${pct(report.cuts.neverCutWinRate)}`);
+  const exempt = report.cards.filter(c => c.exempted !== null);
+  lines.push('', '## 单卡审计', '');
+  lines.push(`- 覆盖 ${report.cards.length} 张卡；豁免 ${exempt.length} 张（上限 ${GATE_BOUNDS.exemptionsMax}）`);
+  for (const card of exempt) lines.push(`  - ${card.id}：${card.exempted}`);
+  if (baseline) {
+    lines.push('', '## 调参前基线 vs 终态', '', '| 指标 | 基线 | 终态 |', '| --- | --- | --- |');
+    const baseRows = new Map(baseline.stances.map(row => [row.stance, row]));
+    for (const row of report.stances) {
+      const before = baseRows.get(row.stance);
+      lines.push(`| ${row.stance} 胜率 | ${before ? pct(before.winRate) : '—'} | ${pct(row.winRate)} |`);
+    }
+    const baseBoss = new Map(baseline.bosses.map(row => [row.boss, row]));
+    for (const row of report.bosses) {
+      const before = baseBoss.get(row.boss);
+      lines.push(`| ${row.boss} 中位时长 | ${before ? `${before.median.toFixed(0)}s` : '—'} | ${row.median.toFixed(0)}s |`);
+    }
+    const baseWin = baseline.runs.find(run => run.result === 'victory');
+    lines.push(`| 通关中位时长 | ${baseline.runs.some(r => r.result === 'victory') ? `${percentile(baseline.runs.filter(r => r.result === 'victory').map(r => r.t), 0.5).toFixed(0)}s` : '无通关'} | ${report.runs.some(r => r.result === 'victory') ? `${percentile(report.runs.filter(r => r.result === 'victory').map(r => r.t), 0.5).toFixed(0)}s` : '无通关'} |`);
+    if (baseWin) lines.push(`| 基线首胜种子 | ${baseWin.seed} | — |`);
+  }
+  lines.push('');
+  return `${lines.join('\n')}\n`;
+}

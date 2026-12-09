@@ -21,7 +21,9 @@
   "refresh_prices": [
     20,
     30,
-    40
+    40,
+    55,
+    70
   ],
   "offer_pool_weights": {
     "new_same_school_attack": 3,
@@ -49,7 +51,7 @@
       2,
       1
     ],
-    "unowned_gold": 25,
+    "unowned_gold": 3,
     "unowned_essence": 10,
     "attenuation": 0.6,
     "attenuation_floor": 0.15,
@@ -71,10 +73,10 @@
     "notice": 10,
     "distance": 300,
     "purchase_premium": 1.25,
-    "card_base_price_new": 60,
-    "card_base_price_upgrade": 40,
-    "heal_base_price": 30,
-    "heal_amount": 25
+    "card_base_price_new": 40,
+    "card_base_price_upgrade": 26,
+    "heal_base_price": 10,
+    "heal_amount": 60
   },
   "xp": {
     "base": 64,
@@ -89,21 +91,22 @@
     ],
     [
       60,
-      1.5
+      1.8
     ],
     [
       120,
-      0.6
+      1
     ],
     [
       300,
-      0.35
+      0.8
     ]
   ],
   "loot": {
-    "goldChance": 0.08,
-    "goldAmount": 3,
-    "goldGuaranteed": 5
+    "goldChance": 0.009,
+    "goldAmount": 1,
+    "goldGuaranteed": 1,
+    "healDropChance": 0.006
   },
   "bullets": {
     "radius": 8,
@@ -133,9 +136,9 @@
       ]
     ],
     "above_ref_per_level": 0.07,
-    "bounty_base": 45,
-    "bounty_early_mult": 2.0,
-    "bounty_mid_minutes": 7.0,
+    "bounty_base": 16,
+    "bounty_early_mult": 2,
+    "bounty_mid_minutes": 7,
     "bounty_late_floor": 0.5,
     "bounty_min_coeff": 0.1
   },
@@ -166,7 +169,7 @@
     "heal_drop_chance": 0.002,
     "magnet_drop_chance": 0.0006,
     "bomb_drop_chance": 0.0005,
-    "heal_fraction": 0.25,
+    "heal_fraction": 0.2,
     "bomb_elite_hp_fraction": 0.5
   },
   "essence": {

@@ -5,7 +5,7 @@ import type {
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
 import { compileStats, createPlayer, essenceStatModifiers, movePlayer, statsFromCharacter, type Move, type Player, type PlayerStats } from '../player';
-import { buildCardStates, cardBonuses, currentBonuses, statModifiers, stepRunCards, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
+import { buildCardStates, buildTrait, cardBonuses, currentBonuses, statModifiers, stepRunCards, type Behaviour, type Bonuses, type CardWorld, type Shot, type Point } from '../cards';
 import { createClock, tickClock, type RunClock } from './clock';
 import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
@@ -114,6 +114,8 @@ export interface Run {
   readonly fieldH: number;
   /** The main weapon stays fixed even after that card is sealed. */
   startingWeapon: string;
+  /** The starting weapon's stance-trait wrapper, built once from Character.traitTuning (Area E U5). */
+  readonly traitBehaviour: Behaviour | null;
   /** The floor's portal and BOSS fight. */
   boss: BossState;
   /** How the run ended; null while it goes on. */
@@ -285,6 +287,11 @@ export function createRun(options: RunOptions): Run {
     fieldW: options.fieldW ?? options.fieldTuning?.width ?? 1600,
     fieldH: options.fieldH ?? options.fieldTuning?.height ?? 900,
     startingWeapon: options.character.startingWeapon,
+    // Built from the stance's injected tuning; partial test fixtures without a
+    // trait simply fall back to the card template (no literals live here).
+    traitBehaviour: options.character.trait && options.character.traitTuning
+      ? buildTrait(options.character.trait, options.character.traitTuning)
+      : null,
     boss: createBossState(options.bossDefs ?? [], options.cards ?? [], options.cutMoves ?? null),
     result: null,
     merchant: createMerchantState(),

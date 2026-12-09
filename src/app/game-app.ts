@@ -13,7 +13,7 @@ import { STEP, makeFixedStep, type ShapeName } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
   cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
-  remainingCuts, sealOwnedCard, sealUnownedCard, stepRun, xpFor, type DamageBreakdownRow, type Run,
+  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, xpFor, type DamageBreakdownRow, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
@@ -535,9 +535,7 @@ export async function startGame(): Promise<void> {
     const mmss = (n: number): string => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
     for (;;) {
       if (!shelf) {
-        const book = CARDS_TABLE.filter(card => !run.cards.sealed.includes(card.id));
-        for (let i = book.length - 1; i > 0; i--) { const j = Math.floor(run.rng() * (i + 1)); [book[i], book[j]] = [book[j]!, book[i]!]; }
-        shelf = buildShelf(run, merchant, book, SLOT_CAPS);
+        shelf = buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS);
       }
       const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
       const cards = shelf.cards.map(card => {

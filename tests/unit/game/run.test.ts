@@ -30,8 +30,8 @@ function advance(run: Run, seconds: number, input: InputState = { x: 0, y: 0 }):
 
 describe('createRun', () => {
   it.each([
-    ['precision', 200, 200, 'w_homing'],
-    ['barrage', 90, 205, 'w_volley'],
+    ['precision', 330, 215, 'w_homing'],
+    ['barrage', 300, 215, 'w_volley'],
   ] as const)('starts %s with its authored health, speed and weapon', (id, hp, speed, weapon) => {
     const run = start(id);
     expect(run.phase).toBe('field');
@@ -54,8 +54,8 @@ describe('movePlayer', () => {
   it('normalizes diagonal movement and does not leave an unbounded map', () => {
     const run = start();
     movePlayer(run.player, { x: 1, y: 1 }, STEP);
-    expect(Math.hypot(run.player.vx, run.player.vy)).toBeCloseTo(200, 10);
-    expect(run.player.x).toBeCloseTo(200 * STEP / Math.SQRT2, 10);
+    expect(Math.hypot(run.player.vx, run.player.vy)).toBeCloseTo(run.player.speed, 10);
+    expect(run.player.x).toBeCloseTo(run.player.speed * STEP / Math.SQRT2, 10);
     expect(Number.isFinite(run.player.x)).toBe(true);
     movePlayer(run.player, { x: 0, y: 0 }, STEP);
     expect(run.player.vx).toBe(0);

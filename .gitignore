@@ -181,3 +181,7 @@ dist-single/
 dist-stress/
 .vitest/
 /playwright-report/
+
+# Balance sweeps write one part per shard; report.json/summary.md are the
+# published evidence, the shards are reproducible scratch output.
+production/qa/evidence/balance/parts/

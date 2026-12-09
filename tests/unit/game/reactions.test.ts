@@ -11,6 +11,11 @@ import { reactionOf, reactionShot } from '../../../src/game/combat/reactions';
 
 const CARDS = allCards();
 const def = ENEMIES[0]!;
+/** Retaliation numbers come from the card table, so retuning the row keeps this test honest. */
+const RETALIATE = CARDS.find(c => c.id === 'w_retaliate')!;
+const RETALIATE_L1 = RETALIATE.levels[0]!;
+const RETALIATE_L5 = RETALIATE.levels[RETALIATE.levels.length - 1]!;
+const RETALIATE_HIT = RETALIATE_L1.damage!;
 
 function arena(held: string[], enemies: [number, number][] = []): Run {
   const run = createRun({
@@ -145,8 +150,8 @@ describe('hp-loss reaction (Covers AE5.)', () => {
     run.player.safeFor = 0; // the post-hit invulnerability window has passed
     breakShield(run, 25);
     expect(run.player.hp).toBeLessThan(run.player.maxHp);
-    expect(e.hp).toBe(1000 - 30);
-    expect(run.cardStates[0]!.wait).toBeCloseTo(2.5);
+    expect(e.hp).toBe(1000 - RETALIATE_HIT);
+    expect(run.cardStates[0]!.wait).toBeCloseTo(RETALIATE_L1.cooldown!);
   });
 
   it('respects its cooldown: a real hit while waiting does not burst, the next ready one does', () => {
@@ -154,48 +159,50 @@ describe('hp-loss reaction (Covers AE5.)', () => {
     const e = run.enemies.enemies[0]!;
     run.player.shield = 0;
     breakShield(run, 25);
-    expect(e.hp).toBe(1000 - 30);
+    expect(e.hp).toBe(1000 - RETALIATE_HIT);
     // Real damage again while the card is waiting: no second burst.
     run.player.safeFor = 0;
     breakShield(run, 25);
-    expect(e.hp).toBe(1000 - 30);
-    expect(run.cardStates[0]!.wait).toBeCloseTo(2.5);
+    expect(e.hp).toBe(1000 - RETALIATE_HIT);
+    expect(run.cardStates[0]!.wait).toBeCloseTo(RETALIATE_L1.cooldown!);
     // Let the 2.5 s cooldown run out through the real step loop, then take a real hit again.
     for (let i = 0; i < 160; i++) stepRun(run, { x: 0, y: 0 }, 1 / 60);
     run.player.safeFor = 0;
     breakShield(run, 25);
-    expect(e.hp).toBe(1000 - 60);
+    expect(e.hp).toBe(1000 - RETALIATE_HIT * 2);
   });
 
-  it('level 1 bursts for 30 inside 150 and level 5 for 60 inside 200', () => {
-    for (const [level, damage, radius] of [[0, 30, 150], [4, 60, 200]] as const) {
-      const run = arena(['w_retaliate'], [[radius - 10, 0]]);
-      run.cardStates[0]!.level = level;
+  it('level 1 bursts with its row damage inside its row radius and level 5 grows both', () => {
+    for (const row of [RETALIATE_L1, RETALIATE_L5]) {
+      const run = arena(['w_retaliate'], [[row.radius! - 10, 0]]);
+      run.cardStates[0]!.level = RETALIATE.levels.indexOf(row);
       run.player.shield = 0;
       breakShield(run, 25);
-      expect(run.enemies.enemies[0]!.hp, `level ${level + 1} damage`).toBe(1000 - damage);
+      expect(run.enemies.enemies[0]!.hp, `level ${run.cardStates[0]!.level + 1} damage`).toBe(1000 - row.damage!);
     }
-    // The radius really grows: 180 is outside level 1 but inside level 5.
-    const short = arena(['w_retaliate'], [[180, 0]]);
+    // The radius really grows: outside level 1, inside level 5.
+    const gapSpot = RETALIATE_L1.radius! + 30;
+    const short = arena(['w_retaliate'], [[gapSpot, 0]]);
     short.player.shield = 0;
     breakShield(short, 25);
     expect(short.enemies.enemies[0]!.hp).toBe(1000);
-    const long = arena(['w_retaliate'], [[180, 0]]);
+    const long = arena(['w_retaliate'], [[gapSpot, 0]]);
     long.cardStates[0]!.level = 4;
     long.player.shield = 0;
     breakShield(long, 25);
-    expect(long.enemies.enemies[0]!.hp).toBe(1000 - 60);
+    expect(long.enemies.enemies[0]!.hp).toBe(1000 - RETALIATE_L5.damage!);
   });
 
   it('p_area widens the retaliation radius', () => {
-    const plain = arena(['w_retaliate'], [[160, 0]]);
+    const reach = RETALIATE_L1.radius! + 10;
+    const plain = arena(['w_retaliate'], [[reach, 0]]);
     plain.player.shield = 0;
     breakShield(plain, 25);
     expect(plain.enemies.enemies[0]!.hp).toBe(1000);
-    const wide = arena(['w_retaliate', 'p_area'], [[160, 0]]);
+    const wide = arena(['w_retaliate', 'p_area'], [[reach, 0]]);
     wide.player.shield = 0;
     breakShield(wide, 25);
-    expect(wide.enemies.enemies[0]!.hp).toBe(1000 - 30);
+    expect(wide.enemies.enemies[0]!.hp).toBe(1000 - RETALIATE_HIT);
   });
 
   it('a dodged hit triggers neither the HP hook nor the retaliation', () => {

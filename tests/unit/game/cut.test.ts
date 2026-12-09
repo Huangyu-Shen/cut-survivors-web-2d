@@ -29,13 +29,13 @@ describe('U7 AE2: basic sealing rules', () => {
     expect(run.gold).toBe(0);
   });
 
-  it('seal unowned card -> +25 gold + essence', () => {
+  it('seal unowned card -> real gold + essence', () => {
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_volley')!;
     const r = sealUnownedCard(run, card);
-    expect(r.gold).toBe(25);
+    expect(r.gold).toBe(CUT_TUNING.unownedGold);
     expect(r.school).toBe('barrage');
-    expect(run.gold).toBe(25);
+    expect(run.gold).toBe(CUT_TUNING.unownedGold);
     expect(run.cards.sealed).toContain('w_volley');
   });
 

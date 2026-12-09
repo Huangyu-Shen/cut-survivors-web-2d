@@ -396,7 +396,10 @@ test.describe('Area C readability (M1)', () => {
     await key(page, 'KeyX');
     await key(page, 'Digit1');
     await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
-    await expect(page.getByText('金币 +25')).toBeVisible();
+    // The gold line comes from the run's injected cut tuning, never a copied literal.
+    const unownedGold = await page.evaluate(() => (window.game!.state as any).cutTuning?.unownedGold ?? 0);
+    expect(unownedGold).toBeGreaterThan(0);
+    await expect(page.getByText(`金币 +${unownedGold}`)).toBeVisible();
     const preview = await page.evaluate(() => {
       const text = document.body.innerText;
       const name = /剪掉「([^」]+)」？/.exec(text)?.[1] ?? '';
@@ -442,7 +445,7 @@ test.describe('Area C readability (M1)', () => {
         durationBonus: r.bonuses.durationBonus, damage: r.bonuses.damage, armor: r.player.armor,
       };
     });
-    expect(cut.gold - preview.gold, 'the cut pays the 25 gold it promised').toBe(25);
+    expect(cut.gold - preview.gold, 'the cut pays the gold the confirm promised').toBe(unownedGold);
     expect(cut.sealed).toBe(preview.sealed + 1);
     expect(cut.cards, 'an unowned card is never gained by cutting it').toBe(0);
     const match = /^(暴击率|冷却缩减|范围|持续|全部伤害|护甲) \+([\d.]+)(%?)$/.exec(preview.line)!;

@@ -18,7 +18,7 @@
     "test:browser": "playwright test",
     "package": "node tools/package.mjs",
     "stress": "node tools/stress.mjs",
-    "balance": "vitest run -c vitest.balance.config.ts",
+    "balance": "vitest run -c vitest.balance.config.ts --exclude tests/balance/report.test.ts && vitest run -c vitest.balance.config.ts tests/balance/report.test.ts",
     "smoke": "npm run build:single && playwright test --grep @boot"
   },
   "dependencies": {

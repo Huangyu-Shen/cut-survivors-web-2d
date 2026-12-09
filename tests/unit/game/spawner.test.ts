@@ -13,22 +13,22 @@ describe('spawner — curve interpolation', () => {
 
   it('L1 starts with dozens and ends with hundreds, as agreed', () => {
     expect(targetFromCurve(L1, 0)).toBe(30);
-    expect(targetFromCurve(L1, 420)).toBe(800);
+    expect(targetFromCurve(L1, 420)).toBe(480);
   });
 
   it('L1 mid-points linearly interpolate', () => {
-    expect(targetFromCurve(L1, 30)).toBe(55); // halfway 30 → 80
-    expect(targetFromCurve(L1, 360)).toBe(675); // halfway 550 → 800
+    expect(targetFromCurve(L1, 30)).toBe(45); // halfway 30 → 60
+    expect(targetFromCurve(L1, 360)).toBe(400); // halfway 320 → 480
   });
 
   it('beyond last key point stays at that count (rage adds later)', () => {
-    expect(targetFromCurve(L1, 419)).toBeLessThanOrEqual(800);
-    expect(targetFromCurve(L1, 420)).toBe(800);
+    expect(targetFromCurve(L1, 419)).toBeLessThanOrEqual(480);
+    expect(targetFromCurve(L1, 420)).toBe(480);
   });
 
   it('later floors start with more and end with more', () => {
-    expect(LAYERS.map(l => l.curve[0]![1])).toEqual([30, 150, 250]);
-    expect(LAYERS.map(l => l.curve[l.curve.length - 1]![1])).toEqual([800, 1200, 1600]);
+    expect(LAYERS.map(l => l.curve[0]![1])).toEqual([30, 100, 250]);
+    expect(LAYERS.map(l => l.curve[l.curve.length - 1]![1])).toEqual([480, 650, 1600]);
   });
 });
 
@@ -131,8 +131,18 @@ describe('timeAtTargetCap — the moment the field is full', () => {
     }
   });
 
-  it('matches the layer 1 arithmetic: 800 at 420s, ten increments of 120 every 2s', () => {
-    expect(timeAtTargetCap(LAYERS[0]!)).toBe(620);
+  it('fills layer 1 at 516s: 480 at 420s, eight increments of 200 every 12s', () => {
+    expect(timeAtTargetCap(LAYERS[0]!)).toBe(516);
+  });
+
+  it('rages earlier than the pre-balance baseline on every floor (B3)', () => {
+    // The old curves reached the 2000 cap at 620 / 560 / 500 seconds. Cutting
+    // the spawn curve without moving rage pushed those later, the opposite of
+    // R3/KTD6; the cap must now arrive strictly earlier on every floor.
+    const [l1, l2, l3] = LAYERS;
+    expect(timeAtTargetCap(l1!)).toBeLessThan(620);
+    expect(timeAtTargetCap(l2!)).toBeLessThan(560);
+    expect(timeAtTargetCap(l3!)).toBeLessThan(500);
   });
 
   it('returns the curve end when the curve already ends at the cap', () => {

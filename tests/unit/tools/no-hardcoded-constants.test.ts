@@ -40,4 +40,14 @@ describe('no hardcoded gameplay constants in src/game/', () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it('keeps stance trait numbers in data, not in posture.ts (Area E U5)', () => {
+    const text = readFileSync('src/game/cards/posture.ts', 'utf8');
+    const banned = ['-500', "'elite'", "'ranged'", "'boss'", 'streak >= 3', 'extraShots + 1']
+      .filter(token => text.includes(token));
+    expect(banned).toEqual([]);
+    // The tuning must be read, not shadowed by a local fallback.
+    expect(text).toContain('tuning.threatKinds');
+    expect(text).toContain('tuning.streak');
+  });
 });

@@ -3,9 +3,9 @@
     {
       "id": "chaser",
       "name": "追踪",
-      "hp": 24,
+      "hp": 20,
       "speed": 90,
-      "damage": 8,
+      "damage": 7,
       "radius": 10,
       "ai": "chase",
       "tint": 3827661,
@@ -15,9 +15,9 @@
     {
       "id": "dart",
       "name": "疾行",
-      "hp": 14,
+      "hp": 12,
       "speed": 160,
-      "damage": 6,
+      "damage": 5,
       "radius": 8,
       "ai": "chase",
       "tint": 6262714,
@@ -29,7 +29,7 @@
       "name": "远程",
       "hp": 20,
       "speed": 70,
-      "damage": 10,
+      "damage": 8,
       "radius": 10,
       "ai": "ranged",
       "attackRange": 320,
@@ -49,16 +49,20 @@
       "name": "重装",
       "hp": 100,
       "speed": 50,
-      "damage": 14,
+      "damage": 11,
       "radius": 14,
       "ai": "chase",
       "armor": 3,
-      "armorByLayer": [3, 5, 7],
+      "armorByLayer": [
+        3,
+        5,
+        7
+      ],
       "tint": 9011299,
       "layer1OnlyAfter": 240,
       "maxOnScreen": 24,
       "xpFactor": 3,
-      "goldAlways": true,
+      "goldAlways": false,
       "weight": 10
     },
     {
@@ -66,7 +70,7 @@
       "name": "分裂",
       "hp": 36,
       "speed": 80,
-      "damage": 8,
+      "damage": 7,
       "radius": 10,
       "ai": "chase",
       "splitInto": "shard",
@@ -75,7 +79,8 @@
       "tint": 10514464,
       "fromLayer": 2,
       "xpFactor": 2,
-      "weight": 8
+      "weight": 8,
+      "goldAlways": false
     },
     {
       "id": "shard",
@@ -94,10 +99,14 @@
       "name": "冲锋",
       "hp": 45,
       "speed": 70,
-      "damage": 16,
+      "damage": 13,
       "radius": 12,
       "ai": "charge",
-      "armorByLayer": [0, 2, 3],
+      "armorByLayer": [
+        0,
+        2,
+        3
+      ],
       "chargeSpeed": 420,
       "chargeWidth": 24,
       "chargeWindup": 0.7,
@@ -106,7 +115,7 @@
       "minLayerTime": 90,
       "maxOnScreen": 12,
       "xpFactor": 3,
-      "goldAlways": true,
+      "goldAlways": false,
       "chargeTrigger": 260,
       "chargeDistance": 300,
       "chargeRecover": 0.8,
@@ -121,7 +130,11 @@
       "radius": 14,
       "ai": "ward",
       "armor": 4,
-      "armorByLayer": [0, 0, 4],
+      "armorByLayer": [
+        0,
+        0,
+        4
+      ],
       "auraRadius": 160,
       "auraReduction": 0.25,
       "tint": 16776960,
@@ -153,14 +166,30 @@
       "id": "elite_hunter",
       "name": "游猎精英",
       "eliteKind": "hunter",
-      "hp": 1600,
-      "hpByLayer": [1600, 3200, 5200],
+      "hp": 1200,
+      "hpByLayer": [
+        1200,
+        2200,
+        3600
+      ],
       "armor": 2,
-      "armorByLayer": [2, 3, 4],
+      "armorByLayer": [
+        2,
+        3,
+        4
+      ],
       "speed": 90,
       "damage": 16,
-      "damageByLayer": [16, 18, 20],
-      "refLevelByLayer": [10, 15, 20],
+      "damageByLayer": [
+        16,
+        18,
+        20
+      ],
+      "refLevelByLayer": [
+        10,
+        15,
+        20
+      ],
       "radius": 18,
       "ai": "charge",
       "chargeSpeed": 460,
@@ -174,7 +203,11 @@
       "cutCastInterval": 3.2,
       "cutGuaranteeWindow": 15,
       "cutCastMargin": 1,
-      "eliteDrops": ["heal", "magnet", "bomb"],
+      "eliteDrops": [
+        "heal",
+        "magnet",
+        "bomb"
+      ],
       "tint": 12211245,
       "notSpawned": true,
       "xpFactor": 18,
@@ -184,14 +217,30 @@
       "id": "elite_warden",
       "name": "镇卫精英",
       "eliteKind": "warden",
-      "hp": 2200,
-      "hpByLayer": [2200, 4200, 6800],
+      "hp": 1600,
+      "hpByLayer": [
+        1600,
+        2800,
+        4400
+      ],
       "armor": 2,
-      "armorByLayer": [2, 3, 4],
+      "armorByLayer": [
+        2,
+        3,
+        4
+      ],
       "speed": 55,
       "damage": 18,
-      "damageByLayer": [18, 20, 24],
-      "refLevelByLayer": [10, 15, 20],
+      "damageByLayer": [
+        18,
+        20,
+        24
+      ],
+      "refLevelByLayer": [
+        10,
+        15,
+        20
+      ],
       "radius": 20,
       "ai": "ward",
       "wardRadius": 180,
@@ -199,11 +248,15 @@
       "wardDuration": 3,
       "wardCooldown": 8,
       "wardMoveFactor": 0.6,
-      "cutFirstDelay": 3.0,
+      "cutFirstDelay": 3,
       "cutCastInterval": 3.5,
       "cutGuaranteeWindow": 15,
       "cutCastMargin": 1,
-      "eliteDrops": ["heal", "magnet", "bomb"],
+      "eliteDrops": [
+        "heal",
+        "magnet",
+        "bomb"
+      ],
       "tint": 4482442,
       "notSpawned": true,
       "xpFactor": 22,

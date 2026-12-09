@@ -27,45 +27,50 @@ describe('U8: merchant presence windows', () => {
 });
 
 describe('U8 AE1: card price escalation', () => {
-  it('first buy of new B-tier card = 60', () => {
+  it('first buy of new B-tier card = 40', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_volley')!;
-    expect(cardPrice(run, card, state)).toBe(60);
+    expect(cardPrice(run, card, state)).toBe(40);
   });
 
-  it('buy same tier once, next card in that tier = 75 (60 × 1.25)', () => {
+  it('buy same tier once, next card in that tier = 50 (40 × 1.25)', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_volley')!;
     const price = cardPrice(run, card, state);
     buyCard(run, card, state, price);
-    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBeCloseTo(75, 1);
+    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(50);
   });
 
-  it('upgrade card price = 40 base, escalates separately', () => {
+  it('upgrade card price = 26 base, escalates separately', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_homing')!;
-    expect(cardPrice(run, card, state)).toBe(40);
+    expect(cardPrice(run, card, state)).toBe(26);
   });
 });
 
 describe('U8 AE2: refresh price schedule', () => {
-  it('REFRESH_PRICES = [20, 30, 40]', () => expect(REFRESH_PRICES).toEqual([20, 30, 40]));
+  it('REFRESH_PRICES strictly increases', () => {
+    expect(REFRESH_PRICES).toEqual([20, 30, 40, 55, 70]);
+    for (let i = 1; i < REFRESH_PRICES.length; i++) expect(REFRESH_PRICES[i]!).toBeGreaterThan(REFRESH_PRICES[i - 1]!);
+  });
   it('first refresh = 20', () => {
     const s = createMerchantState();
     expect(refreshPrice(s, REFRESH_PRICES)).toBe(20);
   });
-  it('third refresh = 40', () => {
+  it('third refresh = 40, fourth = 55', () => {
     const s = createMerchantState();
     s.refreshCount = 2;
     expect(refreshPrice(s, REFRESH_PRICES)).toBe(40);
+    s.refreshCount = 3;
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(55);
   });
-  it('fourth refresh stays at 40 (capped)', () => {
+  it('later refreshes stay at the last price (capped at 70)', () => {
     const s = createMerchantState();
-    s.refreshCount = 5;
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(40);
+    s.refreshCount = 9;
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(70);
   });
 });
 
@@ -112,11 +117,11 @@ describe('U8 AE4: boss kick merchant', () => {
 });
 
 describe('U8 heal', () => {
-  it('heal base 30, ×1.25 per purchase', () => {
+  it('heal price starts at the data base and rises ×1.25 per purchase', () => {
     const s = createMerchantState();
-    expect(healPrice(s, MERCHANT_PRICES)).toBe(30);
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(MERCHANT_PRICES.healBasePrice);
     s.tierPurchases['heal'] = 1;
-    expect(healPrice(s, MERCHANT_PRICES)).toBe(38);
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(Math.round(MERCHANT_PRICES.healBasePrice * MERCHANT_PRICES.purchasePremium));
   });
 });
 
@@ -134,8 +139,8 @@ describe('purchase success / fail on gold', () => {
     run.gold = 100;
     const s = createMerchantState();
     const card = BOOK.find(c => c.id === 'w_volley')!;
-    expect(buyCard(run, card, s, 60)).toBe(true);
-    expect(run.gold).toBe(40);
+    expect(buyCard(run, card, s, 50)).toBe(true);
+    expect(run.gold).toBe(50);
     expect(s.tierPurchases[tierKey(card.slot, card.school)]).toBe(1);
   });
 

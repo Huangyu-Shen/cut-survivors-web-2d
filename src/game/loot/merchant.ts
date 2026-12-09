@@ -138,6 +138,20 @@ export function buildShelf(
   return { cards: shelf, heal: true };
 }
 
+/**
+ * The unsealed card book in the order the stall draws from: sealed cards are
+ * out, then a Fisher-Yates shuffle drawn from `run.rng` in exactly this order,
+ * so the app and the balance bot see the same shelf for the same run (plan U2).
+ */
+export function shelfBook(run: Run, cards: readonly Card[]): Card[] {
+  const book = cards.filter(card => !run.cards.sealed.includes(card.id));
+  for (let i = book.length - 1; i > 0; i--) {
+    const j = Math.floor(run.rng() * (i + 1));
+    [book[i], book[j]] = [book[j]!, book[i]!];
+  }
+  return book;
+}
+
 /** When the merchant comes, how long he stays, the warning lead and how far from the hero he sets up. Injected from content. */
 export interface MerchantPlan {
   visits: readonly number[];

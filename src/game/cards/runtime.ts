@@ -1,5 +1,5 @@
 import type { Card, Row } from '../../content';
-import { BEHAVIOURS, TRAIT_BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
+import { BEHAVIOURS, type CardState, type CardWorld, type Shot } from './index';
 import type { Run } from '../world/run';
 import { bindSource } from '../combat/record';
 import { enqueueSpawn } from '../combat/spawns';
@@ -91,7 +91,8 @@ export function stepRunCards(
   // A sealed card the hero already held keeps its state and keeps working; it only stops taking a slot.
   for (const state of states) {
     // The starting weapon is wrapped by the stance trait; every other card uses its template (plan U6).
-    const traitBehaviour = state.card.id === run.startingWeapon ? TRAIT_BEHAVIOURS[run.character.trait] : undefined;
+    // The wrapping behaviour is built once at run creation from the data-driven trait tuning (Area E U5).
+    const traitBehaviour = state.card.id === run.startingWeapon ? run.traitBehaviour : undefined;
     const behaviour = traitBehaviour ?? BEHAVIOURS[state.card.template];
     if (!behaviour) continue;
     if (state.card.template === 'passive') continue;

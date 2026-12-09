@@ -1,148 +1,725 @@
 {
   "cards": [
     {
-      "id": "w_volley", "slot": "attack", "template": "projectile",
+      "id": "w_volley",
+      "slot": "attack",
+      "template": "projectile",
       "text": "向前射出一排直线飞剑",
       "levels": [
-        { "damage": 12, "cooldown": 0.85, "count": 1, "speed": 460, "range": 600, "pierce": 1, "homing": 0 },
-        { "damage": 14, "cooldown": 0.85, "count": 2, "speed": 480, "range": 620, "pierce": 1, "homing": 0 },
-        { "damage": 16, "cooldown": 0.82, "count": 3, "speed": 500, "range": 650, "pierce": 1, "homing": 0 },
-        { "damage": 19, "cooldown": 0.8, "count": 4, "speed": 520, "range": 680, "pierce": 1, "homing": 0 },
-        { "damage": 22, "cooldown": 0.78, "count": 5, "speed": 540, "range": 700, "pierce": 2, "homing": 0 }
+        {
+          "damage": 13,
+          "cooldown": 0.85,
+          "count": 1,
+          "speed": 460,
+          "range": 600,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 15,
+          "cooldown": 0.85,
+          "count": 2,
+          "speed": 480,
+          "range": 620,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 18,
+          "cooldown": 0.82,
+          "count": 2,
+          "speed": 500,
+          "range": 650,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 20,
+          "cooldown": 0.8,
+          "count": 3,
+          "speed": 520,
+          "range": 680,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 22,
+          "cooldown": 0.78,
+          "count": 4,
+          "speed": 540,
+          "range": 700,
+          "pierce": 2,
+          "homing": 0
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 4, "cooldown": 1.6, "warning": 0.8, "damage": 14, "speed": 240, "life": 3 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 4,
+          "cooldown": 1.6,
+          "warning": 0.8,
+          "damage": 14,
+          "speed": 240,
+          "life": 3
+        }
+      }
     },
     {
-      "id": "w_nway", "slot": "attack", "template": "projectile",
+      "id": "w_nway",
+      "slot": "attack",
+      "template": "projectile",
       "text": "多向射击：向多个方向同时发射飞剑",
       "levels": [
-        { "damage": 11, "cooldown": 1.0, "count": 3, "speed": 440, "range": 550, "pierce": 1, "homing": 0, "spread": 0.6 },
-        { "damage": 13, "cooldown": 0.98, "count": 4, "speed": 460, "range": 580, "pierce": 1, "homing": 0, "spread": 0.7 },
-        { "damage": 15, "cooldown": 0.95, "count": 5, "speed": 480, "range": 600, "pierce": 1, "homing": 0, "spread": 0.8 },
-        { "damage": 17, "cooldown": 0.92, "count": 6, "speed": 500, "range": 620, "pierce": 2, "homing": 0, "spread": 0.9 },
-        { "damage": 20, "cooldown": 0.9, "count": 7, "speed": 520, "range": 650, "pierce": 2, "homing": 0, "spread": 1.0 }
+        {
+          "damage": 12,
+          "cooldown": 1,
+          "count": 3,
+          "speed": 440,
+          "range": 550,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.6
+        },
+        {
+          "damage": 14,
+          "cooldown": 0.98,
+          "count": 4,
+          "speed": 460,
+          "range": 580,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.7
+        },
+        {
+          "damage": 17,
+          "cooldown": 0.95,
+          "count": 5,
+          "speed": 480,
+          "range": 600,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.8
+        },
+        {
+          "damage": 19,
+          "cooldown": 0.92,
+          "count": 6,
+          "speed": 500,
+          "range": 620,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 0.9
+        },
+        {
+          "damage": 21,
+          "cooldown": 0.9,
+          "count": 7,
+          "speed": 520,
+          "range": 650,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 1
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 6, "cooldown": 1.8, "warning": 0.6, "damage": 11, "speed": 200, "life": 3, "spread": 1.2 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 6,
+          "cooldown": 1.8,
+          "warning": 0.6,
+          "damage": 11,
+          "speed": 200,
+          "life": 3,
+          "spread": 1.2
+        }
+      }
     },
     {
-      "id": "w_fan", "slot": "attack", "template": "area",
+      "id": "w_fan",
+      "slot": "attack",
+      "template": "area",
       "text": "扇射：短时间内喷出扇形弹幕",
       "levels": [
-        { "damage": 9, "cooldown": 1.2, "radius": 140, "duration": 0.8, "tick": 0.2, "count": 5, "arc": 0.8 },
-        { "damage": 11, "cooldown": 1.15, "radius": 150, "duration": 0.9, "tick": 0.18, "count": 6, "arc": 0.9 },
-        { "damage": 13, "cooldown": 1.1, "radius": 160, "duration": 1.0, "tick": 0.16, "count": 7, "arc": 1.0 },
-        { "damage": 15, "cooldown": 1.05, "radius": 170, "duration": 1.0, "tick": 0.15, "count": 8, "arc": 1.1 },
-        { "damage": 18, "cooldown": 1.0, "radius": 180, "duration": 1.1, "tick": 0.14, "count": 10, "arc": 1.2 }
+        {
+          "damage": 10,
+          "cooldown": 1.2,
+          "radius": 140,
+          "duration": 0.8,
+          "tick": 0.2,
+          "count": 5,
+          "arc": 0.8
+        },
+        {
+          "damage": 12,
+          "cooldown": 1.15,
+          "radius": 150,
+          "duration": 0.9,
+          "tick": 0.18,
+          "count": 6,
+          "arc": 0.9
+        },
+        {
+          "damage": 14,
+          "cooldown": 1.1,
+          "radius": 160,
+          "duration": 1,
+          "tick": 0.16,
+          "count": 7,
+          "arc": 1
+        },
+        {
+          "damage": 17,
+          "cooldown": 1.05,
+          "radius": 170,
+          "duration": 1,
+          "tick": 0.15,
+          "count": 8,
+          "arc": 1.1
+        },
+        {
+          "damage": 20,
+          "cooldown": 1,
+          "radius": 180,
+          "duration": 1.1,
+          "tick": 0.14,
+          "count": 10,
+          "arc": 1.2
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.0, "warning": 1.0, "damage": 9, "radius": 180, "duration": 0.8 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 2,
+          "warning": 1,
+          "damage": 9,
+          "radius": 180,
+          "duration": 0.8
+        }
+      }
     },
     {
-      "id": "p_amount", "slot": "support", "template": "passive",
+      "id": "p_amount",
+      "slot": "support",
+      "template": "passive",
       "text": "复数：所有弹体类卡数量 +1 / +1 / +2 / +2 / +3",
       "levels": [
-        { "countBonus": 1 },
-        { "countBonus": 1 },
-        { "countBonus": 2 },
-        { "countBonus": 2 },
-        { "countBonus": 3 }
+        {
+          "countBonus": 1
+        },
+        {
+          "countBonus": 1
+        },
+        {
+          "countBonus": 2
+        },
+        {
+          "countBonus": 2
+        },
+        {
+          "countBonus": 3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":3,"warning":0.8,"duration":4,"radius":180,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 0.8,
+          "duration": 4,
+          "radius": 180,
+          "attackSlowDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "w_bounce", "slot": "attack", "template": "projectile",
+      "id": "w_bounce",
+      "slot": "attack",
+      "template": "projectile",
       "text": "反射球：射出会在敌人之间弹跳的球，连续命中多个目标",
       "levels": [
-        { "damage": 14, "cooldown": 0.95, "count": 1, "speed": 380, "range": 600, "pierce": 3, "homing": 1 },
-        { "damage": 16, "cooldown": 0.92, "count": 1, "speed": 400, "range": 620, "pierce": 3, "homing": 1 },
-        { "damage": 19, "cooldown": 0.9, "count": 2, "speed": 420, "range": 640, "pierce": 4, "homing": 1 },
-        { "damage": 22, "cooldown": 0.88, "count": 2, "speed": 440, "range": 660, "pierce": 4, "homing": 1 },
-        { "damage": 26, "cooldown": 0.85, "count": 3, "speed": 460, "range": 680, "pierce": 5, "homing": 1 }
+        {
+          "damage": 15,
+          "cooldown": 0.95,
+          "count": 1,
+          "speed": 380,
+          "range": 600,
+          "pierce": 3,
+          "homing": 1
+        },
+        {
+          "damage": 18,
+          "cooldown": 0.92,
+          "count": 1,
+          "speed": 400,
+          "range": 620,
+          "pierce": 3,
+          "homing": 1
+        },
+        {
+          "damage": 21,
+          "cooldown": 0.9,
+          "count": 2,
+          "speed": 420,
+          "range": 640,
+          "pierce": 4,
+          "homing": 1
+        },
+        {
+          "damage": 24,
+          "cooldown": 0.88,
+          "count": 2,
+          "speed": 440,
+          "range": 660,
+          "pierce": 4,
+          "homing": 1
+        },
+        {
+          "damage": 29,
+          "cooldown": 0.85,
+          "count": 3,
+          "speed": 460,
+          "range": 680,
+          "pierce": 5,
+          "homing": 1
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 2, "cooldown": 1.8, "warning": 0.6, "damage": 12, "speed": 240, "life": 3 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 2,
+          "cooldown": 1.8,
+          "warning": 0.6,
+          "damage": 12,
+          "speed": 240,
+          "life": 3
+        }
+      }
     },
     {
-      "id": "w_burst", "slot": "attack", "template": "projectile",
+      "id": "w_burst",
+      "slot": "attack",
+      "template": "projectile",
       "text": "暴雨针：一口气泼出成排的细针，铺满眼前的扇面",
       "levels": [
-        { "damage": 7, "cooldown": 0.9, "count": 4, "speed": 620, "range": 540, "pierce": 1, "homing": 0, "spread": 0.9 },
-        { "damage": 8, "cooldown": 0.85, "count": 5, "speed": 640, "range": 560, "pierce": 1, "homing": 0, "spread": 0.95 },
-        { "damage": 9, "cooldown": 0.8, "count": 6, "speed": 660, "range": 580, "pierce": 2, "homing": 0, "spread": 1.0 },
-        { "damage": 11, "cooldown": 0.75, "count": 7, "speed": 680, "range": 600, "pierce": 2, "homing": 0, "spread": 1.05 },
-        { "damage": 13, "cooldown": 0.7, "count": 8, "speed": 700, "range": 620, "pierce": 2, "homing": 0, "spread": 1.1 }
+        {
+          "damage": 8,
+          "cooldown": 0.9,
+          "count": 4,
+          "speed": 620,
+          "range": 540,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.9
+        },
+        {
+          "damage": 9,
+          "cooldown": 0.85,
+          "count": 5,
+          "speed": 640,
+          "range": 560,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.95
+        },
+        {
+          "damage": 10,
+          "cooldown": 0.8,
+          "count": 6,
+          "speed": 660,
+          "range": 580,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 1
+        },
+        {
+          "damage": 12,
+          "cooldown": 0.75,
+          "count": 7,
+          "speed": 680,
+          "range": 600,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 1.05
+        },
+        {
+          "damage": 14,
+          "cooldown": 0.7,
+          "count": 8,
+          "speed": 700,
+          "range": 620,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 1.1
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 6, "cooldown": 1.6, "warning": 0.6, "damage": 7, "speed": 300, "life": 2, "spread": 1.2 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 6,
+          "cooldown": 1.6,
+          "warning": 0.6,
+          "damage": 7,
+          "speed": 300,
+          "life": 2,
+          "spread": 1.2
+        }
+      }
     },
     {
-      "id": "w_darkorb", "slot": "attack", "template": "projectile",
+      "id": "w_darkorb",
+      "slot": "attack",
+      "template": "projectile",
       "text": "暗球：缓慢滚出的暗色球体，能穿过一小片敌群",
       "levels": [
-        { "damage": 22, "cooldown": 1.4, "count": 1, "speed": 260, "range": 480, "pierce": 2, "homing": 1 },
-        { "damage": 26, "cooldown": 1.35, "count": 1, "speed": 280, "range": 500, "pierce": 2, "homing": 1 },
-        { "damage": 30, "cooldown": 1.3, "count": 2, "speed": 300, "range": 520, "pierce": 3, "homing": 1 },
-        { "damage": 36, "cooldown": 1.25, "count": 2, "speed": 320, "range": 540, "pierce": 3, "homing": 1 },
-        { "damage": 42, "cooldown": 1.2, "count": 2, "speed": 340, "range": 560, "pierce": 4, "homing": 1 }
+        {
+          "damage": 24,
+          "cooldown": 1.4,
+          "count": 1,
+          "speed": 260,
+          "range": 480,
+          "pierce": 2,
+          "homing": 1
+        },
+        {
+          "damage": 29,
+          "cooldown": 1.35,
+          "count": 1,
+          "speed": 280,
+          "range": 500,
+          "pierce": 2,
+          "homing": 1
+        },
+        {
+          "damage": 33,
+          "cooldown": 1.3,
+          "count": 2,
+          "speed": 300,
+          "range": 520,
+          "pierce": 3,
+          "homing": 1
+        },
+        {
+          "damage": 40,
+          "cooldown": 1.25,
+          "count": 2,
+          "speed": 320,
+          "range": 540,
+          "pierce": 3,
+          "homing": 1
+        },
+        {
+          "damage": 46,
+          "cooldown": 1.2,
+          "count": 2,
+          "speed": 340,
+          "range": 560,
+          "pierce": 4,
+          "homing": 1
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 1, "cooldown": 2.0, "warning": 0.7, "damage": 20, "speed": 180, "life": 3 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2,
+          "warning": 0.7,
+          "damage": 20,
+          "speed": 180,
+          "life": 3
+        }
+      }
     },
     {
-      "id": "w_poisonfire", "slot": "attack", "template": "projectile",
+      "id": "w_poisonfire",
+      "slot": "attack",
+      "template": "projectile",
       "text": "毒火：向四面八方喷出毒火弹，形成一圈稀疏的包围",
       "levels": [
-        { "damage": 10, "cooldown": 1.5, "count": 5, "speed": 360, "range": 420, "pierce": 1, "homing": 0, "spread": 2.4 },
-        { "damage": 12, "cooldown": 1.45, "count": 6, "speed": 380, "range": 440, "pierce": 1, "homing": 0, "spread": 2.5 },
-        { "damage": 14, "cooldown": 1.4, "count": 7, "speed": 400, "range": 460, "pierce": 1, "homing": 0, "spread": 2.6 },
-        { "damage": 17, "cooldown": 1.35, "count": 8, "speed": 420, "range": 480, "pierce": 1, "homing": 0, "spread": 2.7 },
-        { "damage": 20, "cooldown": 1.3, "count": 9, "speed": 440, "range": 500, "pierce": 1, "homing": 0, "spread": 2.8 }
+        {
+          "damage": 11,
+          "cooldown": 1.5,
+          "count": 5,
+          "speed": 360,
+          "range": 420,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 2.4
+        },
+        {
+          "damage": 13,
+          "cooldown": 1.45,
+          "count": 6,
+          "speed": 380,
+          "range": 440,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 2.5
+        },
+        {
+          "damage": 15,
+          "cooldown": 1.4,
+          "count": 7,
+          "speed": 400,
+          "range": 460,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 2.6
+        },
+        {
+          "damage": 19,
+          "cooldown": 1.35,
+          "count": 8,
+          "speed": 420,
+          "range": 480,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 2.7
+        },
+        {
+          "damage": 22,
+          "cooldown": 1.3,
+          "count": 9,
+          "speed": 440,
+          "range": 500,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 2.8
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 8, "cooldown": 2.2, "warning": 0.7, "damage": 8, "speed": 220, "life": 2, "spread": 2.9 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 8,
+          "cooldown": 2.2,
+          "warning": 0.7,
+          "damage": 8,
+          "speed": 220,
+          "life": 2,
+          "spread": 2.9
+        }
+      }
     },
     {
-      "id": "w_clock", "slot": "attack", "template": "projectile",
+      "id": "w_clock",
+      "slot": "attack",
+      "template": "projectile",
       "text": "发条：按固定节拍连续射出齿轮，节奏稳定地压住眼前",
       "levels": [
-        { "damage": 16, "cooldown": 1.6, "count": 2, "speed": 480, "range": 560, "pierce": 1, "homing": 0, "spread": 0.8 },
-        { "damage": 19, "cooldown": 1.55, "count": 2, "speed": 500, "range": 580, "pierce": 1, "homing": 0, "spread": 0.85 },
-        { "damage": 22, "cooldown": 1.5, "count": 3, "speed": 520, "range": 600, "pierce": 2, "homing": 0, "spread": 0.9 },
-        { "damage": 26, "cooldown": 1.45, "count": 3, "speed": 540, "range": 620, "pierce": 2, "homing": 0, "spread": 0.95 },
-        { "damage": 30, "cooldown": 1.4, "count": 4, "speed": 560, "range": 640, "pierce": 2, "homing": 0, "spread": 1.0 }
+        {
+          "damage": 18,
+          "cooldown": 1.6,
+          "count": 2,
+          "speed": 480,
+          "range": 560,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.8
+        },
+        {
+          "damage": 21,
+          "cooldown": 1.55,
+          "count": 2,
+          "speed": 500,
+          "range": 580,
+          "pierce": 1,
+          "homing": 0,
+          "spread": 0.85
+        },
+        {
+          "damage": 24,
+          "cooldown": 1.5,
+          "count": 3,
+          "speed": 520,
+          "range": 600,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 0.9
+        },
+        {
+          "damage": 29,
+          "cooldown": 1.45,
+          "count": 3,
+          "speed": 540,
+          "range": 620,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 0.95
+        },
+        {
+          "damage": 33,
+          "cooldown": 1.4,
+          "count": 4,
+          "speed": 560,
+          "range": 640,
+          "pierce": 2,
+          "homing": 0,
+          "spread": 1
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 3, "cooldown": 1.8, "warning": 0.6, "damage": 14, "speed": 280, "life": 2 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 3,
+          "cooldown": 1.8,
+          "warning": 0.6,
+          "damage": 14,
+          "speed": 280,
+          "life": 2
+        }
+      }
     },
     {
-      "id": "w_frontgun", "slot": "attack", "template": "projectile",
+      "id": "w_frontgun",
+      "slot": "attack",
+      "template": "projectile",
       "text": "前射：向正前方高速连射，数量随等级增加",
       "levels": [
-        { "damage": 18, "cooldown": 0.75, "count": 1, "speed": 760, "range": 700, "pierce": 1, "homing": 0 },
-        { "damage": 21, "cooldown": 0.72, "count": 2, "speed": 780, "range": 720, "pierce": 1, "homing": 0 },
-        { "damage": 25, "cooldown": 0.7, "count": 2, "speed": 800, "range": 740, "pierce": 2, "homing": 0 },
-        { "damage": 29, "cooldown": 0.68, "count": 3, "speed": 820, "range": 760, "pierce": 2, "homing": 0 },
-        { "damage": 34, "cooldown": 0.65, "count": 3, "speed": 840, "range": 780, "pierce": 3, "homing": 0 }
+        {
+          "damage": 20,
+          "cooldown": 0.75,
+          "count": 1,
+          "speed": 760,
+          "range": 700,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 23,
+          "cooldown": 0.72,
+          "count": 2,
+          "speed": 780,
+          "range": 720,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 28,
+          "cooldown": 0.7,
+          "count": 2,
+          "speed": 800,
+          "range": 740,
+          "pierce": 2,
+          "homing": 0
+        },
+        {
+          "damage": 32,
+          "cooldown": 0.68,
+          "count": 3,
+          "speed": 820,
+          "range": 760,
+          "pierce": 2,
+          "homing": 0
+        },
+        {
+          "damage": 37,
+          "cooldown": 0.65,
+          "count": 3,
+          "speed": 840,
+          "range": 780,
+          "pierce": 3,
+          "homing": 0
+        }
       ],
-      "boss": { "prototype": "projectile", "params": { "count": 3, "cooldown": 1.5, "warning": 0.6, "damage": 14, "speed": 360, "life": 2 } }
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 3,
+          "cooldown": 1.5,
+          "warning": 0.6,
+          "damage": 14,
+          "speed": 360,
+          "life": 2
+        }
+      }
     },
     {
-      "id": "w_firework", "slot": "attack", "template": "area",
+      "id": "w_firework",
+      "slot": "attack",
+      "template": "area",
       "text": "烟花葬：在身周炸开一圈烟花，扫过成群的敌人",
       "levels": [
-        { "damage": 13, "cooldown": 1.5, "radius": 120, "duration": 0.5, "tick": 0.25 },
-        { "damage": 15, "cooldown": 1.45, "radius": 130, "duration": 0.5, "tick": 0.25 },
-        { "damage": 18, "cooldown": 1.4, "radius": 140, "duration": 0.6, "tick": 0.25 },
-        { "damage": 21, "cooldown": 1.35, "radius": 150, "duration": 0.6, "tick": 0.25 },
-        { "damage": 25, "cooldown": 1.3, "radius": 160, "duration": 0.7, "tick": 0.25 }
+        {
+          "damage": 14,
+          "cooldown": 1.5,
+          "radius": 120,
+          "duration": 0.5,
+          "tick": 0.25
+        },
+        {
+          "damage": 17,
+          "cooldown": 1.45,
+          "radius": 130,
+          "duration": 0.5,
+          "tick": 0.25
+        },
+        {
+          "damage": 20,
+          "cooldown": 1.4,
+          "radius": 140,
+          "duration": 0.6,
+          "tick": 0.25
+        },
+        {
+          "damage": 23,
+          "cooldown": 1.35,
+          "radius": 150,
+          "duration": 0.6,
+          "tick": 0.25
+        },
+        {
+          "damage": 28,
+          "cooldown": 1.3,
+          "radius": 160,
+          "duration": 0.7,
+          "tick": 0.25
+        }
       ],
-      "boss": { "prototype": "aoe", "params": { "count": 1, "cooldown": 2.0, "warning": 0.9, "damage": 12, "radius": 140, "duration": 0.4 } }
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 2,
+          "warning": 0.9,
+          "damage": 12,
+          "radius": 140,
+          "duration": 0.4
+        }
+      }
     },
     {
-      "id": "p_projspeed", "slot": "support", "template": "passive",
+      "id": "p_projspeed",
+      "slot": "support",
+      "template": "passive",
       "text": "弹速：所有弹体飞行速度 +10% / +15% / +20% / +25% / +30%",
       "levels": [
-        { "projSpeedBonus": 0.10 },
-        { "projSpeedBonus": 0.15 },
-        { "projSpeedBonus": 0.20 },
-        { "projSpeedBonus": 0.25 },
-        { "projSpeedBonus": 0.30 }
+        {
+          "projSpeedBonus": 0.1
+        },
+        {
+          "projSpeedBonus": 0.15
+        },
+        {
+          "projSpeedBonus": 0.2
+        },
+        {
+          "projSpeedBonus": 0.25
+        },
+        {
+          "projSpeedBonus": 0.3
+        }
       ],
-      "boss": {"prototype":"debuff","params":{"count":1,"cooldown":3.5,"warning":0.8,"duration":4,"radius":200,"attackSlowDebuff":0.2}}
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 3.5,
+          "warning": 0.8,
+          "duration": 4,
+          "radius": 200,
+          "attackSlowDebuff": 0.2
+        }
+      }
     }
   ]
 }

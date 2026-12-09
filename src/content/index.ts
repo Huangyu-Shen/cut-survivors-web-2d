@@ -3,7 +3,10 @@
 import config from '../../data/config.json';
 
 export { readHordeTuning, type HordeTuning } from './horde';
-export { CHARACTERS, LAYERS, TRAITS, characterById, readCharacters, readLayers, type Character, type Layer, type Trait } from './characters';
+export {
+  CHARACTERS, LAYERS, LEGACY_LIAN_SHE, LEGACY_ZHUI_FENG, TRAITS, characterById, readCharacters, readLayers,
+  type Character, type Layer, type LianSheTuning, type Trait, type TraitTuning, type ZhuiFengTuning,
+} from './characters';
 export {
   BOSSES, BOSS_ACTIONS, BOSS_SUMMON_TUNING, CUT_MOVES, DEBUFF_TUNING, TRIGGER_TUNING,
   readBosses, readBossSummonTuning, readCutMoves, readDebuffTuning, readTriggerTuning,
