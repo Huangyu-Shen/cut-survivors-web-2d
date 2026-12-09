@@ -1,0 +1,16 @@
+{
+  "crowd": {
+    "body_scale": 0.9,
+    "fade_share": 0.32,
+    "lift": 3,
+    "crowd_headroom": 256,
+    "atlas_max_scale": 2.5,
+    "facings": 16
+  },
+  "pickups": {
+    "bob_amp": 3,
+    "bob_hz": 4,
+    "gold_spin_hz": 2.6,
+    "gold_frames": 8
+  }
+}

@@ -29,8 +29,12 @@ test('the stress page keeps 2000 enemies on the field with everything else aroun
   const errors = await stress(page, 'manual=1');
   await page.evaluate(() => { window.game!.step(300, false); window.game!.step(30); });
   const now = await battle(page);
-  expect(now.onField.normals).toBe(2000);
-  for (const thing of ['elites', 'shots', 'foeShots', 'xp', 'scraps', 'numbers']) expect(now.onField[thing]).toBeGreaterThan(0);
+  expect(now.onField.normals).toBeGreaterThanOrEqual(2000);
+  for (const thing of ['elites', 'foeShots', 'xp', 'pickups', 'warnings', 'summons', 'numbers', 'crowd', 'loot', 'flash']) {
+    expect(now.onField[thing]).toBeGreaterThan(0);
+  }
+  expect(now.onField.leaks).toBe(0);
+  expect(now.onField.overflow).toBe(0);
   expect(now.kills).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

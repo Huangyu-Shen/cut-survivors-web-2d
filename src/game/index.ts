@@ -27,7 +27,7 @@ export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
 export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
-export { isFrenzied } from './layers/spawner';
+export { isFrenzied, timeAtTargetCap } from './layers/spawner';
 export {
   classify as classifySummon, damageSummon, focusOf, queueSummonHit, reapSummons, spendSummonCredits,
   splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonDamage, summonRoom, type SummonArchetype,

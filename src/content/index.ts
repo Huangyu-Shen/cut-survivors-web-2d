@@ -11,6 +11,7 @@ export {
   type CutCaps, type CutMoveTuning, type DebuffTuning, type ShapeDef, type TriggerTuning,
 } from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
+export { RENDER_LOOKS, readRenderLooks, type CrowdLooks, type PickupLooks, type RenderLooks } from './render-looks';
 
 /** The seed of a run when the address gives none. */
 export const SEED: number = config.seed;

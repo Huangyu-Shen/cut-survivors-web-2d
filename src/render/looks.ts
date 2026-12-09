@@ -1,7 +1,9 @@
 // Which paper shape each enemy is cut as. The five chasers get a shape each, so the
 // crowd reads at a glance (a splitter and the small shards it leaves share one); the other behaviours keep the look they had.
-import { SHAPES, outline, regular, star, type Point, type ShapeName } from '../core';
+import { ORANGE, RED, SHAPES, WINE, outline, regular, star, type Point, type ShapeName } from '../core';
+import { RENDER_LOOKS } from '../content';
 import type { DebuffKind } from '../game';
+import { fadePaper } from './batch/fade';
 
 /** One shape per kind where the behaviour alone would make them look alike. */
 const BY_KIND: Readonly<Record<string, ShapeName>> = { chaser: 'tri', dart: 'dart', tank: 'pent', splitter: 'plus', shard: 'plus' };
@@ -14,8 +16,21 @@ export function enemyShape(kind: string, ai: string | undefined): ShapeName {
   return BY_KIND[kind] ?? BY_AI[ai ?? ''] ?? FALLBACK;
 }
 
-/** Kinds that carry a dark core, so heavy ones read apart from light ones. */
-export const HEAVY_KINDS: ReadonlySet<string> = new Set(['tank']);
+/** The warm papers an enemy may be cut from, chosen by kind. */
+const WARM = [RED, ORANGE, WINE] as const;
+
+/** Enemy paper comes from the approved palette, chosen by kind so each kind keeps its colour. */
+export function paper(kind: string): string {
+  return WARM[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % WARM.length]!;
+}
+
+/**
+ * The paper an ordinary enemy is cut as (Area D KTD2): the same hue as its kind,
+ * mixed toward the table paper by the data's fade share, so the crowd recedes.
+ */
+export function crowdPaper(kind: string): string {
+  return fadePaper(paper(kind), RENDER_LOOKS.crowd.fade_share);
+}
 
 /** Card shapes minus the hero's and the BOSS's, so summons never wear those silhouettes. */
 const SUMMON_SHAPES = (Object.keys(SHAPES) as ShapeName[]).filter(name => name !== 'hero' && name !== 'boss');

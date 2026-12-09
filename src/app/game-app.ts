@@ -3,7 +3,7 @@
 
 import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
-  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
+  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
   MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
   SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
@@ -27,6 +27,7 @@ import { createGuides, guideNodesFor } from './guides';
 import { bossPlate, hudDebuffs, pauseSummary, slotLines } from './hud-view';
 import { SCHOOL, cardShape, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
+import { buildRunConfig } from './run-config';
 
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
@@ -62,35 +63,7 @@ export async function startGame(): Promise<void> {
   });
 
   const seed = seedFrom(SEED);
-  const runConfig = {
-    layers: LAYERS,
-    seed,
-    xpCurve: XP_CURVE,
-    cards: CARDS_TABLE,
-    enemies: ENEMIES,
-    schools: SCHOOLS,
-    bossDefs: BOSSES,
-    bullets: BULLETS,
-    loot: LOOT,
-    combat: COMBAT_TUNING,
-    fieldTuning: FIELD_TUNING,
-    offerTuning: OFFER_TUNING,
-    cutTuning: CUT_TUNING,
-    merchantPrices: MERCHANT_PRICES,
-    ai: AI_TUNING,
-    bossScaling: BOSS_SCALING,
-    summonTuning: SUMMON_TUNING,
-    pickupTuning: PICKUP_TUNING,
-    essenceTuning: ESSENCE_TUNING,
-    zoneTuning: ZONE_TUNING,
-    debuffTuning: DEBUFF_TUNING,
-    triggerTuning: TRIGGER_TUNING,
-    bossSummonTuning: BOSS_SUMMON_TUNING,
-    xpExtrapolation: XP_EXTRAPOLATION,
-    maxLevelCap: MAX_LEVEL_CAP,
-    cutMoves: CUT_MOVES,
-    merchantPlan: MERCHANT,
-  };
+  const runConfig = buildRunConfig(seed);
   let run = createRun({ character: CHARACTERS[0]!, ...runConfig });
   let scene: Screen = 'title';
   let modal = false;

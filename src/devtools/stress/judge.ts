@@ -15,6 +15,8 @@ export interface Rules {
   hitchMs: number;
   hitches: number;
   longestMs: number;
+  /** Renderer name fragments that mean a CPU rasteriser, whose frame rate says nothing about a graphics card. */
+  softwareRenderers: readonly string[];
 }
 
 /** What the run was drawn with and on. */
@@ -22,6 +24,8 @@ export interface Seen {
   /** The card the run is meant to measure, a word its name must hold; empty for any. */
   expect: string;
   gpu: string;
+  /** The unmasked WebGL renderer line, so a software rasteriser can be refused. */
+  renderer: string;
   canvas: { width: number; height: number };
   /** What the canvas should be: the field fitted to the whole screen, in device pixels. */
   screen: { width: number; height: number };
@@ -64,6 +68,9 @@ export function judge(gaps: ArrayLike<number>, rules: Rules, seen: Seen): Verdic
   const seconds = measured / 1000, fps = seconds > 0 ? frames / seconds : 0, slowShare = frames ? slow / frames : 0;
   const invalid: string[] = [], failures: string[] = [];
   if (seen.expect && !seen.gpu.toLowerCase().includes(seen.expect.toLowerCase())) invalid.push(`实际使用的显卡不是要测的 ${seen.expect}：${seen.gpu}`);
+  const renderer = `${seen.gpu} ${seen.renderer}`.toLowerCase();
+  const software = rules.softwareRenderers.find(name => renderer.includes(name));
+  if (software) invalid.push(`这次是软件渲染（${software}），帧率不能当作显卡成绩：${seen.renderer}`);
   const { canvas, screen } = seen;
   if (Math.abs(canvas.width - screen.width) > 2 || Math.abs(canvas.height - screen.height) > 2) {
     invalid.push(`画面是 ${canvas.width}×${canvas.height}，没有铺满全屏的 ${screen.width}×${screen.height}`);

@@ -1,0 +1,53 @@
+// Area D plan U2: the batch renderer's data table fails loudly on a missing or
+// out-of-range key, and every key it declares is actually read.
+import { describe, expect, it } from 'vitest';
+import looks from '../../../data/render_looks.json';
+import { RENDER_LOOKS, readRenderLooks } from '../../../src/content';
+
+const copy = (): Record<string, any> => JSON.parse(JSON.stringify(looks));
+
+describe('render looks reader', () => {
+  it('reads the shipped table with every key, in ranges', () => {
+    expect(RENDER_LOOKS).toEqual(looks);
+    expect(RENDER_LOOKS.crowd.body_scale).toBeGreaterThan(0);
+    expect(RENDER_LOOKS.crowd.body_scale).toBeLessThanOrEqual(1.5);
+    expect(RENDER_LOOKS.crowd.fade_share).toBeGreaterThanOrEqual(0);
+    expect(RENDER_LOOKS.crowd.fade_share).toBeLessThanOrEqual(0.6);
+    expect(RENDER_LOOKS.crowd.facings).toBe(16);
+    expect(Number.isInteger(RENDER_LOOKS.pickups.gold_frames)).toBe(true);
+  });
+
+  it('reads every key, including the motion values, so no key is an orphan', () => {
+    const read = readRenderLooks(looks);
+    expect(Object.keys(read).sort()).toEqual(['crowd', 'pickups']);
+    expect(Object.keys(read.crowd).sort()).toEqual([
+      'atlas_max_scale', 'body_scale', 'crowd_headroom', 'facings', 'fade_share', 'lift',
+    ]);
+    expect(Object.keys(read.pickups).sort()).toEqual(['bob_amp', 'bob_hz', 'gold_frames', 'gold_spin_hz']);
+  });
+
+  it.each([
+    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'],
+  ])('rejects a missing %s table', (name, value) => {
+    const raw = copy();
+    raw[name] = value;
+    expect(() => readRenderLooks(raw)).toThrow(name);
+  });
+
+  it.each([
+    ['body_scale', 0], ['body_scale', 1.6], ['fade_share', -0.01], ['fade_share', 0.61],
+    ['lift', -1], ['crowd_headroom', -1], ['atlas_max_scale', 0.5], ['facings', 0], ['facings', 2.5],
+  ])('rejects crowd.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.crowd[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+
+  it.each([
+    ['bob_amp', -1], ['bob_hz', -1], ['gold_spin_hz', -1], ['gold_frames', 0], ['gold_frames', 1.5], ['bob_amp', '3'],
+  ])('rejects pickups.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.pickups[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+});

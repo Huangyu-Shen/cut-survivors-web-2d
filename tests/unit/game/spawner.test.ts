@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { createRun } from '../../../src/game';
+import { createRun, timeAtTargetCap } from '../../../src/game';
 import { stepSpawn } from '../../../src/game/enemies/runtime';
 import { targetFromCurve, rageMultipliers, pickEnemy, spawnRateAt } from '../../../src/game/layers/spawner';
 
@@ -119,5 +119,24 @@ describe('spawner — how fast the crowd fills', () => {
       while (run.clock.elapsed < checkAt) { run.clock.elapsed += 1 / 60; stepSpawn(run.enemies, run, ENEMIES, 1600, 900, 1 / 60); }
       expect(run.enemies.enemies.length, `crowd at ${checkAt}s`).toBeGreaterThanOrEqual(targetFromCurve(LAYERS[0]!, checkAt) * 0.9);
     }
+  });
+});
+
+describe('timeAtTargetCap — the moment the field is full', () => {
+  it('reaches the cap exactly at the returned time and not one step earlier', () => {
+    for (const layer of LAYERS) {
+      const at = timeAtTargetCap(layer);
+      expect(rageMultipliers(layer, at).targetCount).toBe(layer.rage.targetCap);
+      expect(rageMultipliers(layer, at - 1 / 60).targetCount).toBeLessThan(layer.rage.targetCap);
+    }
+  });
+
+  it('matches the layer 1 arithmetic: 800 at 420s, ten increments of 120 every 2s', () => {
+    expect(timeAtTargetCap(LAYERS[0]!)).toBe(620);
+  });
+
+  it('returns the curve end when the curve already ends at the cap', () => {
+    const last = LAYERS[0]!.curve[LAYERS[0]!.curve.length - 1]!;
+    expect(timeAtTargetCap({ ...LAYERS[0]!, rage: { ...LAYERS[0]!.rage, targetCap: last[1] } })).toBe(last[0]);
   });
 });

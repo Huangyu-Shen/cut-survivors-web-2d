@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { judge, type Seen } from '../../../src/devtools/stress/judge';
 import { makePacer } from '../../../src/devtools/stress/pace';
 
-const RULES = { warmupSeconds: 5, seconds: 60, minFps: 59, slowMs: 20, slowShare: 0.01, hitchMs: 30, hitches: 3, longestMs: 50 };
+const RULES = {
+  warmupSeconds: 5, seconds: 60, minFps: 59, slowMs: 20, slowShare: 0.01, hitchMs: 30, hitches: 3, longestMs: 50,
+  softwareRenderers: ['swiftshader', 'llvmpipe', 'softpipe', 'software rasterizer', 'basic render driver', 'microsoft basic render'],
+};
 const ON_TIME = 1000 / 60;
-const GOOD: Seen = { expect: 'intel', gpu: 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)', canvas: { width: 2560, height: 1440 }, screen: { width: 2560, height: 1440 } };
+const GOOD: Seen = {
+  expect: 'intel', gpu: 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)',
+  renderer: 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  canvas: { width: 2560, height: 1440 }, screen: { width: 2560, height: 1440 },
+};
 
 /** 66 seconds of frames at 60 a second, with some replaced: index counts from the first measured frame. */
 function frames(change: Record<number, number> = {}, warmup: Record<number, number> = {}): number[] {
@@ -58,6 +65,16 @@ describe('judge', () => {
     expect(result.passed).toBe(false);
     expect(result.invalid.join()).toContain(why);
   });
+
+  it.each(['SwiftShader', 'llvmpipe (LLVM 15.0.7, 256 bits)', 'Microsoft Basic Render Driver'])(
+    'refuses the software renderer %s even when every frame is on time',
+    renderer => {
+      const result = judge(frames(), RULES, { ...GOOD, renderer });
+      expect(result.valid).toBe(false);
+      expect(result.passed).toBe(false);
+      expect(result.invalid.join()).toContain('软件渲染');
+    },
+  );
 });
 
 describe('makePacer', () => {

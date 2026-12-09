@@ -27,7 +27,12 @@ export interface GameHook {
   /** The core loop's log: the loop() steps (act, result, reward). A check empties it after each step. */
   readonly events?: unknown[];
   /** Live effect counts (damage numbers on screen, camera shake energy), for checks. */
-  stats?(): { numbers: number; trauma: number };
+  stats?(): {
+    numbers: number;
+    trauma: number;
+    /** The batch layers' particle counts and their health (Area D). */
+    batch?: { crowd: number; loot: number; foeShots: number; flash: number; overflow: number; leaks: number };
+  };
   /** The prefs the settings screen saved, so checks can assert persistence. */
   readonly prefs?: unknown;
 }

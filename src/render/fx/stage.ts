@@ -38,6 +38,10 @@ export interface FxStage {
   onFrame(run: (seconds: number) => void): void;
   /** Paints a display object once into a texture, so a crowd can share it as sprites. */
   bake(node: Container): Texture;
+  /** Device pixels per logical pixel right now, so a baked atlas can match the screen. */
+  resolution(): number;
+  /** The graphics card and driver the WebGL context draws with, for the stress evidence. */
+  gpu(): string;
   /** Draws the current scene immediately. */
   render(): void;
   /** Starts Pixi's ticker after manual stepping is finished. */
@@ -92,6 +96,15 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
       });
     },
     bake,
+    resolution: () => app.renderer.resolution,
+    gpu() {
+      const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
+      if (!gl) return 'unknown';
+      const debug = gl.getExtension('WEBGL_debug_renderer_info');
+      const vendor = debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      return `${vendor} / ${renderer}`;
+    },
     render() { app.render(); },
     start() { app.ticker.start(); },
   };

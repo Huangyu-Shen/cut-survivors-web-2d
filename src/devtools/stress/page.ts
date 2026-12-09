@@ -1,68 +1,83 @@
-// The stress page: the fixed horde battle, a panel with frame rate and the time
-// each part takes, and a measured run that ends in a result.
+// The stress page: the real battle pipeline at full screen, a panel with frame
+// rate and the time each part takes, and a measured run that ends in a result.
 //
 //   ?run=1       measure as soon as the page is up
 //   ?expect=x    the graphics card the run is meant to measure (a word of its name)
 //   ?manual=1    the loop does not run; only window.game.step() moves the battle
 //
 // Arrows move the hero outside a measured run; Enter starts one; S saves its result.
+// The battle it drives is the shipped one (createRun + createStage), not a stand-in.
 
 import settings from '../../../data/devtools_stress.json';
-import { readHordeTuning } from '../../content';
-import { STEP, makeFixedStep, makeRng } from '../../core';
-import { createHorde, stepHorde, type Horde, type HordeCounts, type HordeMove, type HordePart } from '../../game';
-import { install, manual, params, seedFrom } from '../../hook';
+import { CHARACTERS } from '../../content';
+import { STEP, makeFixedStep } from '../../core';
+import { createRun, isAttachment, stepRun, type Run } from '../../game';
+import { install, manual, params } from '../../hook';
 import { createKeyboard } from '../../platform';
-import { createHordeStage } from '../../render';
+import { createStage } from '../../render';
+import { buildRunConfig } from '../../app';
 import { judge, type Rules, type Verdict } from './judge';
+import { keepLoad, loadRun, type LoadCounts } from './load';
 import { makePacer } from './pace';
 
-const PARTS = ['move', 'attack', 'loot', 'draw', 'render'] as const;
+const PARTS = ['sim', 'fx', 'draw', 'render'] as const;
 type Part = (typeof PARTS)[number];
-const NAMES: Record<Part, string> = { move: '移动与挤开', attack: '攻击与子弹', loot: '掉落与补怪', draw: '画面更新', render: '提交绘制' };
+const NAMES: Record<Part, string> = { sim: '模拟', fx: '特效', draw: '画面更新', render: '提交绘制' };
 const PANEL_SECONDS = 0.5;
 /** A frame this close to one step long runs exactly one step, so refresh wobble never gives 0 then 2. */
 const SNAP_SECONDS = 0.002;
+/** The logical battle size the canvas is fitted from. */
+const VIRTUAL_W = 1600, VIRTUAL_H = 900;
 
 /** A measured run's result, also on window.stressResult. */
 export interface Result extends Verdict {
   gpu: string;
+  renderer: string;
   canvas: { width: number; height: number };
   /** Milliseconds each part took in a measured frame: average and the slowest 1% line. */
   parts: Record<string, { average: number; p99: number }>;
   onField: Record<string, number>;
   kills: number;
   rules: Rules;
+  /** The measured page runs the shipped battle draw, not the old demo horde. */
+  pipeline: 'main-stage';
 }
 
 declare global {
   interface Window { stressResult?: Result }
 }
 
-const COUNTS: HordeCounts = {
-  normals: settings.counts.normals, elites: settings.counts.elites, shots: settings.counts.shots,
-  foeShots: settings.counts.foe_shots, xp: settings.counts.xp, warnings: settings.counts.warnings,
+const LOAD: LoadCounts = {
+  normals: settings.load.normals, elites: settings.load.elites, foe_shots: settings.load.foe_shots,
+  xp: settings.load.xp, warnings: settings.load.warnings,
 };
 const RULES: Rules = {
   warmupSeconds: settings.measure.warmup_seconds, seconds: settings.measure.seconds,
   minFps: settings.pass.min_fps, slowMs: settings.pass.slow_ms, slowShare: settings.pass.slow_share,
   hitchMs: settings.pass.hitch_ms, hitches: settings.pass.hitches, longestMs: settings.pass.longest_ms,
+  softwareRenderers: settings.pass.software_renderers,
 };
 /** The measured route: a square, one leg each way. */
-const LEGS: readonly HordeMove[] = [{ dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 }];
+const LEGS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }] as const;
 const LEG_STEPS = Math.round(settings.route.leg_seconds / STEP);
 // Room for every frame of a run, so measuring allocates nothing.
 const ROOM = Math.ceil((RULES.warmupSeconds + RULES.seconds + 5) * settings.frame.per_second);
 
 export async function startStress(): Promise<void> {
   document.documentElement.dataset.page = 'cut-survivor-stress';
-  const tuning = readHordeTuning();
-  const fresh = (): Horde => createHorde(tuning, COUNTS, makeRng(seedFrom(settings.seed)));
-  let horde = fresh();
+  const config = buildRunConfig(settings.seed);
+  const fresh = (): Run => {
+    const run = createRun({ character: CHARACTERS[0]!, ...config });
+    loadRun(run, config.cards, LOAD, settings.build);
+    return run;
+  };
+  let state = fresh();
   const keys = createKeyboard(() => {});
   const canvas = document.querySelector<HTMLCanvasElement>('#stage')!;
   const panel = document.querySelector<HTMLElement>('#panel')!;
-  const stage = await createHordeStage(canvas, horde, settings.effects);
+  const stage = await createStage(canvas);
+  // The same effect switches the game exposes, settable from the URL for measurements.
+  stage.configure({ screenShake: params.get('shake') !== '0', damageNumbers: params.get('numbers') !== '0' });
 
   let phase: 'free' | 'measuring' | 'done' = 'free';
   let steps = 0;
@@ -76,8 +91,9 @@ export async function startStress(): Promise<void> {
   const panelSpent = Object.fromEntries(PARTS.map(p => [p, 0])) as Record<Part, number>;
 
   function begin(): void {
-    horde = fresh();
+    state = fresh();
     phase = 'measuring'; steps = 0; frames = 0; elapsed = 0; verdict = undefined; window.stressResult = undefined;
+    stage.show('play', state);
   }
 
   let mark = 0;
@@ -90,11 +106,15 @@ export async function startStress(): Promise<void> {
   function step(): void {
     if (keys.pressed('Enter') && phase !== 'measuring') begin();
     if (keys.pressed('KeyS') && verdict) save(verdict);
-    const move: HordeMove = phase === 'measuring'
-      ? LEGS[Math.floor(steps / LEG_STEPS) % LEGS.length]!
-      : { dx: (keys.held('ArrowRight') ? 1 : 0) - (keys.held('ArrowLeft') ? 1 : 0), dy: (keys.held('ArrowDown') ? 1 : 0) - (keys.held('ArrowUp') ? 1 : 0) };
+    const arrows = {
+      x: (keys.held('ArrowRight') ? 1 : 0) - (keys.held('ArrowLeft') ? 1 : 0),
+      y: (keys.held('ArrowDown') ? 1 : 0) - (keys.held('ArrowUp') ? 1 : 0),
+    };
+    const move = phase === 'measuring' ? LEGS[Math.floor(steps / LEG_STEPS) % LEGS.length]! : arrows;
     mark = performance.now();
-    stepHorde(horde, move, STEP, passed as (part: HordePart) => void);
+    stepRun(state, move, STEP);
+    keepLoad(state, LOAD);
+    passed('sim');
     steps++;
     keys.endStep();
   }
@@ -104,8 +124,11 @@ export async function startStress(): Promise<void> {
     for (const p of PARTS) spent[p] = 0;
     run();
     mark = performance.now();
-    stage.draw(horde, seconds);
-    horde.events.clear();
+    stage.fire(state);
+    state.events.clear();
+    passed('fx');
+    stage.animate(seconds, state);
+    stage.show('play', state);
     passed('draw');
     stage.render();
     passed('render');
@@ -116,12 +139,14 @@ export async function startStress(): Promise<void> {
     for (const p of PARTS) panelSpent[p] += spent[p];
     if (panelSeconds < PANEL_SECONDS && !panelNow) return;
     panelNow = false;
+    const batch = stage.stats().batch;
     const lines = [
       `帧数 ${(panelFrames / panelSeconds).toFixed(1)}   最长间隔 ${(panelLongest * 1000).toFixed(1)} 毫秒`,
       ...PARTS.map(p => `${NAMES[p]}  ${(panelSpent[p] / panelFrames).toFixed(2)} 毫秒`),
-      `小怪 ${COUNTS.normals}  敌弹 ${horde.foeShots.pool.count}  经验 ${horde.xp.pool.count}  纸屑 ${stage.showing().scraps}`,
-      `画面 ${stage.size().width}×${stage.size().height}`,
-      stage.gpu,
+      `小怪 ${crowdCount()}  精英 ${eliteCount()}  敌弹 ${state.enemyShots.length}  经验 ${state.pickups.length}  召唤 ${state.summons.length}`,
+      `合批 人群 ${batch.crowd}  掉落 ${batch.loot}  敌弹 ${batch.foeShots}  闪白 ${batch.flash}  增长 ${batch.overflow}  残留 ${batch.leaks}`,
+      `画面 ${canvas.width}×${canvas.height}`,
+      stage.gpu(),
       status(),
     ];
     panel.textContent = lines.join('\n');
@@ -145,11 +170,13 @@ export async function startStress(): Promise<void> {
   }
 
   function finish(): void {
-    const k = Math.min(screen.width / tuning.field.width, screen.height / tuning.field.height) * devicePixelRatio;
-    const size = stage.size();
+    // The canvas must fill the whole screen, so the target is the screen itself, not the window.
+    const k = Math.min(screen.width / VIRTUAL_W, screen.height / VIRTUAL_H) * devicePixelRatio;
+    const size = { width: canvas.width, height: canvas.height };
+    const gpu = stage.gpu();
     const judged = judge(gaps.subarray(0, frames), RULES, {
-      expect: params.get('expect') ?? '', gpu: stage.gpu, canvas: size,
-      screen: { width: Math.round(tuning.field.width * k), height: Math.round(tuning.field.height * k) },
+      expect: params.get('expect') ?? '', gpu, renderer: gpu, canvas: size,
+      screen: { width: Math.round(VIRTUAL_W * k), height: Math.round(VIRTUAL_H * k) },
     });
     // The parts of the measured frames only: the warm-up is left out.
     let first = 0;
@@ -160,44 +187,65 @@ export async function startStress(): Promise<void> {
       return [p, { average, p99: list[Math.floor(list.length * 0.99)] ?? 0 }];
     }));
     verdict = {
-      ...judged, gpu: stage.gpu, canvas: size, parts, rules: RULES, kills: horde.kills,
-      onField: { ...summary() },
+      ...judged, gpu, renderer: gpu, canvas: size, parts, rules: RULES, kills: state.kills,
+      onField: { ...summary() }, pipeline: 'main-stage',
     };
     phase = 'done';
     panelNow = true; // show the verdict on this very frame
     window.stressResult = verdict;
   }
 
+  function crowdCount(): number {
+    return state.enemies.enemies.filter(e => !isAttachment(e) && e.boss !== true && e.elite === undefined).length;
+  }
+
+  function eliteCount(): number {
+    return state.enemies.enemies.filter(e => e.elite !== undefined).length;
+  }
+
   function summary(): Record<string, number> {
+    const batch = stage.stats().batch;
     return {
-      normals: horde.enemies.pool.count - COUNTS.elites, elites: COUNTS.elites,
-      shots: horde.shots.pool.count, foeShots: horde.foeShots.pool.count, xp: horde.xp.pool.count,
-      warnings: COUNTS.warnings, ...stage.showing(),
+      normals: crowdCount(), elites: eliteCount(), foeShots: state.enemyShots.length,
+      shots: state.bullets.length,
+      xp: state.pickups.filter(p => p.kind === 'xp').length, pickups: state.pickups.length,
+      warnings: state.boss.warnings.length, summons: state.summons.length,
+      numbers: stage.stats().numbers,
+      crowd: batch.crowd, loot: batch.loot, shotParticles: batch.foeShots, flash: batch.flash,
+      overflow: batch.overflow, leaks: batch.leaks,
     };
   }
 
   function save(result: Result): void {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }));
-    link.download = 'horde-stress-result.json';
+    link.download = 'stress-result.json';
     link.click();
     URL.revokeObjectURL(link.href);
   }
 
   install({
     get scene() { return phase; },
-    get state() { return { steps, hero: { ...horde.hero }, kills: horde.kills, onField: summary(), gpu: stage.gpu }; },
+    get state() {
+      return {
+        steps, hero: { ...state.player }, kills: state.kills, onField: summary(),
+        gpu: stage.gpu(), batch: stage.stats().batch,
+      };
+    },
     press: keys.press,
     hold: keys.hold,
+    stats: () => stage.stats(),
     step(n = 1, draw = true) {
       for (let i = 0; i < n; i++) {
         if (draw) frame(STEP, step);
-        else { step(); horde.events.clear(); }
+        else { step(); state.events.clear(); }
       }
     },
   });
 
   if (params.get('run') === '1') begin();
+  stage.show('play', state);
+  stage.render();
   frame(0, () => {});
   if (manual) return;
 

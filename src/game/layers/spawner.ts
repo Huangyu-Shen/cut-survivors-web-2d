@@ -28,6 +28,19 @@ export function isFrenzied(layer: Layer, t: number): boolean {
 }
 
 /**
+ * The first layer time at which the count target reaches the layer's cap, used by
+ * the stress page to start a measured run with the field already full.
+ *
+ * @example
+ * timeAtTargetCap(LAYERS[0]); // 620: 800 from the curve plus ten increments of 120
+ */
+export function timeAtTargetCap(layer: Layer): number {
+  const lastPt = layer.curve[layer.curve.length - 1]!;
+  const steps = Math.ceil((layer.rage.targetCap - lastPt[1]) / layer.rage.targetIncrement);
+  return lastPt[0] + Math.max(0, steps) * layer.rage.targetInterval;
+}
+
+/**
  * Rage multipliers:
  *   1. After the curve's last point, add targetIncrement enemies every targetInterval seconds.
  *   2. Target count caps at targetCap.

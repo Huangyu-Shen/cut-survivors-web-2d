@@ -1,13 +1,20 @@
 // The battle canvas and its camera. The 1600×900 logical view follows the hero
 // over an unbounded table; the DOM UI layer scales itself independently.
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { ORANGE, RED, SAGE, WINE, outline, type ShapeName } from '../core';
-import { isAttachment, type PickupKind as RunPickupKind, type Run } from '../game';
+// The ordinary crowd, the pickups and the enemy shots are batch particles drawn
+// from one pre-baked atlas (Area D plan KTD1–KTD5); everything else keeps its
+// own figure.
+import { Container, Graphics } from 'pixi.js';
+import { RED, SAGE, type ShapeName } from '../core';
+import { ENEMIES, LAYERS, PICKUP_TUNING, RENDER_LOOKS } from '../content';
+import { isAttachment, type Run } from '../game';
 import {
-  createFxStage, cut, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePickup, makePortal, makeSummon, orbitRing,
-  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type PickupKind, type Thing,
+  createFxStage, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePortal, makeSummon, orbitRing,
+  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero,
 } from './fx';
-import { HEAVY_KINDS, enemyShape, summonShape } from './looks';
+import { paintBatchAtlas, type BatchAtlas } from './batch/atlas';
+import { makeBatch, type Batch, type BatchStats } from './batch/containers';
+import { facingIndex } from './batch/facing';
+import { crowdPaper, summonShape } from './looks';
 import { actionWarnings, enemyWarnings, pullFlows, warningShapes } from './warnings';
 
 /** Which app-level screen is up. */
@@ -24,7 +31,7 @@ export interface Stage {
   show(screen: Screen, state: Run, cuts?: readonly ShapeName[]): void;
   /** Starts the one-off looks for what the latest step did: attacks, kills, level-ups, hits. */
   fire(state: Run): void;
-  /** Advances the hero's paper animation by real frame seconds. */
+  /** Advances the hero's and the batch's paper animation by real frame seconds. */
   animate(dt: number, state: Run): void;
   /** Draws now, outside the loop. */
   render(): void;
@@ -33,20 +40,15 @@ export interface Stage {
   /** Applies the player's screen-feedback preferences (plan U6/KTD6). */
   configure(options: { screenShake: boolean; damageNumbers: boolean }): void;
   /** Read-only effect counts for the end-to-end checks. */
-  stats(): { numbers: number; trauma: number };
+  stats(): { numbers: number; trauma: number; batch: BatchStats };
+  /** The graphics card and driver the battle is drawn with, for the stress evidence. */
+  gpu(): string;
 }
 
-/** How each kind of ground pickup is drawn. */
-const PICKUP_LOOK: Readonly<Record<RunPickupKind, PickupKind>> = { xp: 'xp', gold: 'gold', heal: 'heal', magnet: 'magnet', bomb: 'nuke' };
 /** The elite figure each elite class is cut as. */
 const ELITE_LOOK: Readonly<Record<'hunter' | 'warden', EliteLook>> = { hunter: 'dart', warden: 'hex' };
 const BOSS_FALLBACK_RADIUS = 78, ENEMY_FALLBACK_RADIUS = 30;
-const WARM = [RED, ORANGE, WINE] as const;
-
-/** Enemy paper comes from the approved palette, chosen by kind so each kind keeps its colour. */
-function paper(kind: string): string {
-  return WARM[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % WARM.length]!;
-}
+const FACINGS = RENDER_LOOKS.crowd.facings;
 
 /** The table colour the paper texture is drawn in; a floor's own paper tints it from there. */
 const BASE_PAPER = 0xede6d6;
@@ -56,6 +58,14 @@ function paperTint(paper: string): number {
   const to = parseInt(paper.slice(1), 16);
   const channel = (shift: number): number => Math.min(255, Math.round((((to >> shift) & 255) / ((BASE_PAPER >> shift) & 255)) * 255));
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
+/** The crowd, loot and shot sheets' starting sizes, computed from content. */
+function batchCaps(): { crowd: number; loot: number; foeShots: number } {
+  const maxCap = Math.max(...LAYERS.map(layer => layer.rage.targetCap));
+  const maxWave = Math.max(0, ...LAYERS.map(layer => Math.max(0, ...(layer.hordeWaves ?? []).map(wave => wave.count))));
+  const maxShots = Math.max(0, ...LAYERS.map(layer => layer.maxEnemyShots ?? 0));
+  return { crowd: maxCap + maxWave + RENDER_LOOKS.crowd.crowd_headroom, loot: PICKUP_TUNING.poolCapacity, foeShots: maxShots };
 }
 
 /**
@@ -79,54 +89,17 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const blades = makeBlades(8);
   blades.view.visible = false;
   fx.layers.strikes.addChild(blades.view);
-  const pickupPools = new Map<PickupKind, Thing[]>(), pickupUsed = new Map<PickupKind, number>();
   const summonPools = new Map<string, ReturnType<typeof makeSummon>[]>(), summonUsed = new Map<string, number>();
   const elitePools = new Map<string, ReturnType<typeof makeElite>[]>(), eliteUsed = new Map<string, number>();
   const radii = new Map<string, number>();
   // The BOSS figure is built when its fight starts, sized and shaped by its own def id.
   let boss = null as Boss | null, bossRadius = 0, bossKind = '', hazardDt = 0, taped = 0;
-
-  // Enemy paper pieces are reused: one pool per kind of sprite pairs (shadow, body), laid out in order every frame.
-  // Each kind is painted once into a texture, so a thousand of them cost sprites, not vector shapes.
-  interface Piece { shadow: Sprite; body: Sprite }
-  const pools = new Map<string, Piece[]>();
-  const looks = new Map<string, { body: Texture; shadow: Texture; lift: number }>();
-  const used = new Map<string, number>();
-  // Shots enemies fired: a pool of sprites sharing one baked shape.
-  const shotPool: Sprite[] = [];
-  let shotTexture: Texture | null = null;
+  // The crowd, pickups and enemy shots share one pre-baked atlas, drawn as particles.
+  const atlasScale = Math.max(1, Math.min(fx.resolution(), RENDER_LOOKS.crowd.atlas_max_scale));
+  const atlas: BatchAtlas = paintBatchAtlas(atlasScale, RENDER_LOOKS, ENEMIES.filter(def => def.eliteKind === undefined));
+  const batch: Batch = makeBatch(atlas, batchCaps(), fx.layers, pickupLayer);
+  let batchT = 0, flashed = 0;
   let lastHp = -1, lastLevel = 0;
-
-  function look(kind: string, ai: string | undefined, radius: number): { body: Texture; shadow: Texture; lift: number } {
-    let made = looks.get(kind);
-    if (!made) {
-      const shape = enemyShape(kind, ai), node = new Container();
-      node.addChild(cut(outline(shape, radius * 1.15), paper(kind), 0, 0.6));
-      if (HEAVY_KINDS.has(kind)) node.addChild(cut(outline(shape, radius * 0.5), '#201B17', 0, 0.4));
-      const shade = cut(outline(shape, radius * 1.15), '#372612', 0, 0.6);
-      made = { body: fx.bake(node), shadow: fx.bake(shade), lift: 4 };
-      looks.set(kind, made);
-    }
-    return made;
-  }
-
-  function piece(kind: string, ai: string | undefined, radius: number): Piece {
-    const pool = pools.get(kind) ?? [];
-    pools.set(kind, pool);
-    const index = used.get(kind) ?? 0;
-    used.set(kind, index + 1);
-    let node = pool[index];
-    if (!node) {
-      const made = look(kind, ai, radius);
-      const shadow = new Sprite(made.shadow), body = new Sprite(made.body);
-      shadow.anchor.set(0.5); body.anchor.set(0.5);
-      shadow.alpha = 0.24;
-      fx.layers.crowd.addChild(shadow, body);
-      node = { shadow, body };
-      pool.push(node);
-    }
-    return node;
-  }
 
   function show(_screen: Screen, state: Run, cuts: readonly ShapeName[] = []): void {
     const p = state.player;
@@ -139,11 +112,13 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     merchant.view.position.set(state.merchant.x, state.merchant.y);
     portal.view.visible = state.boss.portal !== null;
     if (state.boss.portal) portal.view.position.set(state.boss.portal.x, state.boss.portal.y);
-    used.clear();
     eliteUsed.clear();
     eliteBars.clear();
     let bossSeen = false;
     const defs = new Map(state.enemyDefs.map(d => [d.id, d])), auras: AuraLook[] = [];
+    batch.ensureCrowd(state.enemies.enemies.length);
+    let crowdN = 0;
+    flashed = 0;
     for (const e of state.enemies.enemies) {
       // Attachment hit-boxes are drawn as their red summon figure, never as crowd paper (KTD9).
       if (isAttachment(e)) continue;
@@ -183,14 +158,19 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         drawEliteBar(eliteBars, e.x, e.y, e.radius, e.hp / (e.maxHp ?? e.hp));
         continue;
       }
-      const node = piece(e.kind, e.ai, e.radius), look4 = looks.get(e.kind)!;
-      const heading = Math.atan2(p.y - e.y, p.x - e.x);
-      node.shadow.visible = node.body.visible = true;
-      node.body.position.set(e.x, e.y);
-      node.shadow.position.set(e.x + look4.lift * 0.75, e.y + look4.lift);
-      node.body.alpha = e.flash > 0 ? 0.55 : 1;
-      node.body.rotation = node.shadow.rotation = heading;
+      const frames = atlas.crowd.get(e.kind);
+      if (!frames) continue;
+      const facing = facingIndex(p.x - e.x, p.y - e.y, FACINGS);
+      const flash = e.flash > 0;
+      const texture = flash ? frames.flash[facing % frames.flash.length]! : frames.normal[facing]!;
+      const particle = batch.crowd.all[crowdN]!;
+      if (particle.texture !== texture) particle.texture = texture;
+      particle.x = e.x;
+      particle.y = e.y;
+      crowdN++;
+      if (flash) flashed++;
     }
+    batch.crowd.parkFrom(crowdN);
     if (!bossSeen && boss) boss.view.visible = false;
     for (const [key, pool] of elitePools) for (let i = eliteUsed.get(key) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
     // Friendly summons are sage, BOSS-cut ones are red; each keeps its kind's paper shape.
@@ -218,32 +198,31 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       blades.view.position.set(p.x, p.y);
       blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle);
     }
-    pickupUsed.clear();
+    batch.ensureLoot(state.pickups.length);
+    const { bob_amp: bobAmp, bob_hz: bobHz, gold_spin_hz: spin, gold_frames: goldFrames } = RENDER_LOOKS.pickups;
+    let lootN = 0;
     for (const pick of state.pickups) {
-      const kind = PICKUP_LOOK[pick.kind], pool = pickupPools.get(kind) ?? [], index = pickupUsed.get(kind) ?? 0;
-      pickupPools.set(kind, pool);
-      pickupUsed.set(kind, index + 1);
-      let thing = pool[index];
-      if (!thing) { thing = makePickup(kind); pickupLayer.addChild(thing.view); pool.push(thing); }
-      thing.view.visible = true;
-      thing.view.position.set(pick.x, pick.y);
+      const texture = pick.kind === 'gold'
+        ? atlas.loot.gold[Math.floor(batchT * spin + pick.id) % goldFrames]!
+        : pick.kind === 'xp' ? atlas.loot.xp : atlas.loot[pick.kind];
+      const particle = batch.loot.all[lootN]!;
+      if (particle.texture !== texture) particle.texture = texture;
+      particle.x = pick.x;
+      particle.y = pick.y + Math.sin(batchT * bobHz + pick.id) * bobAmp;
+      lootN++;
     }
-    for (const [kind, pool] of pickupPools) for (let i = pickupUsed.get(kind) ?? 0; i < pool.length; i++) pool[i]!.view.visible = false;
+    batch.loot.parkFrom(lootN);
     fx.pulls.draw(pullFlows(state.boss.warnings), hazardDt);
     fx.hazards.draw([...warningShapes(state.boss.warnings), ...enemyWarnings(state), ...actionWarnings(state.boss.actives)], hazardDt);
-    shotTexture ??= fx.bake(cut(outline('diamond', 12), RED, 0, 0.4));
+    batch.ensureFoeShots(state.enemyShots.length);
     state.enemyShots.forEach((s, i) => {
-      let sprite = shotPool[i];
-      if (!sprite) { sprite = new Sprite(shotTexture!); sprite.anchor.set(0.5); fx.layers.warnings.addChild(sprite); shotPool.push(sprite); }
-      sprite.visible = true;
-      sprite.position.set(s.x, s.y);
-      sprite.rotation = Math.atan2(s.dy, s.dx);
+      const particle = batch.foeShots.all[i]!;
+      particle.x = s.x;
+      particle.y = s.y;
+      particle.texture = atlas.foeShots[facingIndex(s.dx, s.dy, FACINGS)]!;
     });
-    for (let i = state.enemyShots.length; i < shotPool.length; i++) shotPool[i]!.visible = false;
+    batch.foeShots.parkFrom(state.enemyShots.length);
     hazardDt = 0;
-    for (const [kind, pool] of pools) {
-      for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.shadow.visible = pool[i]!.body.visible = false;
-    }
   }
 
   function fire(state: Run): void {
@@ -258,7 +237,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       hero: p,
       elites,
       radiusOf: (kind, big) => (big ? bossRadius || BOSS_FALLBACK_RADIUS : radii.get(kind) ?? ENEMY_FALLBACK_RADIUS),
-      colorOf: kind => (kind ? paper(kind) : RED),
+      colorOf: kind => (kind ? crowdPaper(kind) : RED),
     });
     if (p.hp < lastHp) fx.camera.hurt();
     if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);
@@ -274,9 +253,9 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
       hazardDt += dt;
       if (!frozen) {
+        batchT += dt;
         merchant.update(dt); portal.update(dt); boss?.update(dt);
         for (const pool of summonPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
-        for (const pool of pickupPools.values()) for (const thing of pool) if (thing.view.visible) thing.update(dt);
         for (const pool of elitePools.values()) for (const figure of pool) if (figure.view.visible) figure.update(dt);
       }
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, frozen ? 0 : dt);
@@ -287,6 +266,13 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       fx.camera.configure({ shake: options.screenShake });
       fx.numbers.configure({ enabled: options.damageNumbers });
     },
-    stats() { return { numbers: fx.numbers.showing(), trauma: fx.camera.trauma() }; },
+    stats() {
+      return {
+        numbers: fx.numbers.showing(),
+        trauma: fx.camera.trauma(),
+        batch: { ...batch.counts(), flash: flashed, overflow: batch.overflow, leaks: batch.leaks() },
+      };
+    },
+    gpu: () => fx.gpu(),
   };
 }
