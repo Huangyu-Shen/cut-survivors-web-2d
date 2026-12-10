@@ -1,9 +1,10 @@
 // Turns one step's events (run.events) and kills (run.killEvents) into the looks:
 // numbers, slashes, bolts, blasts, blocks, impacts and collapses. It only calls
 // the effects it is given, so it runs without a canvas.
-import { BLUE, CARD, GOLD, INK, type Events } from '../../core';
+import { BLUE, CARD, GOLD, INK, ORANGE, RED, type Events } from '../../core';
 import {
-  EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, type KillEvent,
+  EVT_BLOCK, EVT_BOSS_DEATH, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL,
+  EVT_MARK_BURST, EVT_PICKUP, EVT_SHIELD_BREAK, type KillEvent,
 } from '../../game';
 import type { Attacks } from './attacks';
 import type { Bursts } from './bursts';
@@ -12,7 +13,7 @@ import type { Numbers } from './numbers';
 
 /** The effects the events drive. */
 export interface EventSinks {
-  attacks: Pick<Attacks, 'slash' | 'pulse' | 'bolt' | 'blast' | 'block'>;
+  attacks: Pick<Attacks, 'slash' | 'pulse' | 'bolt' | 'blast' | 'block' | 'markBurst'>;
   bursts: Pick<Bursts, 'shred' | 'impact' | 'collapse'>;
   camera: Pick<Camera, 'shake'>;
   numbers: Pick<Numbers, 'add'>;
@@ -30,7 +31,7 @@ export interface EventContext {
 }
 
 /** Looks sizes: how big the hero's block ring, a hazard strike and a bomb pickup's blast are drawn. */
-export const EVENT_LOOK = { blockRing: 46, impact: 112, blast: 420, cutPulse: 180, critReach: 70, critSlashes: 6 } as const;
+export const EVENT_LOOK = { blockRing: 46, impact: 112, blast: 420, cutPulse: 180, critReach: 70, critSlashes: 6, markBurst: 64 } as const;
 
 /** Draws everything the step's events and kills call for. */
 export function dispatchEvents(events: Events, kills: readonly KillEvent[], sinks: EventSinks, ctx: EventContext): void {
@@ -79,6 +80,16 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
       case EVT_EXPLOSION:
         attacks.blast(x, y, EVENT_LOOK.blast);
         camera.shake(0.4);
+        break;
+      case EVT_BURST:
+        // A fireball's own burst: value is the real radius the rules used.
+        attacks.blast(x, y, value, ORANGE);
+        bursts.impact(x, y, Math.max(24, value));
+        break;
+      case EVT_MARK_BURST:
+        attacks.markBurst(x, y, EVENT_LOOK.markBurst, RED);
+        bursts.shred(x, y, RED, 12);
+        camera.shake(0.2);
         break;
       case EVT_PICKUP:
         bursts.shred(x, y, GOLD, 5);

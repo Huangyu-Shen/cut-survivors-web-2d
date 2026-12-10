@@ -168,17 +168,29 @@ export function makePortal(): Portal {
   };
 }
 
-export interface Blades { view: Container; /** `angle` pins the ring's turn to the rules' own; without it the ring turns by itself. */ update(count: number, radius: number, dt: number, angle?: number): void }
+export interface Blades {
+  view: Container;
+  /** `angle` pins the ring's turn to the rules' own; without it the ring turns by itself. `paper` is the firing card's colour. */
+  update(count: number, radius: number, dt: number, angle?: number, paper?: string): void;
+}
 
 /** Swords circling their owner, each dragging a fading trail. */
 export function makeBlades(max = 8): Blades {
   const view = new Container(), trails = new Graphics();
-  const blades = Array.from({ length: max }, () => cut([[22, 0], [-8, -6], [-14, 0], [-8, 6]], BLUE, 5, 0.6));
-  view.addChild(trails, ...blades);
+  const BLADE: [number, number][] = [[22, 0], [-8, -6], [-14, 0], [-8, 6]];
+  let blades: Container[] = [], color = BLUE;
+  const recut = (paper: string): void => {
+    for (const blade of blades) blade.destroy({ children: true });
+    blades = Array.from({ length: max }, () => cut(BLADE, paper, 5, 0.6));
+    view.removeChildren();
+    view.addChild(trails, ...blades);
+  };
+  recut(color);
   let angle = 0;
   return {
     view,
-    update(count, radius, dt, pinned) {
+    update(count, radius, dt, pinned, paper = BLUE) {
+      if (paper !== color) { color = paper; recut(color); }
       angle = pinned ?? angle + dt * 3.4;
       trails.clear();
       blades.forEach((blade, i) => {
@@ -189,7 +201,7 @@ export function makeBlades(max = 8): Blades {
         turn(blade, a + Math.PI / 2);
         for (let k = 0; k < 5; k++) {
           const from = a - k * 0.11 - 0.08;
-          trails.moveTo(Math.cos(from) * radius, Math.sin(from) * radius).arc(0, 0, radius, from, from - 0.11, true).stroke({ color: BLUE, width: 7 - k, alpha: 0.28 - k * 0.05 });
+          trails.moveTo(Math.cos(from) * radius, Math.sin(from) * radius).arc(0, 0, radius, from, from - 0.11, true).stroke({ color, width: 7 - k, alpha: 0.28 - k * 0.05 });
         }
       });
     },

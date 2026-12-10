@@ -110,7 +110,7 @@
     },
     {
       "id": "s_boar", "slot": "attack", "template": "summon",
-      "text": "寒冰猪：喷射冰霜气流，减速敌人",
+      "text": "寒冰猪：震出一圈冰霜气流，减速范围内的敌人",
       "levels": [
         { "damage": 9, "cooldown": 5, "count": 1, "duration": 10, "slowPercent": 0.4, "slowDuration": 2, "fireRate": 1.2, "range": 200, "pulse": 1 },
         { "damage": 9, "cooldown": 4.8, "count": 1, "duration": 10, "slowPercent": 0.45, "slowDuration": 2.2, "fireRate": 1.1, "range": 210, "pulse": 1 },

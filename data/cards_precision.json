@@ -224,52 +224,62 @@
       "id": "w_boomerang",
       "slot": "attack",
       "template": "projectile",
-      "text": "回旋刃：投出高穿透的旋刃，切开直线上一路碰到的敌人",
+      "text": "回旋刃：投出旋转的月牙刃，飞出后折返回主角，去程与回程都能切割敌人",
       "levels": [
         {
-          "damage": 48,
+          "damage": 44,
           "cooldown": 1.5,
           "count": 1,
           "speed": 380,
           "range": 460,
           "pierce": 3,
-          "homing": 0
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
         },
         {
-          "damage": 54,
+          "damage": 50,
           "cooldown": 1.45,
           "count": 1,
           "speed": 400,
           "range": 480,
           "pierce": 3,
-          "homing": 0
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
         },
         {
-          "damage": 61,
+          "damage": 56,
           "cooldown": 1.4,
           "count": 1,
           "speed": 420,
           "range": 500,
           "pierce": 4,
-          "homing": 0
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
         },
         {
-          "damage": 71,
+          "damage": 66,
           "cooldown": 1.35,
           "count": 1,
           "speed": 440,
           "range": 520,
           "pierce": 4,
-          "homing": 0
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
         },
         {
-          "damage": 83,
+          "damage": 77,
           "cooldown": 1.3,
           "count": 1,
           "speed": 460,
           "range": 540,
           "pierce": 5,
-          "homing": 0
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
         }
       ],
       "boss": {
@@ -426,52 +436,77 @@
       "id": "w_fireball",
       "slot": "attack",
       "template": "projectile",
-      "text": "火球：滚出缓慢的大火球，穿透并灼烧成排的敌人",
+      "text": "火球：滚出缓慢的红橙火球，命中后炸开并灼烧周围的敌人",
       "levels": [
         {
-          "damage": 54,
+          "damage": 38,
           "cooldown": 1.9,
           "count": 1,
           "speed": 300,
           "range": 520,
           "pierce": 2,
-          "homing": 0
+          "homing": 0,
+          "burstRadius": 90,
+          "burstDamage": 16,
+          "burnDamage": 10,
+          "burnDuration": 2,
+          "burnTick": 0.7
         },
         {
-          "damage": 65,
+          "damage": 44,
           "cooldown": 1.85,
           "count": 1,
           "speed": 320,
           "range": 540,
           "pierce": 2,
-          "homing": 0
+          "homing": 0,
+          "burstRadius": 95,
+          "burstDamage": 21,
+          "burnDamage": 11,
+          "burnDuration": 2,
+          "burnTick": 0.7
         },
         {
-          "damage": 76,
+          "damage": 52,
           "cooldown": 1.8,
           "count": 1,
           "speed": 340,
           "range": 560,
           "pierce": 3,
-          "homing": 0
+          "homing": 0,
+          "burstRadius": 100,
+          "burstDamage": 24,
+          "burnDamage": 12,
+          "burnDuration": 2,
+          "burnTick": 0.7
         },
         {
-          "damage": 90,
+          "damage": 60,
           "cooldown": 1.75,
           "count": 1,
           "speed": 360,
           "range": 580,
           "pierce": 3,
-          "homing": 0
+          "homing": 0,
+          "burstRadius": 105,
+          "burstDamage": 30,
+          "burnDamage": 13,
+          "burnDuration": 2,
+          "burnTick": 0.7
         },
         {
-          "damage": 103,
+          "damage": 70,
           "cooldown": 1.7,
           "count": 1,
           "speed": 380,
           "range": 600,
           "pierce": 4,
-          "homing": 0
+          "homing": 0,
+          "burstRadius": 110,
+          "burstDamage": 33,
+          "burnDamage": 14,
+          "burnDuration": 2,
+          "burnTick": 0.7
         }
       ],
       "boss": {
@@ -490,7 +525,7 @@
       "id": "w_critshot",
       "slot": "attack",
       "template": "projectile",
-      "text": "暴击弹：射出一发又急又重的飞剑，专打高威胁的单体",
+      "text": "重弹：射出一发又急又重的飞剑，专打单个敌人",
       "levels": [
         {
           "damage": 67,

@@ -20,6 +20,10 @@ export const EVT_PULL = 17;
 export const EVT_CUT = 18;
 export const EVT_VICTORY = 19;
 export const EVT_DEFEAT = 20;
+/** A hero shot burst (fireball): value is the burst radius in world units. */
+export const EVT_BURST = 21;
+/** A verdict mark reaching its full stack: value is the burst damage. */
+export const EVT_MARK_BURST = 22;
 
 export const ALL_GAME_EVENTS = [
   EVT_HIT,
@@ -42,6 +46,8 @@ export const ALL_GAME_EVENTS = [
   EVT_CUT,
   EVT_VICTORY,
   EVT_DEFEAT,
+  EVT_BURST,
+  EVT_MARK_BURST,
 ] as const;
 
 export type GameEventId = (typeof ALL_GAME_EVENTS)[number];

@@ -132,7 +132,12 @@ export const READOUT_METRIC_UNITS: Readonly<Record<string, ReadoutUnit>> = {
  * explicitly classified (plan U2/KTD2).
  */
 export const READOUT_INTERNAL_FIELDS: Readonly<Record<Template, readonly string[]>> = {
-  projectile: ['backward', 'homing', 'spread'],
+  projectile: [
+    'backward', 'homing', 'spread',
+    // The return flight and the burst are mechanics the picture explains better
+    // than a stat row: the card text names them (U16/U17).
+    'returning', 'returnDamageScale', 'burstRadius', 'burstDamage', 'burnDamage', 'burnDuration', 'burnTick',
+  ],
   area: ['shieldBreakThreshold'],
   melee: [],
   orbit: ['spin'],

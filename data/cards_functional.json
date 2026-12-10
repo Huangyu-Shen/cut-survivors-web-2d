@@ -509,7 +509,7 @@
       "id": "e_banknote",
       "slot": "attack",
       "template": "area",
-      "text": "钞雨：向前方砸下金币弹雨，命中后掉落小额金币",
+      "text": "钞雨：在身周撒出一把金币，命中范围内的敌人并掉落小额金币",
       "levels": [
         {
           "damage": 14,

@@ -3,7 +3,8 @@
 // warnings and enemy shots, pickups/merchant/portal/elites/BOSS/hero, thrown paper,
 // damage numbers, then the red edge. The effects sample page runs on it, and the
 // battle renderer follows the same order.
-import { Application, Container, Texture, TilingSprite } from 'pixi.js';
+import { Application, Container, Graphics, Texture, TilingSprite } from 'pixi.js';
+import { star } from '../../core';
 import { table } from '../horde/paper';
 import { makeAttacks, type Attacks } from './attacks';
 import { makeBursts, type Bursts } from './bursts';
@@ -11,8 +12,10 @@ import { makeCamera, type Camera } from './camera';
 import { makeFlight, type Flight } from './flight';
 import { makeHazards, type Hazards } from './hazards';
 import { makeLayers, type Layers } from './layers';
+import { makeMarks, type Marks } from './marks';
 import { makeNumbers, type Numbers } from './numbers';
 import { makePulls, type Pulls } from './pull';
+import { makeTrails, type Trails } from './trails';
 import { makeZones, type Zones } from './zones';
 
 export interface FxStage {
@@ -30,6 +33,10 @@ export interface FxStage {
   zones: Zones;
   pulls: Pulls;
   flight: Flight;
+  /** The flight trails' fixed particle pool (Area F U15). */
+  trails: Trails;
+  /** The verdict marks above the crowd (Area F U18). */
+  marks: Marks;
   numbers: Numbers;
   bursts: Bursts;
   attacks: Attacks;
@@ -84,8 +91,12 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   // Camera shake moves the whole world; field moves game objects by -hero.
   const bake = (node: Container): Texture => app.renderer.generateTexture({ target: node, resolution: 2, antialias: true });
   const flight = makeFlight(bake);
+  // A small white paper chip, tinted per card; every trail particle shares it.
+  const chip = new Graphics().poly(star(6, 6, 4, 0.4).flat()).fill(0xffffff);
+  const trails = makeTrails(bake(chip));
+  const marks = makeMarks(bake);
   layers.zones.addChild(zones.view);
-  layers.strikes.addChild(flight.view, attacks.view);
+  layers.strikes.addChild(trails.view, flight.view, attacks.view, marks.view);
   layers.warnings.addChild(hazards.view, pulls.view);
   layers.bursts.addChild(bursts.view);
   layers.numbers.addChild(numbers.view);
@@ -93,12 +104,13 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   world.addChild(field);
   app.stage.addChild(ground, world, camera.frame);
   return {
-    field, ground, layers, below, above, hazards, zones, pulls, flight, numbers, bursts, attacks, camera,
+    field, ground, layers, below, above, hazards, zones, pulls, flight, trails, marks, numbers, bursts, attacks, camera,
     onFrame(run) {
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);
         run(dt);
         if (idle) return;
+        trails.update(dt);
         bursts.update(dt);
         attacks.update(dt);
         numbers.update(dt);

@@ -144,11 +144,16 @@ describe('card selection', () => {
 
 describe('parseArgs', () => {
   it('defaults to measuring every card with the run label', () => {
-    expect(parseArgs([])).toEqual({ card: '', noBuild: false, dryRun: false, label: 'run' });
+    expect(parseArgs([])).toEqual({ card: '', noBuild: false, dryRun: false, label: 'run', skills: false });
   });
 
   it('reads every option', () => {
-    expect(parseArgs(['--card=gpu', '--no-build', '--dry-run', '--label=m1'])).toEqual({ card: 'gpu', noBuild: true, dryRun: true, label: 'm1' });
+    expect(parseArgs(['--card=gpu', '--no-build', '--dry-run', '--label=m1'])).toEqual({ card: 'gpu', noBuild: true, dryRun: true, label: 'm1', skills: false });
+  });
+
+  it('adds the skill load only when asked', () => {
+    expect(parseArgs(['--skills']).skills).toBe(true);
+    expect(parseArgs([]).skills).toBe(false);
   });
 
   it('keeps a label safe for a file name', () => {

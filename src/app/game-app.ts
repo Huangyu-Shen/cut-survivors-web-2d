@@ -38,6 +38,11 @@ const MERCHANT_REACH = FIELD_TUNING.merchantReach;
 const NUMBER = new Intl.NumberFormat('en-US');
 /** Card lookup by id for the damage panel and the report (plan U8/U9). */
 const CARDS_BY_ID = new Map(CARDS_TABLE.map(card => [card.id, card]));
+/**
+ * Dev/E2E only: `?build=w_fireball,w_boomerang` hands every fresh run those
+ * cards at start, the same way `?scene=`/`?seed=` pick a page for the checks.
+ */
+const DEBUG_BUILD = (params.get('build') ?? '').split(',').map(id => id.trim()).filter(Boolean);
 
 /**
  * Starts the game on the page's #game canvas. With ?manual=1 the loop stays
@@ -87,6 +92,11 @@ export async function startGame(): Promise<void> {
 
   function newRun(character = CHARACTERS[0]!): Run {
     run = createRun({ character, ...runConfig });
+    // The E2E address may ask for a specific build (see DEBUG_BUILD above).
+    for (const id of DEBUG_BUILD) {
+      const card = CARDS_BY_ID.get(id);
+      if (card) applyOffer(run, { kind: 'card', card, isUpgrade: false }, CARDS_TABLE);
+    }
     handledLevel = 1;
     handledLayer = 0;
     observedLayer = 0;

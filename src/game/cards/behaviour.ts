@@ -33,6 +33,14 @@ export interface Shot {
   width?: number;
   /** Flying shots only: extra share of enemy armour this shot ignores (w_piercethrow). */
   armorPen?: number;
+  /** The card that fired it; a flying shot's burn zone carries it to the damage record. */
+  cardId?: string;
+  /** Flying shots only: turn back for home when the flight ends instead of vanishing (w_boomerang). */
+  returning?: boolean;
+  /** Flying shots only: share of the damage dealt on the way home (w_boomerang). */
+  returnDamageScale?: number;
+  /** Flying shots only: burst on ending, with an optional burn zone (w_fireball). */
+  burst?: { radius: number; damage: number; burn?: { damage: number; duration: number; tick: number } };
   /** Area shots only: each hit stacks a mark on the enemy; at `max` stacks the mark bursts for `damage` and resets (w_verdict). */
   mark?: { max: number; damage: number };
   /** Area shots only: each enemy hit drops a gold pickup of this value (e_banknote). */

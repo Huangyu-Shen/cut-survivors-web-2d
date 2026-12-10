@@ -4,7 +4,7 @@
       "id": "w_sweep",
       "slot": "attack",
       "template": "melee",
-      "text": "横扫：大范围弧斩，对周围所有敌人造成伤害",
+      "text": "横扫：朝面向方向挥出大范围弧斩，扫中弧内所有敌人",
       "levels": [
         {
           "damage": 29,
@@ -52,7 +52,7 @@
       "id": "w_thrust",
       "slot": "attack",
       "template": "projectile",
-      "text": "突进：向最近敌人冲刺，路径上所有敌人受伤害",
+      "text": "突刺气劲：朝最近的敌人掷出一股贯穿气流，路径上的敌人受伤害（主角不位移）",
       "levels": [
         {
           "damage": 37,

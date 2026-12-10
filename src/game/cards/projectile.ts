@@ -20,12 +20,23 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
   const baseSpread = world.defaultSpread ?? 0;
   // `spread` is the whole fan in radians; without it each gap uses injected defaultSpread.
   const gap = count > 1 ? (row.spread ?? baseSpread * (count - 1)) / (count - 1) : 0;
+  // The optional burst is data-driven: a row without burstRadius fires a plain blade (invariant I1).
+  const burst = row.burstRadius !== undefined
+    ? {
+      radius: row.burstRadius,
+      damage: row.burstDamage ?? 0,
+      burn: row.burnDamage !== undefined
+        ? { damage: row.burnDamage, duration: row.burnDuration ?? 0, tick: row.burnTick ?? 0 }
+        : undefined,
+    }
+    : undefined;
   for (let i = 0; i < count; i++) {
     const angle = aim + (i - (count - 1) / 2) * gap;
     world.shoot({
       x: hero.x, y: hero.y, dx: Math.cos(angle), dy: Math.sin(angle),
       speed: row.speed!, range: row.range!, damage: row.damage!, pierce: row.pierce!, homing: row.homing! > 0, source: state.source,
-      width: row.width, armorPen: row.armorPen,
+      width: row.width, armorPen: row.armorPen, cardId: state.card.id,
+      returning: (row.returning ?? 0) > 0, returnDamageScale: row.returnDamageScale, burst,
     });
   }
 };

@@ -69,6 +69,10 @@ export interface BulletTuning {
   armorPenCap: number;
   /** Default radians between multi-blade spread when card row omits spread. */
   spread: number;
+  /** A returning blade is collected once it comes this close to the hero (w_boomerang). */
+  returnRadius: number;
+  /** A returning blade that cannot catch the hero is removed after this many seconds. */
+  returnMaxSeconds: number;
 }
 export const BULLETS: BulletTuning = { ...constants.bullets, armorPenCap: constants.combat.armor_pen_cap };
 

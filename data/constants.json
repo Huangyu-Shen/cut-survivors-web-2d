@@ -124,7 +124,9 @@
     "homingReach": 420,
     "critBase": 1.5,
     "cooldownCap": 0.6,
-    "spread": 0.14
+    "spread": 0.14,
+    "returnRadius": 48,
+    "returnMaxSeconds": 3
   },
   "ai": {
     "ranged_retreat_factor": 0.85,

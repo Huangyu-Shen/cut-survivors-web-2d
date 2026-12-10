@@ -1,7 +1,8 @@
 // Playwright: Area F polish regressions. Hover hit boxes stay still while the
 // inner paper lifts (U1); sheet swaps never flash the battle canvas (U3); the
 // cut mode swaps in a real scissors cursor (U4); the merchant walks in from off
-// screen and his edge arrow hides once he is in view (U5).
+// screen and his edge arrow hides once he is in view (U5); the M3 skills draw
+// their own geometry, marks and trails (U14/U18).
 import { resolve } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { guardPageErrors, open, settleInterface } from './helpers';
@@ -412,5 +413,34 @@ test('Covers F-AE4. the four ground pickups are drawn as their own silhouettes a
     path: resolve(EVIDENCE, 'area-f-m2-pickups-desaturated.png'),
     clip: { x: box.x + box.width / 2 - 340, y: box.y + box.height / 2 - 220, width: 680, height: 440 },
   });
+  expect(errors).toEqual([]);
+});
+
+test('Covers F-AE5. M3 skills draw their own geometry, verdict marks and paper trails', async ({ page }) => {
+  // The dev build query hands these four cards to the run; no manual mode, so the
+  // real animation clock runs and the instant attacks are seen mid-swing.
+  const errors = await open(page, 'seed=7&scene=play&build=w_fireball,w_boomerang,w_verdict,w_strike');
+  type E = { kind: string; x: number; y: number; hp: number; maxHp: number; speed: number };
+  type R = { player: { x: number; y: number; hp: number; maxHp: number }; enemies: { enemies: E[] }; xp: number };
+
+  // Wait for the field's own first enemy, then plant a ring of frozen enemies at
+  // verdict reach so marks, fireballs and the boomerang all have targets.
+  await expect.poll(() => page.evaluate(() => (window.game!.state as R).enemies.enemies.length), { timeout: 5000 }).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const r = window.game!.state as R;
+    const base = r.enemies.enemies[0]!;
+    const at: [number, number][] = [[90, 0], [0, 90], [-90, 0], [0, -90], [180, 40], [-180, -40], [120, 140], [-120, 140]];
+    r.enemies.enemies = at.map(([dx, dy]) => ({ ...base, x: r.player.x + dx, y: r.player.y + dy, hp: 5000, maxHp: 5000, speed: 0 }));
+    r.player.hp = r.player.maxHp = 99999;
+    r.xp = -1e9; // no level-up sheet interrupting the evidence frame
+  });
+  await page.waitForTimeout(1800);
+  const stats = await page.evaluate(() => {
+    const s = window.game!.stats!();
+    return { trails: s.trails ?? 0, marks: s.marks ?? 0 };
+  });
+  expect(stats.trails, 'flying attacks leave paper trail particles').toBeGreaterThan(0);
+  expect(stats.marks, 'verdict hits leave visible marks above the crowd').toBeGreaterThan(0);
+  await page.screenshot({ path: resolve(EVIDENCE, 'area-f-m3-skill-geometry.png') });
   expect(errors).toEqual([]);
 });

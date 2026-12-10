@@ -4,7 +4,7 @@
       "id": "w_volley",
       "slot": "attack",
       "template": "projectile",
-      "text": "向前射出一排直线飞剑",
+      "text": "飞剑连射：朝最近的敌人方向射出一排直线飞剑",
       "levels": [
         {
           "damage": 13,
@@ -434,7 +434,7 @@
       "id": "w_poisonfire",
       "slot": "attack",
       "template": "projectile",
-      "text": "毒火：向四面八方喷出毒火弹，形成一圈稀疏的包围",
+      "text": "毒火：朝最近的敌人喷出一片扇形毒火弹",
       "levels": [
         {
           "damage": 11,
@@ -573,7 +573,7 @@
       "id": "w_frontgun",
       "slot": "attack",
       "template": "projectile",
-      "text": "前射：向正前方高速连射，数量随等级增加",
+      "text": "快射：朝最近的敌人高速连射，弹数随等级增加",
       "levels": [
         {
           "damage": 20,

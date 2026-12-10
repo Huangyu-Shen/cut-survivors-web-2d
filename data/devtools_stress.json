@@ -6,6 +6,7 @@
     "hostile_cards": ["w_drone", "w_turret", "s_duck", "s_firefly", "s_hero", "s_cerberus"]
   },
   "build": ["w_volley", "w_nway", "w_fan", "w_burst", "s_imp", "s_firefly", "s_boar", "p_amount"],
+  "skill_build": ["w_fireball", "w_boomerang", "w_verdict", "w_strike"],
   "route": { "leg_seconds": 1.5 },
   "frame": { "per_second": 60 },
   "measure": { "warmup_seconds": 5, "seconds": 60 },

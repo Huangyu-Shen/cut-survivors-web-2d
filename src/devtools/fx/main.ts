@@ -64,7 +64,7 @@ function runScene(stage: FxStage): void {
     blades.view.position.set(x, y);
     const debuffs = ['slow', 'vulnerable', 'attackSlow', 'pull'] as const;
     hero.update({ vx, vy, hp, maxHp: 100, shield: Math.floor(t / 6) % 2 ? 0 : 12, safe: safe > 0, debuffs: debuffs.slice(0, 1 + Math.floor(t / 2) % debuffs.length) }, dt);
-    const orbit = orbitRing([{ card: ring, level: 0, clock: t, angle: t * 3.4 }])!;
+    const orbit = orbitRing([{ card: ring, level: 0, source: 0, clock: t, angle: t * 3.4 }])!;
     blades.update(orbit.count, orbit.radius, dt, orbit.angle);
     boss.update(dt);
     portal.update(dt);

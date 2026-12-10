@@ -4,12 +4,13 @@
 // from one pre-baked atlas (Area D plan KTD1–KTD5); everything else keeps its
 // own figure.
 import { Container, Graphics } from 'pixi.js';
-import { type ShapeName } from '../core';
-import { ENEMIES, ENEMY, LAYERS, PICKUP_TUNING, RENDER_LOOKS, type CutMark } from '../content';
+import { RED, type ShapeName } from '../core';
+import { readAttackLooks, ENEMIES, ENEMY, LAYERS, PICKUP_TUNING, RENDER_LOOKS, type AttackLook, type CutMark } from '../content';
 import { isAttachment, type Run } from '../game';
 import {
-  createFxStage, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePortal, orbitRing,
-  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero,
+  createFxStage, dispatchEvents, drawEliteBar, footprintSpread, isFullTurn, makeBlades, makeBoss, makeElite, makeHero,
+  makeMerchant, makePortal, orbitRing,
+  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type MarkSpot,
 } from './fx';
 import { paintBatchAtlas, type BatchAtlas } from './batch/atlas';
 import { makeBatch, type Batch, type BatchStats } from './batch/containers';
@@ -51,7 +52,15 @@ export interface Stage {
   /** Applies the player's screen-feedback preferences (plan U6/KTD6). */
   configure(options: { screenShake: boolean; damageNumbers: boolean }): void;
   /** Read-only effect counts for the end-to-end checks. */
-  stats(): { numbers: number; trauma: number; batch: BatchStats; summons: { ally: number; enemy: number }; draws: number; renders: number };
+  stats(): {
+    numbers: number; trauma: number; batch: BatchStats;
+    summons: { ally: number; enemy: number };
+    /** Paper trail particles alive this frame (Area F U15). */
+    trails: number;
+    /** Verdict marks drawn this frame (Area F U18). */
+    marks: number;
+    draws: number; renders: number;
+  };
   /** The graphics card and driver the battle is drawn with, for the stress evidence. */
   gpu(): string;
 }
@@ -114,7 +123,17 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   // Where every entity stood before the last fixed step, for the frame-to-frame
   // glide; a jump past render_looks.motion.snap_distance snaps instead.
   const interp = makeInterpolator(RENDER_LOOKS.motion.snap_distance);
+  // The player asked for less motion: attacks still play, their paper trails do not.
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** The card that owns each source slot this frame (held or sealed, U14/KTD13). */
+  const owners = new Map<number, AttackLook>();
+  const marked: MarkSpot[] = [];
   let draws = 0;
+
+  function readOwners(state: Run): void {
+    readAttackLooks(state.cardStates, owners);
+  }
+  const lookOf = (bullet: { source?: number }) => bullet.source === undefined ? undefined : owners.get(bullet.source);
 
   function snapshot(state: Run): void {
     const p = state.player;
@@ -129,6 +148,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
 
   function show(_screen: Screen, state: Run, cuts: readonly CutMark[] = [], alpha = 1): void {
     draws++;
+    readOwners(state);
+    marked.length = 0;
     const p = state.player;
     const [px, py] = interp.pos(p, p.x, p.y, alpha);
     fx.field.position.set(W / 2 - px, H / 2 - py);
@@ -154,6 +175,18 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       // Attachment hit-boxes are drawn as their red summon figure, never as crowd paper (KTD9).
       if (isAttachment(e)) continue;
       const [ex, ey] = interp.pos(e, e.x, e.y, alpha);
+      // Verdict marks ride above the enemy in the firing card's own paper colour.
+      if (e.marks) {
+        let stacks = 0, markColor = RED;
+        for (const slot of Object.keys(e.marks)) {
+          const count = e.marks[Number(slot)] ?? 0;
+          if (count <= 0) continue;
+          stacks += count;
+          const look = owners.get(Number(slot));
+          if (look) markColor = look.color;
+        }
+        if (stacks > 0) marked.push({ x: ex, y: ey, radius: e.radius, count: stacks, color: markColor });
+      }
       if (e.ai === 'ward' && e.hp > 0) {
         const reach = defs.get(e.kind)?.auraRadius;
         if (reach) auras.push({ x: ex, y: ey, radius: reach });
@@ -214,13 +247,24 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       figure.update(summon, batchT);
     }
     summons.end();
-    fx.zones.draw(state.zones, auras, hazardDt);
-    fx.flight.draw(state.bullets, alpha, interp);
+    fx.zones.draw(state.zones, auras, hazardDt, source => source === undefined ? undefined : owners.get(source)?.color);
+    fx.flight.draw(state.bullets, alpha, interp, lookOf, batchT);
+    if (!still) {
+      // One paper chip behind each flying attack, tinted with its card's paper.
+      for (const b of state.bullets) {
+        const look = lookOf(b);
+        if (!look || look.trail === 'none' || b.speed <= 0) continue;
+        const [bx, by] = interp.pos(b, b.x, b.y, alpha);
+        fx.trails.emit(bx, by, look.color, look.trail, b.dx * b.speed, b.dy * b.speed);
+      }
+    }
+    // The spots already carry the interpolated crowd position; the layer only draws them.
+    fx.marks.draw(marked, batchT);
     const ring = orbitRing(state.cardStates);
     blades.view.visible = ring !== null;
     if (ring) {
       blades.view.position.set(px, py);
-      blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle);
+      blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle, owners.get(ring.source)?.color);
     }
     batch.ensureLoot(state.pickups.length);
     const { bob_amp: bobAmp, bob_hz: bobHz, gold_spin_hz: spin, gold_frames: goldFrames } = RENDER_LOOKS.pickups;
@@ -254,9 +298,28 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   function fire(state: Run): void {
     const p = state.player;
     if (lastHp < 0) { lastHp = p.hp; lastLevel = state.level; }
-    // Projectile shots are drawn in flight from run.bullets; only area shots need their own look.
+    readOwners(state);
+    // Projectile shots are drawn in flight from run.bullets; instant attacks draw
+    // the footprint of the card's own look, so the picture matches the hit area.
     for (const shot of state.pendingShots) {
-      if (shot.speed === 0 && shot.range > 0) fx.attacks.pulse(shot.x, shot.y, shot.range);
+      if (shot.speed !== 0 || !(shot.range > 0)) continue;
+      const look = owners.get(shot.source);
+      const angle = Math.atan2(shot.dy, shot.dx);
+      switch (look?.impact ?? 'pulse') {
+        case 'slash': fx.attacks.slash(shot.x, shot.y, angle, shot.arc ?? Math.PI * 2, shot.range, look?.color); break;
+        case 'fan': {
+          // A fan row without an arc covers the whole circle: draw the real disc,
+          // never a default wedge pointing right (Area F M3 review P1-1).
+          const spread = footprintSpread(shot.arc);
+          if (isFullTurn(spread)) fx.attacks.pulse(shot.x, shot.y, shot.range, look?.color);
+          else fx.attacks.fan(shot.x, shot.y, angle, spread, shot.range, look?.color);
+          break;
+        }
+        case 'ring': fx.attacks.ring(shot.x, shot.y, shot.range, look?.color); break;
+        case 'strike': fx.attacks.strike(shot.x, shot.y, shot.range, look?.color); break;
+        case 'blast': fx.attacks.blast(shot.x, shot.y, shot.range, look?.color); break;
+        default: fx.attacks.pulse(shot.x, shot.y, shot.range, look?.color); break;
+      }
     }
     const elites = state.enemies.enemies.filter(e => e.hp > 0 && (e.elite !== undefined || e.boss === true));
     dispatchEvents(state.events, state.killEvents, fx, {
@@ -299,6 +362,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         trauma: fx.camera.trauma(),
         batch: { ...batch.counts(), flash: flashed, overflow: batch.overflow, leaks: batch.leaks() },
         summons: summons.drawn(),
+        trails: fx.trails.count(),
+        marks: fx.marks.count(),
         draws,
         renders: fx.renderCount(),
       };

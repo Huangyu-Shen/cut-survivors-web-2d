@@ -1,0 +1,144 @@
+{
+  "default": {
+    "form": "sword",
+    "color": "blue",
+    "trail": "none",
+    "impact": "pulse",
+    "spin": 0,
+    "scale": 1
+  },
+  "schools": {
+    "precision": {
+      "form": "sword",
+      "color": "blue",
+      "trail": "blade",
+      "impact": "pulse",
+      "spin": 0,
+      "scale": 1
+    },
+    "barrage": {
+      "form": "sword",
+      "color": "orange",
+      "trail": "spark",
+      "impact": "pulse",
+      "spin": 0,
+      "scale": 1
+    },
+    "melee": {
+      "form": "sword",
+      "color": "red",
+      "trail": "blade",
+      "impact": "slash",
+      "spin": 0,
+      "scale": 1
+    },
+    "element": {
+      "form": "orb",
+      "color": "gold",
+      "trail": "mist",
+      "impact": "pulse",
+      "spin": 0,
+      "scale": 1
+    },
+    "summon": {
+      "form": "orb",
+      "color": "sage",
+      "trail": "none",
+      "impact": "pulse",
+      "spin": 0,
+      "scale": 1
+    },
+    "guard": {
+      "form": "hammer",
+      "color": "mid",
+      "trail": "none",
+      "impact": "ring",
+      "spin": 0,
+      "scale": 1
+    },
+    "functional": {
+      "form": "coin",
+      "color": "gold",
+      "trail": "spark",
+      "impact": "fan",
+      "spin": 0,
+      "scale": 1
+    }
+  },
+  "trails": {
+    "capacity": 512,
+    "life": 0.26,
+    "size": 7,
+    "drift": 0.35,
+    "rise": 18,
+    "shrink": 0.55
+  },
+  "marks": {
+    "cap": 64
+  },
+  "cards": {
+    "w_homing": { "form": "sword", "color": "blue", "trail": "blade" },
+    "w_piercethrow": { "form": "needle", "color": "blue", "trail": "spark" },
+    "w_verdict": { "form": "sword", "color": "red", "trail": "blade", "impact": "slash" },
+    "w_boomerang": { "form": "crescent", "color": "gold", "trail": "moon", "spin": 16 },
+    "w_backhammer": { "form": "hammer", "color": "wine", "trail": "none" },
+    "w_chain": { "form": "spark", "color": "gold", "trail": "spark" },
+    "w_fireball": { "form": "fireball", "color": "orange", "trail": "ember", "impact": "blast", "scale": 1.25 },
+    "w_critshot": { "form": "sword", "color": "gold", "trail": "blade", "scale": 1.18 },
+    "w_icespike": { "form": "needle", "color": "blue", "impact": "ring" },
+    "w_strike": { "form": "sword", "color": "red", "impact": "strike" },
+
+    "w_volley": { "form": "sword", "color": "orange", "trail": "blade" },
+    "w_nway": { "form": "sword", "color": "gold", "trail": "blade" },
+    "w_fan": { "form": "needle", "color": "orange", "impact": "fan" },
+    "w_bounce": { "form": "orb", "color": "gold", "trail": "spark" },
+    "w_burst": { "form": "needle", "color": "orange", "trail": "spark", "scale": 0.85 },
+    "w_darkorb": { "form": "orb", "color": "wine", "trail": "mist", "scale": 1.3 },
+    "w_poisonfire": { "form": "orb", "color": "sage", "trail": "mist" },
+    "w_clock": { "form": "gear", "color": "gold", "trail": "spark", "spin": 9 },
+    "w_frontgun": { "form": "needle", "color": "orange", "trail": "spark", "scale": 0.8 },
+    "w_firework": { "form": "orb", "color": "orange", "trail": "ember", "impact": "blast" },
+
+    "w_gas": { "form": "orb", "color": "sage", "trail": "mist", "impact": "field" },
+    "w_firepool": { "form": "fireball", "color": "orange", "trail": "ember", "impact": "field" },
+    "w_icearray": { "form": "needle", "color": "blue", "impact": "ring" },
+    "w_lightbeam": { "form": "beam", "color": "gold", "trail": "spark", "impact": "pulse" },
+    "w_storm": { "form": "gear", "color": "gold", "trail": "spark", "spin": 7, "impact": "field" },
+    "w_linger": { "form": "orb", "color": "gold", "trail": "mist", "impact": "field" },
+    "w_blizzard": { "form": "gear", "color": "blue", "trail": "mist", "spin": 4, "impact": "field" },
+    "w_singularity": { "form": "orb", "color": "blue", "trail": "mist", "impact": "ring" },
+    "w_pillar": { "form": "hammer", "color": "gold", "impact": "ring" },
+    "w_erase": { "form": "ring", "color": "gold", "impact": "ring" },
+
+    "e_debtblade": { "form": "sword", "color": "wine", "impact": "slash" },
+    "e_banknote": { "form": "coin", "color": "gold", "impact": "ring" },
+
+    "w_fist": { "form": "hammer", "color": "red", "impact": "ring" },
+    "p_shieldbreak": { "form": "ring", "color": "blue", "impact": "ring" },
+    "s_wall": { "form": "ring", "color": "blue", "impact": "field" },
+    "w_retaliate": { "form": "spark", "color": "red", "impact": "slash" },
+
+    "w_sweep": { "form": "sword", "color": "red", "impact": "slash" },
+    "w_thrust": { "form": "needle", "color": "blue", "trail": "spark" },
+    "w_frenzy": { "form": "sword", "color": "red", "scale": 0.85, "impact": "slash" },
+    "w_orbit": { "form": "crescent", "color": "blue", "impact": "field" },
+    "w_quake": { "form": "hammer", "color": "orange", "impact": "ring" },
+    "w_swordwave": { "form": "crescent", "color": "blue", "trail": "blade" },
+    "w_aura": { "form": "ring", "color": "blue", "impact": "field" },
+    "w_wave": { "form": "ring", "color": "blue", "impact": "ring" },
+    "w_tornado": { "form": "crescent", "color": "blue", "spin": 14, "impact": "field" },
+    "w_orbitburst": { "form": "star", "color": "gold", "impact": "ring" },
+
+    "w_drone": { "form": "orb", "color": "sage" },
+    "w_turret": { "form": "gear", "color": "sage", "spin": 6 },
+    "s_bull": { "form": "hammer", "color": "sage" },
+    "s_duck": { "form": "sword", "color": "sage", "scale": 0.8 },
+    "s_firefly": { "form": "orb", "color": "gold", "trail": "spark" },
+    "s_mistletoe": { "form": "star", "color": "sage" },
+    "s_imp": { "form": "orb", "color": "red", "trail": "ember" },
+    "s_hopper": { "form": "crescent", "color": "sage" },
+    "s_boar": { "form": "orb", "color": "blue", "trail": "mist" },
+    "s_hero": { "form": "sword", "color": "blue" },
+    "s_cerberus": { "form": "fireball", "color": "orange", "trail": "ember" }
+  }
+}

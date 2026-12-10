@@ -4,6 +4,7 @@
 //   ?run=1       measure as soon as the page is up
 //   ?expect=x    the graphics card the run is meant to measure (a word of its name)
 //   ?manual=1    the loop does not run; only window.game.step() moves the battle
+//   ?skills=1    adds the M3 skill cards (fireball, boomerang, verdict, strike) to the build
 //
 // Arrows move the hero outside a measured run; Enter starts one; S saves its result.
 // The battle it drives is the shipped one (createRun + createStage), not a stand-in.
@@ -58,6 +59,9 @@ const RULES: Rules = {
   hitchMs: settings.pass.hitch_ms, hitches: settings.pass.hitches, longestMs: settings.pass.longest_ms,
   softwareRenderers: settings.pass.software_renderers,
 };
+// `?skills=1` measures the same field with the M3 skill cards added, so their new
+// geometry and trails are held to the same frame budget as the default build.
+const BUILD: readonly string[] = params.get('skills') === '1' ? [...settings.build, ...settings.skill_build] : settings.build;
 /** The measured route: a square, one leg each way. */
 const LEGS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }] as const;
 const LEG_STEPS = Math.round(settings.route.leg_seconds / STEP);
@@ -69,7 +73,7 @@ export async function startStress(): Promise<void> {
   const config = buildRunConfig(settings.seed);
   const fresh = (): Run => {
     const run = createRun({ character: CHARACTERS[0]!, ...config });
-    loadRun(run, config.cards, LOAD, settings.build);
+    loadRun(run, config.cards, LOAD, BUILD);
     return run;
   };
   let state = fresh();

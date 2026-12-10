@@ -13,7 +13,7 @@ export { hpReaction, shieldReaction, reactionOf, reactionShot, type ReactionKind
 export type { Bullet } from './combat/bullets';
 export { bindSource, makeRecord, recordHit, type DamageBarrel, type DamageRecord } from './combat/record';
 export { damageBreakdown, type DamageBreakdown, type DamageBreakdownRow } from './combat/breakdown';
-export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';
+export { ALL_GAME_EVENTS, EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MARK_BURST, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from './combat/events';
 export { stepEnemies, stepEnemiesMoveOnly, type EnemyShot } from './enemies/ai';
 export { collectContactHits, enemyContactDamage, grantKillRewards, healFromDamage, hurtHero, isInvulnerable, queueHeroHit, regenHero, resolveHeroStepHit, tickPassiveInvuln, tryHurtHero, tryRevive, type HeroHit } from './combat/hero';
 export { ELITE, HIT_ELITE, HIT_KILL, HIT_NUMBER, createHorde, stepHorde, type Bullets, type Enemies, type Horde, type HordeCounts, type HordeMove, type HordePart, type Pickups, type Warnings } from './world/horde';

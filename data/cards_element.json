@@ -4,7 +4,7 @@
       "id": "w_gas",
       "slot": "attack",
       "template": "area",
-      "text": "毒气：在主角前方释放毒气云，持续造成伤害并减速",
+      "text": "毒气：以主角为中心释放毒气云，持续造成伤害并减速",
       "levels": [
         {
           "damage": 7,
@@ -117,7 +117,7 @@
       "id": "w_icearray",
       "slot": "attack",
       "template": "area",
-      "text": "冰阵：在前方区域生成冰柱阵列，造成伤害并大幅减速",
+      "text": "冰阵：以主角为中心生成整圆冰柱阵列，造成伤害并大幅减速",
       "levels": [
         {
           "damage": 26,

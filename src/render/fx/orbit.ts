@@ -5,12 +5,13 @@
 export interface OrbitState {
   card: { template: string; levels: readonly Readonly<Record<string, number>>[] };
   level: number;
+  source: number;
   angle?: number;
   clock?: number;
 }
 
 /** One ring of blades around the hero. */
-export interface OrbitRing { count: number; radius: number; angle: number }
+export interface OrbitRing { count: number; radius: number; angle: number; /** The card slot the ring belongs to, for its look colour. */ source: number }
 
 /** The ring of the held orbit card with the most blades, or null when there is none. */
 export function orbitRing(states: readonly OrbitState[]): OrbitRing | null {
@@ -25,7 +26,7 @@ export function orbitRing(states: readonly OrbitState[]): OrbitRing | null {
       const phase = ((s.clock ?? 0) % row.period) / row.period, half = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
       radius = base * (1 - half * (1 - (row.inner ?? 1)));
     }
-    if (!best || count > best.count) best = { count, radius, angle: s.angle ?? 0 };
+    if (!best || count > best.count) best = { count, radius, angle: s.angle ?? 0, source: s.source };
   }
   return best;
 }

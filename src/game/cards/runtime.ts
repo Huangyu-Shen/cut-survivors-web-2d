@@ -42,6 +42,21 @@ export function makeShooter(
     const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
     const out: Shot = { ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit };
     if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
+    // A flying shot's burst and burn follow the shot's own damage passives; the
+    // burn lifetime stretches with p_duration like a ground zone (U17).
+    if (shot.burst) {
+      out.burst = {
+        radius: shot.burst.radius,
+        damage: shotDamage(shot.burst.damage, state.card.template, bonus, stacks, false, critBase),
+        burn: shot.burst.burn
+          ? {
+            damage: shotDamage(shot.burst.burn.damage, state.card.template, bonus, stacks, false, critBase),
+            duration: shot.burst.burn.duration * (1 + bonus.durationBonus),
+            tick: shot.burst.burn.tick,
+          }
+          : undefined,
+      };
+    }
     sink.push(out);
   };
 }
