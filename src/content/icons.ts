@@ -20,10 +20,12 @@ export function iconPath(name: string): string {
 
 /**
  * The icon as an inline SVG string for DOM draws (same icon the batch atlas
- * bakes through canvas Path2D). `color` is any paint the caller owns.
+ * bakes through canvas Path2D). `color` is any paint the caller owns; `rotate`
+ * turns the glyph around its viewBox centre in degrees.
  */
-export function iconSvg(name: string, size: number, color: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${subset.width} ${subset.height}" width="${size}" height="${size}" aria-hidden="true" style="color:${color}"><path fill="currentColor" d="${iconPath(name)}"/></svg>`;
+export function iconSvg(name: string, size: number, color: string, rotate = 0): string {
+  const turn = rotate ? ` transform="rotate(${rotate} ${subset.width / 2} ${subset.height / 2})"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${subset.width} ${subset.height}" width="${size}" height="${size}" aria-hidden="true" style="color:${color}"><path fill="currentColor"${turn} d="${iconPath(name)}"/></svg>`;
 }
 
 /** The icon mapped for one card id; throws when the card has no icon. */

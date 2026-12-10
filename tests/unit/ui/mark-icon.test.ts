@@ -2,7 +2,8 @@
 // [0, half*2] paper square (never shifted into the bottom-right quadrant).
 import { describe, expect, it } from 'vitest';
 import { ROSTER, cardIcon } from '../../../src/content';
-import { markIconPath } from '../../../src/ui/paper';
+import { markIconPath, scissorsCursor } from '../../../src/ui/paper';
+import { CUT_ANGLE } from '../../../src/ui/screens/cards';
 
 function pathBounds(d: string): { minX: number; minY: number; maxX: number; maxY: number } {
   const nums = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
@@ -36,5 +37,18 @@ describe('markIconPath centering', () => {
       }
     }
     expect(failures).toEqual([]);
+  });
+});
+
+describe('scissors orientation & cut stroke direction', () => {
+  it('rotates the scissors cursor 180° (bottom-right handles to top-left tips) with top-left hotspot', () => {
+    const css = scissorsCursor();
+    expect(decodeURIComponent(css)).toContain('rotate(180 256 256)');
+    expect(css.endsWith(') 4 4')).toBe(true);
+  });
+
+  it('cuts from top-right to bottom-left (cos < 0, sin > 0)', () => {
+    expect(Math.cos(CUT_ANGLE)).toBeLessThan(0);
+    expect(Math.sin(CUT_ANGLE)).toBeGreaterThan(0);
   });
 });

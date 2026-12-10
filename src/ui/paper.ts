@@ -172,9 +172,10 @@ export function scissors(parent: Element): HTMLDivElement {
   return node;
 }
 
-/** The cutting cursor: the extracted game-icons scissors, cut from ink paper
+/** The cutting cursor: the extracted game-icons scissors turned 180° so the
+ *  handles sit bottom-right and the tips point top-left like a normal pointer
  *  (plan U4 — same icon source as the map, never a hand-drawn duplicate). */
 export function scissorsCursor(): string {
-  const svg = encodeURIComponent(iconSvg(MISC_ICONS.scissors, 32, INK));
-  return `url("data:image/svg+xml;utf8,${svg}") 16 16`;
+  const svg = encodeURIComponent(iconSvg(MISC_ICONS.scissors, 32, INK, 180));
+  return `url("data:image/svg+xml;utf8,${svg}") 4 4`;
 }

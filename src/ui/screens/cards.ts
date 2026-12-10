@@ -30,8 +30,10 @@ export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' 
 /** Logical card art size; drawCard always paints in this space, then scales to fit. */
 const W = 390, H = 560;
 const BOSS: Point = [800, 520], BOSS_R = 170;
-/** The slit runs from (0, LEFT) to (W, RIGHT) on the logical card. */
-const LEFT = 282, RIGHT = 130, ANGLE = Math.atan2(RIGHT - LEFT, W);
+/** The slit runs from top-right (W, RIGHT) to bottom-left (0, LEFT) on the logical card. */
+const LEFT = 282, RIGHT = 130;
+/** Travel angle of the cut stroke: from top-right to bottom-left. */
+export const CUT_ANGLE = Math.atan2(LEFT - RIGHT, -W);
 
 /** A wrapper that scales the logical card art down to the laid-out card size. */
 function scaledInner(parent: HTMLElement, scale: number): HTMLDivElement {
@@ -119,10 +121,10 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
   const blades = at(scissors(layer), 0, 0);
   blades.style.scale = '1';
   blades.classList.add('snip');
-  const on = (k: number) => `translate(${x - 90 + k * (cardW + 100)}px, ${y + LEFT * scale - 16 + k * (RIGHT - LEFT) * scale}px) rotate(${ANGLE}rad) scale(1.25)`;
-  await move(blades, [{ transform: `translate(${x - 700}px, ${y + 500}px) rotate(${ANGLE - 0.5}rad) scale(1.25)` }, { transform: on(0) }], 420);
-  const slit = at(el('', layer), x, y + LEFT * scale, Math.hypot(cardW, (RIGHT - LEFT) * scale), 5);
-  Object.assign(slit.style, { background: TABLE, transformOrigin: '0 50%', rotate: `${ANGLE}rad` });
+  const on = (k: number) => `translate(${x + cardW + 90 - k * (cardW + 100)}px, ${y + RIGHT * scale - 16 + k * (LEFT - RIGHT) * scale}px) rotate(${CUT_ANGLE}rad) scale(1.25)`;
+  await move(blades, [{ transform: `translate(${x + cardW + 700}px, ${y - 400}px) rotate(${CUT_ANGLE + 0.5}rad) scale(1.25)` }, { transform: on(0) }], 420);
+  const slit = at(el('', layer), x + cardW, y + RIGHT * scale, Math.hypot(cardW, (LEFT - RIGHT) * scale), 5);
+  Object.assign(slit.style, { background: TABLE, transformOrigin: '0 50%', rotate: `${CUT_ANGLE}rad` });
   layer.append(blades);
   void move(slit, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 620, 'linear');
   await move(blades, [{ transform: on(0) }, { transform: on(1) }], 620, 'linear');
@@ -132,7 +134,7 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
   slit.remove();
   layer.append(blades);
   void jolt(layer, 12);
-  void move(blades, [{ transform: on(1), opacity: 1 }, { transform: `translate(${x + cardW + 260}px, ${y - 60}px) rotate(${ANGLE}rad) scale(1.25)`, opacity: 0 }], 520);
+  void move(blades, [{ transform: on(1), opacity: 1 }, { transform: `translate(${x - 260}px, ${y + LEFT * scale + 180}px) rotate(${CUT_ANGLE}rad) scale(1.25)`, opacity: 0 }], 520);
   void move(upper, [{ transform: 'none' }, { transform: 'translate(36px,-64px) rotate(7deg)', offset: 0.35 }, { transform: 'translate(120px,820px) rotate(24deg)' }], 1300, EASE.inOut);
   void move(lower, [{ transform: 'none' }, { transform: 'translate(-30px,34px) rotate(-5deg)', offset: 0.35 }, { transform: 'translate(-90px,860px) rotate(-17deg)' }], 1300, EASE.inOut, 80);
   crumbs(layer, x, layout);
