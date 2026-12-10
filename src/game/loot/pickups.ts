@@ -169,6 +169,7 @@ function applyBomb(run: Run, eliteHpFraction: number): void {
       barrel.effective += effective;
       barrel.overkill += overkill;
       barrel.hits += 1;
+      if (e.hp <= 0) barrel.kills += 1;
     }
   }
   run.events.push(EVT_EXPLOSION, run.player.x, run.player.y, 0);

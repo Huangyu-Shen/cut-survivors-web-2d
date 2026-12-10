@@ -171,5 +171,5 @@ export function addOwnedCard(
   const state: CardState = { card, level: 0, source: slot ?? states.length, wait: 0 };
   states.push(state);
   // Bind the slot to the card id so attribution never depends on state order (plan U7/KTD7).
-  bindSource(run.damageRecord, state.source, cardId);
+  bindSource(run.damageRecord, state.source, cardId, run.t);
 }

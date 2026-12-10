@@ -1,0 +1,15 @@
+{
+  "recent_seconds": 30,
+  "panel": {
+    "refresh_seconds": 0.25,
+    "swap_share": 0.02,
+    "x": 20,
+    "top": 200,
+    "bottom": 766,
+    "row_max": 36,
+    "width_icons": 112,
+    "width_names": 240,
+    "width_values": 320,
+    "opacity_min": 0.2
+  }
+}

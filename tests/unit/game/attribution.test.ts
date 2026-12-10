@@ -7,7 +7,7 @@ import {
   PICKUP_TUNING, XP_CURVE, allCards,
 } from '../../../src/content';
 import {
-  createRun, damageBreakdown, sealOwnedCard, sealUnownedCard, spawnPickup, stepPickups, stepRun, type Run,
+  createRun, damageBreakdown, damageEnemy, sealOwnedCard, sealUnownedCard, spawnPickup, stepPickups, stepRun, type Run,
 } from '../../../src/game';
 import { addOwnedCard } from '../../../src/game/cards';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
@@ -151,5 +151,28 @@ describe('damage attribution (U7/KTD7)', () => {
     expect(run.damageRecord.bomb.effective).toBe(1);
     expect(run.damageRecord.bomb.overkill).toBe(dmg - 1);
     expect(run.damageRecord.bomb.hits).toBe(1);
+  });
+});
+
+describe('kills and card age per source (Area H)', () => {
+  it('counts a kill once, for the blow that took a living enemy down', () => {
+    const run = arena(['w_homing']);
+    const enemy = placeEnemy(run, 100, 10);
+    damageEnemy(run, enemy, 100, 0);
+    damageEnemy(run, enemy, 100, 0); // the corpse, before cleanup
+    expect(run.damageRecord.kills[0]).toBe(1);
+    expect(run.damageRecord.hits[0]).toBe(2);
+    expect(damageBreakdown(run).rows[0]).toMatchObject({ kills: 1, hits: 2 });
+  });
+
+  it('keeps kills through growth and stamps a gained card with the time', () => {
+    const run = arena(['w_homing']);
+    damageEnemy(run, placeEnemy(run, 100, 1), 100, 0);
+    damageEnemy(run, placeEnemy(run, 100, 1), 100, 70);
+    expect(run.damageRecord.kills[0]).toBe(1);
+    expect(run.damageRecord.kills[70]).toBe(1);
+    run.clock.elapsed = 42;
+    addOwnedCard(run, 'w_chain', CARDS, run.cardStates);
+    expect(run.damageRecord.since[run.cardStates[1]!.source]).toBe(42);
   });
 });

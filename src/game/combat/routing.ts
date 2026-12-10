@@ -1,5 +1,5 @@
 // Unified enemy damage entry point (KTD3): merges hitEnemy, DamageRecord, lifesteal, and combat events.
-import type { EnemyInstance } from '../enemies/runtime';
+import { isAttachment, type EnemyInstance } from '../enemies/runtime';
 import type { Run } from '../world/run';
 import { hitEnemy, type EnemyHit } from './damage';
 import { EVT_CRIT, EVT_HIT } from './events';
@@ -44,12 +44,15 @@ export function damageEnemy(
     overkill: Math.max(0, dealt - effective),
     killed: dealt >= e.hp,
   };
+  // Only the blow that takes a living enemy down is a kill; a later hit on the
+  // not-yet-cleaned corpse is not, and attachments are part of their owner.
+  const finished = e.hp > 0 && e.hp - hit.dealt <= 0 && !isAttachment(e);
   e.hp -= hit.dealt;
   e.flash = run.combat?.enemyFlashSeconds ?? 0;
   // Any non-negative integer slot is recorded; recordHit grows the arrays past the
   // old 32-slot cap instead of dropping late sources (plan U7/KTD7).
   if (Number.isInteger(sourceSlot) && sourceSlot >= 0) {
-    recordHit(run.damageRecord, sourceSlot, hit);
+    recordHit(run.damageRecord, sourceSlot, hit, finished);
   }
   healFromDamage(run, hit.dealt);
   run.events.push(crit ? EVT_CRIT : EVT_HIT, e.x, e.y, Math.round(hit.dealt));
