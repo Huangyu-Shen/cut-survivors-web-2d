@@ -72,16 +72,25 @@ export function shape(parent: Element, name: ShapeName, x: number, y: number, r:
   return piece.box;
 }
 
+/**
+ * Builds the SVG `path()` clip string for one icon inside a `half*2 × half*2`
+ * paper square. Icon coordinates live in `[0, 512]`, so mapping into
+ * `[pad, span - pad]` centres the glyph instead of shifting it into the
+ * bottom-right quadrant.
+ */
+export function markIconPath(iconName: string, half: number): string {
+  const span = half * 2, pad = Math.min(2, span * 0.04), inner = Math.max(1, span - pad * 2);
+  return flattenPath(iconPath(iconName))
+    .map(poly => rough(poly.map(([px, py]): Point => [pad + (px / 512) * inner, pad + (py / 512) * inner]), 0.8))
+    .map(poly => `M${poly.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join('L')}Z`)
+    .join('');
+}
+
 /** A card's own icon, cut from its school's paper — the mark every card wears (plan U11). */
 export function markIcon(parent: Element, mark: CutMark, x: number, y: number, r: number, lift = 6, rotate = 0): HTMLDivElement {
   const half = r * 1.35;
   const piece = paper(parent, x - half, y - half, half * 2, half * 2, { color: SCHOOL_COLORS[mark.school], lift, jag: 0, rotate });
-  // The icon's flattened silhouette clips the paper, so one glyph is one hand-cut piece.
-  const d = flattenPath(iconPath(mark.icon))
-    .map(poly => rough(poly.map(([px, py]): Point => [half + (px / 512) * half * 2, half + (py / 512) * half * 2]), 0.8))
-    .map(poly => `M${poly.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join('L')}Z`)
-    .join('');
-  piece.face.style.clipPath = `path("${d}")`;
+  piece.face.style.clipPath = `path("${markIconPath(mark.icon, half)}")`;
   piece.box.title = mark.name;
   piece.box.setAttribute('aria-label', mark.name);
   return piece.box;

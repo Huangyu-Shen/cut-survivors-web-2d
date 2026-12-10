@@ -52,7 +52,14 @@ export async function showSheet(stage: HTMLElement, view: SheetView): Promise<Sh
       el('dashed', f);
       faceMark(f, card.face, cw / 2, 116, 46, BLUE, 8, ((i % 3) - 1) * 0.1).classList.add('breathe');
       label(f, card.title, cw / 2, 206, 'serif s46', 'center');
-      card.lines.forEach((line, k) => at(el('t wrap s18', f, line), 26, 284 + k * 40, cw - 52));
+      const body = at(el('', f), 26, 268, cw - 52, 140);
+      Object.assign(body.style, { display: 'flex', flexDirection: 'column', gap: '8px', overflow: 'hidden' });
+      const lineNodes = card.lines.map(line => el('t wrap s18', body, line));
+      let size = 18;
+      while (body.scrollHeight > 140 && size > 11) {
+        size -= 1;
+        for (const n of lineNodes) n.style.fontSize = `${size}px`;
+      }
       const tag = paper(f, 60, 418, cw - 120, 52, { color: INK, lift: 3 });
       label(tag.face, card.tag, (cw - 120) / 2, 12, 'serif light s21', 'center');
       node.onclick = () => void done({ card: i }, node);
