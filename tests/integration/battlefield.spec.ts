@@ -89,6 +89,40 @@ test('a fireball under the hero wears no enemy colour, and the hero keeps its ou
   expect(errors).toEqual([]);
 });
 
+test('an enemy blast on the hero is drawn under them (H-AE1)', async ({ page }) => {
+  const errors = await open(page, 'manual=1&field=empty');
+  const hero = await page.evaluate(() => (window.game!.state as { hero: { x: number; y: number } }).hero);
+  // Dark and red pixels inside the hero's own body, which is opaque and drawn last.
+  const body = async () => {
+    const shot = await page.screenshot();
+    return page.evaluate(async data => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(image, 0, 0);
+      const r = Math.round(12 * canvas.width / 1600);
+      return [...ctx.getImageData(canvas.width / 2 - r, canvas.height / 2 - r, 2 * r, 2 * r).data];
+    }, shot.toString('base64'));
+  };
+  await page.evaluate(() => window.game!.step(6, true));
+  const before = await body();
+  await page.evaluate(([x, y, kind]) => {
+    window.game!.inject!(kind!, x!, y!, 0);
+    window.game!.step(6, true);
+  }, [hero.x, hero.y, EVT_HAZARD_IMPACT]);
+  const after = await body();
+  let same = 0;
+  for (let i = 0; i < before.length; i += 4) {
+    if (Math.abs(before[i]! - after[i]!) + Math.abs(before[i + 1]! - after[i + 1]!) + Math.abs(before[i + 2]! - after[i + 2]!) < 60) same++;
+  }
+  expect(same / (before.length / 4), 'the hero looks the same under the blast').toBeGreaterThan(0.85);
+  expect(errors).toEqual([]);
+});
+
 interface Effects { big: number; load: number; hits: number; nearCount: number; nearAlpha: number; nearAlphaUndimmed: number; created: number }
 const effectsNow = (page: Page) => page.evaluate(() => (window.game!.stats!() as unknown as { effects: Effects }).effects);
 /** data/render_looks.json effects.budget.near_alpha. */

@@ -582,7 +582,7 @@ test.describe('Area C readability (M1)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Covers C-AE3. Tab opens the damage panel with the real ranking, the frozen clock and its three exits', async ({ page }) => {
+  test('Covers C-AE3. Tab walks the live ranking without pausing; the pause menu opens every figure', async ({ page }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];
     await open(page, 'manual=1&seed=7&scene=play', errors);
@@ -629,76 +629,80 @@ test.describe('Area C readability (M1)', () => {
     expect(expected.hits, 'the sealed card dealt real stepRun damage').toBeGreaterThan(0);
     expect(expected.names.length).toBeGreaterThanOrEqual(2);
 
-    // Opening with the real Tab key pauses the clock and shows the frozen ranking.
-    await key(page, 'Tab');
+    const scene = () => page.evaluate(() => window.game!.scene);
+    const time = () => page.evaluate(() => (window.game!.state as any).t);
+    const tab = async () => {
+      await key(page, 'Tab');
+      await page.evaluate(() => window.game!.step(1, true));
+    };
+    const float = page.locator('.dmg-float');
+    // The ranking is on screen from the start of play, icons and shares only.
     await page.evaluate(() => window.game!.step(1, true));
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
-    await page.waitForTimeout(400);
-    const pausedT = await page.evaluate(() => (window.game!.state as any).t);
+    await expect(float).toHaveAttribute('data-mode', 'icons');
+    await expect(float.locator('.dmg-row')).toHaveCount(expected.names.length);
+    const before = await time();
+    await tab();
+    expect(await scene(), 'Tab never opens a sheet in battle').toBe('play');
+    await expect(float).toHaveAttribute('data-mode', 'names');
+    await expect(float.locator('.dmg-name').first()).toBeVisible();
+    await tab();
+    await expect(float).toHaveAttribute('data-mode', 'values');
+    await tab();
+    await expect(float).toBeHidden();
+    await tab();
+    await expect(float).toHaveAttribute('data-mode', 'icons');
+    expect(await time(), 'the clock never stops for it').toBeGreaterThan(before);
+
+    // The pause entry opens the detailed page, with the frozen clock.
+    await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1, true); });
+    await expect.poll(scene).toBe('pause');
+    await page.getByRole('button', { name: '伤害构成' }).click();
+    await expect.poll(scene).toBe('damage');
+    await expect(page.getByText('伤害记录')).toBeVisible();
+    await finishAnimations(page);
+    const pausedT = await time();
     await page.evaluate(() => window.game!.step(20, false));
-    expect(await page.evaluate(() => (window.game!.state as any).t), 'the clock is frozen').toBe(pausedT);
+    expect(await time(), 'the clock is frozen').toBe(pausedT);
 
     const panel = await page.evaluate(() => {
-      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '260px');
+      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '50px');
       if (!paper) return null;
       const face = paper.querySelector<HTMLElement>('.pp-face')!;
-      const names = [...face.querySelectorAll<HTMLElement>('.t')]
-        .filter(node => node.style.left === '100px')
+      const texts = [...face.querySelectorAll<HTMLElement>('.t')];
+      const names = texts.filter(node => node.style.left === '62px' && !['来源', '合计'].includes(node.textContent ?? ''))
         .map(node => ({ text: node.textContent ?? '', red: getComputedStyle(node).color === 'rgb(216, 56, 31)' }));
-      const percents = [...face.querySelectorAll<HTMLElement>('.t')]
-        .filter(node => node.style.left === '710px').map(node => node.textContent ?? '');
-      const overkill = [...face.querySelectorAll<HTMLElement>('.t')]
-        .filter(node => node.style.left === '830px').map(node => node.textContent ?? '');
-      const box = face.getBoundingClientRect();
       return {
-        names, percents, overkill,
-        paper: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
-        rows: [...face.querySelectorAll<HTMLElement>('.t')].map(node => node.getBoundingClientRect()),
+        names,
+        words: texts.map(node => node.textContent ?? ''),
+        boxes: texts.map(node => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }),
         frame: paper.getBoundingClientRect(),
       };
     });
-    expect(panel, 'the damage panel is open').not.toBeNull();
+    expect(panel, 'the detailed page is open').not.toBeNull();
     const shown = panel!.names.map(row => row.text.replace('（已归 BOSS）', ''));
     expect(shown, 'rows follow the real effective damage, largest first').toEqual(expected.names);
     expect(panel!.names[0]!.red, 'the top row is highlighted').toBe(true);
     expect(panel!.names[1]?.red, 'only the top row is highlighted').toBe(false);
     expect(panel!.names.some(row => row.text.endsWith('（已归 BOSS）')), 'the sealed card says where it went').toBe(true);
-    expect(panel!.percents.length).toBe(shown.length);
-    for (const percent of panel!.percents) expect(percent).toMatch(/^\d+%$/);
-    expect(panel!.overkill.length).toBe(shown.length);
-    for (const line of panel!.overkill) expect(line).toContain('过量');
-    expect(panel!.paper.left).toBeGreaterThanOrEqual(0);
-    expect(panel!.paper.right).toBeLessThanOrEqual(1600);
-    expect(panel!.paper.top).toBeGreaterThanOrEqual(0);
-    expect(panel!.paper.bottom).toBeLessThanOrEqual(900);
-    for (const row of panel!.rows) {
-      expect(row.left).toBeGreaterThanOrEqual(panel!.frame.left - 0.5);
-      expect(row.right).toBeLessThanOrEqual(panel!.frame.right + 0.5);
-      expect(row.top).toBeGreaterThanOrEqual(panel!.frame.top - 0.5);
-      expect(row.bottom).toBeLessThanOrEqual(panel!.frame.bottom + 0.5);
+    for (const heading of ['等级', '占比', '伤害', '过量', '过量比例', '命中', '单次平均', '击杀', '每秒', '近 30 秒每秒', '合计']) {
+      expect(panel!.words).toContain(heading);
     }
-    await shot(page, 'c-m2-damage-panel.png');
-
-    // Tab (real key) closes it, the clock resumes, and the closing Tab never reopens it.
-    await key(page, 'Tab');
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
-    await page.evaluate(() => window.game!.step(120, false));
-    expect(await page.evaluate(() => (window.game!.state as any).t), 'the clock runs again').toBeGreaterThan(pausedT);
-    expect(await page.evaluate(() => window.game!.scene)).toBe('play');
-    await finishAnimations(page);
-
-    // The pause entry opens the same panel and returns to the pause sheet.
-    await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1, true); });
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
-    await page.getByRole('button', { name: '伤害构成' }).click();
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
-    await expect(page.getByText('伤害记录')).toBeVisible();
-    await finishAnimations(page);
+    const boxes = panel!.boxes;
+    for (let i = 0; i < boxes.length; i++) {
+      const a = boxes[i]!;
+      expect(a.left).toBeGreaterThanOrEqual(panel!.frame.left - 0.5);
+      expect(a.right).toBeLessThanOrEqual(panel!.frame.right + 0.5);
+      expect(a.bottom).toBeLessThanOrEqual(panel!.frame.bottom + 0.5);
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j]!;
+        const overlap = a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+        expect(overlap, `${panel!.words[i]} overlaps ${panel!.words[j]}`).toBe(false);
+      }
+    }
+    await shot(page, 'area-h-detail.png');
     await key(page, 'Escape');
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('pause');
+    await expect.poll(scene).toBe('pause');
     await expect(page.getByText('先歇一下')).toBeVisible();
-    await page.getByRole('button', { name: '继续' }).click();
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
 
     // More than one page: the pager shows the rest and keeps the top-row highlight off page two.
     const many = await page.evaluate(() => {
@@ -714,35 +718,99 @@ test.describe('Area C readability (M1)', () => {
       });
       return ids.map(card => card.name);
     });
-    await key(page, 'Tab');
-    await page.evaluate(() => window.game!.step(1, true));
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('damage');
+    await page.getByRole('button', { name: '伤害构成' }).click();
+    await expect.poll(scene).toBe('damage');
     await expect(page.getByText('第 1 / 2 页')).toBeVisible();
     await page.getByRole('button', { name: '下一页' }).click();
     await expect(page.getByText('第 2 / 2 页')).toBeVisible();
     const pageTwo = await page.evaluate(() => {
-      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '260px')!;
+      const paper = [...document.querySelectorAll<HTMLElement>('.screen .pp')].find(node => node.style.left === '50px')!;
       return [...paper.querySelectorAll<HTMLElement>('.pp-face .t')]
-        .filter(node => node.style.left === '100px')
+        .filter(node => node.style.left === '62px' && !['来源', '合计'].includes(node.textContent ?? ''))
         .map(node => ({ text: node.textContent ?? '', red: getComputedStyle(node).color === 'rgb(216, 56, 31)' }));
     });
     expect(pageTwo.length, 'the second page holds the remaining rows').toBe(3);
     // Twelve rows sorted by effective damage, nine per page: page two is the tail.
-    expect(pageTwo[0]!.text).toBe(many[2]);
-    expect(pageTwo[1]!.text).toBe(many[1]);
-    expect(pageTwo[2]!.text).toBe(many[0]);
+    expect(pageTwo.map(row => row.text.replace('（已归 BOSS）', ''))).toEqual([many[2], many[1], many[0]]);
     expect(pageTwo.every(row => !row.red), 'the top-row highlight stays on page one').toBe(true);
-    await key(page, 'Tab');
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await finishAnimations(page);
+    await key(page, 'Escape');
+    await expect.poll(scene).toBe('pause');
+    await page.getByRole('button', { name: '继续' }).click();
+    await expect.poll(scene).toBe('play');
 
-    // A level-up window owns Tab: it must not open the panel underneath it.
+    // A level-up window owns Tab: it must not change the ranking underneath it.
     await forceLevelUp(page);
-    await key(page, 'Tab');
-    await page.waitForTimeout(250);
-    expect(await page.evaluate(() => window.game!.scene)).toBe('choice');
-    expect(await page.getByText('伤害记录').count(), 'Tab never pierces a choice sheet').toBe(0);
+    await tab();
+    expect(await scene()).toBe('choice');
+    await expect(float).toHaveAttribute('data-mode', 'icons');
     await key(page, 'Digit1');
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    await expect.poll(scene).toBe('play');
+    expect(errors).toEqual([]);
+  });
+
+  test('Covers H-AE3/AE4. a full build fits the ranking, which never takes the mouse nor covers the HUD', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    await open(page, 'manual=1&seed=7&scene=play', errors);
+    await page.evaluate(() => {
+      const r = window.game!.state as any;
+      const book: any[] = r.boss.cards;
+      const attack = book.filter(c => c.slot === 'attack').slice(0, 9);
+      const support = book.filter(c => c.slot === 'support').slice(0, 6);
+      r.cardStates = [...attack, ...support].map((card, source) => ({ card, level: 0, source, wait: 0 }));
+      r.cards.owned = r.cardStates.map((s: any) => s.card.id);
+      r.cards.sealed = attack.slice(6).map((c: any) => c.id);
+      const record = r.damageRecord;
+      [...attack, ...support].forEach((card, i) => {
+        record.keys[i] = card.id; record.hits[i] = 1; record.effective[i] = 90000 - i * 4000;
+      });
+      record.bomb.hits = 1;
+      record.bomb.effective = 1234;
+      // A merchant far to the left, so an edge arrow points past the ranking.
+      Object.assign(r.merchant, { phase: 'present', x: r.player.x - 3000, y: r.player.y });
+      r.player.hp = r.player.maxHp = 1e9;
+      window.game!.step(20, true);
+    });
+    const float = page.locator('.dmg-float');
+    const measure = () => page.evaluate(() => {
+      const box = (node: Element) => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+      const hud = document.querySelector('.hud')!;
+      const panel = box(hud.querySelector('.dmg-float')!);
+      const others = [...hud.querySelectorAll('.pp, .hit')].filter(node => !node.closest('.dmg-float'))
+        .map(box).filter(r => r.right > r.left && r.bottom > r.top);
+      const rows = [...hud.querySelectorAll('.dmg-row')].map(box);
+      return { panel, others, rows, view: { w: innerWidth, h: innerHeight } };
+    });
+    for (const mode of ['icons', 'names', 'values']) {
+      await expect(float).toHaveAttribute('data-mode', mode);
+      await finishAnimations(page);
+      const { panel, others, rows, view } = await measure();
+      expect(rows.length, 'every source has a row').toBeGreaterThanOrEqual(16);
+      for (const row of rows) {
+        expect(row.top).toBeGreaterThanOrEqual(0);
+        expect(row.bottom).toBeLessThanOrEqual(view.h);
+      }
+      for (const other of others) {
+        const overlap = panel.left < other.right - 1 && other.left < panel.right - 1 && panel.top < other.bottom - 1 && other.top < panel.bottom - 1;
+        expect(overlap, `${mode}: ranking over ${JSON.stringify(other)}`).toBe(false);
+      }
+      await shot(page, `area-h-ranking-${mode}.png`);
+      await key(page, 'Tab');
+      await page.evaluate(() => window.game!.step(1, true));
+    }
+    await key(page, 'Tab');
+    await page.evaluate(() => window.game!.step(1, true));
+    await key(page, 'Tab');
+    await page.evaluate(() => window.game!.step(1, true));
+    // Holding the left button over the ranking still walks the hero toward it.
+    const box = (await float.boundingBox())!;
+    const from = await page.evaluate(() => (window.game!.state as any).player.x);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => window.game!.step(30, true));
+    await page.mouse.up();
+    expect(await page.evaluate(() => (window.game!.state as any).player.x)).toBeLessThan(from - 10);
     expect(errors).toEqual([]);
   });
 
@@ -985,6 +1053,18 @@ test.describe('Area C readability (M1)', () => {
     await expect(page.getByRole('switch', { name: '伤害数字' })).toBeVisible();
     await page.waitForTimeout(500);
     await shot(page, 'c-m1-settings.png');
+    // Ten rows in two columns: no control sits on another or leaves the window (Area H).
+    const boxes = await page.locator('.screen button.hit').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON() as DOMRect));
+    const view = page.viewportSize()!;
+    for (let i = 0; i < boxes.length; i++) {
+      const a = boxes[i]!;
+      expect(a.right).toBeLessThanOrEqual(view.width);
+      expect(a.bottom).toBeLessThanOrEqual(view.height);
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j]!;
+        expect(a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, `controls ${i} and ${j}`).toBe(false);
+      }
+    }
 
     await page.getByRole('switch', { name: '震屏' }).click();
     await page.getByRole('switch', { name: '伤害数字' }).click();

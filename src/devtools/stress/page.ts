@@ -160,7 +160,7 @@ export async function startStress(): Promise<void> {
     stage.show('play', state, [], alpha);
     if (dom) {
       dom.hud.update({ ...battleHudView(state), leftInset: dom.damage.reach('values') });
-      dom.damage.update(state, performance.now(), 'values', 0.5);
+      dom.damage.update(state, 'values', 0.5);
     }
     passed('draw');
     stage.render();

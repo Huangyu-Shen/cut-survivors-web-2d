@@ -102,17 +102,20 @@ export function createDamageHud(parent: Element) {
     sample: (run: Run): void => sampler.sample(run),
     /** Everything the detailed page lists, in true order. */
     stats: (run: Run): SourceStat[] => damageStats(run, sampler, CARDS_BY_ID),
-    /** now is wall-clock milliseconds; a changed style or opacity shows at once. */
-    update(run: Run, now: number, mode: DamagePanelMode, opacity: number): void {
-      if (now < due && mode === shownMode && opacity === shownOpacity) return;
-      due = now + looks.refresh_seconds * 1000;
+    /** Refreshes a few times a game second; a changed style or opacity shows at once. */
+    update(run: Run, mode: DamagePanelMode, opacity: number): void {
+      if (run.t < due && mode === shownMode && opacity === shownOpacity) return;
+      due = run.t + looks.refresh_seconds;
       shownMode = mode;
       shownOpacity = opacity;
-      const rows = mode === 'hidden' ? [] : order(damageStats(run, sampler, CARDS_BY_ID)).map(stat => ({
+      const stats = mode === 'hidden' ? [] : order(damageStats(run, sampler, CARDS_BY_ID));
+      const top = Math.max(0, ...stats.map(stat => stat.share));
+      const rows = stats.map(stat => ({
         key: stat.key,
         name: damageSourceName(stat),
         face: damageSourceFace(stat),
         share: stat.share,
+        length: top > 0 ? stat.share / top : 0,
         value: NUMBER.format(Math.round(stat.effective)),
         sealed: stat.sealed,
         ...(stat.mark ? { mark: stat.mark } : {}),

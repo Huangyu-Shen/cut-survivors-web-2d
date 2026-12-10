@@ -1,0 +1,91 @@
+{
+  "frames": 3601,
+  "seconds": 60.015499999999996,
+  "fps": 60.00116636535562,
+  "slowFrames": 7,
+  "slowShare": 0.0019439044709802832,
+  "hitches": 0,
+  "longestMs": 24.799999999999272,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "sim": {
+      "average": 2.316023326792615,
+      "p99": 3.699999999254942
+    },
+    "fx": {
+      "average": 0.38175506807265763,
+      "p99": 1
+    },
+    "draw": {
+      "average": 0.9965565120555632,
+      "p99": 2
+    },
+    "render": {
+      "average": 1.5554845876085512,
+      "p99": 3.199999999254942
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 27379,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 0,
+    "xp": 358,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 6,
+    "numbers": 20,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 29,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "effects": {
+    "peakBig": 8,
+    "meanBig": 1.5520688697584004,
+    "budgetHits": 3,
+    "nearAlphaMean": 0.7898863149618994,
+    "created": 0
+  },
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "intel",
+  "flag": "--force_low_power_gpu",
+  "platform": "win32",
+  "label": "h-m1-hud",
+  "chrome": "158.0.8127.108",
+  "commit": "0469bea",
+  "time": "2026-12-10T22:29:11.317Z"
+}

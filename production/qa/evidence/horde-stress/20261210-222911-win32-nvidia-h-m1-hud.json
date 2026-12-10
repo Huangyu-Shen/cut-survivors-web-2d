@@ -1,0 +1,93 @@
+{
+  "frames": 3597,
+  "seconds": 60.0154,
+  "fps": 59.9346167816927,
+  "slowFrames": 8,
+  "slowShare": 0.0022240756185710315,
+  "hitches": 1,
+  "longestMs": 83.39999999999964,
+  "valid": true,
+  "invalid": [],
+  "failures": [
+    "最长一次间隔 83.4 毫秒，超过 50 毫秒"
+  ],
+  "passed": false,
+  "gpu": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "sim": {
+      "average": 1.8268835140148285,
+      "p99": 2.699999999254942
+    },
+    "fx": {
+      "average": 0.28857381152098366,
+      "p99": 0.6999999992549419
+    },
+    "draw": {
+      "average": 0.7513483458058533,
+      "p99": 1.1000000014901161
+    },
+    "render": {
+      "average": 1.1982485404787526,
+      "p99": 2.699999999254942
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 27379,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 0,
+    "xp": 358,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 6,
+    "numbers": 21,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 29,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "effects": {
+    "peakBig": 8,
+    "meanBig": 1.5546288573811509,
+    "budgetHits": 3,
+    "nearAlphaMean": 0.7893704267765302,
+    "created": 0
+  },
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "nvidia",
+  "flag": "--force_high_performance_gpu",
+  "platform": "win32",
+  "label": "h-m1-hud",
+  "chrome": "158.0.8127.108",
+  "commit": "0469bea",
+  "time": "2026-12-10T22:29:11.317Z"
+}

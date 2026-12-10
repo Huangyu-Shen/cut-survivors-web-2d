@@ -9,8 +9,10 @@ export interface FloatRow {
   key: string;
   name: string;
   face: FaceMark;
-  /** Share of all effective damage, 0..1; also the bar's length. */
+  /** Share of all effective damage, 0..1. */
   share: number;
+  /** The bar's length, 0..1 of the strongest row. */
+  length: number;
   value: string;
   sealed: boolean;
   mark?: 'best' | 'worst';
@@ -38,9 +40,9 @@ export function makeDamageFloat(parent: Element, looks: DamagePanelLooks): { roo
     const node = el('dmg-row', root);
     const icon = el('dmg-icon', node);
     faceMark(icon, row.face, 0, 0, 8, row.sealed ? MID : BLUE, 2);
-    const bar = el('dmg-bar', node), fill = document.createElement('i');
+    const name = el('dmg-name', node), bar = el('dmg-bar', node), fill = document.createElement('i');
     bar.append(fill);
-    return { node, name: el('dmg-name', node), bar, fill, percent: el('dmg-percent num', node), value: el('dmg-value num', node), tag: el('dmg-tag', node) };
+    return { node, name, bar, fill, percent: el('dmg-percent num', node), value: el('dmg-value num', node), tag: el('dmg-tag', node) };
   }
 
   const text = (node: HTMLElement, value: string) => { if (node.textContent !== value) node.textContent = value; };
@@ -66,7 +68,7 @@ export function makeDamageFloat(parent: Element, looks: DamagePanelLooks): { roo
         row.node.dataset.mark = data.mark ?? '';
         row.node.dataset.sealed = String(data.sealed);
         text(row.name, data.name);
-        row.fill.style.transform = `scaleX(${data.share})`;
+        row.fill.style.transform = `scaleX(${data.length})`;
         text(row.percent, `${Math.round(data.share * 100)}%`);
         text(row.value, data.value);
         text(row.tag, data.mark ? MARKS[data.mark] : '');

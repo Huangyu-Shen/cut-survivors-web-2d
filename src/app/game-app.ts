@@ -123,7 +123,7 @@ export async function startGame(): Promise<void> {
 
   function showDamageHud(): void {
     const { damagePanel, panelOpacity } = loadPrefs();
-    damageHud.update(run, clock.now() * 1000, damagePanel, panelOpacity);
+    damageHud.update(run, damagePanel, panelOpacity);
   }
 
   function draw(alpha = 1): void {
