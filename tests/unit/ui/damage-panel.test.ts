@@ -56,7 +56,7 @@ const rows: DamageRow[] = Array.from({ length: 12 }, (_, i) => ({
   face: { kind: 'card', mark: cutMark('w_homing') },
   share: 1 - i * 0.05,
   percent: `${12 - i}%`,
-  overkill: `过量 ${i * 10}`,
+  overkill: String(i * 10), level: 'Lv1', overkillShare: '0%', hits: '5', average: '20', kills: String(i + 100), dps: '7', recentDps: '9',
   value: String(1000 - i * 50),
   sealed: i === 2,
 }));
@@ -94,7 +94,9 @@ describe('damage panel (U8/KTD9)', () => {
     expect(text).toContain('第 1 / 2 页');
     expect(text, 'a sealed row says where it went').toContain('卡2（已归 BOSS）');
     expect(text).toContain('12%');
-    expect(text).toContain('过量 20');
+    expect(text).toContain('击杀');
+    expect(text).toContain('102');
+    expect(text).toContain('近 30 秒每秒');
     expect(byText(root, '卡0')!.className, 'the top row is red').toContain('red');
     expect(byText(root, '卡1')!.className, 'only the top row is red').not.toContain('red');
 

@@ -23,8 +23,14 @@ function throwing(name: string, on: 'get' | 'set' | 'access'): () => Storage | u
 describe('prefs storage', () => {
   it('round-trips prefs and seen guides across stores', () => {
     const storage = memoryStorage();
-    createPrefsStore(() => storage).save({ volume: 0.3, muted: true, holdMove: false, screenShake: false, damageNumbers: false, seenGuides: ['move', 'cut'] });
-    expect(createPrefsStore(() => storage).load()).toEqual({ volume: 0.3, muted: true, holdMove: false, screenShake: false, damageNumbers: false, seenGuides: ['move', 'cut'] });
+    createPrefsStore(() => storage).save({ volume: 0.3, muted: true, holdMove: false, screenShake: false, damageNumbers: false, damagePanel: 'values', panelOpacity: 0.8, perfMonitor: true, seenGuides: ['move', 'cut'] });
+    expect(createPrefsStore(() => storage).load()).toEqual({ volume: 0.3, muted: true, holdMove: false, screenShake: false, damageNumbers: false, damagePanel: 'values', panelOpacity: 0.8, perfMonitor: true, seenGuides: ['move', 'cut'] });
+  });
+
+  it('falls back to the defaults for a panel style or opacity it cannot read', () => {
+    const storage = memoryStorage();
+    storage.setItem(PREFS_KEY, JSON.stringify({ damagePanel: 'huge', panelOpacity: 'x', perfMonitor: 'yes' }));
+    expect(createPrefsStore(() => storage).load()).toMatchObject({ damagePanel: 'icons', panelOpacity: 0.5, perfMonitor: false });
   });
 
   it('uses the defaults for what was never stored', () => {

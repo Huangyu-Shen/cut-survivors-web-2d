@@ -63,3 +63,23 @@
 .low > .t { animation: blink .5s steps(2) infinite; color: #D8381F; }
 @keyframes blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .breathe, .turn, .nudge, .snip .blade, .low > .t { animation: none; } .curtain { transition: none; } }
+/* The damage ranking: nothing in it takes the mouse. Only the backing is
+   see-through; the words and icons stay solid. */
+.dmg-float, .dmg-float * { pointer-events: none; }
+.dmg-float { position: absolute; font-size: 14px; }
+.dmg-back { position: absolute; inset: 0; background: #FBF7EC; }
+.dmg-head { position: absolute; left: 8px; top: 3px; font-size: 13px; color: #5C5348; white-space: nowrap; }
+.dmg-row { position: absolute; left: 0; top: 0; width: 100%; display: flex; align-items: center; gap: 6px; padding-left: 6px; box-sizing: border-box; white-space: nowrap; }
+.dmg-icon { position: relative; width: 20px; height: 0; flex: none; }
+.dmg-icon > * { translate: 10px 0; }
+.dmg-name { width: 92px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.dmg-bar { flex: 1; height: 8px; background: rgba(90,72,48,.2); }
+.dmg-bar i { display: block; height: 100%; background: #2447A6; transform-origin: left; }
+.dmg-percent { width: 38px; text-align: right; }
+.dmg-value { width: 66px; text-align: right; }
+.dmg-tag { width: 16px; flex: none; margin-right: 4px; font-weight: 900; }
+.dmg-row[data-mark="best"] { color: #B02A12; }
+.dmg-row[data-mark="best"] .dmg-bar i { background: #D8381F; }
+.dmg-row[data-mark="worst"] { color: #2447A6; }
+.dmg-row[data-sealed="true"] { color: #7D7264; }
+.dmg-float[data-mode="icons"] .dmg-name, .dmg-float[data-mode="icons"] .dmg-bar, .dmg-float[data-mode="icons"] .dmg-value, .dmg-float[data-mode="names"] .dmg-value { display: none; }

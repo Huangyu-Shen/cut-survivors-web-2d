@@ -39,19 +39,22 @@ export type Setting =
   /** value is 0 to 10. */
   | { key: string; name: string; note: string; kind: 'level'; value: number }
   /** A button; change(key, true) is called each time it is pressed. */
-  | { key: string; name: string; note: string; kind: 'action'; action: string };
+  | { key: string; name: string; note: string; kind: 'action'; action: string }
+  /** A button that walks through the options; change gets the option's value. */
+  | { key: string; name: string; note: string; kind: 'choice'; value: string; options: readonly (readonly [value: string, text: string])[] };
 
 /** Shows the settings; change is called as soon as one is touched. */
-export async function showSettings(stage: HTMLElement, settings: readonly Setting[], change: (key: string, value: boolean | number) => void): Promise<void> {
+export async function showSettings(stage: HTMLElement, settings: readonly Setting[], change: (key: string, value: boolean | number | string) => void): Promise<void> {
   const { layer, done } = await panel(stage, '设置');
   settings.forEach((setting, i) => {
-    const row = at(el('', layer), 300, 180 + i * 108);
-    const face = paper(row, 0, 0, 1000, 88, { lift: 8 }).face;
+    // Two columns of five, filled left first.
+    const row = at(el('', layer), i < 5 ? 80 : 820, 180 + (i % 5) * 108);
+    const face = paper(row, 0, 0, 700, 88, { lift: 8 }).face;
     label(face, setting.name, 40, 14, 'serif s28');
     label(face, setting.note, 40, 56, 'mid s16');
     if (setting.kind === 'switch') {
       let on = setting.value;
-      const node = button(row, 800, 18, 160, 52, '');
+      const node = button(row, 500, 18, 160, 52, '');
       node.setAttribute('role', 'switch');
       const draw = () => {
         node.replaceChildren();
@@ -65,13 +68,25 @@ export async function showSettings(stage: HTMLElement, settings: readonly Settin
       draw();
       node.onclick = () => { on = !on; void slap(draw()); change(setting.key, on); };
     } else if (setting.kind === 'action') {
-      const node = button(row, 800, 18, 160, 52, '');
+      const node = button(row, 500, 18, 160, 52, '');
       node.setAttribute('aria-label', setting.name);
       label(paper(node, 0, 0, 160, 52, { color: RED, lift: 4, jag: 1 }).face, setting.action, 80, 12, 'serif light s21', 'center');
       node.onclick = () => { void slap(node); change(setting.key, true); };
+    } else if (setting.kind === 'choice') {
+      let index = Math.max(0, setting.options.findIndex(([value]) => value === setting.value));
+      const node = button(row, 500, 18, 160, 52, '');
+      const draw = () => {
+        const text = setting.options[index]![1];
+        node.replaceChildren();
+        node.setAttribute('aria-label', `${setting.name}：${text}`);
+        label(paper(node, 0, 0, 160, 52, { color: BLUE, lift: 4, jag: 1 }).face, text, 80, 12, 'serif light s21', 'center');
+        return node;
+      };
+      draw();
+      node.onclick = () => { index = (index + 1) % setting.options.length; void slap(draw()); change(setting.key, setting.options[index]![0]); };
     } else {
       let value = setting.value;
-      const pips = at(el('', row), 580, 22);
+      const pips = at(el('', row), 296, 22);
       const draw = () => {
         pips.replaceChildren();
         for (let step = 1; step <= 10; step++) {
@@ -188,28 +203,42 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
   return done;
 }
 
-/** One source of damage; share is 0 to 1 of the largest row, percent is 0 to 100 of the run. */
+/** One damage source, every figure already formatted. */
 export interface DamageRow {
   name: string;
-  /** The card's own mark, or a plain shape for unbound sources (plan U11). */
   face: FaceMark;
-  /** Bar fill, 0 to 1 of the largest row. */
+  /** "Lv3", or a dash for sources without a card. */
+  level: string;
+  /** The bar's length, 0..1 of the top row. */
   share: number;
-  /** Share of the run's total effective damage, already formatted ("62%"). */
   percent: string;
-  /** Overkill damage, already formatted ("过量 1,234"). */
-  overkill: string;
   value: string;
+  overkill: string;
+  overkillShare: string;
+  hits: string;
+  average: string;
+  kills: string;
+  dps: string;
+  recentDps: string;
   sealed: boolean;
 }
+
+/** The whole run's sums, shown under the rows. */
+export type DamageTotals = Pick<DamageRow, 'value' | 'overkill' | 'overkillShare' | 'hits' | 'average' | 'kills' | 'dps' | 'recentDps'>;
+
+/** The figure columns: heading and right edge on the sheet. */
+const DAMAGE_COLUMNS = [
+  ['伤害', 'value', 680], ['过量', 'overkill', 800], ['过量比例', 'overkillShare', 890], ['命中', 'hits', 990],
+  ['单次平均', 'average', 1090], ['击杀', 'kills', 1190], ['每秒', 'dps', 1310], ['近 30 秒每秒', 'recentDps', 1450],
+] as const;
 
 /** Rows per page; the remaining rows are one click away (plan U8/KTD9). */
 const DAMAGE_PAGE_SIZE = 9;
 
-/** What each card has done in this run, largest first, with paging and an empty state. */
-export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[]): Promise<void> {
+/** Every figure for every source, largest first, with paging, totals and an empty state. */
+export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[], total?: DamageTotals): Promise<void> {
   const { layer, done } = await panel(stage, '伤害记录', ['Escape', 'Tab']);
-  const face = paper(layer, 260, 176, 1080, 680, { lift: 12, jag: 2 }).face;
+  const face = paper(layer, 50, 176, 1500, 680, { lift: 12, jag: 2 }).face;
   const body = at(el('', face), 0, 0);
   const foot = at(el('', face), 0, 0);
   let page = 0;
@@ -218,36 +247,44 @@ export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[])
     body.replaceChildren();
     foot.replaceChildren();
     if (rows.length === 0) {
-      label(body, '本局还没有造成伤害', 540, 300, 'serif mid s28', 'center');
+      label(body, '本局还没有造成伤害', 750, 300, 'serif mid s28', 'center');
       return;
     }
     const shown = paginate(rows, DAMAGE_PAGE_SIZE, page);
     page = shown.page;
+    label(body, '来源', 62, 20, 'mid s16');
+    label(body, '等级', 300, 20, 'mid s16', 'center');
+    label(body, '占比', 556, 20, 'mid s16', 'right');
+    for (const [heading, , x] of DAMAGE_COLUMNS) label(body, heading, x, 20, 'mid s16', 'right');
     shown.items.forEach((row, i) => {
-      const y = 30 + i * 56, rank = shown.page * DAMAGE_PAGE_SIZE + i;
-      faceMark(body, row.face, 60, y + 18, 15, row.sealed ? MID : BLUE, 3);
-      label(body, row.sealed ? `${row.name}（已归 BOSS）` : row.name, 100, y + 5, `serif s18${rank === 0 ? ' red' : ''}`);
-      const track = at(el('bar', body), 368, y + 7, 330, 22);
+      const y = 58 + i * 52, rank = shown.page * DAMAGE_PAGE_SIZE + i;
+      faceMark(body, row.face, 34, y + 14, 13, row.sealed ? MID : BLUE, 3);
+      label(body, row.sealed ? `${row.name}（已归 BOSS）` : row.name, 62, y + 3, `serif s18${rank === 0 ? ' red' : ''}`);
+      label(body, row.level, 300, y + 4, 'num mid s16', 'center');
+      const track = at(el('bar', body), 332, y + 5, 160, 20);
       track.style.background = '#DDD3BC';
       const fill = document.createElement('i');
       fill.style.background = rank === 0 ? RED : BLUE;
       fill.style.transform = `scaleX(${row.share})`;
       track.append(fill);
       fill.animate([{ transform: 'scaleX(0)' }, { transform: `scaleX(${row.share})` }], { duration: 600, delay: 260 + i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
-      label(body, row.percent, 710, y + 5, 'num mid s16');
-      label(body, row.overkill, 830, y + 5, 'num mid s16');
-      label(body, row.value, 1036, y + 5, 'num s21', 'right');
+      label(body, row.percent, 556, y + 4, 'num mid s16', 'right');
+      for (const [, key, x] of DAMAGE_COLUMNS) label(body, row[key], x, y + (key === 'value' ? 1 : 4), key === 'value' ? 'num s21' : 'num mid s16', 'right');
     });
+    if (total) {
+      label(body, '合计', 62, 538, 'serif s18');
+      for (const [, key, x] of DAMAGE_COLUMNS) label(body, total[key], x, 538, 'num s18', 'right');
+    }
     if (shown.pages > 1) {
       const prevOn = page > 0;
-      const prev = button(foot, 40, 600, 160, 48);
+      const prev = button(foot, 40, 608, 160, 48);
       label(paper(prev, 0, 0, 160, 48, { color: prevOn ? BLUE : '#DDD3BC', lift: 3 }).face, '上一页', 80, 11, `serif ${prevOn ? 'light' : 'mid'} s18`, 'center');
       prev.onclick = () => { if (page > 0) { page -= 1; drawPage(); } };
       const nextOn = page < shown.pages - 1;
-      const next = button(foot, 880, 600, 160, 48);
+      const next = button(foot, 1300, 608, 160, 48);
       label(paper(next, 0, 0, 160, 48, { color: nextOn ? BLUE : '#DDD3BC', lift: 3 }).face, '下一页', 80, 11, `serif ${nextOn ? 'light' : 'mid'} s18`, 'center');
       next.onclick = () => { if (page < shown.pages - 1) { page += 1; drawPage(); } };
-      label(foot, `第 ${page + 1} / ${shown.pages} 页`, 540, 612, 'serif mid s18', 'center');
+      label(foot, `第 ${page + 1} / ${shown.pages} 页`, 750, 620, 'serif mid s18', 'center');
     }
   }
 

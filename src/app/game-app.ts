@@ -5,26 +5,27 @@ import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
-  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
+  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS, STATS_VIEW,
   SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards, cutMark,
   type CutMark, type GuideId,
 } from '../content';
-import { STEP, makeFixedStep } from '../core';
+import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
   cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
-  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, xpFor, type DamageBreakdownRow, type Run,
+  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
 import { createStage, type Screen } from '../render';
 import {
-  banner, createCurtain, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance, wantsPointer,
-  type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SheetCard, type SlotView,
+  banner, createCurtain, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  type CodexTab, type DamageRow, type DamageTotals, type HudView, type SettlementRow, type SettlementView, type Setting, type SheetCard,
 } from '../ui';
 import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
-import { bossPlate, hudDebuffs, merchantPointerText, pauseSummary, slotLines } from './hud-view';
+import { battleHudView, createDamageHud, cutMarks, damageSourceFace, damageSourceName } from './battle-hud';
+import { pauseSummary } from './hud-view';
 import { SCHOOL, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 import { buildRunConfig } from './run-config';
@@ -32,6 +33,8 @@ import { buildRunConfig } from './run-config';
 // npm run package sets it, so a friend's feedback can be matched to a file.
 const BUILD: string = import.meta.env.VITE_BUILD_LABEL || 'dev';
 const CARDS_TABLE = allCards();
+/** The ranking's styles as the settings sheet names them. */
+const PANEL_OPTIONS = [['icons', '图标条'], ['names', '名称榜'], ['values', '数值榜'], ['hidden', '隐藏']] as const;
 /** How close the hero must come for the stall to open, in world units. */
 const MERCHANT_REACH = FIELD_TUNING.merchantReach;
 /** Thousands separators for the damage numbers (plan U8). */
@@ -58,6 +61,7 @@ export async function startGame(): Promise<void> {
   const keys = createKeyboard(() => sound.unlock());
   const ui = makeStage(document.body);
   const hud = makeHud(ui.root);
+  const damageHud = createDamageHud(hud.root);
   hud.root.style.display = 'none';
   const guideStrip = createGuideStrip(hud.root);
   // Between the battle and the sheets, so sheet-to-sheet swaps never flash the
@@ -92,6 +96,7 @@ export async function startGame(): Promise<void> {
 
   function newRun(character = CHARACTERS[0]!): Run {
     run = createRun({ character, ...runConfig });
+    damageHud.reset();
     // The E2E address may ask for a specific build (see DEBUG_BUILD above).
     for (const id of DEBUG_BUILD) {
       const card = CARDS_BY_ID.get(id);
@@ -111,70 +116,14 @@ export async function startGame(): Promise<void> {
     enabled: () => holdMove && !modal && scene === 'play' && !run.clock.paused && run.phase !== 'settlement',
   });
 
+  /** The HUD plus the damage ranking's reach, so left arrows stay clear of it. */
   function hudView(): HudView {
-    const p = run.player, layer = currentLayer(run);
-    const minutes = Math.floor(run.t / 60), seconds = Math.floor(run.t % 60);
-    return {
-      clock: `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`,
-      layerName: layer.name,
-      level: run.level,
-      xp: xpFraction(),
-      hp: p.hp, maxHp: p.maxHp, shield: p.shield,
-      gold: run.gold, cuts: remainingCuts(run),
-      attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()],
-      boss: bossPlate(run, cutMarks()), debuffs: hudDebuffs(run), merchantNote: merchantNote(),
-    };
+    return { ...battleHudView(run), leftInset: damageHud.reach(loadPrefs().damagePanel) };
   }
 
-  /** The merchant's announcement countdown, for the fixed note under the clock. */
-  function merchantNote(): string | undefined {
-    const m = run.merchant;
-    if (m.phase !== 'announcing') return undefined;
-    return `商人 ${mmss(m.countdown)}`;
-  }
-
-  /**
-   * An arrow toward the merchant only while he is outside the screen (Area F
-   * U5/KTD6): while he is announced he has no spot yet, so the countdown lives
-   * on the note under the clock and the arrow never points at a stale one.
-   */
-  function merchantPointer(): NonNullable<HudView['pointers']> {
-    const m = run.merchant;
-    if (m.phase !== 'arriving' && m.phase !== 'present') return [];
-    if (!wantsPointer(m, run.player)) return [];
-    return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text: merchantPointerText(m.phase, m.countdown), color: 'gold' }];
-  }
-
-  /** The marks of every card cut so far: the BOSS carries these (plan U11). */
-  function cutMarks(): CutMark[] {
-    return run.cards.sealed.map(cutMark);
-  }
-
-  /** An arrow toward the portal once it has opened. */
-  function portalPointer(): NonNullable<HudView['pointers']> {
-    const gate = run.boss.portal;
-    return gate ? [{ angle: Math.atan2(gate.y - run.player.y, gate.x - run.player.x), text: '传送门', color: 'blue' }] : [];
-  }
-
-  /** Progress inside the current level, 0 to 1. */
-  function xpFraction(): number {
-    const from = xpFor(run, run.level), to = xpFor(run, run.level + 1);
-    return to > from ? Math.max(0, Math.min(1, (run.xp - from) / (to - from))) : 0;
-  }
-
-  /** The held cards of one kind, as the HUD shows them: face text first, then live numbers. */
-  function slots(kind: 'attack' | 'support'): SlotView[] {
-    return run.cardStates.filter(s => s.card.slot === kind).map(s => {
-      const readout = cardReadout(run, s);
-      return {
-        name: s.card.name,
-        level: s.level + 1,
-        mark: cutMark(s.card.id),
-        sealed: run.cards.sealed.includes(s.card.id),
-        lines: [s.card.text, ...slotLines(readout, UI_TEXT)],
-        cooldown: readout.cooldown,
-      };
-    });
+  function showDamageHud(): void {
+    const { damagePanel, panelOpacity } = loadPrefs();
+    damageHud.update(run, clock.now() * 1000, damagePanel, panelOpacity);
   }
 
   function draw(alpha = 1): void {
@@ -184,38 +133,47 @@ export async function startGame(): Promise<void> {
     // one sheet leaving and the next arriving never flash the canvas (Area F U3).
     curtain.setHeld(modal || scene !== 'play');
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
-    if (inRun) hud.update(hudView());
-    stage?.show(scene, run, cutMarks(), alpha);
+    if (inRun) { hud.update(hudView()); showDamageHud(); }
+    stage?.show(scene, run, cutMarks(run), alpha);
     guideStrip.update(guides.current()?.text ?? '');
   }
 
-  /** The damage panel's rows: effective damage per card, largest first (plan U8). */
-  function damageRows(): DamageRow[] {
-    const summary = damageBreakdown(run);
-    const top = summary.rows[0]?.effective ?? 0;
-    return summary.rows.map(row => ({
-      name: damageSourceName(row),
-      face: row.cardId ? { kind: 'card', mark: cutMark(row.cardId) } : { kind: 'shape', shape: 'plus' },
-      share: top > 0 ? row.effective / top : 0,
-      percent: `${Math.round(row.share * 100)}%`,
-      overkill: `过量 ${NUMBER.format(Math.round(row.overkill))}`,
-      value: NUMBER.format(Math.round(row.effective)),
-      sealed: row.sealed,
-    }));
-  }
-
-  /** A card's name, or the table's word for the bomb and other unbound sources. */
-  function damageSourceName(row: DamageBreakdownRow): string {
-    if (row.cardId) return CARDS_BY_ID.get(row.cardId)?.name ?? row.cardId;
-    if (row.key === 'bomb') return UI_TEXT.sources.bomb ?? 'bomb';
-    return UI_TEXT.sources.other ?? row.key;
+  /** The detailed page: every source's figures and their sums. */
+  function damageSheet(): { rows: DamageRow[]; total: DamageTotals } {
+    const stats = damageHud.stats(run);
+    const top = stats[0]?.effective ?? 0;
+    const whole = (value: number) => NUMBER.format(Math.round(value));
+    const figures = (s: { effective: number; overkill: number; hits: number; kills: number; dps: number; recentDps: number }) => ({
+      value: whole(s.effective),
+      overkill: whole(s.overkill),
+      overkillShare: `${Math.round((s.overkill / Math.max(1, s.effective + s.overkill)) * 100)}%`,
+      hits: whole(s.hits),
+      average: whole(s.effective / Math.max(1, s.hits)),
+      kills: whole(s.kills),
+      dps: whole(s.dps),
+      recentDps: whole(s.recentDps),
+    });
+    const sum = { effective: 0, overkill: 0, hits: 0, kills: 0, dps: 0, recentDps: 0 };
+    for (const stat of stats) for (const key of Object.keys(sum) as (keyof typeof sum)[]) sum[key] += stat[key];
+    return {
+      rows: stats.map(stat => ({
+        name: damageSourceName(stat),
+        face: damageSourceFace(stat),
+        level: stat.level === null ? '—' : `Lv${stat.level}`,
+        share: top > 0 ? stat.effective / top : 0,
+        percent: `${Math.round(stat.share * 100)}%`,
+        sealed: stat.sealed,
+        ...figures(stat),
+      })),
+      total: figures(sum),
+    };
   }
 
   /**
-   * The damage breakdown from the battle, the pause menu or the settlement screen.
+   * The damage breakdown from the pause menu or the settlement screen.
    * It freezes the clock and returns to whichever screen opened it (plan U8/KTD9).
    */
-  async function openDamage(from: 'play' | 'pause' | 'settlement'): Promise<void> {
+  async function openDamage(from: 'pause' | 'settlement'): Promise<void> {
     const ticket = generation;
     scene = 'damage';
     modal = true;
@@ -224,17 +182,13 @@ export async function startGame(): Promise<void> {
     run.player.vy = 0;
     pointer.release();
     draw();
-    await showDamage(ui.root, damageRows());
+    const { rows, total } = damageSheet();
+    await showDamage(ui.root, rows, total);
     if (ticket !== generation) return;
     scene = from;
     // The Tab or Escape that closed the panel must not fire again on the next step,
     // whichever screen opened it (review P2).
     keys.endStep();
-    if (from === 'play') {
-      modal = false;
-      run.clock.paused = false;
-      pointer.release();
-    }
     draw();
   }
 
@@ -262,6 +216,7 @@ export async function startGame(): Promise<void> {
         rows: [
           ['操作', 'WASD / 方向键 · 按住左键朝光标移动'],
           ['暂停', 'P / Esc　·　M 静音'],
+          ['伤害榜', 'Tab 切换样式或隐藏'],
           ['图标', UI_TEXT.credits.icons],
           ['版本', BUILD],
         ],
@@ -353,17 +308,21 @@ export async function startGame(): Promise<void> {
       { key: 'holdMove', name: '按住左键移动', note: '关掉后只用键盘移动', kind: 'switch', value: holdMove },
       { key: 'screenShake', name: '震屏', note: '受击与爆炸时的画面抖动', kind: 'switch', value: now.screenShake },
       { key: 'damageNumbers', name: '伤害数字', note: '命中时飘出的数字', kind: 'switch', value: now.damageNumbers },
+      { key: 'damagePanel', name: '伤害榜样式', note: '战斗中按 Tab 切换', kind: 'choice', value: now.damagePanel, options: PANEL_OPTIONS },
+      { key: 'panelOpacity', name: '榜单底板', note: '越少越透明', kind: 'level', value: Math.round(now.panelOpacity * 10) },
       { key: 'guides', name: '重置指引', note: '重新显示新手指引', kind: 'action', action: '重置' },
     ];
   }
 
   /** Applies one settings change now and saves it. */
-  function changeSetting(key: string, value: boolean | number): void {
+  function changeSetting(key: string, value: boolean | number | string): void {
     if (key === 'volume' && typeof value === 'number') { sfx.setLevel(value); savePrefs({ volume: sfx.getVolume() }); }
     else if (key === 'muted') { sfx.setMuted(value === true); savePrefs({ muted: sfx.isMuted() }); }
     else if (key === 'holdMove') { holdMove = value === true; savePrefs({ holdMove }); }
     else if (key === 'screenShake') { savePrefs({ screenShake: value === true }); stage.configure({ screenShake: value === true, damageNumbers: loadPrefs().damageNumbers }); }
     else if (key === 'damageNumbers') { savePrefs({ damageNumbers: value === true }); stage.configure({ screenShake: loadPrefs().screenShake, damageNumbers: value === true }); }
+    else if (key === 'damagePanel') savePrefs({ damagePanel: DAMAGE_PANEL_MODES.find(mode => mode === value) ?? 'icons' });
+    else if (key === 'panelOpacity' && typeof value === 'number') savePrefs({ panelOpacity: Math.max(STATS_VIEW.panel.opacity_min, value / 10) });
     else if (key === 'guides') { resetSeenGuides(); guides.clear(); firedGuides.clear(); }
   }
 
@@ -519,7 +478,7 @@ export async function startGame(): Promise<void> {
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(), hints });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -654,12 +613,16 @@ export async function startGame(): Promise<void> {
       // would start two title transitions from one key press.
       if (!onControl && (keys.pressed('Enter') || keys.pressed('Space'))) activateTitle();
     } else if (scene === 'play') {
-      if (keys.pressed('Tab')) { keys.endStep(); void openDamage('play'); return; }
+      if (keys.pressed('Tab')) {
+        const at = DAMAGE_PANEL_MODES.indexOf(loadPrefs().damagePanel);
+        savePrefs({ damagePanel: DAMAGE_PANEL_MODES[(at + 1) % DAMAGE_PANEL_MODES.length]! });
+      }
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       // Remember where everything stands before this step moves it, so the next
       // draw can glide between the two states (Area F U2).
       stage?.snapshot(run);
       stepRun(run, pointer.input(keys), STEP);
+      damageHud.sample(run);
       if (!modal && !run.clock.paused) guides.tick(STEP);
       stage?.fire(run);
       playEventsFrom(run.events, sfx);

@@ -31,6 +31,8 @@ export interface HudView {
   pointers?: readonly { angle: number; text: string; color: 'blue' | 'gold' | 'red' }[] | undefined;
   /** The merchant's announcement countdown, a fixed note under the clock (Area F U5). */
   merchantNote?: string | undefined;
+  /** Right edge of a panel on the left side, which left-pointing arrows stay clear of. */
+  leftInset?: number;
 }
 
 /** The logical stage the HUD is laid out on; the edge-arrow view size (Area F U5). */
@@ -114,7 +116,9 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
 
   const arrows = el('', root);
   const arrowPool: { node: HTMLDivElement; head: HTMLDivElement; text: HTMLDivElement; color: string }[] = [];
-  function point(list: NonNullable<HudView['pointers']>) {
+  function point(list: NonNullable<HudView['pointers']>, leftInset = 0) {
+    // Half the plate's width plus a gap, when something sits on the left.
+    const leftReach = leftInset > 0 ? 800 - leftInset - 60 : 690;
     while (arrowPool.length < list.length) {
       const node = at(el('', arrows), 0, 0, 0, 0);
       const head = at(el('', node), 0, 0);
@@ -131,7 +135,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
         shape(arrow.head, 'arrow', 0, 0, 24, { blue: BLUE, gold: GOLD, red: RED }[item.color], 6).classList.add('nudge');
       }
       // On the edge of a box inside the screen, clear of the corners' panels.
-      const c = Math.cos(item.angle), s = Math.sin(item.angle), far = Math.min(690 / Math.abs(c), 270 / Math.abs(s));
+      const c = Math.cos(item.angle), s = Math.sin(item.angle), far = Math.min((c < 0 ? leftReach : 690) / Math.abs(c), 270 / Math.abs(s));
       arrow.node.style.translate = `${800 + c * far}px ${450 + s * far}px`;
       arrow.head.style.rotate = `${item.angle}rad`;
       arrow.text.textContent = item.text;
@@ -333,7 +337,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   return {
     root,
     update(view) {
-      point(view.pointers ?? []);
+      point(view.pointers ?? [], view.leftInset);
       merchantNote(view.merchantNote ?? '');
       xp.style.transform = `scaleX(${view.xp})`;
       clock.textContent = view.clock;

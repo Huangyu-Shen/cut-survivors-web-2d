@@ -6,3 +6,4 @@ export { STEP, makeFixedStep } from './step';
 export * from './shapes';
 export { flattenPath } from './path';
 export { hazardPolygons, type Hazard } from './hazard';
+export { DAMAGE_PANEL_MODES, type DamagePanelMode } from './damage-panel';
