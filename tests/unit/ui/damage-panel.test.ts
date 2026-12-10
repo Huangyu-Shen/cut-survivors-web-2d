@@ -96,7 +96,7 @@ describe('damage panel (U8/KTD9)', () => {
     expect(text).toContain('12%');
     expect(text).toContain('击杀');
     expect(text).toContain('102');
-    expect(text).toContain('近 30 秒每秒');
+    expect(text).toContain('近期每秒');
     expect(byText(root, '卡0')!.className, 'the top row is red').toContain('red');
     expect(byText(root, '卡1')!.className, 'only the top row is red').not.toContain('red');
 

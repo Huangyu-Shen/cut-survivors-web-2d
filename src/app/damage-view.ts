@@ -17,6 +17,8 @@ export interface SourceStat {
   hits: number;
   kills: number;
   sealed: boolean;
+  /** The game time the source was gained. */
+  since: number;
   /** Effective damage per second since the card was gained. */
   dps: number;
   /** The same over the last stretch of play. */
@@ -79,6 +81,7 @@ export function damageStats(run: Run, sampler: DamageSampler, cards: ReadonlyMap
       hits: row.hits,
       kills: row.kills,
       sealed: row.sealed,
+      since: row.since,
       dps: row.effective / held,
       recentDps: Math.max(0, row.effective - sampler.before(row.key, run.t)) / Math.min(held, sampler.windowSeconds),
     };

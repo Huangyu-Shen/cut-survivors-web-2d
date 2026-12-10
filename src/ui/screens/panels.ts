@@ -37,7 +37,7 @@ async function panel(stage: HTMLElement, title: string, closeKeys: readonly stri
 export type Setting =
   | { key: string; name: string; note: string; kind: 'switch'; value: boolean }
   /** value is 0 to 10. */
-  | { key: string; name: string; note: string; kind: 'level'; value: number }
+  | { key: string; name: string; note: string; kind: 'level'; value: number; min?: number }
   /** A button; change(key, true) is called each time it is pressed. */
   | { key: string; name: string; note: string; kind: 'action'; action: string }
   /** A button that walks through the options; change gets the option's value. */
@@ -93,7 +93,7 @@ export async function showSettings(stage: HTMLElement, settings: readonly Settin
           const node = button(pips, (step - 1) * 38, 0, 34, 44, '');
           node.setAttribute('aria-label', `${setting.name} ${step}`);
           paper(node, 3, 22 - step * 2, 28, 22 + step * 2, { color: step <= value ? BLUE : '#DDD3BC', lift: 3, jag: 0.7 });
-          node.onclick = () => { value = step === value ? step - 1 : step; draw(); change(setting.key, value); };
+          node.onclick = () => { value = Math.max(setting.min ?? 0, step === value ? step - 1 : step); draw(); change(setting.key, value); };
         }
       };
       draw();
@@ -229,14 +229,14 @@ export type DamageTotals = Pick<DamageRow, 'value' | 'overkill' | 'overkillShare
 /** The figure columns: heading and right edge on the sheet. */
 const DAMAGE_COLUMNS = [
   ['伤害', 'value', 680], ['过量', 'overkill', 800], ['过量比例', 'overkillShare', 890], ['命中', 'hits', 990],
-  ['单次平均', 'average', 1090], ['击杀', 'kills', 1190], ['每秒', 'dps', 1310], ['近 30 秒每秒', 'recentDps', 1450],
+  ['单次平均', 'average', 1090], ['击杀', 'kills', 1190], ['每秒', 'dps', 1310], ['近期每秒', 'recentDps', 1450],
 ] as const;
 
 /** Rows per page; the remaining rows are one click away (plan U8/KTD9). */
 const DAMAGE_PAGE_SIZE = 9;
 
 /** Every figure for every source, largest first, with paging, totals and an empty state. */
-export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[], total?: DamageTotals): Promise<void> {
+export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[], total?: DamageTotals, recentSeconds?: number): Promise<void> {
   const { layer, done } = await panel(stage, '伤害记录', ['Escape', 'Tab']);
   const face = paper(layer, 50, 176, 1500, 680, { lift: 12, jag: 2 }).face;
   const body = at(el('', face), 0, 0);
@@ -255,7 +255,7 @@ export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[],
     label(body, '来源', 62, 20, 'mid s16');
     label(body, '等级', 300, 20, 'mid s16', 'center');
     label(body, '占比', 556, 20, 'mid s16', 'right');
-    for (const [heading, , x] of DAMAGE_COLUMNS) label(body, heading, x, 20, 'mid s16', 'right');
+    for (const [heading, key, x] of DAMAGE_COLUMNS) label(body, key === 'recentDps' && recentSeconds ? `近 ${recentSeconds} 秒每秒` : heading, x, 20, 'mid s16', 'right');
     shown.items.forEach((row, i) => {
       const y = 58 + i * 52, rank = shown.page * DAMAGE_PAGE_SIZE + i;
       faceMark(body, row.face, 34, y + 14, 13, row.sealed ? MID : BLUE, 3);

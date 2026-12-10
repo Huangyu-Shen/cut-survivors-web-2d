@@ -116,14 +116,16 @@ export async function startGame(): Promise<void> {
     enabled: () => holdMove && !modal && scene === 'play' && !run.clock.paused && run.phase !== 'settlement',
   });
 
+  /** The ranking's two prefs, kept so no frame reads storage. */
+  let ranking = prefs;
+
   /** The HUD plus the damage ranking's reach, so left arrows stay clear of it. */
   function hudView(): HudView {
-    return { ...battleHudView(run), leftInset: damageHud.reach(loadPrefs().damagePanel) };
+    return { ...battleHudView(run), leftInset: damageHud.reach(ranking.damagePanel) };
   }
 
   function showDamageHud(): void {
-    const { damagePanel, panelOpacity } = loadPrefs();
-    damageHud.update(run, damagePanel, panelOpacity);
+    damageHud.update(run, ranking.damagePanel, ranking.panelOpacity);
   }
 
   function draw(alpha = 1): void {
@@ -153,8 +155,12 @@ export async function startGame(): Promise<void> {
       dps: whole(s.dps),
       recentDps: whole(s.recentDps),
     });
-    const sum = { effective: 0, overkill: 0, hits: 0, kills: 0, dps: 0, recentDps: 0 };
-    for (const stat of stats) for (const key of Object.keys(sum) as (keyof typeof sum)[]) sum[key] += stat[key];
+    const sum = { effective: 0, overkill: 0, hits: 0, kills: 0 };
+    let recent = 0;
+    for (const stat of stats) {
+      for (const key of Object.keys(sum) as (keyof typeof sum)[]) sum[key] += stat[key];
+      recent += stat.recentDps * Math.min(Math.max(1, run.t - stat.since), STATS_VIEW.recent_seconds);
+    }
     return {
       rows: stats.map(stat => ({
         name: damageSourceName(stat),
@@ -165,7 +171,8 @@ export async function startGame(): Promise<void> {
         sealed: stat.sealed,
         ...figures(stat),
       })),
-      total: figures(sum),
+      // Totals are over the whole run and window, not a sum of per-card rates.
+      total: figures({ ...sum, dps: sum.effective / Math.max(1, run.t), recentDps: recent / Math.min(Math.max(1, run.t), STATS_VIEW.recent_seconds) }),
     };
   }
 
@@ -183,7 +190,7 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     const { rows, total } = damageSheet();
-    await showDamage(ui.root, rows, total);
+    await showDamage(ui.root, rows, total, STATS_VIEW.recent_seconds);
     if (ticket !== generation) return;
     scene = from;
     // The Tab or Escape that closed the panel must not fire again on the next step,
@@ -309,7 +316,7 @@ export async function startGame(): Promise<void> {
       { key: 'screenShake', name: '震屏', note: '受击与爆炸时的画面抖动', kind: 'switch', value: now.screenShake },
       { key: 'damageNumbers', name: '伤害数字', note: '命中时飘出的数字', kind: 'switch', value: now.damageNumbers },
       { key: 'damagePanel', name: '伤害榜样式', note: '战斗中按 Tab 切换', kind: 'choice', value: now.damagePanel, options: PANEL_OPTIONS },
-      { key: 'panelOpacity', name: '榜单底板', note: '越少越透明', kind: 'level', value: Math.round(now.panelOpacity * 10) },
+      { key: 'panelOpacity', name: '榜单底板', note: '越少越透明', kind: 'level', value: Math.round(now.panelOpacity * 10), min: Math.round(STATS_VIEW.panel.opacity_min * 10) },
       { key: 'guides', name: '重置指引', note: '重新显示新手指引', kind: 'action', action: '重置' },
     ];
   }
@@ -321,8 +328,8 @@ export async function startGame(): Promise<void> {
     else if (key === 'holdMove') { holdMove = value === true; savePrefs({ holdMove }); }
     else if (key === 'screenShake') { savePrefs({ screenShake: value === true }); stage.configure({ screenShake: value === true, damageNumbers: loadPrefs().damageNumbers }); }
     else if (key === 'damageNumbers') { savePrefs({ damageNumbers: value === true }); stage.configure({ screenShake: loadPrefs().screenShake, damageNumbers: value === true }); }
-    else if (key === 'damagePanel') savePrefs({ damagePanel: DAMAGE_PANEL_MODES.find(mode => mode === value) ?? 'icons' });
-    else if (key === 'panelOpacity' && typeof value === 'number') savePrefs({ panelOpacity: Math.max(STATS_VIEW.panel.opacity_min, value / 10) });
+    else if (key === 'damagePanel') ranking = savePrefs({ damagePanel: DAMAGE_PANEL_MODES.find(mode => mode === value) ?? 'icons' });
+    else if (key === 'panelOpacity' && typeof value === 'number') ranking = savePrefs({ panelOpacity: Math.max(STATS_VIEW.panel.opacity_min, value / 10) });
     else if (key === 'guides') { resetSeenGuides(); guides.clear(); firedGuides.clear(); }
   }
 
@@ -615,7 +622,7 @@ export async function startGame(): Promise<void> {
     } else if (scene === 'play') {
       if (keys.pressed('Tab')) {
         const at = DAMAGE_PANEL_MODES.indexOf(loadPrefs().damagePanel);
-        savePrefs({ damagePanel: DAMAGE_PANEL_MODES[(at + 1) % DAMAGE_PANEL_MODES.length]! });
+        ranking = savePrefs({ damagePanel: DAMAGE_PANEL_MODES[(at + 1) % DAMAGE_PANEL_MODES.length]! });
       }
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
       // Remember where everything stands before this step moves it, so the next
