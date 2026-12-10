@@ -1,0 +1,88 @@
+{
+  "frames": 3519,
+  "seconds": 60.002500000000005,
+  "fps": 58.64755635181867,
+  "slowFrames": 81,
+  "slowShare": 0.023017902813299233,
+  "hitches": 81,
+  "longestMs": 35,
+  "valid": true,
+  "invalid": [],
+  "failures": [
+    "平均帧数 58.6，低于 59",
+    "慢帧占 2.30%，超过 1%",
+    "明显卡顿 81 次，超过 3 次"
+  ],
+  "passed": false,
+  "gpu": "Google Inc. (Apple) / ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "renderer": "Google Inc. (Apple) / ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "canvas": {
+    "width": 2880,
+    "height": 1620
+  },
+  "parts": {
+    "sim": {
+      "average": 3.269735720337843,
+      "p99": 6.900000035762787
+    },
+    "fx": {
+      "average": 0.07431088363829577,
+      "p99": 0.20000004768371582
+    },
+    "draw": {
+      "average": 0.6575731740278357,
+      "p99": 0.9000000357627869
+    },
+    "render": {
+      "average": 0.9460073887336387,
+      "p99": 1.300000011920929
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 20776,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 0,
+    "xp": 379,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 6,
+    "numbers": 48,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 28,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "gpu",
+  "flag": null,
+  "platform": "darwin",
+  "label": "e-m2",
+  "chrome": "158.0.8127.108",
+  "commit": "e6e8bbc",
+  "time": "2026-12-10T00:03:55.296Z"
+}

@@ -36,17 +36,19 @@ describe('balance report', () => {
     const pairRun = { seed: 1, character: 'sword-precision', mainSchool: 'precision', limit: 240 } as const;
     const first = playRun(pairRun), second = playRun(pairRun);
     const report = buildReport(parts, fingerprintData(), new Date().toISOString(), { first, second });
+    // B4 regression: the shop policy must really refresh, not leave that branch
+    // dead behind usefulLeft. The price ladder itself is pinned by
+    // tests/unit/balance/shop-policy.test.ts. Asserted before the summary is
+    // written: a failing bot must never leave a "全部通过" conclusion behind for
+    // the package fingerprint gate to read.
+    const refreshes = report.runs.reduce((sum, run) => sum + run.merchant.refreshes, 0);
+    expect(refreshes, 'the bot never refreshed a shelf').toBeGreaterThan(0);
     const baseline = existsSync(BASELINE_PATH)
       ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as BalanceReport
       : null;
     mkdirSync(EVIDENCE_DIR, { recursive: true });
     writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`);
     writeFileSync(SUMMARY_PATH, summaryMarkdown(report, baseline));
-    // B4 regression: the shop policy must really refresh, not leave that branch
-    // dead behind usefulLeft. The price ladder itself is pinned by
-    // tests/unit/balance/shop-policy.test.ts.
-    const refreshes = report.runs.reduce((sum, run) => sum + run.merchant.refreshes, 0);
-    expect(refreshes, 'the bot never refreshed a shelf').toBeGreaterThan(0);
     for (const gate of report.gates) {
       expect(gate.pass, `${gate.id} ${gate.label}: ${gate.value} | 要求 ${gate.bound}`).toBe(true);
     }
