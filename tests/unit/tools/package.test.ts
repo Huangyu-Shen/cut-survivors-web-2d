@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildName, checkBalance, copyExtras, packageGame } from '../../../tools/package.mjs';
@@ -100,5 +101,13 @@ describe('packageGame', () => {
     expect(result).toEqual({ ok: false, failed: '单元测试' });
     expect(ran).toEqual(['typecheck', 'test:unit']);
     expect(copies, 'neither the HTML nor its companions are copied').toEqual([]);
+  });
+});
+
+describe('version record', () => {
+  it('has the current package version at the top of CHANGELOG.md', () => {
+    const current = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
+    const top = /^## (\d+\.\d+\.\d+)/m.exec(readFileSync('CHANGELOG.md', 'utf8'))?.[1];
+    expect(top, '升版本号时在 CHANGELOG.md 顶部加一条同号记录').toBe(current);
   });
 });

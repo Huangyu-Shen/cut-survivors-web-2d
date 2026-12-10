@@ -4,7 +4,7 @@
 
 ## 怎么打开
 
-双击 `CutSurvivor-v0.1.0-*.html`，用 Chrome、Edge、Safari 这类常见浏览器打开就行。不用联网，也不用装任何东西。
+双击 `CutSurvivor-v*.html`，用 Chrome、Edge、Safari 这类常见浏览器打开就行。不用联网，也不用装任何东西。
 
 操作就两下：WASD 或方向键移动，按 P 暂停、再按继续。
 

@@ -38,6 +38,8 @@ function bash(): string {
 export default defineConfig({
   testDir: 'tests/integration',
   forbidOnly: !!process.env.CI,
+  // Every browser draws in software; more at once starve each other into timeouts.
+  workers: 4,
   use: {
     viewport: { width: 1280, height: 720 },
     launchOptions: {
