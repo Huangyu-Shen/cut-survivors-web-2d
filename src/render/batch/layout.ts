@@ -2,7 +2,9 @@
 // pickups and enemy shots are painted at (Area D plan KTD3/KTD5). Pure: the
 // shelf packing and the budget are testable in Node, before any canvas exists.
 import { SHAPES, type ShapeName } from '../../core';
-import type { EnemyDef } from '../../content';
+import type { EnemyDef, RenderLooks } from '../../content';
+import { enemyShape } from '../looks';
+import { PICKUP_DROPS } from '../pickup-shapes';
 
 /** One frame cell's size in logical pixels. */
 export interface CellSize {
@@ -74,5 +76,29 @@ export function flashFrames(shape: ShapeName, facings: number): number {
 
 /** The cell side (logical px) of one enemy shot frame. */
 export const FOE_SHOT_SIDE = 44;
-/** The cell sides (logical px) of the pickup pieces: the xp shard, one coin frame, a card-face drop. */
+/** The cell sides (logical px) of the pickup pieces: the xp shard, one coin frame, an icon-cut drop. */
 export const PICKUP_SIDES = { xp: 30, gold: 40, card: 50 } as const;
+
+/**
+ * Every frame cell the batch atlas bakes, in paint order (plan U12): each
+ * ordinary enemy's normal and flash facings, the pickups and the enemy shots.
+ * The atlas paints against this list and the packing tests read it, so the
+ * sheet budget is checked against exactly what ships (BF15).
+ */
+export function atlasCells(looks: RenderLooks, enemyDefs: readonly EnemyDef[]): CellSize[] {
+  const cells: CellSize[] = [];
+  const square = (side: number): CellSize => ({ width: side, height: side });
+  const facings = looks.crowd.facings;
+  for (const def of enemyDefs) {
+    const shape = enemyShape(def.id, def.ai);
+    const side = crowdCellSide(def, looks.crowd.body_scale, looks.crowd.lift, shape);
+    for (let i = 0; i < facings; i++) cells.push(square(side));
+    for (let i = 0; i < flashFrames(shape, facings); i++) cells.push(square(side));
+  }
+  cells.push(square(PICKUP_SIDES.xp));
+  for (let i = 0; i < looks.pickups.gold_frames; i++) cells.push(square(PICKUP_SIDES.gold));
+  // One icon-cut drop cell per drop kind: heal, magnet, bomb.
+  for (let i = 0; i < PICKUP_DROPS.length; i++) cells.push(square(PICKUP_SIDES.card));
+  for (let i = 0; i < facings; i++) cells.push(square(FOE_SHOT_SIDE));
+  return cells;
+}

@@ -1,12 +1,14 @@
 // The level-up choice and the cut: the game's signature moment. The shapes and
 // timing follow art/art-direction.html, style B.
-import { BLUE, CARD, GOLD, INK, ORANGE, SAGE, TABLE, at, bossFigure, button, el, hash, label, paper, polygon, scissors, scrapAt, shape, sheet, tape, type Point, type ShapeName } from '../paper';
+import { BLUE, CARD, GOLD, INK, ORANGE, PAPER, TABLE, at, bossFigure, button, el, faceMark, hash, label, paper, polygon, scissors, scissorsCursor, scrapAt, shape, sheet, tape, type FaceMark, type Point, type ShapeName } from '../paper';
 import { EASE, dropIn, jolt, lay, move, slap, slideDown, slideUp } from '../motion';
+import type { CutMark } from '../../content';
 import { cardLayout, digitIndex, type CardLayout } from './cards-layout';
 
 export interface OfferView {
   name: string; kind: string; levelText: string; core: string; next: string;
-  shape: ShapeName;
+  /** The card's own icon mark, or a plain shape for supplies (plan U11). */
+  face: FaceMark;
   /** What the BOSS does with it. */
   boss: string;
   /** Already held: cutting it asks a second time. */
@@ -18,8 +20,8 @@ export interface OfferView {
 }
 export interface ChoiceView {
   offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
-  /** The shapes of the cards the BOSS already carries. */
-  bossCuts: readonly ShapeName[];
+  /** The marks of the cards the BOSS already carries. */
+  bossCuts: readonly CutMark[];
   /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13). */
   hints?: { readonly upgrade?: string; readonly cut?: string };
 }
@@ -56,8 +58,10 @@ function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   label(f, `${index + 1}`, 34, 22, 'num s46');
   label(f, offer.kind, W - 34, 30, 'serif mid s16', 'right');
   label(f, offer.levelText, W - 34, 56, 'num s18', 'right');
-  paper(f, W / 2 - 78, 92, 156, 156, { color: [GOLD, ORANGE, SAGE][index % 3]!, lift: 4, jag: 2, rotate: [-0.05, 0.04, -0.03][index % 3]! });
-  shape(f, offer.shape, W / 2, 170, 48, BLUE, 8, [-0.1, 0.12, 0][index % 3]!).classList.add('breathe');
+  // One neutral backing for every offer: school colours must read the same at
+  // any seat (review P1-2), so no gold/orange/green rotation under the icon.
+  paper(f, W / 2 - 78, 92, 156, 156, { color: PAPER, lift: 4, jag: 2, rotate: [-0.05, 0.04, -0.03][index % 3]! });
+  faceMark(f, offer.face, W / 2, 170, 48, BLUE, 8, [-0.1, 0.12, 0][index % 3]!).classList.add('breathe');
   label(f, offer.name, W / 2, 268, 'serif s46', 'center');
   at(el('t wrap s18', f, offer.core), 24, 336, W - 48);
   at(el('t wrap s16 mid', f, offer.next), 24, 392, W - 48);
@@ -94,7 +98,7 @@ function crumbs(layer: HTMLElement, x: number, layout: CardLayout): void {
 }
 
 /** The scissors cross the card, it falls apart and its shape flies to the BOSS. */
-async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer: OfferView, index: number, carried: readonly ShapeName[], layout: CardLayout): Promise<void> {
+async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer: OfferView, index: number, carried: readonly CutMark[], layout: CardLayout): Promise<void> {
   const card = cards[index]!;
   const { cardW, y, scale } = layout;
   const x = layout.x[index]!;
@@ -126,7 +130,7 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
   const land = scrapAt(carried.length, BOSS_R);
   const flyer = at(el('', layer), x + cardW / 2, y + 170 * scale, 0, 0);
   const scrap = paper(flyer, -43, -54, 86, 108, { lift: 12, jag: 1.4 });
-  shape(scrap.face, offer.shape, 43, 55, 25, BLUE, 3);
+  faceMark(scrap.face, offer.face, 43, 55, 25, BLUE, 3);
   const dx = BOSS[0] + land.x - x - cardW / 2, dy = BOSS[1] + land.y - y - 170 * scale, turn = 360 + (land.tilt * 180) / Math.PI;
   await move(flyer, Array.from({ length: 13 }, (_, i) => {
     const t = i / 12;
@@ -148,6 +152,8 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
  */
 export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice> {
   const { screen, layer } = await sheet(stage);
+  // The cutting cursor comes from the extracted scissors icon (plan U4).
+  layer.style.setProperty('--scissors-cursor', scissorsCursor());
   return new Promise(resolve => {
     const head = at(el('', layer), 0, 0);
     const strip = paper(head, 70, 56, 1460, 134, { lift: 10, jag: 2 });

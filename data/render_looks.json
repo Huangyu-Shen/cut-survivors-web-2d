@@ -1,4 +1,29 @@
 {
+  "palette": {
+    "enemy": {
+      "crowd": ["ink-violet", "deep-indigo", "charcoal"],
+      "elite_body": "charcoal",
+      "elite_edge": "magenta",
+      "elite_core": "plum",
+      "shot_core": "ink-violet",
+      "shot_body": "magenta",
+      "shot_edge": "paper",
+      "warning": "magenta",
+      "zone": "plum",
+      "aura": "ink-violet",
+      "boss_layers": ["deep-indigo", "ink-violet", "charcoal"],
+      "debuffs": { "slow": "plum", "vulnerable": "magenta", "attackSlow": "deep-indigo", "pull": "ink-violet" }
+    },
+    "schools": {
+      "precision": "blue",
+      "barrage": "orange",
+      "melee": "red",
+      "element": "gold",
+      "summon": "sage",
+      "guard": "mid",
+      "functional": "slate"
+    }
+  },
   "crowd": {
     "body_scale": 0.9,
     "fade_share": 0.32,

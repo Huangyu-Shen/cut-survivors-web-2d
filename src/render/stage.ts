@@ -4,8 +4,8 @@
 // from one pre-baked atlas (Area D plan KTD1–KTD5); everything else keeps its
 // own figure.
 import { Container, Graphics } from 'pixi.js';
-import { RED, type ShapeName } from '../core';
-import { ENEMIES, LAYERS, PICKUP_TUNING, RENDER_LOOKS } from '../content';
+import { type ShapeName } from '../core';
+import { ENEMIES, ENEMY, LAYERS, PICKUP_TUNING, RENDER_LOOKS, type CutMark } from '../content';
 import { isAttachment, type Run } from '../game';
 import {
   createFxStage, dispatchEvents, drawEliteBar, makeBlades, makeBoss, makeElite, makeHero, makeMerchant, makePortal, orbitRing,
@@ -35,7 +35,7 @@ export interface Stage {
    * run state. `alpha` is how far the game is between the last two fixed steps:
    * entities are drawn between their remembered and current spot.
    */
-  show(screen: Screen, state: Run, cuts?: readonly ShapeName[], alpha?: number): void;
+  show(screen: Screen, state: Run, cuts?: readonly CutMark[], alpha?: number): void;
   /** Remembers where every entity stands right before a simulation step moves it. */
   snapshot(state: Run): void;
   /** Starts the one-off looks for what the latest step did: attacks, kills, level-ups, hits. */
@@ -127,7 +127,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     interp.remember(state.merchant, state.merchant.x, state.merchant.y);
   }
 
-  function show(_screen: Screen, state: Run, cuts: readonly ShapeName[] = [], alpha = 1): void {
+  function show(_screen: Screen, state: Run, cuts: readonly CutMark[] = [], alpha = 1): void {
     draws++;
     const p = state.player;
     const [px, py] = interp.pos(p, p.x, p.y, alpha);
@@ -263,7 +263,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       hero: p,
       elites,
       radiusOf: (kind, big) => (big ? bossRadius || BOSS_FALLBACK_RADIUS : radii.get(kind) ?? ENEMY_FALLBACK_RADIUS),
-      colorOf: kind => (kind ? crowdPaper(kind) : RED),
+      colorOf: kind => (kind ? crowdPaper(kind) : ENEMY.boss_layers[0]!),
     });
     if (p.hp < lastHp) fx.camera.hurt();
     if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);

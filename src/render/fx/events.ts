@@ -1,7 +1,7 @@
 // Turns one step's events (run.events) and kills (run.killEvents) into the looks:
 // numbers, slashes, bolts, blasts, blocks, impacts and collapses. It only calls
 // the effects it is given, so it runs without a canvas.
-import { RED, BLUE, CARD, GOLD, INK, type Events } from '../../core';
+import { BLUE, CARD, GOLD, INK, type Events } from '../../core';
 import {
   EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, type KillEvent,
 } from '../../game';
@@ -55,7 +55,7 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
       case EVT_BOSS_DEATH:
         bossDown = true;
         bursts.collapse(x, y, ctx.radiusOf('', true));
-        bursts.shred(x, y, RED, 60);
+        bursts.shred(x, y, ctx.colorOf(''), 60);
         camera.shake(1);
         break;
       case EVT_BLOCK:

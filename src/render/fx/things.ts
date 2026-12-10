@@ -1,8 +1,10 @@
 // The smaller figures: things to pick up, elites and the merchant. Summons live
 // in ../summons.
 import { Container, Graphics } from 'pixi.js';
-import { BLUE, CARD, GOLD, INK, ORANGE, RED, SAGE, WINE, outline, regular, star, type ShapeName } from '../../core';
-import { cut, turn } from './cut';
+import { BLUE, CARD, GOLD, INK, ORANGE, RED, SAGE, outline, regular, type ShapeName } from '../../core';
+import { ENEMY } from '../../content';
+import { pickupPolys, type PickupDrop } from '../pickup-shapes';
+import { cut, cutHollow, turn } from './cut';
 
 export interface Thing { view: Container; update(dt: number): void }
 
@@ -21,8 +23,11 @@ export function makePickup(kind: PickupKind): Thing {
   if (kind === 'gold') body.addChild(cut(regular(4, 13), GOLD, 4, 0.6), cut(regular(4, 4), INK, 0, 0.2));
   else if (kind === 'xp') body.addChild(cut(regular(8, 8), BLUE, 3, 0.5), cut(regular(4, 3), CARD, 0, 0.2));
   else {
-    const color = kind === 'heal' ? SAGE : kind === 'magnet' ? BLUE : INK;
-    body.addChild(cut(regular(8, 16), CARD, 6, 0.8), cut(outline(kind === 'heal' ? 'plus' : kind === 'magnet' ? 'arrow' : 'star', 9), kind === 'nuke' ? RED : color, 1, 0.4));
+    // Each drop is its icon's silhouette on its own paper (plan U12), with the
+    // compound path filled as one so its holes stay open (review P1-1).
+    const drop: PickupDrop = kind === 'nuke' ? 'bomb' : kind;
+    const color = drop === 'heal' ? SAGE : drop === 'magnet' ? BLUE : RED;
+    body.addChild(cutHollow(pickupPolys(drop), color, 5, 0.7));
   }
   return thing([body], t => {
     body.y = Math.sin(t * 4) * 3;
@@ -35,7 +40,7 @@ export type EliteLook = 'dart' | 'diamond' | 'hex' | 'pent';
 
 /** A big enemy with a gold edge, so it reads apart from the crowd. */
 export function makeElite(look: EliteLook, radius = 34): Thing & { face(angle: number): void; hit(): void } {
-  const edge = cut(outline(look, radius * 1.22), GOLD, 10, 1.5), body = cut(outline(look, radius), WINE, 3, 1.2), core = cut(outline(look, radius * 0.45), RED, 2, 0.8);
+  const edge = cut(outline(look, radius * 1.22), ENEMY.elite_edge, 10, 1.5), body = cut(outline(look, radius), ENEMY.elite_body, 3, 1.2), core = cut(outline(look, radius * 0.45), ENEMY.elite_core, 2, 0.8);
   const flash = new Graphics().poly(outline(look, radius * 1.22).flat()).fill(CARD);
   flash.alpha = 0;
   let flinch = 0, angle = 0;

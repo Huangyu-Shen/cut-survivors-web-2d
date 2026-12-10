@@ -6,10 +6,10 @@ import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
   MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS,
-  SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
-  type GuideId,
+  SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards, cutMark,
+  type CutMark, type GuideId,
 } from '../content';
-import { STEP, makeFixedStep, type ShapeName } from '../core';
+import { STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
   cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
@@ -20,12 +20,12 @@ import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, 
 import { createStage, type Screen } from '../render';
 import {
   banner, createCurtain, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance, wantsPointer,
-  type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SlotView,
+  type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SheetCard, type SlotView,
 } from '../ui';
 import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
 import { bossPlate, hudDebuffs, merchantPointerText, pauseSummary, slotLines } from './hud-view';
-import { SCHOOL, cardShape, offerViews } from './offers';
+import { SCHOOL, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 import { buildRunConfig } from './run-config';
 
@@ -112,7 +112,7 @@ export async function startGame(): Promise<void> {
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: remainingCuts(run),
       attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()],
-      boss: bossPlate(run, cutShapes()), debuffs: hudDebuffs(run), merchantNote: merchantNote(),
+      boss: bossPlate(run, cutMarks()), debuffs: hudDebuffs(run), merchantNote: merchantNote(),
     };
   }
 
@@ -135,9 +135,9 @@ export async function startGame(): Promise<void> {
     return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text: merchantPointerText(m.phase, m.countdown), color: 'gold' }];
   }
 
-  /** The shapes of every card cut so far: the BOSS carries these. */
-  function cutShapes(): ShapeName[] {
-    return run.cards.sealed.map(cardShape);
+  /** The marks of every card cut so far: the BOSS carries these (plan U11). */
+  function cutMarks(): CutMark[] {
+    return run.cards.sealed.map(cutMark);
   }
 
   /** An arrow toward the portal once it has opened. */
@@ -159,7 +159,7 @@ export async function startGame(): Promise<void> {
       return {
         name: s.card.name,
         level: s.level + 1,
-        shape: cardShape(s.card.id),
+        mark: cutMark(s.card.id),
         sealed: run.cards.sealed.includes(s.card.id),
         lines: [s.card.text, ...slotLines(readout, UI_TEXT)],
         cooldown: readout.cooldown,
@@ -175,7 +175,7 @@ export async function startGame(): Promise<void> {
     curtain.setHeld(modal || scene !== 'play');
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
-    stage?.show(scene, run, cutShapes(), alpha);
+    stage?.show(scene, run, cutMarks(), alpha);
     guideStrip.update(guides.current()?.text ?? '');
   }
 
@@ -185,7 +185,7 @@ export async function startGame(): Promise<void> {
     const top = summary.rows[0]?.effective ?? 0;
     return summary.rows.map(row => ({
       name: damageSourceName(row),
-      shape: row.cardId ? cardShape(row.cardId) : 'plus',
+      face: row.cardId ? { kind: 'card', mark: cutMark(row.cardId) } : { kind: 'shape', shape: 'plus' },
       share: top > 0 ? row.effective / top : 0,
       percent: `${Math.round(row.share * 100)}%`,
       overkill: `过量 ${NUMBER.format(Math.round(row.overkill))}`,
@@ -252,6 +252,7 @@ export async function startGame(): Promise<void> {
         rows: [
           ['操作', 'WASD / 方向键 · 按住左键朝光标移动'],
           ['暂停', 'P / Esc　·　M 静音'],
+          ['图标', UI_TEXT.credits.icons],
           ['版本', BUILD],
         ],
       });
@@ -508,7 +509,7 @@ export async function startGame(): Promise<void> {
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutShapes(), hints });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(), hints });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -558,12 +559,12 @@ export async function startGame(): Promise<void> {
         shelf = buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS);
       }
       const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
-      const cards = shelf.cards.map(card => {
+      const cards: SheetCard[] = shelf.cards.map(card => {
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES), state = run.cardStates.find(s => s.card.id === card.id);
         const maxed = state !== undefined && state.level >= card.levels.length - 1;
-        return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: maxed ? '已满级' : `${price} 金`, shape: cardShape(card.id), disabled: maxed || run.gold < price };
+        return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: maxed ? '已满级' : `${price} 金`, face: ({ kind: 'card', mark: cutMark(card.id) } as const), disabled: maxed || run.gold < price };
       });
-      cards.push({ title: '回血', lines: [`回复 ${MERCHANT_PRICES.healAmount} 点生命`], tag: `${heal} 金`, shape: 'plus', disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
+      cards.push({ title: '回血', lines: [`回复 ${MERCHANT_PRICES.healAmount} 点生命`], tag: `${heal} 金`, face: ({ kind: 'shape', shape: 'plus' } as const), disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
       const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
       if (ticket !== generation) return;
       if ('button' in pick) {

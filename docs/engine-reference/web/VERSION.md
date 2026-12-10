@@ -33,6 +33,7 @@ its own lockfile.
 | `@types/three` | 0.186.0 | 2026-09-11 | — | — |
 | `phaser` | 4.2.1 | 2026-07-09 | 4.0.0, 2026-04-10 | — |
 | `pixi.js` | 8.22.0 | 2026-10-01 | 8.0.0, 2024-03-05 | — |
+| `@iconify-json/game-icons` | 1.2.4 | 2026-04-24 | 1.0.0, 2021-11-08 | — |
 
 - **Node for the whole set:** `^22.12 || ^24 || >=26` — Vitest 5's range, which
   sits inside Vite 8's and Playwright's.
@@ -40,6 +41,11 @@ its own lockfile.
   the JavaScript compiler API that 7.0 does not ship (`breaking-changes.md`).
 - **three.js types:** `three` ships no type declarations; `@types/three` does,
   versioned to match the three.js release.
+- **Icon pipeline (this project):** `@iconify-json/game-icons` is pinned exactly
+  (1.2.4, published 2026-04-24) and read at build time only —
+  `data/icon_map.json` + `tools/icons.mjs` extract just the used paths into
+  `assets/icons/game-icons.subset.json`, which is all the runtime and the
+  single-file build ever bundle (GameIcons.net, CC BY 3.0).
 - **The one-shot uses the same three.js.** `/prototype` without an engine
   bundles three.js 0.186.1 into one plain script (`.claude/scripts/vendor-three.sh`,
   `.claude/skills/prototype/references/one-shot-files.md`), so a one-shot that

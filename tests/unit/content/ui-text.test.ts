@@ -24,6 +24,7 @@ const raw = () => ({
   templates: { projectile: '弹幕' },
   deaths: { ...DEATHS },
   sources: { bomb: '炸弹拾取', other: '其他来源' },
+  credits: { icons: '图标：GameIcons.net，CC BY 3.0' },
   guides: structuredClone(GUIDES),
 });
 
@@ -77,6 +78,16 @@ describe('ui text data (U1)', () => {
     const noOther = raw();
     delete (noOther.sources as Record<string, string>).other;
     expect(() => readUiText(noOther)).toThrow(/sources\.other/);
+  });
+
+  it('keeps the CC BY 3.0 icon credit (plan U9) and fails without it', () => {
+    expect(UI_TEXT.credits.icons).toContain('GameIcons.net');
+    expect(UI_TEXT.credits.icons).toContain('CC BY 3.0');
+    const noCredit = raw();
+    delete (noCredit as Record<string, unknown>).credits;
+    expect(() => readUiText(noCredit)).toThrow(/credits/);
+    expect(() => readUiText({ ...raw(), credits: {} })).toThrow(/credits/);
+    expect(() => readUiText({ ...raw(), credits: { icons: '' } })).toThrow(/credits\.icons/);
   });
 
   it('allows an empty unit suffix, which is a legal unit word', () => {

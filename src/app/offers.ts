@@ -1,8 +1,7 @@
 // Turns the game's level-up offers into what the choice screen shows. School and
 // prototype names live here because they are presentation; metric labels come
 // from data/ui_text.json so the offer list and the HUD share one word table.
-import { allCards, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Card, type Row } from '../content';
-import { SHAPES, type ShapeName } from '../core';
+import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Card, type Row } from '../content';
 import { buildCutActions, cutScale, essencePreview, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type EssencePreview, type OfferChoice, type Run } from '../game';
 import type { OfferView } from '../ui';
 
@@ -14,13 +13,6 @@ const DEBUFF: Readonly<Record<string, string>> = {
 };
 const SUMMON: Readonly<Record<string, string>> = { melee: '近战帮手', ranged: '远程帮手', turret: '固定炮台' };
 const STAT = UI_TEXT.metrics;
-const SHAPE_NAMES = (Object.keys(SHAPES) as ShapeName[]).filter(name => name !== 'hero' && name !== 'boss');
-const hashId = (id: string): number => [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
-
-/** The shape a card is drawn with; cards carry no art of their own yet, so it follows the id. */
-export function cardShape(id: string): ShapeName {
-  return SHAPE_NAMES[hashId(id) % SHAPE_NAMES.length]!;
-}
 
 /** "伤害 14→17、冷却 1.1→1" for the numbers that change between two rows. */
 function changes(from: Row, to: Row): string {
@@ -116,7 +108,7 @@ function cutLines(card: Card, state: boolean, run: Run): string[] {
 function describe(choice: OfferChoice, run: Run): OfferView {
   if (choice.kind !== 'card') {
     const text = choice.kind === 'heal' ? `回复 ${choice.amount} 点生命` : choice.kind === 'gold' ? `获得 ${choice.amount} 金币` : `获得 ${choice.amount} 点${SCHOOL[choice.school] ?? ''}精华`;
-    return { name: choice.kind === 'heal' ? '回血' : choice.kind === 'gold' ? '金币' : '精华', kind: '补给', levelText: '', core: text, next: '', shape: 'plus', boss: '不能被剪', owned: false, cutLines: [], cuttable: false };
+    return { name: choice.kind === 'heal' ? '回血' : choice.kind === 'gold' ? '金币' : '精华', kind: '补给', levelText: '', core: text, next: '', face: { kind: 'shape', shape: 'plus' }, boss: '不能被剪', owned: false, cutLines: [], cuttable: false };
   }
   const card: Card = choice.card;
   const state = run.cardStates.find(s => s.card.id === card.id);
@@ -128,7 +120,7 @@ function describe(choice: OfferChoice, run: Run): OfferView {
     levelText: state ? `Lv${level + 1} → Lv${level + 2}（满级 Lv${MAX_LEVEL}）` : '新卡 Lv1',
     core: card.text,
     next: state ? (next ? changes(card.levels[level]!, next) : '已满级') : (card.levels[1] ? `Lv2：${changes(card.levels[0]!, card.levels[1])}` : '只有一级'),
-    shape: cardShape(card.id),
+    face: { kind: 'card', mark: cutMark(card.id) },
     boss: bossLine(card, run),
     owned: state !== undefined,
     cutLines: cutLines(card, state !== undefined, run),

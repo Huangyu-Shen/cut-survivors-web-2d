@@ -35,6 +35,8 @@ export interface UiText {
   readonly deaths: Readonly<Record<string, string>>;
   /** Non-card damage source names (the bomb pickup and unbound slots). */
   readonly sources: Readonly<Record<string, string>>;
+  /** Credits lines for the title sheet, starting with the CC BY 3.0 icon credit (plan U9). */
+  readonly credits: { readonly icons: string };
   /** The low-interruption guide lines and their timings. */
   readonly guides: GuideText;
 }
@@ -110,6 +112,8 @@ export function readUiText(value: unknown): UiText {
   for (const key of REQUIRED_SOURCES) {
     if (!sources[key]) throw new Error(`ui_text: sources.${key} is missing`);
   }
+  const credits = words(root.credits, 'credits');
+  if (!credits.icons) throw new Error('ui_text: credits.icons is missing');
   return {
     metrics: words(root.metrics, 'metrics'),
     units: words(root.units, 'units', true),
@@ -118,6 +122,7 @@ export function readUiText(value: unknown): UiText {
     templates: words(root.templates, 'templates'),
     deaths,
     sources,
+    credits: { icons: credits.icons },
     guides: readGuides(root.guides),
   };
 }

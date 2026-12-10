@@ -1,9 +1,8 @@
 // Pure HUD mapping: reads the authoritative run and hands the DOM layer plain values.
 // It never writes gameplay state, so tests can feed a real stepRun result straight in.
-import type { Card, UiText } from '../content';
+import type { Card, CutMark, UiText } from '../content';
 import { damageBreakdown, bossDef, bossEnemy, type CardReadout, type DamageBreakdown, type DebuffKind, type MerchantState, type ReadoutMetric, type Run } from '../game';
 import { debuffShape } from '../render';
-import type { ShapeName } from '../core';
 import type { HudView } from '../ui';
 import { mmss } from './report';
 
@@ -46,8 +45,8 @@ export function slotLines(readout: CardReadout, labels: UiText): string[] {
   return lines;
 }
 
-/** The BOSS plate: name, health share, cut strip and the critical banner countdown. */
-export function bossPlate(run: Run, cuts: readonly ShapeName[]): HudView['boss'] {
+/** The BOSS plate: name, health share, cut strip (the cut cards' own marks) and the countdown. */
+export function bossPlate(run: Run, cuts: readonly CutMark[]): HudView['boss'] {
   const foe = bossEnemy(run), def = bossDef(run);
   if (!foe || !def) return undefined;
   const active = run.boss.tracks.cut.activeCastId;

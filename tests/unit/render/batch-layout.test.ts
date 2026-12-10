@@ -1,33 +1,18 @@
 // Area D plan U2/KTD3: the real batch pieces fit one 2048 sheet at the scale cap,
 // and a doubled scale no longer does. Future art growth turns red here, not at
-// runtime in the middle of a battle.
+// runtime in the middle of a battle. The cell list is the atlas's own
+// `atlasCells`, so the budget is checked against exactly what ships (plan U12/BF15).
 import { describe, expect, it } from 'vitest';
 import { ENEMIES, RENDER_LOOKS } from '../../../src/content';
-import { enemyShape } from '../../../src/render/looks';
 import {
-  FOE_SHOT_SIDE, PICKUP_SIDES, crowdCellSide, flashFrames, planAtlas, shapeReach, type CellSize, type Placement,
+  crowdCellSide, flashFrames, planAtlas, shapeReach, atlasCells, type Placement,
 } from '../../../src/render/batch/layout';
 
 const SIDE = 2048;
 const FACINGS = RENDER_LOOKS.crowd.facings;
-
+const NORMALS = ENEMIES.filter(def => def.eliteKind === undefined);
 /** Every frame the batch atlas bakes: 9 enemies, the pickups and the enemy shots. */
-function realCells(): CellSize[] {
-  const cells: CellSize[] = [];
-  const normals = ENEMIES.filter(def => def.eliteKind === undefined);
-  expect(normals).toHaveLength(9);
-  for (const def of normals) {
-    const shape = enemyShape(def.id, def.ai);
-    const side = crowdCellSide(def, RENDER_LOOKS.crowd.body_scale, RENDER_LOOKS.crowd.lift, shape);
-    for (let i = 0; i < FACINGS; i++) cells.push({ width: side, height: side });
-    for (let i = 0; i < flashFrames(shape, FACINGS); i++) cells.push({ width: side, height: side });
-  }
-  for (let i = 0; i < 1 + RENDER_LOOKS.pickups.gold_frames + 3; i++) {
-    cells.push({ width: i === 1 ? PICKUP_SIDES.gold : i === 0 ? PICKUP_SIDES.xp : PICKUP_SIDES.card, height: i === 1 ? PICKUP_SIDES.gold : i === 0 ? PICKUP_SIDES.xp : PICKUP_SIDES.card });
-  }
-  for (let i = 0; i < FACINGS; i++) cells.push({ width: FOE_SHOT_SIDE, height: FOE_SHOT_SIDE });
-  return cells;
-}
+const realCells = () => atlasCells(RENDER_LOOKS, NORMALS);
 
 function overlaps(a: Placement, b: Placement): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -35,6 +20,7 @@ function overlaps(a: Placement, b: Placement): boolean {
 
 describe('planAtlas', () => {
   it('fits the real 9 enemies, the pickups and the enemy shots at the scale cap', () => {
+    expect(NORMALS).toHaveLength(9);
     const plan = planAtlas(realCells(), RENDER_LOOKS.crowd.atlas_max_scale, SIDE);
     expect(plan.fits).toBe(true);
     expect(plan.placements).toHaveLength(realCells().length);

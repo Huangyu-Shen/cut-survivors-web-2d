@@ -76,6 +76,10 @@ npm run dev
 | 测试 | Vitest、Playwright |
 | 开发协作框架 | Claude Code Game Studios |
 
+## 🎨 素材致谢
+
+游戏图标来自 [GameIcons.net](https://game-icons.net)（[github.com/game-icons/icons](https://github.com/game-icons/icons)），作者 Lorc, Delapouite & contributors，授权协议 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。项目通过 `data/icon_map.json` + `tools/icons.mjs` 只静态抽取实际用到的图标路径到 `assets/icons/game-icons.subset.json`，不打包整套图标库；`FRIEND-GUIDE.md` 与游戏内关于信息保留同一致谢。
+
 ## 📄 License
 
 本项目暂未指定许可证。`.claude/` 下的 Claude Code Game Studios 框架采用 MIT 许可，见 [.claude/LICENSE-ccgs](.claude/LICENSE-ccgs)。

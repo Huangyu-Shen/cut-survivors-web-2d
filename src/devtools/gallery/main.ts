@@ -1,6 +1,8 @@
 // Every screen with made-up values, for looking at and tuning the interface.
 // Open /gallery.html under npm run dev; ?s=<name> opens one screen.
 import { PAPER, banner, bossFigure, grain, makeHud, makeStage, shape, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, type ChoiceView, type HudView } from '../../ui';
+import { cutMark } from '../../content';
+import type { ShapeName } from '../../core';
 
 const { root } = makeStage(document.body);
 const field = document.createElement('div');
@@ -14,47 +16,51 @@ for (let i = 0; i < 60; i++) {
 shape(field, 'hero', 700, 500, 28, '#FBF7EC', 11, -0.4);
 shape(field, 'hero', 700, 500, 17, '#201B17', 3, -0.4);
 shape(field, 'diamond', 700, 500, 7, '#D8381F', 2, 0.8).classList.add('turn');
-bossFigure(field, 1230, 440, 96, ['pent', 'arrow']);
+bossFigure(field, 1230, 440, 96, [cutMark('w_bounce'), cutMark('p_regen')]);
 
 const hudView: HudView = {
   clock: '03:12', layerName: '第一层 · 寒渊外廓', level: 8, xp: 0.52, hp: 68, maxHp: 100, shield: 12, gold: 146, cuts: 2,
   attack: [
-    { name: '追踪剑', level: 3, shape: 'star', sealed: false, lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
-    { name: '反射球', level: 1, shape: 'pent', sealed: true, lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
-    { name: '纸鹤', level: 1, shape: 'diamond', sealed: false, lines: ['召唤一只会远程攻击的纸鹤', '伤害 9 · 数量 1 · 持续 14 秒', '射击间隔 0.8 秒 · 弹速 420', '再部署 8 秒'], cooldown: { left: 4.6, ratio: 0.58 } },
+    { name: '追踪剑', level: 3, mark: cutMark('w_homing'), sealed: false, lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
+    { name: '反射球', level: 1, mark: cutMark('w_bounce'), sealed: true, lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
+    { name: '分裂萤', level: 1, mark: cutMark('s_firefly'), sealed: false, lines: ['召唤一只会远程攻击的纸萤', '伤害 9 · 数量 1 · 持续 14 秒', '射击间隔 0.8 秒 · 弹速 420', '再部署 8 秒'], cooldown: { left: 4.6, ratio: 0.58 } },
   ],
-  support: [{ name: '力量', level: 2, shape: 'plus', sealed: false, lines: ['全部伤害 +17%', '伤害 17% · 冷却缩减 8%'] }],
-  boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: ['pent', 'arrow'], castIndex: 1, noticeLeft: 0.7 },
+  support: [{ name: '力量', level: 2, mark: cutMark('p_might'), sealed: false, lines: ['全部伤害 +17%', '伤害 17% · 冷却缩减 8%'] }],
+  boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: [cutMark('w_bounce'), cutMark('p_regen')], castIndex: 1, noticeLeft: 0.7 },
   debuffs: [{ kind: 'slow', shape: 'hex', timeLeft: 2.4, maxTime: 5 }],
   pointers: [{ angle: 2.75, text: '传送门', color: 'blue' }, { angle: -0.15, text: '商人', color: 'gold' }],
 };
 makeHud(root).update(hudView);
 
+/** Gallery fixtures: a card wears its own icon mark, non-cards keep plain paper shapes. */
+const markOf = (id: string) => ({ kind: 'card' as const, mark: cutMark(id) });
+const shapeOf = (shape: ShapeName) => ({ kind: 'shape' as const, shape });
+
 // The choice screen can show 3–6 cards (?s=choice&n=4) so the adaptive layout can be inspected.
 const offerPool: ChoiceView['offers'] = [
-  { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', shape: 'star', boss: '定时放出慢速追踪弹', owned: true, cutLines: ['失去：以后再也不能升级它（现有效果保留，腾出一格）'], cuttable: true },
-  { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', shape: 'pent', boss: '放出沿场地边缘反弹的慢球', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
-  { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', shape: 'plus', boss: '定期回血 2 秒，可以打断', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '护甲 +10'], cuttable: true },
-  { name: '毒气', kind: '▲ 攻击 · 元素', levelText: '新卡 Lv.1', core: '在前方释放持续伤害的毒气云', next: 'Lv.3 范围更大', shape: 'hex', boss: '留下持续掉血的毒雾', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
-  { name: '城墙', kind: '▲ 攻击 · 护盾', levelText: '新卡 Lv.1', core: '在身前部署一道挡住敌弹的屏障', next: 'Lv.3 挡更多弹', shape: 'diamond', boss: '竖起挡弹的墙', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
-  { name: '幸运', kind: '■ 辅助 · 通用', levelText: '新卡 Lv.1', core: '升级抽卡时多几张候选', next: 'Lv.5 多 3 张', shape: 'dart', boss: '更多样的剪牌选项', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
+  { name: '追踪剑', kind: '▲ 攻击 · 点杀', levelText: 'Lv.3 → 4', core: '发射会拐弯追最近敌人的飞剑', next: '飞剑能多穿一个敌人', face: markOf('w_homing'), boss: '定时放出慢速追踪弹', owned: true, cutLines: ['失去：以后再也不能升级它（现有效果保留，腾出一格）'], cuttable: true },
+  { name: '反射球', kind: '▲ 攻击 · 弹幕', levelText: '新卡 Lv.1', core: '穿透敌人，在屏幕边缘来回反弹', next: 'Lv.3 变成 2 球', face: markOf('w_bounce'), boss: '放出沿场地边缘反弹的慢球', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
+  { name: '吐纳', kind: '■ 辅助 · 护盾', levelText: '新卡 Lv.1', core: '每隔一段时间恢复生命', next: 'Lv.3 恢复更多', face: markOf('p_regen'), boss: '定期回血 2 秒，可以打断', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '护甲 +10'], cuttable: true },
+  { name: '毒气', kind: '▲ 攻击 · 元素', levelText: '新卡 Lv.1', core: '在前方释放持续伤害的毒气云', next: 'Lv.3 范围更大', face: markOf('w_gas'), boss: '留下持续掉血的毒雾', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
+  { name: '城墙', kind: '▲ 攻击 · 护盾', levelText: '新卡 Lv.1', core: '在身前部署一道挡住敌弹的屏障', next: 'Lv.3 挡更多弹', face: markOf('s_wall'), boss: '竖起挡弹的墙', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '持续 +40%'], cuttable: true },
+  { name: '幸运', kind: '■ 辅助 · 通用', levelText: '新卡 Lv.1', core: '升级抽卡时多几张候选', next: 'Lv.5 多 3 张', face: markOf('p_luck'), boss: '更多样的剪牌选项', owned: false, cutLines: ['不会获得此卡并移出本局卡池', '金币 +25', '暴击率 +20%'], cuttable: true },
 ];
 const choiceCount = Math.min(6, Math.max(3, Number(new URLSearchParams(location.search).get('n') ?? 3) || 3));
 const choice: ChoiceView = {
-  cuts: 3, bossCuts: ['arrow', 'plus'], gold: 146, rerollCost: 20,
+  cuts: 3, bossCuts: [cutMark('w_homing'), cutMark('w_bounce')], gold: 146, rerollCost: 20,
   offers: offerPool.slice(0, choiceCount),
 };
 
 const screens: Record<string, [string, () => void]> = {
   choice: ['升级与剪卡', () => void showChoice(root, choice)],
   stance: ['选姿态', () => void showSheet(root, { title: '御剑者', subtitle: '选一种姿态开始这一局', cards: [
-    { title: '追锋', lines: ['追踪剑起手', '优先打精英和远程', '生命 100 · 移速 200'], tag: '点杀剑击', shape: 'star' },
-    { title: '连射', lines: ['飞剑连射起手', '不挨打就多射一发', '生命 90 · 移速 205'], tag: '弹幕射击', shape: 'arrow' },
+    { title: '追锋', lines: ['追踪剑起手', '优先打精英和远程', '生命 100 · 移速 200'], tag: '点杀剑击', face: shapeOf('star') },
+    { title: '连射', lines: ['飞剑连射起手', '不挨打就多射一发', '生命 90 · 移速 205'], tag: '弹幕射击', face: shapeOf('arrow') },
   ] })],
   shop: ['商人', () => void showSheet(root, { title: '行脚商人', subtitle: '还停留 00:38　·　金币 146', buttons: ['离开', '刷新 35 金'], cards: [
-    { title: '贯穿掷', lines: ['贯穿一整排敌人', '买下是 Lv.1'], tag: '60 金', shape: 'dart' },
-    { title: '追踪剑', lines: ['买下升到 Lv.4', '飞剑能多穿一个'], tag: '150 金', shape: 'star', disabled: true },
-    { title: '伤药', lines: ['回复 15% 生命'], tag: '50 金', shape: 'plus' },
+    { title: '贯穿掷', lines: ['贯穿一整排敌人', '买下是 Lv.1'], tag: '60 金', face: markOf('w_piercethrow') },
+    { title: '追踪剑', lines: ['买下升到 Lv.4', '飞剑能多穿一个'], tag: '150 金', face: markOf('w_homing'), disabled: true },
+    { title: '伤药', lines: ['回复 15% 生命'], tag: '50 金', face: shapeOf('plus') },
   ] })],
   end: ['结算', () => void showSettlement(root, {
     title: '纸尽人亡',
@@ -79,7 +85,7 @@ const screens: Record<string, [string, () => void]> = {
       name,
       entries: Array.from({ length: s === 6 ? 16 : 14 }, (_, i) => ({
         name: ['追踪剑', '反射球', '贯穿掷', '飞剑连射'][i % 4]!,
-        shape: (['star', 'pent', 'dart', 'arrow'] as const)[i % 4]!,
+        face: [markOf('w_homing'), markOf('w_bounce'), markOf('w_piercethrow'), markOf('w_volley')][i % 4]!,
         seen: i % 5 !== 3,
         kind: '攻击 · 点杀 · 弹幕',
         core: '发射会拐弯追最近敌人的飞剑',
@@ -92,12 +98,12 @@ const screens: Record<string, [string, () => void]> = {
       name: 'BOSS 机制',
       entries: [
         {
-          name: '断律巡狩者', shape: 'boss', seen: true, kind: '所属层 · 第一层 · 寒渊外廓',
+          name: '断律巡狩者', face: shapeOf('boss'), seen: true, kind: '所属层 · 第一层 · 寒渊外廓',
           core: '以十字锋线与三缺口剑环封锁走位，逼你在缝隙里穿梭。',
           rows: [['招式 1', '十字锋线预警后落下。'], ['招式 2', '剑环向外扩张，从缺口穿过。']] as const,
           note: '50%：十字成双，剑环缺口转动。', noteTitle: '临界变化',
         },
-        { name: '', shape: 'boss', seen: false, kind: '', core: '', rows: [], note: '', noteTitle: '临界变化' },
+        { name: '', face: shapeOf('boss'), seen: false, kind: '', core: '', rows: [], note: '', noteTitle: '临界变化' },
       ],
     },
   ])],
@@ -108,17 +114,17 @@ const screens: Record<string, [string, () => void]> = {
     { key: 'numbers', name: '伤害数字', note: '怪多时可以关掉', kind: 'switch', value: false },
   ], () => {})],
   damage: ['伤害记录', () => void showDamage(root, [
-    { name: '追踪剑', shape: 'star', share: 1, percent: '48%', overkill: '过量 1,240', value: '29,870', sealed: false },
-    { name: '飞剑连射', shape: 'arrow', share: 0.52, percent: '25%', overkill: '过量 0', value: '15,640', sealed: false },
-    { name: '反射球', shape: 'pent', share: 0.09, percent: '4%', overkill: '过量 320', value: '2,700', sealed: true },
-    { name: '炸弹拾取', shape: 'plus', share: 0.05, percent: '2%', overkill: '过量 0', value: '1,500', sealed: false },
-    { name: '连锁闪电', shape: 'dart', share: 0.04, percent: '2%', overkill: '过量 60', value: '1,200', sealed: false },
-    { name: '火球', shape: 'hex', share: 0.04, percent: '2%', overkill: '过量 0', value: '1,100', sealed: false },
-    { name: '冰锥', shape: 'diamond', share: 0.03, percent: '1%', overkill: '过量 12', value: '900', sealed: false },
-    { name: '暗球', shape: 'pent', share: 0.03, percent: '1%', overkill: '过量 0', value: '860', sealed: false },
-    { name: '毒雾', shape: 'hex', share: 0.02, percent: '1%', overkill: '过量 0', value: '640', sealed: false },
-    { name: '光柱', shape: 'arrow', share: 0.02, percent: '1%', overkill: '过量 0', value: '520', sealed: false },
-    { name: '回旋刃', shape: 'tri', share: 0.01, percent: '1%', overkill: '过量 0', value: '410', sealed: false },
+    { name: '追踪剑', face: markOf('w_homing'), share: 1, percent: '48%', overkill: '过量 1,240', value: '29,870', sealed: false },
+    { name: '飞剑连射', face: markOf('w_volley'), share: 0.52, percent: '25%', overkill: '过量 0', value: '15,640', sealed: false },
+    { name: '反射球', face: markOf('w_bounce'), share: 0.09, percent: '4%', overkill: '过量 320', value: '2,700', sealed: true },
+    { name: '炸弹拾取', face: shapeOf('plus'), share: 0.05, percent: '2%', overkill: '过量 0', value: '1,500', sealed: false },
+    { name: '连锁闪电', face: markOf('w_chain'), share: 0.04, percent: '2%', overkill: '过量 60', value: '1,200', sealed: false },
+    { name: '火球', face: markOf('w_fireball'), share: 0.04, percent: '2%', overkill: '过量 0', value: '1,100', sealed: false },
+    { name: '冰锥', face: markOf('w_icespike'), share: 0.03, percent: '1%', overkill: '过量 12', value: '900', sealed: false },
+    { name: '暗球', face: markOf('w_darkorb'), share: 0.03, percent: '1%', overkill: '过量 0', value: '860', sealed: false },
+    { name: '毒雾', face: markOf('w_gas'), share: 0.02, percent: '1%', overkill: '过量 0', value: '640', sealed: false },
+    { name: '光柱', face: markOf('w_lightbeam'), share: 0.02, percent: '1%', overkill: '过量 0', value: '520', sealed: false },
+    { name: '回旋刃', face: markOf('w_boomerang'), share: 0.01, percent: '1%', overkill: '过量 0', value: '410', sealed: false },
   ])],
   banner: ['警示条', () => void banner(root, '兽潮来了', '从左边涌来', true)],
 };

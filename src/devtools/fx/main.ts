@@ -1,6 +1,7 @@
 // The battle effects in a scripted scene, for looking at and tuning them.
 // Open /fx.html under npm run dev; /fx.html?view=summons shows the summon sheet instead.
 import { BLUE, ORANGE, RED, WINE, makeEvents, outline, type ShapeName } from '../../core';
+import { cutMark } from '../../content';
 import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_DODGE, EVT_EXPLOSION, EVT_HERO_HURT, EVT_HIT } from '../../game';
 import { createFxStage, cut, dispatchEvents, makeBlades, makeBoss, makeElite, makeEliteBars, makeFigurePool, makeHero, makeMerchant, makePickup, makePortal, makeSummonBaker, orbitRing, turn, type FxStage, type Warning } from '../../render';
 import { previewSummon, runSummonPreview } from './summons';
@@ -23,8 +24,8 @@ function runScene(stage: FxStage): void {
   portal.view.position.set(280, 250);
   boss.view.position.set(1220, 420);
   stage.above.addChild(portal.view, boss.view, blades.view, hero.view);
-  boss.learn('pent', true);
-  boss.learn('arrow', true);
+  boss.learn(cutMark('w_bounce'), true);
+  boss.learn(cutMark('p_regen'), true);
   const merchant = makeMerchant(), elite = makeElite('hex');
   // The hero's helper: a paper drone from the same summon figures the battle draws.
   const summons = makeFigurePool(makeSummonBaker(stage.bake), stage.above), helper = previewSummon('w_drone', 1, 0, 0, { speed: 1 });
@@ -142,7 +143,7 @@ function runScene(stage: FxStage): void {
     ['击杀', () => { for (let i = 0; i < 12; i++) stage.bursts.shred(hero.view.x + (Math.random() - 0.5) * 260, hero.view.y + (Math.random() - 0.5) * 200, RED, 8); }],
     ['升级', () => stage.bursts.levelUp(hero.view.x, hero.view.y)],
     ['受伤', () => { hp = hp > 24 ? hp - 24 : 100; safe = 0.6; stage.camera.hurt(); }],
-    ['首领学招', () => { boss.learn((['star', 'plus', 'tri', 'hex'] satisfies ShapeName[])[learned++ % 4]!); stage.camera.shake(0.5); }],
+    ['首领学招', () => { boss.learn(cutMark((['w_fireball', 'w_sweep', 'w_chain', 'w_icespike'] satisfies string[])[learned++ % 4]!)); stage.camera.shake(0.5); }],
     ['首领受击', () => boss.hit()],
     ['首领死亡', () => { boss.view.visible = false; stage.bursts.collapse(boss.view.x, boss.view.y, 96); stage.camera.shake(1); setTimeout(() => (boss.view.visible = true), 2500); }],
   ];

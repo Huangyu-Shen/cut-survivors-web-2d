@@ -1,7 +1,8 @@
 // Short effects made of thrown paper: kills, impacts, level-ups, the BOSS coming
 // apart. A fixed number of pieces; when all are busy new ones are dropped.
 import { Container, Graphics } from 'pixi.js';
-import { BLUE, CARD, GOLD, INK, ORANGE, RED, WINE, makePool, makeRng, outline, regular, star } from '../../core';
+import { BLUE, CARD, GOLD, ORANGE, makePool, makeRng, outline, regular, star } from '../../core';
+import { ENEMY } from '../../content';
 import { easeOut } from './cut';
 
 export interface Bursts {
@@ -58,9 +59,9 @@ export function makeBursts(capacity = 700): Bursts {
       for (let n = 0; n < count; n++) toss(x, y, n % 4 === 3 ? CARD : color, 230, 0.5, 1, 260);
     },
     impact(x, y, r) {
-      wave(new Graphics().poly(star(10, r, r * 0.56).flat()).fill({ color: RED, alpha: 0.85 }), x, y, 0.32, 0.45, 1.12);
+      wave(new Graphics().poly(star(10, r, r * 0.56).flat()).fill({ color: ENEMY.warning, alpha: 0.85 }), x, y, 0.32, 0.45, 1.12);
       wave(new Graphics().poly(star(10, r * 0.55, r * 0.3, 0.3).flat()).fill(CARD), x, y, 0.22, 0.5, 1.1);
-      for (let n = 0; n < 16; n++) toss(x, y, [RED, INK, CARD][n % 3]!, r * 4, 0.45, 1, 200);
+      for (let n = 0; n < 16; n++) toss(x, y, [ENEMY.warning, ENEMY.shot_core, CARD][n % 3]!, r * 4, 0.45, 1, 200);
     },
     levelUp(x, y) {
       wave(new Graphics().poly(regular(24, 100).flat()).stroke({ color: GOLD, width: 9 }), x, y, 0.55, 0.2, 2.4);
@@ -69,8 +70,8 @@ export function makeBursts(capacity = 700): Bursts {
     },
     collapse(x, y, r) {
       wave(new Graphics().poly(outline('boss', r).flat()).stroke({ color: CARD, width: 12 }), x, y, 0.7, 0.6, 3.2);
-      wave(new Graphics().poly(star(12, r, r * 0.5).flat()).fill({ color: ORANGE, alpha: 0.8 }), x, y, 0.45, 0.3, 1.8);
-      for (let n = 0; n < 160; n++) toss(x + (rng() - 0.5) * r, y + (rng() - 0.5) * r, [WINE, RED, INK, CARD, ORANGE][n % 5]!, 520, 1.4, 2.1, 380, 120);
+      wave(new Graphics().poly(star(12, r, r * 0.5).flat()).fill({ color: ENEMY.elite_edge, alpha: 0.8 }), x, y, 0.45, 0.3, 1.8);
+      for (let n = 0; n < 160; n++) toss(x + (rng() - 0.5) * r, y + (rng() - 0.5) * r, [ENEMY.boss_layers[0]!, ENEMY.boss_layers[1]!, CARD, ENEMY.shot_core, ENEMY.elite_edge][n % 5]!, 520, 1.4, 2.1, 380, 120);
     },
     update(dt) {
       const drag = Math.exp(-3 * dt);

@@ -1,6 +1,7 @@
 // Plan U8/KTD9: the damage panel pages every row, keeps zero damage readable,
 // highlights the top row and marks sealed cards; Escape/Tab close it once.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { cutMark } from '../../../src/content';
 import { showDamage, type DamageRow } from '../../../src/ui';
 
 class FakeCanvas {
@@ -52,7 +53,7 @@ function buttonByText(root: Node, text: string): Node | undefined {
 
 const rows: DamageRow[] = Array.from({ length: 12 }, (_, i) => ({
   name: `卡${i}`,
-  shape: 'star',
+  face: { kind: 'card', mark: cutMark('w_homing') },
   share: 1 - i * 0.05,
   percent: `${12 - i}%`,
   overkill: `过量 ${i * 10}`,

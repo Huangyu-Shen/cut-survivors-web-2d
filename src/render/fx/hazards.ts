@@ -1,7 +1,8 @@
 // Warnings on the table: a faint red area, the inside growing until it strikes,
 // and a dashed edge marching around it.
 import { Graphics } from 'pixi.js';
-import { RED, hazardPolygons, type Hazard, type Point } from '../../core';
+import { hazardPolygons, type Hazard, type Point } from '../../core';
+import { ENEMY } from '../../content';
 
 /** A warning and how far it is toward striking, from 0 to 1. */
 export interface Warning {
@@ -50,7 +51,7 @@ export function makeHazards(): Hazards {
       for (const { shape, progress, color: tint, dash } of warnings) {
         // The last fifth before the strike flickers.
         const soon = progress > 0.8 && Math.floor(t * 16) % 2 === 0;
-        const color = tint ?? RED;
+        const color = tint ?? ENEMY.warning;
         const whole = hazardPolygons(shape);
         for (const polygon of whole) view.poly(polygon.flat()).fill({ color, alpha: soon ? 0.2 : 0.08 });
         for (const polygon of hazardPolygons(shape, Math.max(0.02, progress))) view.poly(polygon.flat()).fill({ color, alpha: 0.18 });

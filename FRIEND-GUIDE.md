@@ -24,3 +24,7 @@
 一局打完（或在暂停页点「结束这一局」）会到结算页，点「一键复制战报」，把复制到的中文战报发回来就行。
 
 要是提示「剪贴板不可用」，弹出框里的战报已经全选好了，手动复制全部文字发回来一样。
+
+---
+
+图标来自 [GameIcons.net](https://game-icons.net)（Lorc, Delapouite & contributors），授权 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。

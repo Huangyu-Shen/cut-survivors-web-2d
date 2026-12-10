@@ -14,7 +14,7 @@
   },
   "camps": {
     "ally":  { "body": "sage", "trim": "card", "shade": "mid", "mark": "ink" },
-    "enemy": { "body": "red", "trim": "wine", "shade": "wine", "mark": "ink", "accent": "wine" }
+    "enemy": { "body": "ink-violet", "trim": "charcoal", "shade": "ink", "mark": "magenta", "accent": "magenta" }
   },
   "states": {
     "unit": 12,

@@ -2,10 +2,11 @@
 // numbers and the summon countdown update in place, the tooltip survives updates,
 // sealed cards sit in their own row above the held rows.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { cutMark } from '../../../src/content';
 import { makeHud, type HudView, type SlotView } from '../../../src/ui';
 
 const slot = (overrides: Partial<SlotView> = {}): SlotView => ({
-  name: '追踪剑', level: 1, shape: 'star', sealed: false, lines: ['伤害 10'], ...overrides,
+  name: '追踪剑', level: 1, mark: cutMark('w_homing'), sealed: false, lines: ['伤害 10'], ...overrides,
 });
 
 function viewWith(attack: SlotView[], support: SlotView[] = [], debuffs: HudView['debuffs'] = []): HudView {
@@ -51,7 +52,7 @@ describe('hud slots (U3)', () => {
   it('shows the summon cooldown, updates it in place and hides it at zero', () => {
     const stage = new FakeElement();
     const hud = makeHud(stage as unknown as HTMLElement);
-    const summon = slot({ name: '纸鹤', level: 2, shape: 'diamond', lines: ['召唤一只纸鹤'], cooldown: { left: 2, ratio: 1 } });
+    const summon = slot({ name: '分裂萤', level: 2, mark: cutMark('s_firefly'), lines: ['召唤一只纸萤'], cooldown: { left: 2, ratio: 1 } });
     hud.update(viewWith([summon]));
 
     const slots = byClass(stage, 'hud-slots');
@@ -78,11 +79,11 @@ describe('hud slots (U3)', () => {
     const stage = new FakeElement();
     const hud = makeHud(stage as unknown as HTMLElement);
     const attack = [
-      ...Array.from({ length: 6 }, (_, i) => slot({ name: `攻${i}`, level: 1, shape: 'star' })),
-      slot({ name: '封A', level: 1, shape: 'pent', sealed: true }),
-      slot({ name: '封B', level: 2, shape: 'hex', sealed: true }),
+      ...Array.from({ length: 6 }, (_, i) => slot({ name: `攻${i}`, level: 1, mark: cutMark('w_homing') })),
+      slot({ name: '封A', level: 1, mark: cutMark('w_bounce'), sealed: true }),
+      slot({ name: '封B', level: 2, mark: cutMark('w_fireball'), sealed: true }),
     ];
-    const support = [slot({ name: '封C', level: 1, shape: 'plus', sealed: true }), slot({ name: '辅0', level: 1, shape: 'dart' })];
+    const support = [slot({ name: '封C', level: 1, mark: cutMark('p_might'), sealed: true }), slot({ name: '辅0', level: 1, mark: cutMark('p_growth') })];
     hud.update(viewWith(attack, support, [{ kind: 'slow', shape: 'hex', timeLeft: 2, maxTime: 3 }]));
 
     const slots = byClass(stage, 'hud-slots');

@@ -1,7 +1,8 @@
 // Cut paper in the DOM, ported from art/art-direction.html, style B (the approved
 // look). Every panel of the interface is made here, so edges, shadows and grain
 // stay the same everywhere. Sizes are in the 1600×900 logical stage.
-import { BLUE, CARD, INK, RED, SHAPES, TABLE, WINE, rough, scrapAt, type Point, type ShapeName } from '../core';
+import { BLUE, CARD, INK, RED, SHAPES, TABLE, WINE, flattenPath, rough, scrapAt, type Point, type ShapeName } from '../core';
+import { ENEMY, MISC_ICONS, SCHOOL_COLORS, iconPath, iconSvg, type CutMark } from '../content';
 import { whenPapersClear } from './motion';
 
 export { BLUE, CARD, GOLD, INK, MID, ORANGE, PAPER, RED, SAGE, SHAPES, TABLE, WINE, hash, rough, scrapAt, type Point, type Scrap, type ShapeName } from '../core';
@@ -71,6 +72,31 @@ export function shape(parent: Element, name: ShapeName, x: number, y: number, r:
   return piece.box;
 }
 
+/** A card's own icon, cut from its school's paper — the mark every card wears (plan U11). */
+export function markIcon(parent: Element, mark: CutMark, x: number, y: number, r: number, lift = 6, rotate = 0): HTMLDivElement {
+  const half = r * 1.35;
+  const piece = paper(parent, x - half, y - half, half * 2, half * 2, { color: SCHOOL_COLORS[mark.school], lift, jag: 0, rotate });
+  // The icon's flattened silhouette clips the paper, so one glyph is one hand-cut piece.
+  const d = flattenPath(iconPath(mark.icon))
+    .map(poly => rough(poly.map(([px, py]): Point => [half + (px / 512) * half * 2, half + (py / 512) * half * 2]), 0.8))
+    .map(poly => `M${poly.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join('L')}Z`)
+    .join('');
+  piece.face.style.clipPath = `path("${d}")`;
+  piece.box.title = mark.name;
+  piece.box.setAttribute('aria-label', mark.name);
+  return piece.box;
+}
+
+/** What a face wears: a card's own mark, or a plain cut shape for non-cards (plan U11). */
+export type FaceMark = { kind: 'card'; mark: CutMark } | { kind: 'shape'; shape: ShapeName };
+
+/** Draw a face mark: the card's icon on its school paper, or a plain cut shape. */
+export function faceMark(parent: Element, face: FaceMark, x: number, y: number, r: number, color: string, lift = 6, rotate = 0): HTMLDivElement {
+  return face.kind === 'card'
+    ? markIcon(parent, face.mark, x, y, r, lift, rotate)
+    : shape(parent, face.shape, x, y, r, color, lift, rotate);
+}
+
 /** A strip of masking tape centred at (x, y). */
 export function tape(parent: Element, x: number, y: number, w: number, rotate: number): HTMLDivElement {
   const piece = paper(parent, x - w / 2, y - 10, w, 20, { lift: 0, jag: 1.8, rotate });
@@ -109,23 +135,23 @@ export async function sheet(stage: Element): Promise<{ screen: HTMLDivElement; l
   return { screen, layer };
 }
 
-/** A cut card taped down, centred at (x, y). */
-export function taped(parent: Element, name: ShapeName, x: number, y: number, tilt: number): HTMLDivElement {
+/** A cut card taped down, centred at (x, y): its own icon on its school's paper (plan U11). */
+export function taped(parent: Element, mark: CutMark, x: number, y: number, tilt: number): HTMLDivElement {
   const node = at(el('', parent), x, y, 0, 0);
   const scrap = paper(node, -28, -35, 56, 70, { lift: 5, jag: 1, rotate: tilt });
-  shape(scrap.face, name, 28, 36, 16, BLUE, 2);
+  markIcon(scrap.face, mark, 28, 36, 16, 2);
   tape(node, 0, -34, 36, tilt * 2 - 0.1);
   return node;
 }
 
 /** The BOSS: three layers of paper turning against each other, wearing the cut cards. */
-export function bossFigure(parent: Element, x: number, y: number, r: number, cuts: readonly ShapeName[]): HTMLDivElement {
+export function bossFigure(parent: Element, x: number, y: number, r: number, cuts: readonly CutMark[]): HTMLDivElement {
   const node = at(el('', parent), x, y, 0, 0);
   const body = el('breathe', node);
-  shape(body, 'boss', 0, 0, r, WINE, 16).classList.add('turn');
-  shape(body, 'boss', 0, 0, r * 0.68, RED, 6, 0.45).classList.add('turn', 'back');
-  shape(body, 'boss', 0, 0, r * 0.38, INK, 5, 0.2).classList.add('turn');
-  cuts.forEach((name, i) => { const s = scrapAt(i, r); taped(node, name, s.x, s.y, s.tilt).style.scale = String(Math.min(1, 0.35 + r / 260)); });
+  shape(body, 'boss', 0, 0, r, ENEMY.boss_layers[0]!, 16).classList.add('turn');
+  shape(body, 'boss', 0, 0, r * 0.68, ENEMY.boss_layers[1]!, 6, 0.45).classList.add('turn', 'back');
+  shape(body, 'boss', 0, 0, r * 0.38, ENEMY.boss_layers[2]!, 5, 0.2).classList.add('turn');
+  cuts.forEach((mark, i) => { const s = scrapAt(i, r); taped(node, mark, s.x, s.y, s.tilt).style.scale = String(Math.min(1, 0.35 + r / 260)); });
   return node;
 }
 
@@ -135,4 +161,11 @@ export function scissors(parent: Element): HTMLDivElement {
   const blade = (k: number) => `<g class="blade" style="--k:${k}"><path d="M0 ${-5 * k}L150 ${2 * k}L154 ${6 * k}L0 ${11 * k}Z" fill="#C4C1B8"/><path d="M0 ${4 * k}L-36 ${-24 * k}" stroke="${INK}" stroke-width="11"/><circle cx="-57" cy="${-39 * k}" r="26" fill="none" stroke="${INK}" stroke-width="12"/></g>`;
   node.innerHTML = `<svg width="1" height="1" overflow="visible">${blade(-1)}${blade(1)}<circle r="7" fill="${INK}"/></svg>`;
   return node;
+}
+
+/** The cutting cursor: the extracted game-icons scissors, cut from ink paper
+ *  (plan U4 — same icon source as the map, never a hand-drawn duplicate). */
+export function scissorsCursor(): string {
+  const svg = encodeURIComponent(iconSvg(MISC_ICONS.scissors, 32, INK));
+  return `url("data:image/svg+xml;utf8,${svg}") 16 16`;
 }

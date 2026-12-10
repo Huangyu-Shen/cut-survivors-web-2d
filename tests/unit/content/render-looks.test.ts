@@ -1,14 +1,15 @@
-// Area D plan U2: the batch renderer's data table fails loudly on a missing or
-// out-of-range key, and every key it declares is actually read.
+// Area D plan U2 + U10/KTD12: the batch renderer's data table fails loudly on a
+// missing or out-of-range key, and every key it declares is actually read. The
+// palette block resolves enemy paints and school bottoms through PALETTE.
 import { describe, expect, it } from 'vitest';
 import looks from '../../../data/render_looks.json';
-import { RENDER_LOOKS, readRenderLooks } from '../../../src/content';
+import { DEBUFF_KINDS, ENEMY, RENDER_LOOKS, SCHOOL_COLORS, SCHOOLS, readRenderLooks } from '../../../src/content';
 
 const copy = (): Record<string, any> => JSON.parse(JSON.stringify(looks));
 
 describe('render looks reader', () => {
   it('reads the shipped table with every key, in ranges', () => {
-    expect(RENDER_LOOKS).toEqual(looks);
+    expect(RENDER_LOOKS).toEqual(readRenderLooks(looks));
     expect(RENDER_LOOKS.crowd.body_scale).toBeGreaterThan(0);
     expect(RENDER_LOOKS.crowd.body_scale).toBeLessThanOrEqual(1.5);
     expect(RENDER_LOOKS.crowd.fade_share).toBeGreaterThanOrEqual(0);
@@ -17,22 +18,55 @@ describe('render looks reader', () => {
     expect(Number.isInteger(RENDER_LOOKS.pickups.gold_frames)).toBe(true);
   });
 
-  it('reads every key, including the motion values, so no key is an orphan', () => {
+  it('reads every key, including the motion and palette values, so no key is an orphan', () => {
     const read = readRenderLooks(looks);
-    expect(Object.keys(read).sort()).toEqual(['crowd', 'motion', 'pickups']);
+    expect(Object.keys(read).sort()).toEqual(['crowd', 'motion', 'palette', 'pickups']);
     expect(Object.keys(read.crowd).sort()).toEqual([
       'atlas_max_scale', 'body_scale', 'crowd_headroom', 'facings', 'fade_share', 'lift',
     ]);
     expect(Object.keys(read.pickups).sort()).toEqual(['bob_amp', 'bob_hz', 'gold_frames', 'gold_spin_hz']);
     expect(Object.keys(read.motion).sort()).toEqual(['snap_distance']);
+    expect(Object.keys(read.palette).sort()).toEqual(['enemy', 'schools']);
+    expect(Object.keys(read.palette.enemy).sort()).toEqual([
+      'aura', 'boss_layers', 'crowd', 'debuffs', 'elite_body', 'elite_core', 'elite_edge',
+      'shot_body', 'shot_core', 'shot_edge', 'warning', 'zone',
+    ]);
+  });
+
+  it('resolves the enemy palette and the seven school bottoms to paint', () => {
+    expect(ENEMY.crowd.length).toBeGreaterThanOrEqual(2);
+    expect(ENEMY.boss_layers).toHaveLength(3);
+    expect(ENEMY.debuffs).toEqual(Object.fromEntries(DEBUFF_KINDS.map(kind => [kind, expect.any(String)])));
+    expect(Object.keys(SCHOOL_COLORS).sort()).toEqual([...SCHOOLS].sort());
+    for (const paint of [...Object.values(ENEMY.debuffs), ...Object.values(SCHOOL_COLORS), ENEMY.warning, ENEMY.zone]) {
+      expect(paint).toMatch(/^#[0-9A-F]{6}$/i);
+    }
   });
 
   it.each([
-    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'], ['motion', null],
+    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'], ['motion', null], ['palette', null],
   ])('rejects a missing %s table', (name, value) => {
     const raw = copy();
     raw[name] = value;
     expect(() => readRenderLooks(raw)).toThrow(name);
+  });
+
+  it('rejects a palette colour that is not in the shared PALETTE table', () => {
+    const bad = copy();
+    bad.palette.enemy.warning = 'neon-green';
+    expect(() => readRenderLooks(bad)).toThrow(/warning/);
+    const badSchool = copy();
+    badSchool.palette.schools.precision = 'purple-ish';
+    expect(() => readRenderLooks(badSchool)).toThrow(/precision/);
+    const noSchool = copy();
+    delete noSchool.palette.schools.summon;
+    expect(() => readRenderLooks(noSchool)).toThrow(/summon/);
+    const twoLayers = copy();
+    twoLayers.palette.enemy.boss_layers = ['ink-violet', 'charcoal'];
+    expect(() => readRenderLooks(twoLayers)).toThrow(/boss_layers/);
+    const noDebuff = copy();
+    delete noDebuff.palette.enemy.debuffs.pull;
+    expect(() => readRenderLooks(noDebuff)).toThrow(/pull/);
   });
 
   it.each([

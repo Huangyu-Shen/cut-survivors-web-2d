@@ -1,7 +1,8 @@
-// Area D plan U2/KTD2: the crowd's faded paper is computed from palette colours
-// and always lands between the enemy colour and the table paper.
+// Area D plan U2/KTD2 + U10: the crowd's faded paper is computed from palette
+// colours and always lands between the enemy colour and the table paper —
+// including the dark enemy-family silhouettes (plan U10's layered fading).
 import { describe, expect, it } from 'vitest';
-import { ORANGE, PAPER, RED, WINE } from '../../../src/core';
+import { CHARCOAL, DEEP_INDIGO, INK_VIOLET, MAGENTA, ORANGE, PAPER, PLUM, RED, WINE } from '../../../src/core';
 import { fadePaper } from '../../../src/render/batch/fade';
 
 const channels = (color: string): number[] => {
@@ -11,13 +12,13 @@ const channels = (color: string): number[] => {
 const distance = (a: number[], b: number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 
 describe('fadePaper', () => {
-  it.each([RED, ORANGE, WINE])('mixes %s closer to the table paper', color => {
+  it.each([RED, ORANGE, WINE, INK_VIOLET, DEEP_INDIGO, CHARCOAL, PLUM, MAGENTA])('mixes %s closer to the table paper', color => {
     const faded = fadePaper(color, 0.28);
     expect(distance(channels(faded), channels(PAPER))).toBeLessThan(distance(channels(color), channels(PAPER)));
   });
 
   it('keeps every channel inside 0–255', () => {
-    for (const color of [RED, ORANGE, WINE, PAPER]) {
+    for (const color of [RED, ORANGE, WINE, PAPER, INK_VIOLET, DEEP_INDIGO, CHARCOAL, PLUM, MAGENTA]) {
       for (const share of [0, 0.2, 0.4, 1]) {
         for (const channel of channels(fadePaper(color, share))) {
           expect(channel).toBeGreaterThanOrEqual(0);

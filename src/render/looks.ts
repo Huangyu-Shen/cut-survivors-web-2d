@@ -1,7 +1,8 @@
 // Which paper shape each enemy is cut as. The five chasers get a shape each, so the
 // crowd reads at a glance (a splitter and the small shards it leaves share one); the other behaviours keep the look they had.
-import { ORANGE, RED, SHAPES, WINE, outline, regular, star, type Point, type ShapeName } from '../core';
-import { RENDER_LOOKS } from '../content';
+// Enemy paper is the dark silhouette family (plan U10/KTD12), read from data.
+import { SHAPES, outline, regular, star, type Point, type ShapeName } from '../core';
+import { ENEMY, RENDER_LOOKS } from '../content';
 import type { DebuffKind } from '../game';
 import { fadePaper } from './batch/fade';
 
@@ -16,12 +17,12 @@ export function enemyShape(kind: string, ai: string | undefined): ShapeName {
   return BY_KIND[kind] ?? BY_AI[ai ?? ''] ?? FALLBACK;
 }
 
-/** The warm papers an enemy may be cut from, chosen by kind. */
-const WARM = [RED, ORANGE, WINE] as const;
+/** The dark silhouette papers an enemy may be cut from, chosen by kind. */
+const CROWD = ENEMY.crowd;
 
-/** Enemy paper comes from the approved palette, chosen by kind so each kind keeps its colour. */
+/** Enemy paper comes from the enemy family, chosen by kind so each kind keeps its colour. */
 export function paper(kind: string): string {
-  return WARM[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % WARM.length]!;
+  return CROWD[[...kind].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % CROWD.length]!;
 }
 
 /**

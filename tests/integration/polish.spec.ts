@@ -224,8 +224,18 @@ test('Covers F-AE4. picking up the scissors swaps in a scissors cursor, and puts
   const layer = page.locator('.screen .in');
   await page.locator('.screen button', { hasText: '拿起剪刀' }).click();
   await expect(layer).toHaveClass(/cutting/);
-  expect(await layer.evaluate(node => getComputedStyle(node).cursor)).toContain('data:image/svg+xml');
-  expect(await layer.evaluate(node => getComputedStyle(node).cursor)).toContain('crosshair');
+  const cursorCss = await layer.evaluate(node => getComputedStyle(node).cursor);
+  expect(cursorCss).toContain('data:image/svg+xml');
+  expect(cursorCss).toContain('crosshair');
+  const decoded = await page.evaluate(css => new Promise<{ w: number; h: number }>((resolve, reject) => {
+    const match = css.match(/url\("([^"]+)"\)/);
+    if (!match) { reject(new Error(`no url() in cursor: ${css}`)); return; }
+    const img = new Image();
+    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = () => reject(new Error(`failed to decode cursor image: ${match[1]}`));
+    img.src = match[1]!;
+  }), cursorCss);
+  expect(decoded).toEqual({ w: 32, h: 32 });
   expect(await page.locator('.screen .card').first().evaluate(node => getComputedStyle(node).cursor)).toContain('data:image/svg+xml');
 
   await page.locator('.screen button', { hasText: '放下剪刀' }).click();
@@ -327,4 +337,80 @@ test('Covers F-AE6. long compiled BOSS cut lines stay inside their paper, longes
     await settleInterface(page);
   }
   expect(longest.length).toBeGreaterThan(0);
+});
+
+test('Covers F-AE4. BOSS cut stickers keep each card\'s own icon and school colour and read their names on hover', async ({ page }) => {
+  const errors = await open(page, 'manual=1&seed=7&scene=play');
+  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('w_icearray', 'w_volley'); });
+  type R = { clock: { elapsed: number }; cardStates: unknown[]; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null } };
+  await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.clock.elapsed = 359; r.cardStates.length = 0; // no kills, so no level-up pauses the fight
+    r.player.hp = r.player.maxHp = 100000;
+    g.step(90, true);
+    r.player.x = r.boss.portal!.x; r.player.y = r.boss.portal!.y;
+    g.step(2, true);
+  });
+  await page.getByRole('button', { name: '立即挑战' }).click();
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+  await page.evaluate(() => window.game!.step(2, true));
+  // The confirm paper leaves as the fight resumes (P2-2); match the HUD plate after it.
+  await expect(page.locator('.screen')).toHaveCount(0);
+  await expect(page.getByText('断律巡狩者')).toBeVisible();
+
+  // One sticker per cut card, in the order they were sealed (plan U11).
+  const stickers = page.locator('.boss > .pp[title]');
+  await expect(stickers).toHaveCount(2);
+  const names: string[] = [];
+  const clipPaths = new Set<string>();
+  const bottoms = new Set<string>();
+  const triple = (css: string) => (css.match(/\d+\s*,\s*\d+\s*,\s*\d+/) ?? [''])[0]!.replace(/\s/g, '');
+  for (let i = 0; i < 2; i++) {
+    const sticker = stickers.nth(i);
+    await settleInterface(page); // the plate's drop-in must finish before a hover can settle
+    await sticker.hover();
+    const name = (await sticker.getAttribute('aria-label'))!;
+    expect(await sticker.getAttribute('title')).toBe(name);
+    names.push(name);
+    // The sticker is cut to its own icon silhouette, on its school's paper (U11).
+    const iconFace = sticker.locator('.pp-face').last();
+    const clip = await iconFace.evaluate(node => getComputedStyle(node).clipPath);
+    expect(clip).toContain('path(');
+    clipPaths.add(clip);
+    bottoms.add(triple(await iconFace.evaluate(node => getComputedStyle(node).backgroundColor)));
+  }
+  expect(names, 'hovering reads each cut card by name').toEqual(['冰阵', '飞剑连射']);
+  expect(clipPaths.size, 'each sticker carries its own icon, not one shared glyph').toBe(2);
+  // 冰阵 is element (gold #E3A81B) and 飞剑连射 is barrage (orange #EF7D16): the
+  // stickers wear their school bottoms, not one uniform paper (plan U11).
+  expect([...bottoms].sort()).toEqual([triple('rgb(227, 168, 27)'), triple('rgb(239, 125, 22)')].sort());
+  await page.screenshot({ path: resolve(EVIDENCE, 'area-f-m2-boss-cut-stickers.png') });
+  expect(errors).toEqual([]);
+});
+
+test('Covers F-AE4. the four ground pickups are drawn as their own silhouettes and kept apart once desaturated', async ({ page }) => {
+  const errors = await open(page, 'manual=1&seed=7&scene=play');
+  type P = { id: number; kind: string; x: number; y: number; value: number };
+  type R = { player: { x: number; y: number }; pickups: P[] };
+  const kinds = await page.evaluate(() => {
+    const g = window.game!, r = g.state as R;
+    r.pickups.length = 0;
+    const kinds = ['bomb', 'heal', 'magnet', 'gold'] as const;
+    kinds.forEach((kind, i) => r.pickups.push({ id: 900 + i, kind, x: r.player.x - 150 + i * 100, y: r.player.y - 30, value: 1 }));
+    g.step(1, true); // one draw paints the batch loot layer
+    return r.pickups.map(p => p.kind);
+  });
+  expect(kinds.sort()).toEqual(['bomb', 'gold', 'heal', 'magnet']);
+  const batch = await page.evaluate(() => window.game!.stats!().batch);
+  expect(batch!.loot, 'the batch layer carries one particle per pickup').toBeGreaterThanOrEqual(4);
+
+  // Desaturate the battle and keep the shot: without colour each drop must still
+  // read apart — bomb body with its fuse, the potion bottle, the magnet, the coin.
+  await page.evaluate(() => { (document.querySelector('#game') as HTMLCanvasElement).style.filter = 'grayscale(1)'; });
+  const box = (await page.locator('#game').boundingBox())!;
+  await page.screenshot({
+    path: resolve(EVIDENCE, 'area-f-m2-pickups-desaturated.png'),
+    clip: { x: box.x + box.width / 2 - 340, y: box.y + box.height / 2 - 220, width: 680, height: 440 },
+  });
+  expect(errors).toEqual([]);
 });

@@ -8,6 +8,11 @@ export type Point = readonly [number, number];
 /** The colours of style B. */
 export const INK = '#201B17', PAPER = '#EDE6D6', CARD = '#FBF7EC', MID = '#7D7264', RED = '#D8381F', WINE = '#8F2230', ORANGE = '#EF7D16', BLUE = '#2447A6', GOLD = '#E3A81B', SAGE = '#9DB59A', TABLE = '#2B241E';
 
+/** The enemy family (plan U10/KTD12): low-saturation dark silhouette papers and
+ *  the high-contrast magenta/plum warnings, so the whole warm-bright spectrum
+ *  stays free for player skills. Five new papers, the plan's ceiling. */
+export const CHARCOAL = '#3E3E48', INK_VIOLET = '#2B2244', DEEP_INDIGO = '#27305C', PLUM = '#5C2A55', MAGENTA = '#C23A8B', SLATE = '#3F5D6B';
+
 const TAU = Math.PI * 2;
 
 /** A fixed value from 0 to 1 for n, so an edge is cut the same way every time. */

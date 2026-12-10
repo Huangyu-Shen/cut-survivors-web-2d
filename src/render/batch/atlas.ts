@@ -3,11 +3,12 @@
 // plan KTD1–KTD5). Painted once at startup with the hand-cut paper palette; a
 // battle never builds a shape again.
 import { Rectangle, Texture } from 'pixi.js';
-import { BLUE, CARD, GOLD, INK, RED, SAGE, outline, regular, star, type Point } from '../../core';
-import type { EnemyDef, RenderLooks } from '../../content';
-import { fill, piece, place } from '../horde/paper';
+import { BLUE, CARD, GOLD, INK, RED, SAGE, outline, regular, type Point } from '../../core';
+import { ENEMY, type EnemyDef, type RenderLooks } from '../../content';
+import { fill, piece, pieceHollow, place } from '../horde/paper';
 import { crowdPaper, enemyShape } from '../looks';
-import { FOE_SHOT_SIDE, PICKUP_SIDES, crowdCellSide, flashFrames, planAtlas, type CellSize } from './layout';
+import { PICKUP_DROPS, pickupPolys, type PickupDrop } from '../pickup-shapes';
+import { atlasCells, flashFrames, planAtlas } from './layout';
 
 /** The painted pieces, one texture each, all cut from the same canvas. */
 export interface BatchAtlas {
@@ -28,11 +29,8 @@ const CUT = 0.6;
 const FOLD_ALPHA = 0.22;
 const FOE_SHOT_RADIUS = 12;
 
-/** One cell to paint, sized in logical pixels. */
-interface Job {
-  readonly size: CellSize;
-  readonly paint: (c: CanvasRenderingContext2D) => void;
-}
+/** One cell's paint; its size comes from `atlasCells`, in the same order (plan U12). */
+type Job = (c: CanvasRenderingContext2D) => void;
 
 /** The lower half of a shape, drawn once as a translucent fold over the paper. */
 function foldShape(points: readonly Point[]): Point[] {
@@ -52,58 +50,59 @@ function crowdJobs(looks: RenderLooks, enemyDefs: readonly EnemyDef[]): Job[] {
   const jobs: Job[] = [];
   for (const def of enemyDefs) {
     const shape = enemyShape(def.id, def.ai);
-    const side = crowdCellSide(def, bodyScale, lift, shape);
     const points = outline(shape, def.radius * bodyScale);
     const paper = crowdPaper(def.id);
     for (let i = 0; i < facings; i++) {
       const angle = (i / facings) * TAU;
-      jobs.push({ size: { width: side, height: side }, paint: c => {
+      jobs.push(c => {
         piece(c, place(points, angle), paper, lift, CUT);
         fold(c, points, angle);
-      } });
+      });
     }
     // A flash frame carries no fold, so a 4-fold symmetric shape needs a quarter of the facings.
     for (let i = 0; i < flashFrames(shape, facings); i++) {
       const angle = (i / facings) * TAU;
-      jobs.push({ size: { width: side, height: side }, paint: c => piece(c, place(points, angle), CARD, 0, 0.5) });
+      jobs.push(c => piece(c, place(points, angle), CARD, 0, 0.5));
     }
   }
   return jobs;
 }
 
-/** The pickup jobs: the xp shard, the coin's spin frames, and one card face per drop. */
+/** The paper each drop is cut from (plan U12). */
+const DROP_PAPER: Readonly<Record<PickupDrop, string>> = { heal: SAGE, magnet: BLUE, bomb: RED };
+
+/** The pickup jobs: the xp shard, the coin's spin frames, then the three icon-cut drops. */
 function pickupJobs(looks: RenderLooks): Job[] {
   const { gold_frames: goldFrames } = looks.pickups;
-  const square = (width: number): CellSize => ({ width, height: width });
-  const jobs: Job[] = [{
-    size: square(PICKUP_SIDES.xp),
-    paint: c => { piece(c, regular(8, 8), BLUE, 3, 0.5); piece(c, regular(4, 3), CARD, 0, 0.2); },
+  const jobs: Job[] = [c => {
+    piece(c, regular(8, 8), BLUE, 3, 0.5);
+    piece(c, regular(4, 3), CARD, 0, 0.2);
   }];
   for (let i = 0; i < goldFrames; i++) {
     const spin = 0.35 + Math.abs(Math.cos((i / goldFrames) * TAU)) * 0.65;
-    jobs.push({ size: square(PICKUP_SIDES.gold), paint: c => {
+    jobs.push(c => {
       c.scale(spin, 1);
       piece(c, regular(4, 13), GOLD, 4, 0.6);
       piece(c, regular(4, 4), INK, 0, 0.2);
-    } });
+    });
   }
-  const face = (detail: readonly Point[], color: string): Job => ({
-    size: square(PICKUP_SIDES.card),
-    paint: c => { piece(c, regular(8, 16), CARD, 6, 0.8); piece(c, detail, color, 1, 0.4); },
-  });
-  jobs.push(face(outline('plus', 9), SAGE));
-  jobs.push(face(outline('arrow', 9), BLUE));
-  jobs.push(face(star(4, 9, 4), RED));
+  // Each drop is its icon's silhouette on its own paper — no shared base plate.
+  for (const drop of PICKUP_DROPS) {
+    const color = DROP_PAPER[drop];
+    jobs.push(c => pieceHollow(c, pickupPolys(drop), color, 5, 0.7));
+  }
   return jobs;
 }
 
-/** The enemy shot jobs: the same red diamond the battle always drew, one per facing. */
+/** The enemy shot jobs: a pale-edged magenta diamond with a black-violet core, one per facing. */
 function foeShotJobs(looks: RenderLooks): Job[] {
   const points = outline('diamond', FOE_SHOT_RADIUS);
-  return Array.from({ length: looks.crowd.facings }, (_, i): Job => ({
-    size: { width: FOE_SHOT_SIDE, height: FOE_SHOT_SIDE },
-    paint: c => piece(c, place(points, (i / looks.crowd.facings) * TAU), RED, 0, 0.4),
-  }));
+  return Array.from({ length: looks.crowd.facings }, (_, i): Job => c => {
+    const angle = (i / looks.crowd.facings) * TAU;
+    piece(c, place(outline('diamond', FOE_SHOT_RADIUS * 1.3), angle), ENEMY.shot_edge, 4, 1.2);
+    piece(c, place(points, angle), ENEMY.shot_body, 0, 0.4);
+    piece(c, place(outline('diamond', FOE_SHOT_RADIUS * 0.45), angle), ENEMY.shot_core, 0, 0.2);
+  });
 }
 
 /**
@@ -114,7 +113,9 @@ function foeShotJobs(looks: RenderLooks): Job[] {
  */
 export function paintBatchAtlas(scale: number, looks: RenderLooks, enemyDefs: readonly EnemyDef[]): BatchAtlas {
   const jobs = [...crowdJobs(looks, enemyDefs), ...pickupJobs(looks), ...foeShotJobs(looks)];
-  const plan = planAtlas(jobs.map(job => job.size), scale, SIDE);
+  const cells = atlasCells(looks, enemyDefs);
+  if (jobs.length !== cells.length) throw new Error(`the batch atlas: ${jobs.length} paints for ${cells.length} cells`);
+  const plan = planAtlas(cells, scale, SIDE);
   if (!plan.fits) throw new Error('the batch atlas is full: shrink the pieces or raise the sheet side');
   const canvas = document.createElement('canvas');
   canvas.width = SIDE;
@@ -127,7 +128,7 @@ export function paintBatchAtlas(scale: number, looks: RenderLooks, enemyDefs: re
     c.clip();
     c.translate(at.x + at.width / 2, at.y + at.height / 2);
     c.scale(scale, scale);
-    jobs[i]!.paint(c);
+    jobs[i]!(c);
     c.restore();
   });
   const whole = Texture.from(canvas);

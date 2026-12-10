@@ -1,6 +1,6 @@
 // The reference screens opened from the pause menu: settings, the card codex and
 // the damage breakdown.
-import { BLUE, CARD, INK, MID, RED, at, button, el, label, paper, shape, sheet, tape, type ShapeName } from '../paper';
+import { BLUE, CARD, INK, MID, RED, at, button, el, faceMark, label, paper, sheet, tape, type FaceMark } from '../paper';
 import { dropIn, lay, slap, slideDown, slideUp } from '../motion';
 import { paginate } from './paging';
 
@@ -91,7 +91,8 @@ export async function showSettings(stage: HTMLElement, settings: readonly Settin
 /** One codex grid entry; a locked entry's name and detail are never written to the DOM. */
 export interface CodexEntry {
   name: string;
-  shape: ShapeName;
+  /** The card's own mark, or a plain shape for BOSS pages (plan U11). */
+  face: FaceMark;
   seen: boolean;
   /** The detail heading: type/school/family for a card, the floor for a BOSS. */
   kind: string;
@@ -124,7 +125,7 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
       label(face, entry ? '还没见过' : '指一张卡看看', 195, 280, 'serif mid s28', 'center');
       return;
     }
-    shape(face, entry.shape, 195, 64, 30, BLUE, 5).classList.add('breathe');
+    faceMark(face, entry.face, 195, 64, 30, BLUE, 5).classList.add('breathe');
     label(face, entry.name, 195, 112, 'serif s32', 'center');
     label(face, entry.kind, 195, 158, 'mid s16', 'center');
     at(el('t wrap s16', face, entry.core), 24, 190, 342);
@@ -156,7 +157,7 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
       node.setAttribute('aria-label', entry.seen ? entry.name : '未见过的卡');
       const face = paper(node, 0, 0, 142, 108, { color: entry.seen ? CARD : MID, lift: 5, jag: 1.2, rotate: ((i % 3) - 1) * 0.015 }).face;
       if (entry.seen) {
-        shape(face, entry.shape, 71, 40, 19, BLUE, 3);
+        faceMark(face, entry.face, 71, 40, 19, BLUE, 3);
         label(face, entry.name, 71, 74, 'serif s18', 'center');
       } else label(face, '？', 71, 30, 'serif light s32', 'center');
       node.onmouseenter = node.onfocus = () => read(entry);
@@ -190,7 +191,8 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
 /** One source of damage; share is 0 to 1 of the largest row, percent is 0 to 100 of the run. */
 export interface DamageRow {
   name: string;
-  shape: ShapeName;
+  /** The card's own mark, or a plain shape for unbound sources (plan U11). */
+  face: FaceMark;
   /** Bar fill, 0 to 1 of the largest row. */
   share: number;
   /** Share of the run's total effective damage, already formatted ("62%"). */
@@ -223,7 +225,7 @@ export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[])
     page = shown.page;
     shown.items.forEach((row, i) => {
       const y = 30 + i * 56, rank = shown.page * DAMAGE_PAGE_SIZE + i;
-      shape(body, row.shape, 60, y + 18, 15, row.sealed ? MID : BLUE, 3);
+      faceMark(body, row.face, 60, y + 18, 15, row.sealed ? MID : BLUE, 3);
       label(body, row.sealed ? `${row.name}（已归 BOSS）` : row.name, 100, y + 5, `serif s18${rank === 0 ? ' red' : ''}`);
       const track = at(el('bar', body), 368, y + 7, 330, 22);
       track.style.background = '#DDD3BC';

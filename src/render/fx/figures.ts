@@ -2,10 +2,11 @@
 // given, the portal and the blades circling the hero. Each is a container to
 // place in the world and an update to call every frame.
 import { Container, Graphics } from 'pixi.js';
-import { BLUE, CARD, INK, ORANGE, RED, WINE, hash, outline, regular, scrapAt, type ShapeName } from '../../core';
+import { BLUE, CARD, INK, ORANGE, RED, flattenPath, hash, outline, regular, scrapAt, type Point, type ShapeName } from '../../core';
+import { ENEMY, SCHOOL_COLORS, iconPath, type CutMark } from '../../content';
 import type { DebuffKind } from '../../game';
 import { bossLayers, debuffShape } from '../looks';
-import { cut, easeBack, turn } from './cut';
+import { cut, cutHollow, easeBack, turn } from './cut';
 
 export interface HeroView {
   vx: number; vy: number; hp: number; maxHp: number; shield: number;
@@ -21,10 +22,10 @@ export function makeHero(): Hero {
   const outer = cut(outline('hero', 23), CARD, 9), inner = cut(outline('hero', 14), INK, 2, 0.8), core = cut(outline('diamond', 6), RED, 1, 0.4);
   const shield = new Graphics(), bar = new Graphics(), feet = new Container();
   const chips: Record<DebuffKind, Container> = {
-    slow: cut(outline(debuffShape('slow'), 7), BLUE, 1, 0.5),
-    vulnerable: cut(outline(debuffShape('vulnerable'), 7), BLUE, 1, 0.5),
-    attackSlow: cut(outline(debuffShape('attackSlow'), 7), BLUE, 1, 0.5),
-    pull: cut(outline(debuffShape('pull'), 7), BLUE, 1, 0.5),
+    slow: cut(outline(debuffShape('slow'), 7), ENEMY.debuffs.slow, 1, 0.5),
+    vulnerable: cut(outline(debuffShape('vulnerable'), 7), ENEMY.debuffs.vulnerable, 1, 0.5),
+    attackSlow: cut(outline(debuffShape('attackSlow'), 7), ENEMY.debuffs.attackSlow, 1, 0.5),
+    pull: cut(outline(debuffShape('pull'), 7), ENEMY.debuffs.pull, 1, 0.5),
   };
   for (const chip of Object.values(chips)) { chip.visible = false; feet.addChild(chip); }
   body.label = 'body';
@@ -74,19 +75,20 @@ export function makeHero(): Hero {
 
 export interface Boss {
   view: Container;
-  /** Tapes a cut card onto it; it slaps on unless quiet. */
-  learn(card: ShapeName, quiet?: boolean): void;
+  /** Tapes a cut card's own icon sticker onto it; it slaps on unless quiet (plan U11). */
+  learn(mark: CutMark, quiet?: boolean): void;
   /** A short pale flash and flinch. */
   hit(): void;
   update(dt: number): void;
 }
 
 /** Three layers of paper turning against each other, wearing the cut cards. Each BOSS id
- *  keeps its own silhouette while the WINE/RED/INK layering and taped cuts stay shared. */
+ *  keeps its own silhouette while the dark enemy-family layering and taped cuts stay shared. */
 export function makeBoss(radius = 78, id = ''): Boss {
   const view = new Container(), body = new Container(), cards = new Container();
   const layers = bossLayers(id, radius);
-  const wine = cut(layers.wine, WINE, 14, 2), red = cut(layers.red, RED, 5, 1.5), ink = cut(layers.ink, INK, 4, 1);
+  const [outerPaint, midPaint, corePaint] = ENEMY.boss_layers;
+  const wine = cut(layers.wine, outerPaint!, 14, 2), red = cut(layers.red, midPaint!, 5, 1.5), ink = cut(layers.ink, corePaint!, 4, 1);
   const flash = new Graphics().poly(layers.wine.flat()).fill(CARD);
   flash.alpha = 0;
   body.addChild(wine, red, ink, flash, cards);
@@ -96,10 +98,14 @@ export function makeBoss(radius = 78, id = ''): Boss {
   let t = 0, count = 0, flinch = 0;
   return {
     view,
-    learn(card, quiet = false) {
+    learn(mark, quiet = false) {
       const spot = scrapAt(count++, radius), node = new Container();
       const tape = new Graphics().rect(-16, -36, 32, 12).fill({ color: '#D6BE82', alpha: 0.8 });
-      node.addChild(cut([[-24, -30], [24, -30], [24, 30], [-24, 30]], CARD, 5, 1), cut(outline(card, 13), BLUE, 2, 0.6), tape);
+      // The card's own icon on its school's paper: same glyph the DOM draws (plan
+      // U11), filled as one compound path so its holes stay open (review P1-1).
+      const glyph = flattenPath(iconPath(mark.icon))
+        .map(poly => poly.map(([px, py]): Point => [((px / 512) - 0.5) * 28, ((py / 512) - 0.5) * 28]));
+      node.addChild(cut([[-24, -30], [24, -30], [24, 30], [-24, 30]], CARD, 5, 1), cutHollow(glyph, SCHOOL_COLORS[mark.school], 2, 0.6), tape);
       node.position.set(spot.x, spot.y);
       node.rotation = spot.tilt;
       node.scale.set(size);

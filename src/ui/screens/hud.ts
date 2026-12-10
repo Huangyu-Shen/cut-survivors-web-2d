@@ -1,12 +1,13 @@
 // The battle's standing information. Call update with the whole view whenever it
 // may have changed; only what differs is touched.
 import type { DebuffKind } from '../../game';
+import { ENEMY, type CutMark } from '../../content';
 import { rough } from '../../core';
-import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, paper, polygon, scissors, shape, tape, type ShapeName } from '../paper';
+import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, markIcon, paper, polygon, scissors, shape, tape, type ShapeName } from '../paper';
 import { dropIn, jolt, slap } from '../motion';
 
 export interface SlotView {
-  name: string; level: number; shape: ShapeName; sealed: boolean;
+  name: string; level: number; mark: CutMark; sealed: boolean;
   /** Tooltip lines: the card face text first, then the live readout lines (plan U3/KTD3). */
   lines: readonly string[];
   /** Summon cards only: real seconds until redeploy and the share still to wait. */
@@ -22,8 +23,8 @@ export interface HudView {
   gold: number; cuts: number;
   /** Held cards. Sealed ones are listed too and take no slot. */
   attack: readonly SlotView[]; support: readonly SlotView[];
-  /** hp is 0 to 1; cuts are the shapes of the cards the BOSS carries; castIndex highlights the active cut. */
-  boss?: { name: string; hp: number; note: string; cuts: readonly ShapeName[]; castIndex: number; noticeLeft: number } | undefined;
+  /** hp is 0 to 1; cuts are the marks of the cards the BOSS carries; castIndex highlights the active cut. */
+  boss?: { name: string; hp: number; note: string; cuts: readonly CutMark[]; castIndex: number; noticeLeft: number } | undefined;
   /** Debuffs currently on the hero, above the life card. */
   debuffs: readonly DebuffChip[];
   /** Things off the screen worth walking to, such as the portal; angle from the hero in radians. */
@@ -215,9 +216,9 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     ref.coolFill.style.transform = `scaleX(${on ? Math.max(0, Math.min(1, cooldown.ratio)) : 0})`;
   }
 
-  function drawSlot(slot: SlotView, kind: SlotRef['kind'], index: number, x: number, y: number, color: string) {
+  function drawSlot(slot: SlotView, kind: SlotRef['kind'], index: number, x: number, y: number) {
     const card = paper(slots, x, y, 44, 52, { color: slot.sealed ? '#CFC6B2' : '#FBF7EC', lift: 4, jag: 0.9, rotate: ((index % 3) - 1) * 0.03 });
-    shape(card.face, slot.shape, 22, 21, 11, color, 2);
+    markIcon(card.face, slot.mark, 22, 21, 11, 2);
     const levelText = label(card.face, slot.sealed ? '封' : `${slot.level}`, 22, 33, slot.sealed ? 'serif red s14' : 'num s14', 'center');
     const cool = label(card.face, '', 22, 32, 'num s14 cool', 'center');
     cool.style.display = 'none';
@@ -244,25 +245,24 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     slots.replaceChildren();
     slotRefs = [];
     if (tipOwner) { tipOwner = null; tipPanel.box.style.display = 'none'; }
-    const row = (list: readonly SlotView[], title: string, x: number, color: string, kind: 'attack' | 'support') => {
+    const row = (list: readonly SlotView[], title: string, x: number, kind: 'attack' | 'support') => {
       const held = list.filter(s => !s.sealed);
       label(slots, `${title} ${held.length}/6`, x, 792, 'serif mid s16');
       for (let i = 0; i < 6; i++) {
         const cx = x + i * 50, slot = held[i];
         if (!slot) { at(el('', slots), cx, 822, 42, 50).style.border = '1.5px dashed rgba(32,27,23,.35)'; continue; }
-        drawSlot(slot, kind, i, cx, 822, color);
+        drawSlot(slot, kind, i, cx, 822);
       }
     };
     // Sealed cards get their own row above the held rows, clear of both the
     // support row and the bottom-left debuff chips (plan U3/KTD3).
     const sealed = [...view.attack.filter(s => s.sealed), ...view.support.filter(s => s.sealed)];
     if (sealed.length > 0) {
-      const fromAttack = view.attack.filter(s => s.sealed).length;
       label(slots, `已归 BOSS ${sealed.length}`, 420, 706, 'serif red s16');
-      sealed.forEach((slot, i) => drawSlot(slot, 'sealed', i, 420 + i * 50, 736, i < fromAttack ? BLUE : SAGE));
+      sealed.forEach((slot, i) => drawSlot(slot, 'sealed', i, 420 + i * 50, 736));
     }
-    row(view.attack, '▲ 攻击', 420, BLUE, 'attack');
-    row(view.support, '■ 辅助', 880, SAGE, 'support');
+    row(view.attack, '▲ 攻击', 420, 'attack');
+    row(view.support, '■ 辅助', 880, 'support');
   }
 
   /** Re-points every drawn slot at the current view values, then refreshes its live text. */
@@ -292,10 +292,16 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     bossBar = bar(plate.face, 24, 46, 432, 10, '#DDD3BC', RED);
     label(plate.face, boss.note, 240, 60, 'mid s14', 'center');
     // Six cut slots under the plate; the cast in progress is highlighted in place.
-    boss.cuts.slice(0, 6).forEach((name, i) => {
+    // Each slot wears the cut card's own icon and reads out its name on hover (U11).
+    boss.cuts.slice(0, 6).forEach((mark, i) => {
       const x = 560 + i * 52, y = 182, tilt = ((i % 3) - 1) * 0.14;
       const scrap = paper(bossLayer, x, y, 42, 52, { lift: 5, rotate: tilt });
-      shape(scrap.face, name, 21, 26, 12, BLUE, 2);
+      markIcon(scrap.face, mark, 21, 26, 12, 2);
+      scrap.box.title = mark.name;
+      scrap.box.setAttribute('aria-label', mark.name);
+      // Paper is click-through by default; the sticker takes the pointer so hovering
+      // it reads out the cut card's name (plan U11).
+      scrap.box.style.pointerEvents = 'auto';
       tape(bossLayer, x + 21, y + 1, 30, tilt * 2);
       bossSlots.push(scrap.box);
     });
@@ -341,7 +347,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       hpText.textContent = `${Math.ceil(view.hp)}${view.shield > 0 ? ` +${Math.ceil(view.shield)}` : ''}`;
       life.face.classList.toggle('low', view.hp / view.maxHp < 0.3);
       // Rebuild only when structure changes; labels, numbers and cooldowns update in place.
-      const structure = (list: readonly SlotView[]) => list.map(s => [s.name, s.level, s.shape, s.sealed]);
+      const structure = (list: readonly SlotView[]) => list.map(s => [s.name, s.level, s.mark, s.sealed]);
       const nextSlots = JSON.stringify([structure(view.attack), structure(view.support)]);
       if (nextSlots !== slotKey) { slotKey = nextSlots; drawSlots(view); }
       syncSlots(view);
@@ -376,7 +382,8 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
         if (slot.kind !== chip.kind) {
           slot.kind = chip.kind;
           slot.icon.replaceChildren();
-          shape(slot.icon, chip.shape, 16, 13, 10, BLUE, 1);
+          shape(slot.icon, chip.shape, 16, 13, 10, ENEMY.debuffs[chip.kind], 1);
+          slot.fill.style.background = ENEMY.debuffs[chip.kind];
         }
         slot.fill.style.transform = `scaleX(${Math.max(0, Math.min(1, chip.timeLeft / Math.max(1e-6, chip.maxTime)))})`;
       });

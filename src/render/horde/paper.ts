@@ -51,6 +51,18 @@ export function fill(c: CanvasRenderingContext2D, points: readonly Point[], colo
   c.fill();
 }
 
+/** Traces every outline into one path and fills it with the nonzero rule, so
+ *  compound silhouettes keep their holes open (review P1-1). */
+function fillHollow(c: CanvasRenderingContext2D, outlines: readonly Point[][], color: string): void {
+  c.beginPath();
+  for (const points of outlines) {
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+  }
+  c.fillStyle = color;
+  c.fill('nonzero');
+}
+
 /** One piece of paper: a hand-cut outline lifted off the table by lift, with its shadow. */
 export function piece(c: CanvasRenderingContext2D, points: readonly Point[], color: string, lift: number, cut: number): void {
   const outline = rough(points, cut);
@@ -60,6 +72,17 @@ export function piece(c: CanvasRenderingContext2D, points: readonly Point[], col
     if (lift > 4) fill(c, shifted(lift * 0.5, lift * 0.68), 'rgba(55,38,18,.11)');
   }
   fill(c, outline, color);
+}
+
+/** piece() for a compound silhouette: all subpaths in one fill, holes kept open. */
+export function pieceHollow(c: CanvasRenderingContext2D, polys: readonly Point[][], color: string, lift: number, cut: number): void {
+  const outlines = polys.map(points => rough(points, cut));
+  const shifted = (dx: number, dy: number): Point[][] => outlines.map(outline => outline.map(([x, y]): Point => [x + dx, y + dy]));
+  if (lift > 0) {
+    fillHollow(c, shifted(lift * 0.75, lift), 'rgba(55,38,18,.20)');
+    if (lift > 4) fillHollow(c, shifted(lift * 0.5, lift * 0.68), 'rgba(55,38,18,.11)');
+  }
+  fillHollow(c, outlines, color);
 }
 
 /** Paints the paper table: its colour and grain over width by height. */

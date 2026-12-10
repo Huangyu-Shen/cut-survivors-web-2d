@@ -1,6 +1,7 @@
 // U12 review round 1: the BOSS plate may only drop in on its first appearance or on a
 // BOSS switch; cast highlighting and the critical banner update the same nodes in place.
 import { describe, expect, it } from 'vitest';
+import { cutMark } from '../../../src/content';
 import { makeHud, type HudView } from '../../../src/ui/screens/hud';
 
 /** A tiny DOM stand-in: enough nodes, styles and animations for the paper HUD. */
@@ -47,7 +48,8 @@ const BASE: HudView = {
 };
 
 const boss = (over: Partial<NonNullable<HudView['boss']>> = {}): NonNullable<HudView['boss']> => ({
-  name: '猎人', hp: 0.8, note: '带着你剪掉的 6 张卡', cuts: ['tri', 'diamond', 'hex', 'star', 'pent', 'plus'],
+  name: '猎人', hp: 0.8, note: '带着你剪掉的 6 张卡',
+  cuts: ['w_homing', 'w_bounce', 'w_fireball', 'w_sweep', 'w_chain', 'p_might'].map(cutMark),
   castIndex: 0, noticeLeft: 0, ...over,
 });
 
@@ -70,6 +72,9 @@ describe('BOSS plate lifecycle (R14)', () => {
     expect(slotAt(layer, 0).style.outline).toBe('');
     expect(slotAt(layer, 1).style.outline).toContain('solid');
     expect(slotAt(layer, 1).style.scale).toBe('1.15');
+    // Each cut slot wears the card's own mark and reads out its name on hover (plan U11).
+    expect(slotAt(layer, 0).title).toBe('追踪剑');
+    expect(slotAt(layer, 1).title).toBe('反射球');
     // The critical banner lives below the cut strip and is visible for its notice window.
     const tag = noticeAt(layer);
     expect(tag.style.top).toBe('240px');
@@ -90,7 +95,7 @@ describe('BOSS plate lifecycle (R14)', () => {
     const firstPlate = layer.children[0]!;
     expect(layer.animateCount).toBe(1);
 
-    hud.update({ ...BASE, boss: boss({ name: '棱镜', cuts: ['diamond', 'tri'], noticeLeft: 0 }) });
+    hud.update({ ...BASE, boss: boss({ name: '棱镜', cuts: ['w_fireball', 'w_sweep'].map(cutMark), noticeLeft: 0 }) });
     const nextPlate = layer.children[0]!;
     expect(nextPlate).not.toBe(firstPlate);
     expect(layer.animateCount).toBe(2);

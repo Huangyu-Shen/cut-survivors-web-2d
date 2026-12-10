@@ -142,6 +142,9 @@
     "bomb": "炸弹拾取",
     "other": "其他来源"
   },
+  "credits": {
+    "icons": "图标：GameIcons.net（Lorc, Delapouite & contributors；github.com/game-icons/icons），CC BY 3.0"
+  },
   "guides": {
     "displaySeconds": 4,
     "gapSeconds": 1.5,

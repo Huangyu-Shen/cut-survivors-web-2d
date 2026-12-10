@@ -1,12 +1,9 @@
 // How the eleven summons are cut and moved (Area D plan KTD10/KTD14). The summon
 // renderer reads every value once at startup; game rules never see this table.
 import looks from '../../data/summon_looks.json';
-import { BLUE, CARD, GOLD, INK, MID, ORANGE, PAPER, RED, SAGE, TABLE, WINE } from '../core';
+import { PALETTE } from './palette';
 
-/** The eleven paper colours of style B, by the name data files use. */
-export const PALETTE: Readonly<Record<string, string>> = {
-  ink: INK, paper: PAPER, card: CARD, mid: MID, red: RED, wine: WINE, orange: ORANGE, blue: BLUE, gold: GOLD, sage: SAGE, table: TABLE,
-};
+export { PALETTE };
 
 /** One summon card's size and its accent paper. */
 export interface FigureLook {

@@ -1,11 +1,11 @@
 // The codex's view model: turns the collection and the content tables into the
 // tabs the interface draws. Pure, so the collection rules are testable without a DOM.
 import {
-  SCHOOLS, UI_TEXT, type BossDef, type Card, type Layer, type UiText,
+  SCHOOLS, UI_TEXT, cutMark, type BossDef, type Card, type Layer, type UiText,
 } from '../content';
 import { READOUT_FIELD_COVERAGE, READOUT_METRIC_UNITS, bossDef, type Run } from '../game';
 import type { CodexEntry, CodexTab } from '../ui';
-import { SCHOOL, bossLine, cardShape } from './offers';
+import { SCHOOL, bossLine } from './offers';
 
 /** The eighth tab; the seven card schools come first (plan KTD12). */
 export const BOSS_TAB = 'BOSS 机制';
@@ -53,7 +53,8 @@ function cardEntry(card: Card, seen: boolean, labels: UiText): CodexEntry {
     + ` · ${labels.templates[card.template] ?? card.template}`;
   return {
     name: seen ? card.name : '',
-    shape: cardShape(card.id),
+    // A locked card keeps a plain paper face: no icon, no name in the DOM (plan U11).
+    face: seen ? ({ kind: 'card', mark: cutMark(card.id) } as const) : ({ kind: 'shape', shape: 'diamond' } as const),
     seen,
     kind: seen ? kind : '',
     core: seen ? card.text : '',
@@ -76,7 +77,7 @@ function bossEntry(def: BossDef, layers: readonly Layer[], seen: boolean): Codex
   const layer = layers.find(item => item.id === def.layer)?.name ?? def.layer;
   return {
     name: seen ? def.name : '',
-    shape: 'boss',
+    face: { kind: 'shape', shape: 'boss' },
     seen,
     kind: seen ? `所属层 · ${layer}` : '',
     core: seen ? def.codex.summary : '',

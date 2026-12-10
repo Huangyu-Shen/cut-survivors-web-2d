@@ -1,10 +1,15 @@
 // The other full screens, all from one layout: a title strip, paper cards to
 // pick, rows of results and buttons. Stance choice, merchant, pause and
 // settlement are made from it. Also the short announcement over the battle.
-import { BLUE, INK, RED, at, button, el, label, paper, shape, sheet, tape, type ShapeName } from '../paper';
+import { BLUE, INK, RED, at, button, el, faceMark, label, paper, sheet, tape, type FaceMark } from '../paper';
 import { dropIn, lay, move, slap, slideDown, slideUp } from '../motion';
 
-export interface SheetCard { title: string; lines: readonly string[]; tag: string; shape: ShapeName; disabled?: boolean }
+export interface SheetCard {
+  title: string; lines: readonly string[]; tag: string;
+  /** The card's own mark, or a plain shape for non-card offers (plan U11). */
+  face: FaceMark;
+  disabled?: boolean;
+}
 export interface SheetView {
   title: string; subtitle: string;
   /** Up to four. */
@@ -45,7 +50,7 @@ export async function showSheet(stage: HTMLElement, view: SheetView): Promise<Sh
       node.disabled = card.disabled ?? false;
       const f = paper(node, 0, 0, cw, 500, { lift: 12, jag: 2 }).face;
       el('dashed', f);
-      shape(f, card.shape, cw / 2, 116, 46, BLUE, 8, ((i % 3) - 1) * 0.1).classList.add('breathe');
+      faceMark(f, card.face, cw / 2, 116, 46, BLUE, 8, ((i % 3) - 1) * 0.1).classList.add('breathe');
       label(f, card.title, cw / 2, 206, 'serif s46', 'center');
       card.lines.forEach((line, k) => at(el('t wrap s18', f, line), 26, 284 + k * 40, cw - 52));
       const tag = paper(f, 60, 418, cw - 120, 52, { color: INK, lift: 3 });

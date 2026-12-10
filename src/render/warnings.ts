@@ -1,12 +1,13 @@
 // Turns the rules' announced BOSS attacks into the shapes the table draws, so what is
 // shown is the same area the rules then test (plan KTD4).
-import { BLUE, ORANGE, SAGE, type Hazard } from '../core';
+import { type Hazard } from '../core';
+import { ENEMY } from '../content';
 import type { ActiveWarning, HazardShapeData, OwnAction, Run } from '../game';
 import type { PullFlow, Warning } from './fx';
 
 const TAU = Math.PI * 2;
-/** The verdict's three old→new pairs each keep a colour. */
-const LINK_COLORS = [BLUE, ORANGE, SAGE] as const;
+/** The verdict's three old→new pairs each keep a colour — enemy warning family (U10). */
+const LINK_COLORS = [ENEMY.warning, ENEMY.zone, ENEMY.aura] as const;
 
 function shapeOf(h: HazardShapeData): Hazard {
   switch (h.shape) {

@@ -13,7 +13,13 @@ describe('summon looks reader', () => {
     const read = readSummonLooks(looks);
     expect(read.states).toEqual(looks.states);
     expect(Object.keys(read.figures).sort()).toEqual(Object.keys(looks.figures).sort());
-    expect(SUMMON_LOOKS.camps.enemy.body).toBe('red');
+    // The enemy camp is the dark silhouette family (plan U10): never the player papers.
+    expect(SUMMON_LOOKS.camps.enemy.body).toBe('ink-violet');
+    for (const colour of Object.values(SUMMON_LOOKS.camps.enemy)) {
+      expect(['ink-violet', 'charcoal', 'ink', 'magenta']).toContain(colour);
+    }
+    // The friendly camp and the gold papers are untouched.
+    expect(SUMMON_LOOKS.camps.ally).toEqual({ body: 'sage', trim: 'card', shade: 'mid', mark: 'ink' });
   });
 
   it('covers exactly the summon cards, in the table and in the figure registry', () => {

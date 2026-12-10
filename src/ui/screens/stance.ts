@@ -8,7 +8,7 @@ export async function showStance(stage: HTMLElement, characters: readonly Charac
   const pick: SheetPick = await showSheet(stage, {
     title: '御剑者',
     subtitle: '选一种姿态开始这一局',
-    cards: characters.map(c => ({ title: c.shortName, lines: c.lines, tag: c.tag, shape: c.shape })),
+    cards: characters.map(c => ({ title: c.shortName, lines: c.lines, tag: c.tag, face: { kind: 'shape', shape: c.shape } })),
   });
   if (!('card' in pick)) throw new Error('stance sheet requires a card choice');
   const character = characters[pick.card];

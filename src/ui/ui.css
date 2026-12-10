@@ -39,11 +39,12 @@
 .screen > .in { position: absolute; left: 900px; top: 450px; width: 1600px; height: 900px; }
 .veil { pointer-events: auto; background: rgba(20,15,11,.55); }
 .dashed { position: absolute; inset: 14px; border: 1.5px dashed rgba(32,27,23,.38); pointer-events: none; }
-/* The scissors are up: the whole choice screen shows a real scissors cursor
-   (32x32 inline SVG, hotspot between the blades) with crosshair fallback
-   (Area F U4). Toggling the scissors off restores the default cursor. */
+/* The scissors are up: the whole choice screen shows the game-icons scissors
+   cursor (built by scissorsCursor() from the extracted subset, hotspot between
+   the blades) with crosshair fallback (Area F U4). Toggling the scissors off
+   restores the default cursor. */
 .cutting, .cutting * {
-  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g stroke='%23F3E9C9' stroke-width='5' stroke-linecap='round' fill='none'><path d='M5 3 L25 24'/><path d='M27 3 L7 24'/></g><g stroke='%23372612' stroke-width='2.6' stroke-linecap='round' fill='none'><path d='M5 3 L25 24'/><path d='M27 3 L7 24'/></g><g stroke='%23F3E9C9' stroke-width='4.8' fill='none'><circle cx='26.5' cy='27' r='2.8'/><circle cx='5.5' cy='27' r='2.8'/></g><g stroke='%23372612' stroke-width='2.4' fill='none'><circle cx='26.5' cy='27' r='2.8'/><circle cx='5.5' cy='27' r='2.8'/></g></svg>") 16 14, crosshair;
+  cursor: var(--scissors-cursor, crosshair), crosshair;
 }
 .cutting .card:hover .dashed { border: 2.5px dashed #D8381F; }
 .scissors { position: absolute; width: 0; height: 0; pointer-events: none; filter: drop-shadow(6px 8px 0 rgba(0,0,0,.28)); }

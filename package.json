@@ -25,6 +25,7 @@
     "pixi.js": "8.22.0"
   },
   "devDependencies": {
+    "@iconify-json/game-icons": "1.2.4",
     "@playwright/test": "1.64.1",
     "typescript": "7.0.2",
     "vite": "8.3.4",

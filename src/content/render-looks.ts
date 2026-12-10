@@ -1,6 +1,38 @@
 // How the crowd and the ground pickups are drawn (Area D plan KTD2/KTD14).
 // The batch atlas reads every value once at startup; game rules never see it.
+// The palette block (plan U10/KTD12) resolves every enemy-side colour word and
+// the seven school bottoms through the shared PALETTE table.
 import looks from '../../data/render_looks.json';
+import { SCHOOLS, type School } from './cards';
+import { PALETTE } from './palette';
+
+/** The four boss-cut debuffs, by their game kind names (plan U10). */
+export const DEBUFF_KINDS = ['slow', 'vulnerable', 'attackSlow', 'pull'] as const;
+export type DebuffName = (typeof DEBUFF_KINDS)[number];
+
+/** The enemy side's papers and warnings, resolved to paint (plan U10/KTD12). */
+export interface EnemyPalette {
+  /** The dark silhouette papers an ordinary enemy is cut from, chosen by kind. */
+  crowd: readonly string[];
+  /** The elite's body, its magenta edge and its dark core — never gold. */
+  elite_body: string;
+  elite_edge: string;
+  elite_core: string;
+  /** A foe shot: a black-violet core inside a magenta body with a pale edge. */
+  shot_core: string;
+  shot_body: string;
+  shot_edge: string;
+  /** The high-risk warning family: corridors, strikes, rings. */
+  warning: string;
+  /** Enemy zones and the debuff fields on the table. */
+  zone: string;
+  /** Boss-cut aura rings and other lingering enemy auras. */
+  aura: string;
+  /** BOSS paper layers in bosses.json's `wine`, `red`, `ink` order. */
+  boss_layers: readonly string[];
+  /** The four debuff chips, one family with per-kind paper. */
+  debuffs: Readonly<Record<DebuffName, string>>;
+}
 
 /** Body scale and fade for the ordinary enemies, and the atlas budget. */
 export interface CrowdLooks {
@@ -41,6 +73,8 @@ export interface RenderLooks {
   crowd: CrowdLooks;
   pickups: PickupLooks;
   motion: MotionLooks;
+  /** Enemy-family paints and the seven school bottoms (plan U10/U11). */
+  palette: { enemy: EnemyPalette; schools: Readonly<Record<School, string>> };
 }
 
 function table(raw: unknown, name: string): Record<string, unknown> {
@@ -53,6 +87,53 @@ function value(row: Record<string, unknown>, name: string, key: string): number 
   const v = row[key];
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`render looks: ${name}.${key} must be a number`);
   return v;
+}
+
+function paint(row: Record<string, unknown>, name: string, key: string): string {
+  const v = row[key];
+  if (typeof v !== 'string' || !(v in PALETTE)) throw new Error(`render looks: ${name}.${key} must be a palette colour name`);
+  return PALETTE[v]!;
+}
+
+function paints(row: Record<string, unknown>, name: string, key: string, count?: number): readonly string[] {
+  const v = row[key];
+  if (!Array.isArray(v) || v.length === 0 || (count !== undefined && v.length !== count) || v.some(c => typeof c !== 'string' || !(c in PALETTE))) {
+    throw new Error(`render looks: ${name}.${key} must be ${count ? `a list of ${count}` : 'a list of'} palette colour names`);
+  }
+  return (v as string[]).map(c => PALETTE[c]!);
+}
+
+/** Reads the palette block: every enemy paint and the seven school bottoms. */
+function readPalette(raw: unknown): RenderLooks['palette'] {
+  const palette = table(raw, 'palette'), enemy = table(palette, 'enemy'), schools = table(palette, 'schools');
+  const debuffs = table(enemy, 'debuffs');
+  const out: Record<string, string> = {};
+  for (const kind of DEBUFF_KINDS) out[kind] = paint(debuffs, 'palette.enemy.debuffs', kind);
+  for (const key of Object.keys(debuffs)) {
+    if (!(DEBUFF_KINDS as readonly string[]).includes(key)) throw new Error(`render looks: palette.enemy.debuffs.${key} is not a debuff kind`);
+  }
+  const schoolPaints = {} as Record<School, string>;
+  for (const school of SCHOOLS) schoolPaints[school] = paint(schools, 'palette.schools', school);
+  for (const key of Object.keys(schools)) {
+    if (!(SCHOOLS as readonly string[]).includes(key)) throw new Error(`render looks: palette.schools.${key} is not a school`);
+  }
+  return {
+    enemy: {
+      crowd: paints(enemy, 'palette.enemy', 'crowd'),
+      elite_body: paint(enemy, 'palette.enemy', 'elite_body'),
+      elite_edge: paint(enemy, 'palette.enemy', 'elite_edge'),
+      elite_core: paint(enemy, 'palette.enemy', 'elite_core'),
+      shot_core: paint(enemy, 'palette.enemy', 'shot_core'),
+      shot_body: paint(enemy, 'palette.enemy', 'shot_body'),
+      shot_edge: paint(enemy, 'palette.enemy', 'shot_edge'),
+      warning: paint(enemy, 'palette.enemy', 'warning'),
+      zone: paint(enemy, 'palette.enemy', 'zone'),
+      aura: paint(enemy, 'palette.enemy', 'aura'),
+      boss_layers: paints(enemy, 'palette.enemy', 'boss_layers', 3),
+      debuffs: out as Record<DebuffName, string>,
+    },
+    schools: schoolPaints,
+  };
 }
 
 /** Reads and validates data/render_looks.json; a missing key or an out-of-range value throws. */
@@ -69,6 +150,7 @@ export function readRenderLooks(raw: unknown): RenderLooks {
   const goldFrames = value(pickups, 'pickups', 'gold_frames');
   if (!Number.isInteger(goldFrames) || goldFrames < 1) throw new Error('render looks: pickups.gold_frames must be a whole number of at least 1');
   const looks: RenderLooks = {
+    palette: readPalette(raw),
     crowd: {
       body_scale: bodyScale,
       fade_share: fadeShare,
@@ -98,3 +180,9 @@ export function readRenderLooks(raw: unknown): RenderLooks {
 
 /** The table as the batch renderer reads it. */
 export const RENDER_LOOKS: RenderLooks = readRenderLooks(looks);
+
+/** The enemy family's paints, by kind and role (plan U10). */
+export const ENEMY: EnemyPalette = RENDER_LOOKS.palette.enemy;
+
+/** The sticker bottom each school's cards are backed with (plan U11). */
+export const SCHOOL_COLORS: Readonly<Record<School, string>> = RENDER_LOOKS.palette.schools;
