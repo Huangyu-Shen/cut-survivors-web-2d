@@ -19,12 +19,12 @@ import { audioContext, clock, install, manual, params, seedFrom } from '../hook'
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
 import { createStage, type Screen } from '../render';
 import {
-  banner, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  banner, createCurtain, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance, wantsPointer,
   type CodexTab, type DamageRow, type HudView, type SettlementRow, type SettlementView, type Setting, type SlotView,
 } from '../ui';
 import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
-import { bossPlate, hudDebuffs, pauseSummary, slotLines } from './hud-view';
+import { bossPlate, hudDebuffs, merchantPointerText, pauseSummary, slotLines } from './hud-view';
 import { SCHOOL, cardShape, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 import { buildRunConfig } from './run-config';
@@ -55,6 +55,9 @@ export async function startGame(): Promise<void> {
   const hud = makeHud(ui.root);
   hud.root.style.display = 'none';
   const guideStrip = createGuideStrip(hud.root);
+  // Between the battle and the sheets, so sheet-to-sheet swaps never flash the
+  // canvas (Area F U3).
+  const curtain = createCurtain(ui.root);
   const guides = createGuides({
     nodes: GUIDE_IDS.map(id => ({ id, text: UI_TEXT.guides.nodes[id], seconds: UI_TEXT.guides.displaySeconds })),
     seen: () => loadPrefs().seenGuides,
@@ -109,17 +112,27 @@ export async function startGame(): Promise<void> {
       hp: p.hp, maxHp: p.maxHp, shield: p.shield,
       gold: run.gold, cuts: remainingCuts(run),
       attack: slots('attack'), support: slots('support'), pointers: [...merchantPointer(), ...portalPointer()],
-      boss: bossPlate(run, cutShapes()), debuffs: hudDebuffs(run),
+      boss: bossPlate(run, cutShapes()), debuffs: hudDebuffs(run), merchantNote: merchantNote(),
     };
   }
 
-  /** An arrow toward the merchant while he is announced or in town. */
+  /** The merchant's announcement countdown, for the fixed note under the clock. */
+  function merchantNote(): string | undefined {
+    const m = run.merchant;
+    if (m.phase !== 'announcing') return undefined;
+    return `商人 ${mmss(m.countdown)}`;
+  }
+
+  /**
+   * An arrow toward the merchant only while he is outside the screen (Area F
+   * U5/KTD6): while he is announced he has no spot yet, so the countdown lives
+   * on the note under the clock and the arrow never points at a stale one.
+   */
   function merchantPointer(): NonNullable<HudView['pointers']> {
     const m = run.merchant;
-    if (m.phase === 'absent') return [];
-    const seconds = Math.ceil(m.countdown);
-    const text = `商人 ${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-    return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text, color: 'gold' }];
+    if (m.phase !== 'arriving' && m.phase !== 'present') return [];
+    if (!wantsPointer(m, run.player)) return [];
+    return [{ angle: Math.atan2(m.y - run.player.y, m.x - run.player.x), text: merchantPointerText(m.phase, m.countdown), color: 'gold' }];
   }
 
   /** The shapes of every card cut so far: the BOSS carries these. */
@@ -154,12 +167,15 @@ export async function startGame(): Promise<void> {
     });
   }
 
-  function draw(): void {
+  function draw(alpha = 1): void {
     const inRun = scene === 'play' || scene === 'choice' || scene === 'shop' || scene === 'pause'
       || scene === 'damage' || scene === 'settlement';
+    // While any modal screen is up the curtain covers the battle underneath, so
+    // one sheet leaving and the next arriving never flash the canvas (Area F U3).
+    curtain.setHeld(modal || scene !== 'play');
     hud.root.style.display = inRun && run.phase !== 'settlement' ? '' : 'none';
     if (inRun) hud.update(hudView());
-    stage?.show(scene, run, cutShapes());
+    stage?.show(scene, run, cutShapes(), alpha);
     guideStrip.update(guides.current()?.text ?? '');
   }
 
@@ -215,6 +231,7 @@ export async function startGame(): Promise<void> {
   /** Removes any leftover sheets when navigation is invalidated. */
   function clearSheets(): void {
     ui.root.querySelectorAll('.screen').forEach(node => node.remove());
+    curtain.setHeld(modal || scene !== 'play');
   }
 
   async function showTitle(): Promise<void> {
@@ -273,7 +290,10 @@ export async function startGame(): Promise<void> {
   /** Closes the pause sheet through the same path as its Continue button. */
   async function resumeGame(): Promise<void> {
     if (scene !== 'pause' || !modal) return;
-    const button = ui.root.querySelectorAll<HTMLButtonElement>('.screen button')[0];
+    // The newest screen only: a sheet sliding away may still hold its old buttons
+    // while the next screen is already up (P2-2).
+    const screens = ui.root.querySelectorAll<HTMLElement>('.screen');
+    const button = screens[screens.length - 1]?.querySelector<HTMLButtonElement>('button');
     button?.click();
   }
 
@@ -625,6 +645,9 @@ export async function startGame(): Promise<void> {
     } else if (scene === 'play') {
       if (keys.pressed('Tab')) { keys.endStep(); void openDamage('play'); return; }
       if (keys.pressed('KeyP') || keys.pressed('Escape')) { keys.endStep(); void pauseGame(); return; }
+      // Remember where everything stands before this step moves it, so the next
+      // draw can glide between the two states (Area F U2).
+      stage?.snapshot(run);
       stepRun(run, pointer.input(keys), STEP);
       if (!modal && !run.clock.paused) guides.tick(STEP);
       stage?.fire(run);
@@ -643,23 +666,28 @@ export async function startGame(): Promise<void> {
       return;
     }
     keys.endStep();
-    draw();
   }
 
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
   const stage = await createStage(canvas);
   stage.configure({ screenShake: prefs.screenShake, damageNumbers: prefs.damageNumbers });
+  // The fixed-step clock's alpha (how far the game is between two steps) is what
+  // the visuals interpolate on (Area F U2).
   const advance = makeFixedStep(step);
   let lastFrame = clock.now();
   stage.onFrame(() => {
     const now = clock.now();
     const seconds = Math.max(0, now - lastFrame);
     lastFrame = now;
-    if (!manual) {
-      advance(seconds);
-      stage.animate(seconds, run);
-    }
-    draw();
+    if (manual) return;
+    const alpha = advance(seconds);
+    // A modal screen is up: keep stepping (so P/Esc still closes it) but stop
+    // repainting the battlefield behind it (Area F U2/KTD3).
+    const frozen = modal || scene !== 'play';
+    stage.setIdle(frozen);
+    if (frozen) return;
+    stage.animate(seconds, run);
+    draw(run.clock.paused ? 1 : alpha);
   });
 
   install({

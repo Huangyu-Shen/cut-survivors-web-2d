@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T23:45:00.664Z",
-  "fingerprint": "c38f1b13b2daa377caa442d1ab71c1e1d3fb7fdd5e730a7cbc47dd2f6c577b08",
+  "generatedAt": "2026-12-10T13:19:49.635Z",
+  "fingerprint": "6e2ee556d319b9a9a9526324579fd1a58f2c4b8206645d007fd1a890cd008bd7",
   "gates": [
     {
       "id": "G1",
@@ -14,35 +14,35 @@
       "id": "G2",
       "label": "双姿态与单流派通关率",
       "pass": true,
-      "value": "sword-precision 89% / sword-barrage 86%；差 3%；流派 precision 100% barrage 89% melee 100% element 83% summon 67% guard 83%；前两层通过 100%；后期败局 100%",
+      "value": "sword-precision 67% / sword-barrage 76%；差 10%；流派 precision 67% barrage 67% melee 67% element 67% summon 67% guard 100%；前两层通过 92%；后期败局 73%",
       "bound": "每姿态 55.00000000000001-95%，差 ≤ 15%，每流派 ≥ 50%，前两层 ≥ 90%，后期败局 ≥ 60%"
     },
     {
       "id": "G3",
       "label": "BOSS 战时长与单步爆发",
       "pass": true,
-      "value": "hunter 中位 59s/P90 102s/最短 18s (39 场)；prism 中位 53s/P90 96s/最短 27s (39 场)；core 中位 61s/P90 113s/最短 28s (34 场)；单步最大掉血 29%",
+      "value": "hunter 中位 54s/P90 89s/最短 14s (38 场)；prism 中位 54s/P90 88s/最短 23s (36 场)；core 中位 64s/P90 100s/最短 29s (28 场)；单步最大掉血 27%",
       "bound": "每 BOSS 中位 50-90s，P90 ≤ 120s，最短 ≥ 10s，单步 ≤ 40%"
     },
     {
       "id": "G4",
       "label": "通关时长",
       "pass": true,
-      "value": "34 胜；中位 1388s，P10 1334s，P90 1551s",
+      "value": "28 胜；中位 1388s，P10 1327s，P90 1470s",
       "bound": "中位 1200-1500s，P10 ≥ 1020s，P90 ≤ 1680s"
     },
     {
       "id": "G5",
       "label": "商店经济张力",
       "pass": true,
-      "value": "350 次到访，平均购买 0.4 件；最高结余 238 金；刷新价 20/30/40/55/70",
-      "bound": "每访 ≤ 2 件，结余 ≤ 240 金，刷新价严格递增"
+      "value": "336 次到访，平均购买 0.6 件；最高结余 177 金；刷新价 20/30/40/55/70；前两访收入达标 87%/92%（门槛 26/66 金）",
+      "bound": "每访 ≤ 2 件，结余 ≤ 240 金，刷新价严格递增；到访1收入 ≥ 26 金、到访2 ≥ 66 金的局 ≥ 80%；6×新卡价 ≤ 240 金"
     },
     {
       "id": "G6",
       "label": "剪卡决策张力",
       "pass": true,
-      "value": "平均剪 5.5/6；有剪卡胜率 87%，从不剪卡 0%；计数一致",
+      "value": "平均剪 5.5/6；有剪卡胜率 72%，从不剪卡 17%；计数一致",
       "bound": "平均 ≥ 3 次，胜率不退步超过 15%，遥测一致"
     },
     {
@@ -64,14 +64,14 @@
     {
       "stance": "sword-precision",
       "runs": 18,
-      "wins": 16,
-      "winRate": 0.8888888888888888
+      "wins": 12,
+      "winRate": 0.6666666666666666
     },
     {
       "stance": "sword-barrage",
       "runs": 21,
-      "wins": 18,
-      "winRate": 0.8571428571428571
+      "wins": 16,
+      "winRate": 0.7619047619047619
     }
   ],
   "schools": [
@@ -79,12 +79,12 @@
       "stance": "sword-precision",
       "school": "precision",
       "seed": 1,
-      "result": "victory",
-      "t": 1570.7833333322335,
+      "result": "defeat",
+      "t": 1366.1499999990863,
       "floor": 3,
-      "level": 26,
-      "kills": 11434,
-      "gold": 59,
+      "level": 24,
+      "kills": 9313,
+      "gold": 14,
       "cuts": 6,
       "buys": 4
     },
@@ -93,427 +93,427 @@
       "school": "precision",
       "seed": 2,
       "result": "victory",
-      "t": 1372.2166666657474,
+      "t": 1386.8833333324008,
       "floor": 3,
       "level": 25,
-      "kills": 9650,
-      "gold": 97,
+      "kills": 9554,
+      "gold": 54,
       "cuts": 6,
-      "buys": 4
+      "buys": 6
     },
     {
       "stance": "sword-precision",
       "school": "precision",
       "seed": 3,
       "result": "victory",
-      "t": 1366.4166666657527,
+      "t": 1601.466666665539,
       "floor": 3,
-      "level": 25,
-      "kills": 9740,
-      "gold": 152,
+      "level": 24,
+      "kills": 9712,
+      "gold": 81,
       "cuts": 6,
-      "buys": 2
+      "buys": 4
     },
     {
       "stance": "sword-barrage",
       "school": "precision",
       "seed": 1,
       "result": "victory",
-      "t": 1386.916666665734,
+      "t": 1319.099999999129,
       "floor": 3,
       "level": 25,
-      "kills": 9257,
-      "gold": 45,
-      "cuts": 4,
-      "buys": 3
+      "kills": 9328,
+      "gold": 69,
+      "cuts": 6,
+      "buys": 6
     },
     {
       "stance": "sword-barrage",
       "school": "precision",
       "seed": 2,
-      "result": "victory",
-      "t": 1542.3166666655927,
-      "floor": 3,
-      "level": 24,
-      "kills": 9638,
-      "gold": 78,
-      "cuts": 5,
-      "buys": 3
+      "result": "defeat",
+      "t": 653.8333333330673,
+      "floor": 1,
+      "level": 8,
+      "kills": 628,
+      "gold": 15,
+      "cuts": 1,
+      "buys": 1
     },
     {
       "stance": "sword-barrage",
       "school": "precision",
       "seed": 3,
       "result": "victory",
-      "t": 1382.3666666657382,
+      "t": 1453.3666666656736,
       "floor": 3,
       "level": 25,
-      "kills": 9549,
-      "gold": 187,
-      "cuts": 4,
-      "buys": 5
+      "kills": 9600,
+      "gold": 24,
+      "cuts": 5,
+      "buys": 3
     },
     {
       "stance": "sword-precision",
       "school": "barrage",
       "seed": 11,
       "result": "victory",
-      "t": 1446.1999999990135,
+      "t": 1358.4833333324266,
+      "floor": 3,
+      "level": 25,
+      "kills": 9464,
+      "gold": 101,
+      "cuts": 6,
+      "buys": 6
+    },
+    {
+      "stance": "sword-precision",
+      "school": "barrage",
+      "seed": 12,
+      "result": "victory",
+      "t": 1380.9833333324061,
+      "floor": 3,
+      "level": 24,
+      "kills": 8817,
+      "gold": 84,
+      "cuts": 6,
+      "buys": 4
+    },
+    {
+      "stance": "sword-precision",
+      "school": "barrage",
+      "seed": 13,
+      "result": "defeat",
+      "t": 1131.533333332633,
+      "floor": 3,
+      "level": 20,
+      "kills": 6199,
+      "gold": 10,
+      "cuts": 6,
+      "buys": 5
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "barrage",
+      "seed": 11,
+      "result": "victory",
+      "t": 1381.0499999990727,
+      "floor": 3,
+      "level": 25,
+      "kills": 9777,
+      "gold": 80,
+      "cuts": 5,
+      "buys": 3
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "barrage",
+      "seed": 12,
+      "result": "defeat",
+      "t": 1442.9333333323498,
+      "floor": 3,
+      "level": 24,
+      "kills": 9161,
+      "gold": 31,
+      "cuts": 4,
+      "buys": 1
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "barrage",
+      "seed": 13,
+      "result": "victory",
+      "t": 1432.683333332359,
+      "floor": 3,
+      "level": 25,
+      "kills": 9789,
+      "gold": 130,
+      "cuts": 6,
+      "buys": 5
+    },
+    {
+      "stance": "sword-precision",
+      "school": "melee",
+      "seed": 21,
+      "result": "victory",
+      "t": 1341.099999999109,
+      "floor": 3,
+      "level": 26,
+      "kills": 9646,
+      "gold": 91,
+      "cuts": 6,
+      "buys": 6
+    },
+    {
+      "stance": "sword-precision",
+      "school": "melee",
+      "seed": 22,
+      "result": "defeat",
+      "t": 1191.5666666659117,
       "floor": 3,
       "level": 22,
-      "kills": 7545,
-      "gold": 21,
-      "cuts": 6,
-      "buys": 0
-    },
-    {
-      "stance": "sword-precision",
-      "school": "barrage",
-      "seed": 12,
-      "result": "victory",
-      "t": 1391.9833333323961,
-      "floor": 3,
-      "level": 25,
-      "kills": 9437,
-      "gold": 185,
-      "cuts": 4,
-      "buys": 5
-    },
-    {
-      "stance": "sword-precision",
-      "school": "barrage",
-      "seed": 13,
-      "result": "victory",
-      "t": 1569.8833333322343,
-      "floor": 3,
-      "level": 24,
-      "kills": 9380,
-      "gold": 176,
-      "cuts": 6,
-      "buys": 0
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "barrage",
-      "seed": 11,
-      "result": "victory",
-      "t": 1352.7666666657651,
-      "floor": 3,
-      "level": 25,
-      "kills": 9497,
-      "gold": 102,
-      "cuts": 5,
-      "buys": 3
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "barrage",
-      "seed": 12,
-      "result": "victory",
-      "t": 1391.2499999990634,
-      "floor": 3,
-      "level": 25,
-      "kills": 9489,
-      "gold": 114,
-      "cuts": 5,
-      "buys": 2
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "barrage",
-      "seed": 13,
-      "result": "victory",
-      "t": 1554.783333332248,
-      "floor": 3,
-      "level": 26,
-      "kills": 12385,
-      "gold": 167,
+      "kills": 6174,
+      "gold": 68,
       "cuts": 6,
       "buys": 2
-    },
-    {
-      "stance": "sword-precision",
-      "school": "melee",
-      "seed": 21,
-      "result": "victory",
-      "t": 1530.8499999989365,
-      "floor": 3,
-      "level": 25,
-      "kills": 9674,
-      "gold": 202,
-      "cuts": 6,
-      "buys": 3
-    },
-    {
-      "stance": "sword-precision",
-      "school": "melee",
-      "seed": 22,
-      "result": "victory",
-      "t": 1565.7499999989047,
-      "floor": 3,
-      "level": 25,
-      "kills": 10467,
-      "gold": 98,
-      "cuts": 6,
-      "buys": 4
     },
     {
       "stance": "sword-precision",
       "school": "melee",
       "seed": 23,
-      "result": "victory",
-      "t": 1345.7999999991048,
-      "floor": 3,
-      "level": 25,
-      "kills": 9857,
-      "gold": 50,
-      "cuts": 6,
-      "buys": 5
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "melee",
-      "seed": 21,
-      "result": "victory",
-      "t": 1456.1166666656711,
-      "floor": 3,
-      "level": 25,
-      "kills": 9327,
-      "gold": 63,
-      "cuts": 6,
-      "buys": 3
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "melee",
-      "seed": 22,
-      "result": "victory",
-      "t": 1392.3999999990624,
-      "floor": 3,
-      "level": 25,
-      "kills": 9141,
-      "gold": 98,
-      "cuts": 6,
-      "buys": 4
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "melee",
-      "seed": 23,
-      "result": "victory",
-      "t": 1355.116666665763,
-      "floor": 3,
-      "level": 25,
-      "kills": 9343,
-      "gold": 114,
-      "cuts": 6,
-      "buys": 3
-    },
-    {
-      "stance": "sword-precision",
-      "school": "element",
-      "seed": 31,
-      "result": "victory",
-      "t": 1388.783333332399,
-      "floor": 3,
-      "level": 25,
-      "kills": 9421,
-      "gold": 146,
-      "cuts": 6,
-      "buys": 3
-    },
-    {
-      "stance": "sword-precision",
-      "school": "element",
-      "seed": 32,
-      "result": "victory",
-      "t": 1462.816666665665,
-      "floor": 3,
-      "level": 25,
-      "kills": 10043,
-      "gold": 147,
-      "cuts": 6,
-      "buys": 4
-    },
-    {
-      "stance": "sword-precision",
-      "school": "element",
-      "seed": 33,
-      "result": "victory",
-      "t": 1381.183333332406,
-      "floor": 3,
-      "level": 25,
-      "kills": 9354,
-      "gold": 233,
-      "cuts": 6,
-      "buys": 5
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "element",
-      "seed": 31,
-      "result": "victory",
-      "t": 1428.1166666656966,
-      "floor": 3,
-      "level": 25,
-      "kills": 9528,
-      "gold": 111,
-      "cuts": 5,
-      "buys": 2
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "element",
-      "seed": 32,
-      "result": "victory",
-      "t": 1440.2166666656856,
-      "floor": 3,
-      "level": 25,
-      "kills": 9668,
-      "gold": 100,
-      "cuts": 6,
-      "buys": 5
-    },
-    {
-      "stance": "sword-barrage",
-      "school": "element",
-      "seed": 33,
       "result": "defeat",
-      "t": 1369.1999999990835,
+      "t": 1474.249999998988,
       "floor": 3,
-      "level": 25,
-      "kills": 9712,
-      "gold": 168,
+      "level": 26,
+      "kills": 9891,
+      "gold": 89,
       "cuts": 6,
-      "buys": 2
+      "buys": 6
     },
     {
-      "stance": "sword-precision",
-      "school": "summon",
-      "seed": 41,
+      "stance": "sword-barrage",
+      "school": "melee",
+      "seed": 21,
       "result": "victory",
-      "t": 1451.383333332342,
+      "t": 1403.5833333323856,
       "floor": 3,
-      "level": 24,
-      "kills": 7822,
-      "gold": 115,
+      "level": 25,
+      "kills": 9364,
+      "gold": 155,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "melee",
+      "seed": 22,
+      "result": "victory",
+      "t": 1364.9999999990873,
+      "floor": 3,
+      "level": 25,
+      "kills": 9332,
+      "gold": 89,
+      "cuts": 6,
+      "buys": 6
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "melee",
+      "seed": 23,
+      "result": "victory",
+      "t": 1427.9833333323634,
+      "floor": 3,
+      "level": 25,
+      "kills": 9832,
+      "gold": 72,
       "cuts": 6,
       "buys": 5
     },
     {
       "stance": "sword-precision",
-      "school": "summon",
-      "seed": 42,
-      "result": "victory",
-      "t": 1289.449999999156,
+      "school": "element",
+      "seed": 31,
+      "result": "defeat",
+      "t": 1372.99999999908,
       "floor": 3,
-      "level": 26,
-      "kills": 9535,
-      "gold": 90,
+      "level": 25,
+      "kills": 9565,
+      "gold": 46,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-precision",
+      "school": "element",
+      "seed": 32,
+      "result": "defeat",
+      "t": 815.4833333329203,
+      "floor": 2,
+      "level": 17,
+      "kills": 3143,
+      "gold": 7,
+      "cuts": 5,
+      "buys": 2
+    },
+    {
+      "stance": "sword-precision",
+      "school": "element",
+      "seed": 33,
+      "result": "victory",
+      "t": 1368.2499999990844,
+      "floor": 3,
+      "level": 25,
+      "kills": 9330,
+      "gold": 106,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "element",
+      "seed": 31,
+      "result": "victory",
+      "t": 1419.9333333323707,
+      "floor": 3,
+      "level": 25,
+      "kills": 9481,
+      "gold": 83,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "element",
+      "seed": 32,
+      "result": "victory",
+      "t": 1509.783333332289,
+      "floor": 3,
+      "level": 27,
+      "kills": 9800,
+      "gold": 93,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-barrage",
+      "school": "element",
+      "seed": 33,
+      "result": "victory",
+      "t": 1343.4833333324402,
+      "floor": 3,
+      "level": 25,
+      "kills": 9237,
+      "gold": 143,
       "cuts": 6,
       "buys": 6
     },
     {
       "stance": "sword-precision",
       "school": "summon",
-      "seed": 43,
-      "result": "defeat",
-      "t": 1253.3166666658556,
+      "seed": 41,
+      "result": "victory",
+      "t": 1343.83333333244,
       "floor": 3,
-      "level": 23,
-      "kills": 7230,
-      "gold": 37,
-      "cuts": 3,
-      "buys": 0
+      "level": 26,
+      "kills": 10962,
+      "gold": 85,
+      "cuts": 6,
+      "buys": 4
+    },
+    {
+      "stance": "sword-precision",
+      "school": "summon",
+      "seed": 42,
+      "result": "victory",
+      "t": 1329.716666665786,
+      "floor": 3,
+      "level": 25,
+      "kills": 10443,
+      "gold": 85,
+      "cuts": 6,
+      "buys": 7
+    },
+    {
+      "stance": "sword-precision",
+      "school": "summon",
+      "seed": 43,
+      "result": "victory",
+      "t": 1408.6166666657143,
+      "floor": 3,
+      "level": 26,
+      "kills": 10018,
+      "gold": 128,
+      "cuts": 6,
+      "buys": 7
     },
     {
       "stance": "sword-barrage",
       "school": "summon",
       "seed": 41,
       "result": "victory",
-      "t": 1315.0499999991328,
+      "t": 1374.249999999079,
       "floor": 3,
       "level": 26,
-      "kills": 9395,
-      "gold": 200,
+      "kills": 9447,
+      "gold": 95,
       "cuts": 6,
-      "buys": 8
+      "buys": 6
     },
     {
       "stance": "sword-barrage",
       "school": "summon",
       "seed": 42,
       "result": "defeat",
-      "t": 1505.9833333322924,
-      "floor": 3,
-      "level": 16,
-      "kills": 3596,
-      "gold": 2,
-      "cuts": 2,
-      "buys": 0
+      "t": 1032.3666666660565,
+      "floor": 2,
+      "level": 18,
+      "kills": 3927,
+      "gold": 6,
+      "cuts": 3,
+      "buys": 2
     },
     {
       "stance": "sword-barrage",
       "school": "summon",
       "seed": 43,
-      "result": "victory",
-      "t": 1446.2166666656801,
+      "result": "defeat",
+      "t": 1339.3499999991107,
       "floor": 3,
-      "level": 25,
-      "kills": 9327,
-      "gold": 111,
-      "cuts": 6,
-      "buys": 4
+      "level": 20,
+      "kills": 6911,
+      "gold": 21,
+      "cuts": 5,
+      "buys": 3
     },
     {
       "stance": "sword-precision",
       "school": "guard",
       "seed": 51,
       "result": "victory",
-      "t": 1382.8666666657377,
+      "t": 1304.999999999142,
       "floor": 3,
-      "level": 25,
-      "kills": 9785,
-      "gold": 128,
+      "level": 24,
+      "kills": 8944,
+      "gold": 44,
       "cuts": 6,
-      "buys": 1
+      "buys": 3
     },
     {
       "stance": "sword-precision",
       "school": "guard",
       "seed": 52,
-      "result": "defeat",
-      "t": 1253.3999999991888,
+      "result": "victory",
+      "t": 1389.6999999990649,
       "floor": 3,
-      "level": 21,
-      "kills": 7800,
-      "gold": 20,
-      "cuts": 6,
-      "buys": 0
+      "level": 24,
+      "kills": 8965,
+      "gold": 155,
+      "cuts": 3,
+      "buys": 6
     },
     {
       "stance": "sword-precision",
       "school": "guard",
       "seed": 53,
       "result": "victory",
-      "t": 1315.3666666657991,
+      "t": 1406.6499999990494,
       "floor": 3,
-      "level": 26,
-      "kills": 9101,
-      "gold": 238,
+      "level": 25,
+      "kills": 10022,
+      "gold": 117,
       "cuts": 6,
-      "buys": 8
+      "buys": 6
     },
     {
       "stance": "sword-barrage",
       "school": "guard",
       "seed": 51,
       "result": "victory",
-      "t": 1345.6333333324383,
+      "t": 1666.6333333321463,
       "floor": 3,
-      "level": 24,
-      "kills": 9228,
-      "gold": 121,
+      "level": 25,
+      "kills": 10269,
+      "gold": 53,
       "cuts": 6,
       "buys": 3
     },
@@ -522,24 +522,24 @@
       "school": "guard",
       "seed": 52,
       "result": "victory",
-      "t": 1339.6833333324437,
+      "t": 1399.0333333323897,
       "floor": 3,
       "level": 24,
-      "kills": 9076,
-      "gold": 88,
+      "kills": 9139,
+      "gold": 116,
       "cuts": 6,
-      "buys": 4
+      "buys": 7
     },
     {
       "stance": "sword-barrage",
       "school": "guard",
       "seed": 53,
       "result": "victory",
-      "t": 1331.5999999991177,
+      "t": 1302.2833333324777,
       "floor": 3,
       "level": 25,
-      "kills": 9702,
-      "gold": 121,
+      "kills": 9319,
+      "gold": 70,
       "cuts": 6,
       "buys": 6
     },
@@ -547,85 +547,101 @@
       "stance": "sword-barrage",
       "school": "barrage",
       "seed": 1,
-      "result": "victory",
-      "t": 1341.3166666657755,
+      "result": "defeat",
+      "t": 1148.6666666659507,
       "floor": 3,
-      "level": 25,
-      "kills": 9562,
-      "gold": 67,
-      "cuts": 5,
-      "buys": 4
+      "level": 20,
+      "kills": 5240,
+      "gold": 13,
+      "cuts": 3,
+      "buys": 2
     },
     {
       "stance": "sword-barrage",
       "school": "barrage",
       "seed": 2,
-      "result": "defeat",
-      "t": 1443.399999999016,
+      "result": "victory",
+      "t": 1390.5666666657307,
       "floor": 3,
-      "level": 24,
-      "kills": 9824,
-      "gold": 93,
-      "cuts": 4,
-      "buys": 0
+      "level": 25,
+      "kills": 9308,
+      "gold": 177,
+      "cuts": 6,
+      "buys": 6
     },
     {
       "stance": "sword-barrage",
       "school": "barrage",
       "seed": 3,
       "result": "victory",
-      "t": 1366.549999999086,
+      "t": 1413.8166666657096,
       "floor": 3,
       "level": 24,
-      "kills": 9452,
-      "gold": 50,
-      "cuts": 5,
-      "buys": 1
+      "kills": 9961,
+      "gold": 34,
+      "cuts": 6,
+      "buys": 3
     }
   ],
   "bosses": [
     {
       "boss": "hunter",
-      "fights": 39,
-      "median": 58.54999999994675,
-      "p90": 101.80333333324076,
-      "min": 17.749999999983856
+      "fights": 38,
+      "median": 53.649999999951206,
+      "p90": 88.7733333332526,
+      "min": 14.03333333332057
     },
     {
       "boss": "prism",
-      "fights": 39,
-      "median": 53.33333333328483,
-      "p90": 95.56666666657976,
-      "min": 26.84999999997558
+      "fights": 36,
+      "median": 53.79166666661774,
+      "p90": 87.82499999992012,
+      "min": 23.29999999997881
     },
     {
       "boss": "core",
-      "fights": 34,
-      "median": 60.74166666661142,
-      "p90": 112.73999999989745,
-      "min": 27.916666666641277
+      "fights": 28,
+      "median": 63.82499999994195,
+      "p90": 100.40999999990869,
+      "min": 29.16666666664014
     }
   ],
   "economy": {
-    "arrivals": 350,
-    "purchases": 126,
-    "refreshes": 22,
-    "heals": 131,
-    "goldSpent": 5993,
-    "avgBuysPerVisit": 0.36,
-    "maxGoldLeft": 238,
+    "arrivals": 336,
+    "purchases": 187,
+    "refreshes": 37,
+    "heals": 138,
+    "goldSpent": 8684,
+    "avgBuysPerVisit": 0.5565476190476191,
+    "maxGoldLeft": 177,
     "refreshPrices": [
       20,
       30,
       40,
       55,
       70
+    ],
+    "visitIncome": [
+      {
+        "visit": 1,
+        "samples": 39,
+        "p10": 24.6,
+        "median": 39,
+        "p90": 46.400000000000006
+      },
+      {
+        "visit": 2,
+        "samples": 39,
+        "p10": 69,
+        "median": 86,
+        "p90": 106.2
+      }
     ]
   },
   "cuts": {
-    "average": 5.461538461538462,
-    "cutWinRate": 0.8717948717948718,
-    "neverCutWinRate": 0
+    "average": 5.487179487179487,
+    "cutWinRate": 0.717948717948718,
+    "neverCutWinRate": 0.16666666666666666
   },
   "cards": [
     {
@@ -2296,8 +2312,8 @@
         0,
         0,
         0,
-        1,
-        1
+        14,
+        14
       ],
       "dominance": [
         1,
@@ -2463,91 +2479,100 @@
       "stance": "sword-precision",
       "mainSchool": "precision",
       "subSchool": "summon",
-      "result": "victory",
-      "t": 1570.7833333322335,
+      "result": "defeat",
+      "t": 1366.1499999990863,
       "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
+      "diedFloor": 3,
+      "diedPhase": "boss",
       "frenzied": true,
-      "level": 26,
-      "kills": 11434,
-      "gold": 59,
-      "damageTaken": 359.59999999999997,
+      "level": 24,
+      "kills": 9313,
+      "gold": 14,
+      "damageTaken": 1400.61,
       "cards": [
         "w_homing:4",
-        "w_fireball:2",
-        "w_verdict:4",
-        "w_icespike:3",
-        "w_backhammer:4",
-        "w_boomerang:3",
-        "p_growth:2",
-        "p_invuln:1",
-        "p_focus:1"
+        "w_fireball:4",
+        "w_icespike:2",
+        "w_strike:2",
+        "w_critshot:5",
+        "w_boomerang:4",
+        "p_crit:1"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 51.749999999952934,
+          "seconds": 54.88333333328342,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 76.31666666659726,
+          "seconds": 55.2666666666164,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 124.03333333322053,
-          "cleared": true
+          "seconds": 55.83333333328255,
+          "cleared": false
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 433.34999999993454,
-          "boss": 51.749999999952934,
+          "field": 371.26666666665767,
+          "boss": 54.88333333328342,
           "cleared": true,
-          "frenzied": true
+          "frenzied": false
         },
         {
           "floor": 2,
-          "field": 399.23333333297023,
-          "boss": 76.31666666659726,
+          "field": 400.1333333329694,
+          "boss": 55.2666666666164,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 486.099999999558,
-          "boss": 124.03333333322053,
-          "cleared": true,
+          "field": 428.7666666662768,
+          "boss": 55.83333333328255,
+          "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
         "purchases": 4,
-        "refreshes": 0,
-        "heals": 2,
-        "goldSpent": 138
+        "refreshes": 1,
+        "heals": 7,
+        "goldSpent": 250,
+        "visitIncome": [
+          46,
+          107,
+          120,
+          141,
+          149,
+          157,
+          202,
+          239,
+          261
+        ]
       },
       "cuts": 6,
       "cutEvents": 6,
-      "bossMaxStepLoss": 0.18545454545454543,
+      "bossMaxStepLoss": 0.22181818181818183,
       "goldAtLayerEnd": [
-        43,
+        41,
         39
       ],
       "damage": {
-        "w_verdict": 381517.96725330345,
-        "w_homing": 216552.56287998176,
-        "w_boomerang": 81536.51797332754,
-        "w_fireball": 53628.90506666362,
-        "w_icespike": 41382.51882666117,
-        "w_backhammer": 15339.045866664797
+        "w_strike": 198998.3777066623,
+        "w_homing": 160307.4635733279,
+        "w_icespike": 121753.32991999829,
+        "w_fireball": 59700.41845333296,
+        "w_boomerang": 57224.41429333302,
+        "w_critshot": 39130.30154666605
       }
     },
     {
@@ -2557,91 +2582,99 @@
       "mainSchool": "precision",
       "subSchool": "guard",
       "result": "victory",
-      "t": 1372.2166666657474,
+      "t": 1386.8833333324008,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
       "level": 25,
-      "kills": 9650,
-      "gold": 97,
-      "damageTaken": 310.1575999999999,
+      "kills": 9554,
+      "gold": 54,
+      "damageTaken": 220.4264,
       "cards": [
-        "w_homing:2",
+        "w_homing:5",
         "w_verdict:5",
-        "w_icespike:3",
-        "w_chain:3",
-        "w_piercethrow:3",
-        "w_strike:2",
-        "p_vitality:2",
-        "p_crit:1",
-        "p_chest:1",
-        "p_focus:1"
+        "w_boomerang:5",
+        "w_fireball:1",
+        "w_retaliate:4",
+        "w_strike:4",
+        "p_growth:1"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 48.41666666662263,
+          "seconds": 52.59999999995216,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 52.29999999995243,
+          "seconds": 41.86666666662859,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 65.56666666660703,
+          "seconds": 75.58333333326459,
           "cleared": true
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 368.0166666666606,
-          "boss": 48.41666666662263,
+          "field": 381.6666666666482,
+          "boss": 52.59999999995216,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 397.84999999963816,
-          "boss": 52.29999999995243,
+          "field": 395.3333333329738,
+          "boss": 41.86666666662859,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 440.06666666626654,
-          "boss": 65.56666666660703,
+          "field": 439.8333333329334,
+          "boss": 75.58333333326459,
           "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 1,
-        "heals": 2,
-        "goldSpent": 172
+        "purchases": 6,
+        "refreshes": 0,
+        "heals": 0,
+        "goldSpent": 193,
+        "visitIncome": [
+          40,
+          84,
+          109,
+          129,
+          134,
+          135,
+          161,
+          201,
+          231
+        ]
       },
       "cuts": 6,
       "cutEvents": 6,
-      "bossMaxStepLoss": 0.05530303030303024,
+      "bossMaxStepLoss": 0.19104969696969698,
       "goldAtLayerEnd": [
-        27,
-        36
+        20,
+        19
       ],
       "damage": {
-        "w_verdict": 311571.36255999596,
-        "w_chain": 130002.28522666208,
-        "w_homing": 98607.53013333215,
-        "w_strike": 72441.95327999975,
-        "w_piercethrow": 67460.17514666631,
-        "w_icespike": 21069.758079999738
+        "w_homing": 273766.7486933205,
+        "w_verdict": 155754.6629333299,
+        "w_strike": 80241.08906666578,
+        "w_boomerang": 69369.84511999958,
+        "w_retaliate": 42483.342400000016,
+        "w_fireball": 30287.083199999517
       }
     },
     {
@@ -2651,34 +2684,2104 @@
       "mainSchool": "precision",
       "subSchool": "guard",
       "result": "victory",
-      "t": 1366.4166666657527,
+      "t": 1601.466666665539,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
-      "level": 25,
-      "kills": 9740,
-      "gold": 152,
-      "damageTaken": 715.9290199999937,
+      "level": 24,
+      "kills": 9712,
+      "gold": 81,
+      "damageTaken": 432.5205966666607,
       "cards": [
-        "w_homing:5",
-        "w_critshot:3",
-        "w_fireball:3",
-        "w_strike:4",
-        "w_chain:4",
-        "w_piercethrow:2"
+        "w_homing:1",
+        "w_critshot:5",
+        "w_fireball:2",
+        "w_verdict:3",
+        "w_chain:3",
+        "p_armor:1",
+        "w_backhammer:4",
+        "p_focus:1",
+        "p_chest:1",
+        "p_crit:1"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 35.916666666634,
+          "seconds": 60.43333333327837,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 34.083333333302335,
+          "seconds": 91.58333333325004,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 146.11666666653377,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 378.8166666666508,
+          "boss": 60.43333333327837,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 468.16666666624087,
+          "boss": 91.58333333325004,
+          "cleared": true,
+          "frenzied": true
+        },
+        {
+          "floor": 3,
+          "field": 456.34999999958507,
+          "boss": 146.11666666653377,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 4,
+        "refreshes": 1,
+        "heals": 2,
+        "goldSpent": 178,
+        "visitIncome": [
+          23,
+          78,
+          104,
+          120,
+          124,
+          134,
+          184,
+          202,
+          207
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.18848484848484845,
+      "goldAtLayerEnd": [
+        14,
+        47
+      ],
+      "damage": {
+        "w_verdict": 247104.64309332237,
+        "w_chain": 118051.0573333205,
+        "w_homing": 83294.19631999852,
+        "w_critshot": 61457.90629332855,
+        "w_fireball": 44847.99765333124,
+        "w_backhammer": 15169.860813333002
+      }
+    },
+    {
+      "version": 2,
+      "seed": 1,
+      "stance": "sword-barrage",
+      "mainSchool": "precision",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1319.099999999129,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9328,
+      "gold": 69,
+      "damageTaken": 317.1999999999999,
+      "cards": [
+        "w_volley:4",
+        "w_homing:2",
+        "w_fireball:3",
+        "w_piercethrow:5",
+        "w_strike:4",
+        "w_boomerang:4",
+        "p_might:1",
+        "p_focus:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 27.583333333308246,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 30.099999999972624,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 48.333333333289374,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 379.9833333333164,
+          "boss": 27.583333333308246,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 399.78333333296973,
+          "boss": 30.099999999972624,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 433.3166666662727,
+          "boss": 48.333333333289374,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 1,
+        "heals": 1,
+        "goldSpent": 212,
+        "visitIncome": [
+          36,
+          102,
+          114,
+          153,
+          157,
+          163,
+          222,
+          224,
+          224
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.24399999999999997,
+      "goldAtLayerEnd": [
+        38,
+        61
+      ],
+      "damage": {
+        "w_strike": 236013.04927999413,
+        "w_piercethrow": 144295.43434666263,
+        "w_homing": 130701.87199999718,
+        "w_boomerang": 59426.842879999705,
+        "w_volley": 58550.40671999994,
+        "w_fireball": 49430.16234666653
+      }
+    },
+    {
+      "version": 2,
+      "seed": 2,
+      "stance": "sword-barrage",
+      "mainSchool": "precision",
+      "subSchool": "guard",
+      "result": "defeat",
+      "t": 653.8333333330673,
+      "floor": 1,
+      "diedFloor": 1,
+      "diedPhase": "boss",
+      "frenzied": false,
+      "level": 8,
+      "kills": 628,
+      "gold": 15,
+      "damageTaken": 378,
+      "cards": [
+        "w_volley:3",
+        "w_backhammer:5"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 236.89999999978454,
+          "cleared": false
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 416.9333333332828,
+          "boss": 236.89999999978454,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 3,
+        "purchases": 1,
+        "refreshes": 0,
+        "heals": 2,
+        "goldSpent": 57,
+        "visitIncome": [
+          41,
+          69,
+          72
+        ]
+      },
+      "cuts": 1,
+      "cutEvents": 1,
+      "bossMaxStepLoss": 0.06,
+      "goldAtLayerEnd": [],
+      "damage": {
+        "w_volley": 19258.338666666557,
+        "w_backhammer": 1856.025333333292
+      }
+    },
+    {
+      "version": 2,
+      "seed": 3,
+      "stance": "sword-barrage",
+      "mainSchool": "precision",
+      "subSchool": "guard",
+      "result": "victory",
+      "t": 1453.3666666656736,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9600,
+      "gold": 24,
+      "damageTaken": 759.7666216666581,
+      "cards": [
+        "w_volley:2",
+        "w_strike:3",
+        "w_boomerang:5",
+        "w_homing:4",
+        "s_duck:4",
+        "w_fireball:3",
+        "p_focus:1",
+        "p_crit:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 72.13333333326773,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 49.49999999995498,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 95.34999999991328,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 395.94999999996855,
+          "boss": 72.13333333326773,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 399.08333333297037,
+          "boss": 49.49999999995498,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 441.3499999995987,
+          "boss": 95.34999999991328,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 3,
+        "refreshes": 0,
+        "heals": 5,
+        "goldSpent": 167,
+        "visitIncome": [
+          39,
+          93,
+          109,
+          123,
+          127,
+          141,
+          162,
+          177,
+          177
+        ]
+      },
+      "cuts": 5,
+      "cutEvents": 5,
+      "bossMaxStepLoss": 0.24399999999999997,
+      "goldAtLayerEnd": [
+        40,
+        18
+      ],
+      "damage": {
+        "w_strike": 203065.8204799913,
+        "w_homing": 199883.11263998682,
+        "w_boomerang": 131342.84202666284,
+        "w_fireball": 48562.15157333188,
+        "w_volley": 31358.276159999554,
+        "s_duck": 28024.27733333259
+      }
+    },
+    {
+      "version": 2,
+      "seed": 11,
+      "stance": "sword-precision",
+      "mainSchool": "barrage",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1358.4833333324266,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9464,
+      "gold": 101,
+      "damageTaken": 410.236857049992,
+      "cards": [
+        "w_homing:5",
+        "w_poisonfire:2",
+        "w_fan:5",
+        "w_burst:4",
+        "w_firework:3",
+        "w_frontgun:5",
+        "p_amount:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 43.19999999996071,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 46.69999999995753,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 53.81666666661772,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 389.08333333330813,
+          "boss": 43.19999999996071,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.8833333329733,
+          "boss": 46.69999999995753,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 429.7999999996092,
+          "boss": 53.81666666661772,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 0,
+        "heals": 1,
+        "goldSpent": 192,
+        "visitIncome": [
+          28,
+          93,
+          116,
+          131,
+          136,
+          143,
+          173,
+          189,
+          235
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.06666666666666667,
+      "goldAtLayerEnd": [
+        40,
+        41
+      ],
+      "damage": {
+        "w_homing": 268342.35274665704,
+        "w_frontgun": 168918.39157332937,
+        "w_fan": 87972.25695999914,
+        "w_burst": 63101.36202666655,
+        "w_firework": 32665.600000000075,
+        "w_poisonfire": 23019.922133333195
+      }
+    },
+    {
+      "version": 2,
+      "seed": 12,
+      "stance": "sword-precision",
+      "mainSchool": "barrage",
+      "subSchool": "melee",
+      "result": "victory",
+      "t": 1380.9833333324061,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 24,
+      "kills": 8817,
+      "gold": 84,
+      "damageTaken": 1112.7142383999915,
+      "cards": [
+        "w_homing:5",
+        "w_frontgun:5",
+        "w_poisonfire:5",
+        "w_bounce:3",
+        "w_fan:1",
+        "w_darkorb:3"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 41.699999999962074,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 57.54999999994766,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 79.38333333326113,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 375.53333333332046,
+          "boss": 41.699999999962074,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 398.09999999963793,
+          "boss": 57.54999999994766,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 428.71666666627686,
+          "boss": 79.38333333326113,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 4,
+        "refreshes": 0,
+        "heals": 4,
+        "goldSpent": 221,
+        "visitIncome": [
+          28,
+          93,
+          123,
+          143,
+          148,
+          148,
+          188,
+          223,
+          227
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.22181818181818183,
+      "goldAtLayerEnd": [
+        26,
+        25
+      ],
+      "damage": {
+        "w_frontgun": 210422.778239995,
+        "w_homing": 163395.08661332176,
+        "w_poisonfire": 70940.1103999997,
+        "w_darkorb": 64774.4875733318,
+        "w_bounce": 55260.98271999777,
+        "w_fan": 25773.40000000005
+      }
+    },
+    {
+      "version": 2,
+      "seed": 13,
+      "stance": "sword-precision",
+      "mainSchool": "barrage",
+      "subSchool": "summon",
+      "result": "defeat",
+      "t": 1131.533333332633,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "field",
+      "frenzied": false,
+      "level": 20,
+      "kills": 6199,
+      "gold": 10,
+      "damageTaken": 690.05,
+      "cards": [
+        "w_homing:3",
+        "w_clock:3",
+        "w_firework:3",
+        "w_bounce:3",
+        "w_volley:2",
+        "p_projspeed:3",
+        "w_fan:1",
+        "p_amount:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 39.933333333297014,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 40.949999999962756,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 365.4833333333296,
+          "boss": 39.933333333297014,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 397.71666666630495,
+          "boss": 40.949999999962756,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 287.4499999997387,
+          "boss": null,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 8,
+        "purchases": 5,
+        "refreshes": 0,
+        "heals": 2,
+        "goldSpent": 184,
+        "visitIncome": [
+          27,
+          85,
+          106,
+          125,
+          136,
+          145,
+          190,
+          194
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.09060606060606054,
+      "goldAtLayerEnd": [
+        16,
+        49
+      ],
+      "damage": {
+        "w_homing": 195981.7999999985,
+        "w_bounce": 110628.9999999985,
+        "w_clock": 39223.00000000017,
+        "w_firework": 23219.200000000026,
+        "w_volley": 22263.60000000007,
+        "w_fan": 4898.2
+      }
+    },
+    {
+      "version": 2,
+      "seed": 11,
+      "stance": "sword-barrage",
+      "mainSchool": "barrage",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1381.0499999990727,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9777,
+      "gold": 80,
+      "damageTaken": 510.9,
+      "cards": [
+        "w_volley:5",
+        "w_clock:5",
+        "w_bounce:5",
+        "w_nway:5",
+        "w_frontgun:2",
+        "w_firework:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 44.64999999995939,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 57.19999999994798,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 65.89999999994006,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 384.2833333333125,
+          "boss": 44.64999999995939,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 394.89999999964084,
+          "boss": 57.19999999994798,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 434.11666666627195,
+          "boss": 65.89999999994006,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 3,
+        "refreshes": 1,
+        "heals": 4,
+        "goldSpent": 169,
+        "visitIncome": [
+          48,
+          107,
+          121,
+          137,
+          138,
+          141,
+          177,
+          179,
+          214
+        ]
+      },
+      "cuts": 5,
+      "cutEvents": 5,
+      "bossMaxStepLoss": 0.24399999999999997,
+      "goldAtLayerEnd": [
+        20,
+        18
+      ],
+      "damage": {
+        "w_volley": 185702.09653332946,
+        "w_bounce": 145090.72906665693,
+        "w_nway": 142202.04650666306,
+        "w_clock": 92257.83306666499,
+        "w_firework": 25043.32383999993,
+        "w_frontgun": 24016.30175999955
+      }
+    },
+    {
+      "version": 2,
+      "seed": 12,
+      "stance": "sword-barrage",
+      "mainSchool": "barrage",
+      "subSchool": "melee",
+      "result": "defeat",
+      "t": 1442.9333333323498,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "boss",
+      "frenzied": true,
+      "level": 24,
+      "kills": 9161,
+      "gold": 31,
+      "damageTaken": 1033.95,
+      "cards": [
+        "w_volley:5",
+        "w_fan:3",
+        "w_frontgun:5",
+        "w_nway:3",
+        "w_burst:2",
+        "w_bounce:3"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 68.73333333327082,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 75.34999999993147,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 60.74999999994475,
+          "cleared": false
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 370.89999999999134,
+          "boss": 68.73333333327082,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.4999999996321,
+          "boss": 75.34999999993147,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 462.6999999995793,
+          "boss": 60.74999999994475,
+          "cleared": false,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 1,
+        "refreshes": 2,
+        "heals": 5,
+        "goldSpent": 141,
+        "visitIncome": [
+          36,
+          77,
+          96,
+          108,
+          108,
+          121,
+          144,
+          151,
+          151
+        ]
+      },
+      "cuts": 4,
+      "cutEvents": 4,
+      "bossMaxStepLoss": 0.24400000000000002,
+      "goldAtLayerEnd": [
+        31,
+        21
+      ],
+      "damage": {
+        "w_frontgun": 197213.44927999127,
+        "w_volley": 155393.5702399934,
+        "w_fan": 121400.441279997,
+        "w_bounce": 40060.581973325745,
+        "w_nway": 34634.21695999991,
+        "w_burst": 22011.727679999414
+      }
+    },
+    {
+      "version": 2,
+      "seed": 13,
+      "stance": "sword-barrage",
+      "mainSchool": "barrage",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1432.683333332359,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9789,
+      "gold": 130,
+      "damageTaken": 1043.0500000000006,
+      "cards": [
+        "w_volley:3",
+        "w_bounce:5",
+        "w_burst:3",
+        "w_fan:5",
+        "w_frontgun:1",
+        "w_poisonfire:3",
+        "p_projspeed:2",
+        "p_haste:1",
+        "p_luck:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 88.9833333332524,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 49.999999999954525,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 63.816666666608626,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 390.58333333330677,
+          "boss": 88.9833333332524,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 399.6833333329698,
+          "boss": 49.999999999954525,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 439.61666666626695,
+          "boss": 63.816666666608626,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 5,
+        "refreshes": 1,
+        "heals": 5,
+        "goldSpent": 254,
+        "visitIncome": [
+          43,
+          87,
+          103,
+          120,
+          125,
+          135,
+          202,
+          216,
+          289
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.2706666666666666,
+      "goldAtLayerEnd": [
+        39,
+        60
+      ],
+      "damage": {
+        "w_bounce": 316222.96863998997,
+        "w_fan": 104016.93109333048,
+        "w_burst": 103974.98229333246,
+        "w_volley": 65115.622720000014,
+        "w_poisonfire": 39971.060266666114,
+        "w_frontgun": 37982.000000000146
+      }
+    },
+    {
+      "version": 2,
+      "seed": 21,
+      "stance": "sword-precision",
+      "mainSchool": "melee",
+      "subSchool": "element",
+      "result": "victory",
+      "t": 1341.099999999109,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 26,
+      "kills": 9646,
+      "gold": 91,
+      "damageTaken": 401.80985083332513,
+      "cards": [
+        "w_homing:5",
+        "w_orbit:5",
+        "w_quake:5",
+        "s_boar:2",
+        "w_orbitburst:2",
+        "w_aura:4",
+        "p_area:2",
+        "p_comprehension:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 41.4499999999623,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 33.11666666663655,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 44.93333333329247,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 384.1499999999793,
+          "boss": 41.4499999999623,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.9833333329732,
+          "boss": 33.11666666663655,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 441.46666666626527,
+          "boss": 44.93333333329247,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 2,
+        "heals": 1,
+        "goldSpent": 237,
+        "visitIncome": [
+          23,
+          89,
+          98,
+          137,
+          138,
+          146,
+          177,
+          179,
+          270
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.24606060606060604,
+      "goldAtLayerEnd": [
+        23,
+        21
+      ],
+      "damage": {
+        "w_homing": 340332.52426666254,
+        "w_orbit": 174676.46719999672,
+        "w_aura": 81483.64234666653,
+        "w_quake": 74942.4252799995,
+        "s_boar": 56947.79680000002,
+        "w_orbitburst": 14853.688959999829
+      }
+    },
+    {
+      "version": 2,
+      "seed": 22,
+      "stance": "sword-precision",
+      "mainSchool": "melee",
+      "subSchool": "summon",
+      "result": "defeat",
+      "t": 1191.5666666659117,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "field",
+      "frenzied": false,
+      "level": 22,
+      "kills": 6174,
+      "gold": 68,
+      "damageTaken": 1272.49,
+      "cards": [
+        "w_homing:2",
+        "w_aura:2",
+        "w_sweep:5",
+        "w_swordwave:4",
+        "w_orbit:3",
+        "w_thrust:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 55.99999999994907,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 80.21666666659371,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 390.9166666666398,
+          "boss": 55.99999999994907,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.1166666663073,
+          "boss": 80.21666666659371,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 269.31666666642184,
+          "boss": null,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 8,
+        "purchases": 2,
+        "refreshes": 0,
+        "heals": 5,
+        "goldSpent": 136,
+        "visitIncome": [
+          31,
+          77,
+          90,
+          114,
+          124,
+          124,
+          147,
+          196
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.05454545454545454,
+      "goldAtLayerEnd": [
+        35,
+        31
+      ],
+      "damage": {
+        "w_orbit": 113114.19999999867,
+        "w_aura": 104059.5999999987,
+        "w_homing": 69098.79999999996,
+        "w_swordwave": 51778.800000000134,
+        "w_thrust": 30221.4000000001,
+        "w_sweep": 21249.20000000001
+      }
+    },
+    {
+      "version": 2,
+      "seed": 23,
+      "stance": "sword-precision",
+      "mainSchool": "melee",
+      "subSchool": "barrage",
+      "result": "defeat",
+      "t": 1474.249999998988,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "boss",
+      "frenzied": true,
+      "level": 26,
+      "kills": 9891,
+      "gold": 89,
+      "damageTaken": 1633.7,
+      "cards": [
+        "w_homing:1",
+        "w_orbitburst:5",
+        "w_orbit:5",
+        "s_hopper:2",
+        "w_sweep:3",
+        "w_wave:5",
+        "p_area:3",
+        "p_growth:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 65.09999999994079,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 96.6833333332454,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 99.4999999999095,
+          "cleared": false
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 371.299999999991,
+          "boss": 65.09999999994079,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.7166666662986,
+          "boss": 96.6833333332454,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 436.9499999996027,
+          "boss": 99.4999999999095,
+          "cleared": false,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 1,
+        "heals": 6,
+        "goldSpent": 312,
+        "visitIncome": [
+          42,
+          108,
+          126,
+          137,
+          144,
+          149,
+          236,
+          286,
+          326
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.24606060606060606,
+      "goldAtLayerEnd": [
+        40,
+        91
+      ],
+      "damage": {
+        "w_orbit": 380277.67914665927,
+        "w_orbitburst": 201021.75445332797,
+        "w_homing": 92320.32767999856,
+        "s_hopper": 32594.266666666736,
+        "w_sweep": 16980.541439999397,
+        "w_wave": 11895.544533332744
+      }
+    },
+    {
+      "version": 2,
+      "seed": 21,
+      "stance": "sword-barrage",
+      "mainSchool": "melee",
+      "subSchool": "element",
+      "result": "victory",
+      "t": 1403.5833333323856,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9364,
+      "gold": 155,
+      "damageTaken": 234.29999999999984,
+      "cards": [
+        "w_volley:5",
+        "w_frenzy:5",
+        "w_tornado:2",
+        "w_wave:3",
+        "w_orbit:1",
+        "w_sweep:5",
+        "p_duration:2",
+        "p_area:1",
+        "p_shield:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 44.7833333332926,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 51.81666666661954,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 112.2166666665646,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 368.3999999999936,
+          "boss": 44.7833333332926,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 398.33333333297105,
+          "boss": 51.81666666661954,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 428.03333333294415,
+          "boss": 112.2166666665646,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 3,
+        "heals": 4,
+        "goldSpent": 345,
+        "visitIncome": [
+          41,
+          89,
+          106,
+          215,
+          223,
+          225,
+          336,
+          364,
+          370
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.06,
+      "goldAtLayerEnd": [
+        110,
+        105
+      ],
+      "damage": {
+        "w_volley": 310858.94463999296,
+        "w_orbit": 162028.1475199954,
+        "w_frenzy": 112950.6540799966,
+        "w_tornado": 45629.78335999971,
+        "w_sweep": 40638.75818666536,
+        "w_wave": 6239.564159999644
+      }
+    },
+    {
+      "version": 2,
+      "seed": 22,
+      "stance": "sword-barrage",
+      "mainSchool": "melee",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1364.9999999990873,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9332,
+      "gold": 89,
+      "damageTaken": 271.25,
+      "cards": [
+        "w_volley:4",
+        "w_sweep:5",
+        "w_thrust:5",
+        "w_quake:5",
+        "w_aura:2",
+        "w_swordwave:3",
+        "p_amount:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 61.933333333277005,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 58.616666666613355,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 41.78333333329533,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 366.01666666666245,
+          "boss": 61.933333333277005,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.649999999632,
+          "boss": 58.616666666613355,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 431.9999999996072,
+          "boss": 41.78333333329533,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 2,
+        "heals": 3,
+        "goldSpent": 263,
+        "visitIncome": [
+          37,
+          86,
+          104,
+          135,
+          137,
+          143,
+          227,
+          266,
+          282
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.04666666666666667,
+      "goldAtLayerEnd": [
+        12,
+        71
+      ],
+      "damage": {
+        "w_quake": 155816.6313599958,
+        "w_volley": 144719.9999999989,
+        "w_thrust": 135042.91722666443,
+        "w_aura": 93031.545173332,
+        "w_swordwave": 82173.62847999985,
+        "w_sweep": 27344.01439999984
+      }
+    },
+    {
+      "version": 2,
+      "seed": 23,
+      "stance": "sword-barrage",
+      "mainSchool": "melee",
+      "subSchool": "precision",
+      "result": "victory",
+      "t": 1427.9833333323634,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9832,
+      "gold": 72,
+      "damageTaken": 727.372451666659,
+      "cards": [
+        "w_volley:2",
+        "w_swordwave:5",
+        "w_aura:3",
+        "w_tornado:5",
+        "w_orbitburst:5",
+        "w_sweep:3",
+        "p_area:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 70.09999999993624,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 48.94999999995548,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 69.98333333326968,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 379.48333333331686,
+          "boss": 70.09999999993624,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 425.61666666627957,
+          "boss": 48.94999999995548,
+          "cleared": true,
+          "frenzied": true
+        },
+        {
+          "floor": 3,
+          "field": 433.84999999960553,
+          "boss": 69.98333333326968,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 5,
+        "refreshes": 1,
+        "heals": 5,
+        "goldSpent": 234,
+        "visitIncome": [
+          45,
+          96,
+          102,
+          128,
+          138,
+          144,
+          169,
+          180,
+          271
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.24399999999999997,
+      "goldAtLayerEnd": [
+        21,
+        25
+      ],
+      "damage": {
+        "w_aura": 320079.6655999994,
+        "w_swordwave": 156725.4763733313,
+        "w_orbitburst": 148260.47562666232,
+        "w_tornado": 77171.46527999874,
+        "w_volley": 40339.276799999956,
+        "w_sweep": 21530.27359999997
+      }
+    },
+    {
+      "version": 2,
+      "seed": 31,
+      "stance": "sword-precision",
+      "mainSchool": "element",
+      "subSchool": "guard",
+      "result": "defeat",
+      "t": 1372.99999999908,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "boss",
+      "frenzied": true,
+      "level": 25,
+      "kills": 9565,
+      "gold": 46,
+      "damageTaken": 542.002,
+      "cards": [
+        "w_homing:5",
+        "w_blizzard:3",
+        "w_lightbeam:3",
+        "w_storm:3",
+        "w_gas:4",
+        "w_linger:4",
+        "p_slowaura:3",
+        "p_luck:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 48.29999999995607,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 61.51666666661072,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 52.4833333332856,
+          "cleared": false
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 369.28333333332614,
+          "boss": 48.29999999995607,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 407.51666666629603,
+          "boss": 61.51666666661072,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 433.8999999996055,
+          "boss": 52.4833333332856,
+          "cleared": false,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 0,
+        "heals": 4,
+        "goldSpent": 262,
+        "visitIncome": [
+          40,
+          86,
+          128,
+          139,
+          143,
+          147,
+          174,
+          190,
+          277
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.20820557575757573,
+      "goldAtLayerEnd": [
+        56,
+        35
+      ],
+      "damage": {
+        "w_homing": 300652.1902933295,
+        "w_gas": 182840.52415999598,
+        "w_storm": 70009.09045333327,
+        "w_lightbeam": 64262.16202666655,
+        "w_blizzard": 52720.03221333306,
+        "w_linger": 36428.88085333309
+      }
+    },
+    {
+      "version": 2,
+      "seed": 32,
+      "stance": "sword-precision",
+      "mainSchool": "element",
+      "subSchool": "element",
+      "result": "defeat",
+      "t": 815.4833333329203,
+      "floor": 2,
+      "diedFloor": 2,
+      "diedPhase": "field",
+      "frenzied": false,
+      "level": 17,
+      "kills": 3143,
+      "gold": 7,
+      "damageTaken": 737.0000000000001,
+      "cards": [
+        "w_homing:3",
+        "w_gas:3",
+        "w_singularity:5",
+        "w_lightbeam:2",
+        "w_linger:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 83.53333333325736,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 387.94999999997583,
+          "boss": 83.53333333325736,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 343.99999999968713,
+          "boss": null,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 6,
+        "purchases": 2,
+        "refreshes": 1,
+        "heals": 5,
+        "goldSpent": 158,
+        "visitIncome": [
+          49,
+          96,
+          109,
+          157,
+          161
+        ]
+      },
+      "cuts": 5,
+      "cutEvents": 5,
+      "bossMaxStepLoss": 0.06545454545454543,
+      "goldAtLayerEnd": [
+        72
+      ],
+      "damage": {
+        "w_homing": 66842,
+        "w_gas": 30703,
+        "w_singularity": 25596,
+        "w_lightbeam": 15779,
+        "w_linger": 1855
+      }
+    },
+    {
+      "version": 2,
+      "seed": 33,
+      "stance": "sword-precision",
+      "mainSchool": "element",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1368.2499999990844,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9330,
+      "gold": 106,
+      "damageTaken": 45.2,
+      "cards": [
+        "w_homing:5",
+        "w_lightbeam:4",
+        "w_storm:5",
+        "w_erase:2",
+        "w_firepool:4",
+        "w_pillar:3",
+        "p_slowaura:2",
+        "e_gamble:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 44.63333333329274,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 53.59999999995125,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 63.83333333327528,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 384.9666666666452,
+          "boss": 44.63333333329274,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.19999999964057,
+          "boss": 53.59999999995125,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 426.0166666662793,
+          "boss": 63.83333333327528,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 2,
+        "heals": 0,
+        "goldSpent": 236,
+        "visitIncome": [
+          21,
+          82,
+          91,
+          114,
+          142,
+          149,
+          176,
+          240,
+          302
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.01818181818181818,
+      "goldAtLayerEnd": [
+        33,
+        36
+      ],
+      "damage": {
+        "w_homing": 236989.00575999328,
+        "w_storm": 212579.4011733284,
+        "w_firepool": 154846.62047999806,
+        "w_lightbeam": 116862.52586666527,
+        "w_erase": 13773.399999999992,
+        "w_pillar": 2623.0121599999675
+      }
+    },
+    {
+      "version": 2,
+      "seed": 31,
+      "stance": "sword-barrage",
+      "mainSchool": "element",
+      "subSchool": "guard",
+      "result": "victory",
+      "t": 1419.9333333323707,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9481,
+      "gold": 83,
+      "damageTaken": 268.89999999999986,
+      "cards": [
+        "w_volley:5",
+        "w_lightbeam:5",
+        "w_erase:3",
+        "w_linger:5",
+        "s_duck:3",
+        "w_blizzard:3",
+        "p_duration:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 83.63333333325727,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 54.44999999995048,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 57.34999999994784,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 385.46666666664476,
+          "boss": 83.63333333325727,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 406.8999999996299,
+          "boss": 54.44999999995048,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 432.1333333329404,
+          "boss": 57.34999999994784,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 0,
+        "heals": 2,
+        "goldSpent": 245,
+        "visitIncome": [
+          42,
+          85,
+          93,
+          107,
+          107,
+          133,
+          183,
+          230,
+          290
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.045333333333333316,
+      "goldAtLayerEnd": [
+        24,
+        59
+      ],
+      "damage": {
+        "w_linger": 227423.91626665948,
+        "w_lightbeam": 185134.03391999673,
+        "w_volley": 179838.75199999756,
+        "w_blizzard": 60811.60479999935,
+        "w_erase": 31521.73386666659,
+        "s_duck": 13025.834666666502
+      }
+    },
+    {
+      "version": 2,
+      "seed": 32,
+      "stance": "sword-barrage",
+      "mainSchool": "element",
+      "subSchool": "element",
+      "result": "victory",
+      "t": 1509.783333332289,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 27,
+      "kills": 9800,
+      "gold": 93,
+      "damageTaken": 147.69400000000002,
+      "cards": [
+        "w_volley:2",
+        "w_icearray:5",
+        "w_singularity:3",
+        "w_pillar:5",
+        "w_firepool:4",
+        "w_lightbeam:3",
+        "p_growth:4",
+        "p_focus:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 85.93333333325518,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 96.23333333324581,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 122.88333333322157,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 371.7666666666572,
+          "boss": 85.93333333325518,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 402.24999999963416,
+          "boss": 96.23333333324581,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 430.71666666627505,
+          "boss": 122.88333333322157,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 1,
+        "heals": 0,
+        "goldSpent": 239,
+        "visitIncome": [
+          45,
+          94,
+          129,
+          140,
+          149,
+          151,
+          174,
+          219,
+          274
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.18800000000000003,
+      "goldAtLayerEnd": [
+        39,
+        34
+      ],
+      "damage": {
+        "w_firepool": 408750.9035733252,
+        "w_icearray": 142141.99082665908,
+        "w_lightbeam": 80509.151146665,
+        "w_singularity": 74053.69247999928,
+        "w_volley": 49902.14911999838,
+        "w_pillar": 12078.648106666093
+      }
+    },
+    {
+      "version": 2,
+      "seed": 33,
+      "stance": "sword-barrage",
+      "mainSchool": "element",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1343.4833333324402,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9237,
+      "gold": 143,
+      "damageTaken": 1559.0944501332915,
+      "cards": [
+        "w_volley:5",
+        "w_erase:4",
+        "w_linger:5",
+        "w_icearray:2",
+        "w_singularity:4",
+        "w_gas:2",
+        "e_roam:2",
+        "p_duration:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 43.99999999995998,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 41.46666666662895,
           "cleared": true
         },
         {
@@ -2691,21 +4794,21 @@
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 374.7333333333212,
-          "boss": 35.916666666634,
+          "field": 366.66666666666185,
+          "boss": 43.99999999995998,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 399.84999999963634,
-          "boss": 34.083333333302335,
+          "field": 399.1333333329703,
+          "boss": 41.46666666662895,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 461.23333333291396,
+          "field": 431.6166666662742,
           "boss": 60.599999999944885,
           "cleared": true,
           "frenzied": true
@@ -2713,322 +4816,1262 @@
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 0,
-        "heals": 6,
-        "goldSpent": 124
+        "purchases": 6,
+        "refreshes": 2,
+        "heals": 10,
+        "goldSpent": 454,
+        "visitIncome": [
+          39,
+          83,
+          90,
+          193,
+          203,
+          227,
+          352,
+          412,
+          468
+        ]
       },
       "cuts": 6,
       "cutEvents": 6,
-      "bossMaxStepLoss": 0.24528484848484852,
+      "bossMaxStepLoss": 0.21733333333333335,
       "goldAtLayerEnd": [
-        27,
-        43
+        112,
+        119
       ],
       "damage": {
-        "w_homing": 279790.18858665373,
-        "w_strike": 139294.73525332753,
-        "w_chain": 101291.43498666171,
-        "w_piercethrow": 45917.7309866657,
-        "w_fireball": 35910.02879999872,
-        "w_critshot": 29595.401599999725
+        "w_linger": 306202.4275199959,
+        "w_volley": 188570.1415466619,
+        "w_gas": 79501.69450666636,
+        "w_singularity": 64331.00671999983,
+        "w_icearray": 56936.21173333281,
+        "w_erase": 41678.99359999994
+      }
+    },
+    {
+      "version": 2,
+      "seed": 41,
+      "stance": "sword-precision",
+      "mainSchool": "summon",
+      "subSchool": "functional",
+      "result": "victory",
+      "t": 1343.83333333244,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 26,
+      "kills": 10962,
+      "gold": 85,
+      "damageTaken": 533.3722424998708,
+      "cards": [
+        "w_homing:5",
+        "s_hero:5",
+        "w_piercethrow:4",
+        "s_cerberus:3",
+        "w_drone:2",
+        "s_bull:2",
+        "p_leftover:1",
+        "p_invuln:1",
+        "p_armor:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 14.03333333332057,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 23.29999999997881,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 36.68333333329997,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 368.59999999999343,
+          "boss": 14.03333333332057,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.8666666663066,
+          "boss": 23.29999999997881,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 505.3499999995405,
+          "boss": 36.68333333329997,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 4,
+        "refreshes": 2,
+        "heals": 3,
+        "goldSpent": 213,
+        "visitIncome": [
+          25,
+          69,
+          95,
+          115,
+          117,
+          117,
+          140,
+          219,
+          238
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.04575757575757574,
+      "goldAtLayerEnd": [
+        35,
+        60
+      ],
+      "damage": {
+        "w_homing": 348127.99338664603,
+        "s_hero": 185940.7308799855,
+        "w_piercethrow": 85019.58282666083,
+        "s_bull": 24482.3462399995,
+        "s_cerberus": 22468.65023999935,
+        "w_drone": 10324.701759999552
+      }
+    },
+    {
+      "version": 2,
+      "seed": 42,
+      "stance": "sword-precision",
+      "mainSchool": "summon",
+      "subSchool": "summon",
+      "result": "victory",
+      "t": 1329.716666665786,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 10443,
+      "gold": 85,
+      "damageTaken": 267.1,
+      "cards": [
+        "w_homing:5",
+        "s_hero:5",
+        "w_drone:3",
+        "s_firefly:5",
+        "w_orbit:2",
+        "w_turret:4",
+        "p_projspeed:2"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 16.633333333318205,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 28.38333333330752,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 38.299999999965166,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 382.4999999999808,
+          "boss": 16.633333333318205,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 405.9499999996308,
+          "boss": 28.38333333330752,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 457.9499999995836,
+          "boss": 38.299999999965166,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 1,
+        "heals": 0,
+        "goldSpent": 230,
+        "visitIncome": [
+          27,
+          83,
+          96,
+          134,
+          143,
+          160,
+          182,
+          236,
+          247
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.1733333333333333,
+      "goldAtLayerEnd": [
+        21,
+        33
+      ],
+      "damage": {
+        "s_hero": 227312.98303999385,
+        "w_homing": 176831.6136533239,
+        "w_orbit": 162252.26015999436,
+        "s_firefly": 120374.09973332919,
+        "w_turret": 56440.23423999851,
+        "w_drone": 11284.566399999965
+      }
+    },
+    {
+      "version": 2,
+      "seed": 43,
+      "stance": "sword-precision",
+      "mainSchool": "summon",
+      "subSchool": "functional",
+      "result": "victory",
+      "t": 1408.6166666657143,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 26,
+      "kills": 10018,
+      "gold": 128,
+      "damageTaken": 420.20000000000005,
+      "cards": [
+        "w_homing:3",
+        "s_hopper:5",
+        "s_boar:5",
+        "s_imp:3",
+        "w_frontgun:4",
+        "w_turret:2",
+        "p_haste:1",
+        "p_leftover:2",
+        "p_revive:1",
+        "e_gamble:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 44.49999999995953,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 48.79999999995562,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 91.06666666658384,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 372.19999999999015,
+          "boss": 44.49999999995953,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.83333333296514,
+          "boss": 48.79999999995562,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 447.21666666626004,
+          "boss": 91.06666666658384,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 1,
+        "heals": 1,
+        "goldSpent": 280,
+        "visitIncome": [
+          23,
+          65,
+          127,
+          138,
+          139,
+          139,
+          162,
+          228,
+          288
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.17333333333333334,
+      "goldAtLayerEnd": [
+        17,
+        17
+      ],
+      "damage": {
+        "s_boar": 392183.4193066639,
+        "s_hopper": 149113.66431999565,
+        "w_homing": 143045.27178665818,
+        "w_frontgun": 86118.63807999775,
+        "s_imp": 27062.506773332778,
+        "w_turret": 17503.193599999817
+      }
+    },
+    {
+      "version": 2,
+      "seed": 41,
+      "stance": "sword-barrage",
+      "mainSchool": "summon",
+      "subSchool": "functional",
+      "result": "victory",
+      "t": 1374.249999999079,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 26,
+      "kills": 9447,
+      "gold": 95,
+      "damageTaken": 277.09999999999997,
+      "cards": [
+        "w_volley:3",
+        "s_imp:5",
+        "s_hero:4",
+        "s_mistletoe:5",
+        "w_sweep:3",
+        "s_firefly:5",
+        "p_lifesteal:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 108.96666666656756,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 40.23333333329674,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 29.16666666664014,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 365.5499999999962,
+          "boss": 108.96666666656756,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.1833333329739,
+          "boss": 40.23333333329674,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 435.14999999960435,
+          "boss": 29.16666666664014,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 1,
+        "heals": 2,
+        "goldSpent": 248,
+        "visitIncome": [
+          29,
+          83,
+          123,
+          145,
+          151,
+          152,
+          189,
+          250,
+          286
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.19066666666666662,
+      "goldAtLayerEnd": [
+        19,
+        36
+      ],
+      "damage": {
+        "s_mistletoe": 285788.8386133256,
+        "s_hero": 175838.799999998,
+        "s_imp": 157258.59999999928,
+        "s_firefly": 142242.83669333163,
+        "w_volley": 38596.60000000008,
+        "w_sweep": 2742.4
+      }
+    },
+    {
+      "version": 2,
+      "seed": 42,
+      "stance": "sword-barrage",
+      "mainSchool": "summon",
+      "subSchool": "summon",
+      "result": "defeat",
+      "t": 1032.3666666660565,
+      "floor": 2,
+      "diedFloor": 2,
+      "diedPhase": "boss",
+      "frenzied": false,
+      "level": 18,
+      "kills": 3927,
+      "gold": 6,
+      "damageTaken": 881.0000000000006,
+      "cards": [
+        "w_volley:4",
+        "s_duck:5",
+        "s_hopper:4",
+        "s_bull:1",
+        "s_cerberus:2",
+        "w_drone:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 88.68333333325268,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 128.33333333321673,
+          "cleared": false
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 404.7333333332939,
+          "boss": 88.68333333325268,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 410.6166666662932,
+          "boss": 128.33333333321673,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 6,
+        "purchases": 2,
+        "refreshes": 0,
+        "heals": 4,
+        "goldSpent": 120,
+        "visitIncome": [
+          33,
+          63,
+          81,
+          116,
+          120,
+          126
+        ]
+      },
+      "cuts": 3,
+      "cutEvents": 3,
+      "bossMaxStepLoss": 0.06,
+      "goldAtLayerEnd": [
+        30
+      ],
+      "damage": {
+        "s_hopper": 86872.86453333261,
+        "s_duck": 45924.29533333311,
+        "w_volley": 43749.90533333311,
+        "s_bull": 6232.415999999827,
+        "s_cerberus": 6164,
+        "w_drone": 926.3933333332963
+      }
+    },
+    {
+      "version": 2,
+      "seed": 43,
+      "stance": "sword-barrage",
+      "mainSchool": "summon",
+      "subSchool": "functional",
+      "result": "defeat",
+      "t": 1339.3499999991107,
+      "floor": 3,
+      "diedFloor": 3,
+      "diedPhase": "field",
+      "frenzied": false,
+      "level": 20,
+      "kills": 6911,
+      "gold": 21,
+      "damageTaken": 1036.3500000000001,
+      "cards": [
+        "w_volley:5",
+        "s_firefly:3",
+        "w_drone:3",
+        "s_hero:1",
+        "s_hopper:2",
+        "s_bull:3",
+        "e_roam:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 122.24999999988881,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 97.86666666657766,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 371.78333333332387,
+          "boss": 122.24999999988881,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.1499999996324,
+          "boss": 97.86666666657766,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 343.2999999996879,
+          "boss": null,
+          "cleared": false,
+          "frenzied": false
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 3,
+        "refreshes": 1,
+        "heals": 7,
+        "goldSpent": 235,
+        "visitIncome": [
+          29,
+          62,
+          83,
+          103,
+          107,
+          110,
+          231,
+          249
+        ]
+      },
+      "cuts": 5,
+      "cutEvents": 5,
+      "bossMaxStepLoss": 0.06,
+      "goldAtLayerEnd": [
+        15,
+        107
+      ],
+      "damage": {
+        "w_volley": 166276.19999999687,
+        "s_hopper": 96349.99999999852,
+        "s_bull": 39005.60000000016,
+        "s_hero": 33611.60000000022,
+        "s_firefly": 29225.400000000132,
+        "w_drone": 28470.400000000132
+      }
+    },
+    {
+      "version": 2,
+      "seed": 51,
+      "stance": "sword-precision",
+      "mainSchool": "guard",
+      "subSchool": "barrage",
+      "result": "victory",
+      "t": 1304.999999999142,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 24,
+      "kills": 8944,
+      "gold": 44,
+      "damageTaken": 716.1423683333262,
+      "cards": [
+        "w_homing:4",
+        "w_fist:5",
+        "p_shieldbreak:5",
+        "w_retaliate:2",
+        "s_wall:4",
+        "p_evasion:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 27.38333333330843,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 34.11666666663564,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 51.61666666661972,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 369.1333333333263,
+          "boss": 27.38333333330843,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 395.9499999996399,
+          "boss": 34.11666666663564,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 426.79999999961194,
+          "boss": 51.61666666661972,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 3,
+        "refreshes": 1,
+        "heals": 6,
+        "goldSpent": 197,
+        "visitIncome": [
+          37,
+          79,
+          87,
+          122,
+          124,
+          124,
+          174,
+          198,
+          205
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.05712121212121219,
+      "goldAtLayerEnd": [
+        58,
+        45
+      ],
+      "damage": {
+        "w_fist": 385965.2392533412,
+        "w_homing": 189191.12127999423,
+        "w_retaliate": 19400.650239999744
+      }
+    },
+    {
+      "version": 2,
+      "seed": 52,
+      "stance": "sword-precision",
+      "mainSchool": "guard",
+      "subSchool": "melee",
+      "result": "victory",
+      "t": 1389.6999999990649,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 24,
+      "kills": 8965,
+      "gold": 155,
+      "damageTaken": 1020.5097818333257,
+      "cards": [
+        "w_homing:4",
+        "p_shieldbreak:5",
+        "w_retaliate:5",
+        "w_fist:4",
+        "w_boomerang:2",
+        "s_wall:3",
+        "p_armor:1",
+        "p_shield:1",
+        "p_regen:1",
+        "p_lifesteal:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 44.31666666662636,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 55.48333333328287,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 94.01666666658116,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 371.48333333332414,
+          "boss": 44.31666666662636,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 397.61666666630504,
+          "boss": 55.48333333328287,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 426.7833333329453,
+          "boss": 94.01666666658116,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 3,
+        "heals": 4,
+        "goldSpent": 310,
+        "visitIncome": [
+          39,
+          89,
+          92,
+          183,
+          183,
+          185,
+          312,
+          344,
+          356
+        ]
+      },
+      "cuts": 3,
+      "cutEvents": 3,
+      "bossMaxStepLoss": 0.22024242424242427,
+      "goldAtLayerEnd": [
+        106,
+        101
+      ],
+      "damage": {
+        "w_fist": 320268.4175999926,
+        "w_homing": 159359.40106665963,
+        "w_retaliate": 93258.9638399982,
+        "w_boomerang": 45997.388479999354,
+        "p_shieldbreak": 637.2
+      }
+    },
+    {
+      "version": 2,
+      "seed": 53,
+      "stance": "sword-precision",
+      "mainSchool": "guard",
+      "subSchool": "barrage",
+      "result": "victory",
+      "t": 1406.6499999990494,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 10022,
+      "gold": 117,
+      "damageTaken": 739.2000000000002,
+      "cards": [
+        "w_homing:3",
+        "w_fist:5",
+        "w_retaliate:4",
+        "s_wall:5",
+        "p_shieldbreak:3",
+        "w_icearray:2",
+        "p_shield:2",
+        "p_invuln:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 49.24999999995521,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 50.46666666662077,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 68.59999999993761,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 395.9999999999685,
+          "boss": 49.24999999995521,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 408.61666666629503,
+          "boss": 50.46666666662077,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 433.7166666662723,
+          "boss": 68.59999999993761,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 1,
+        "heals": 4,
+        "goldSpent": 256,
+        "visitIncome": [
+          52,
+          112,
+          119,
+          155,
+          173,
+          174,
+          223,
+          253,
+          318
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.24606060606060606,
+      "goldAtLayerEnd": [
+        50,
+        45
+      ],
+      "damage": {
+        "w_fist": 453398.9851733431,
+        "w_homing": 167644.76970666103,
+        "w_icearray": 90195.95007999882,
+        "w_retaliate": 20088.664853333317,
+        "p_shieldbreak": 2564.3999999999996
+      }
+    },
+    {
+      "version": 2,
+      "seed": 51,
+      "stance": "sword-barrage",
+      "mainSchool": "guard",
+      "subSchool": "precision",
+      "result": "victory",
+      "t": 1666.6333333321463,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 10269,
+      "gold": 53,
+      "damageTaken": 1336.8286833333236,
+      "cards": [
+        "w_volley:3",
+        "w_retaliate:5",
+        "p_revive:2",
+        "s_wall:4",
+        "p_shieldbreak:4",
+        "p_vitality:2",
+        "w_fist:1",
+        "w_piercethrow:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 230.78333333312344,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 64.21666666660826,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 87.56666666658703,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 460.4499999999099,
+          "boss": 230.78333333312344,
+          "cleared": true,
+          "frenzied": true
+        },
+        {
+          "floor": 2,
+          "field": 396.13333333297317,
+          "boss": 64.21666666660826,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 427.48333333294454,
+          "boss": 87.56666666658703,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 3,
+        "refreshes": 1,
+        "heals": 4,
+        "goldSpent": 174,
+        "visitIncome": [
+          55,
+          97,
+          114,
+          125,
+          126,
+          130,
+          155,
+          183,
+          213
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.22555555555555554,
+      "goldAtLayerEnd": [
+        28,
+        16
+      ],
+      "damage": {
+        "w_fist": 485959.99904001463,
+        "w_volley": 86300.15679999939,
+        "w_retaliate": 54518.870186663844,
+        "w_piercethrow": 49685.32800000008
+      }
+    },
+    {
+      "version": 2,
+      "seed": 52,
+      "stance": "sword-barrage",
+      "mainSchool": "guard",
+      "subSchool": "melee",
+      "result": "victory",
+      "t": 1399.0333333323897,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 24,
+      "kills": 9139,
+      "gold": 116,
+      "damageTaken": 537.7964000000002,
+      "cards": [
+        "w_volley:4",
+        "s_wall:2",
+        "w_fist:3",
+        "p_vitality:3",
+        "w_fan:4",
+        "p_shieldbreak:4",
+        "w_retaliate:2",
+        "p_shield:2",
+        "p_lifesteal:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 54.69999999995025,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 60.84999999994466,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 51.116666666620176,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 403.44999999996173,
+          "boss": 54.69999999995025,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 404.03333333296587,
+          "boss": 60.84999999994466,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 424.883333332947,
+          "boss": 51.116666666620176,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 7,
+        "refreshes": 0,
+        "heals": 2,
+        "goldSpent": 231,
+        "visitIncome": [
+          43,
+          106,
+          126,
+          141,
+          142,
+          146,
+          192,
+          216,
+          278
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.2231637333333333,
+      "goldAtLayerEnd": [
+        36,
+        46
+      ],
+      "damage": {
+        "w_fist": 517311.21770668967,
+        "w_volley": 75808.40000000014,
+        "w_fan": 55003.68159999977,
+        "w_retaliate": 11631.399999999992,
+        "p_shieldbreak": 1262
+      }
+    },
+    {
+      "version": 2,
+      "seed": 53,
+      "stance": "sword-barrage",
+      "mainSchool": "guard",
+      "subSchool": "precision",
+      "result": "victory",
+      "t": 1302.2833333324777,
+      "floor": 3,
+      "diedFloor": null,
+      "diedPhase": null,
+      "frenzied": true,
+      "level": 25,
+      "kills": 9319,
+      "gold": 70,
+      "damageTaken": 258.0999999999999,
+      "cards": [
+        "w_volley:5",
+        "w_fist:5",
+        "s_wall:5",
+        "p_shieldbreak:1",
+        "w_retaliate:1",
+        "p_armor:2",
+        "w_bounce:5",
+        "p_area:1"
+      ],
+      "bossFights": [
+        {
+          "floor": 1,
+          "boss": "hunter",
+          "seconds": 31.799999999971078,
+          "cleared": true
+        },
+        {
+          "floor": 2,
+          "boss": "prism",
+          "seconds": 35.21666666663464,
+          "cleared": true
+        },
+        {
+          "floor": 3,
+          "boss": "core",
+          "seconds": 36.33333333330029,
+          "cleared": true
+        }
+      ],
+      "layerSeconds": [
+        {
+          "floor": 1,
+          "field": 370.16666666665867,
+          "boss": 31.799999999971078,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 2,
+          "field": 401.43333333296823,
+          "boss": 35.21666666663464,
+          "cleared": true,
+          "frenzied": false
+        },
+        {
+          "floor": 3,
+          "field": 427.3333333329448,
+          "boss": 36.33333333330029,
+          "cleared": true,
+          "frenzied": true
+        }
+      ],
+      "merchant": {
+        "arrivals": 9,
+        "purchases": 6,
+        "refreshes": 1,
+        "heals": 3,
+        "goldSpent": 234,
+        "visitIncome": [
+          31,
+          91,
+          105,
+          141,
+          146,
+          152,
+          178,
+          222,
+          262
+        ]
+      },
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.08333333333333333,
+      "goldAtLayerEnd": [
+        54,
+        41
+      ],
+      "damage": {
+        "w_fist": 402695.1402666761,
+        "w_volley": 206618.6156799984,
+        "w_bounce": 91407.5093333322,
+        "w_retaliate": 2010.0000000000005
       }
     },
     {
       "version": 2,
       "seed": 1,
       "stance": "sword-barrage",
-      "mainSchool": "precision",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1386.916666665734,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9257,
-      "gold": 45,
-      "damageTaken": 676.2928000000002,
-      "cards": [
-        "w_volley:3",
-        "w_homing:5",
-        "w_fireball:2",
-        "w_critshot:5",
-        "w_boomerang:4",
-        "w_piercethrow:5"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 63.29999999994243,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 66.8499999999392,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 42.96666666662759,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 384.0166666666461,
-          "boss": 63.29999999994243,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 400.18333333296937,
-          "boss": 66.8499999999392,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 429.5999999996094,
-          "boss": 42.96666666662759,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
-        "heals": 5,
-        "goldSpent": 147
-      },
-      "cuts": 4,
-      "cutEvents": 4,
-      "bossMaxStepLoss": 0.25682133333333335,
-      "goldAtLayerEnd": [
-        26,
-        29
-      ],
-      "damage": {
-        "w_piercethrow": 218536.8356266621,
-        "w_homing": 215764.71146665837,
-        "w_critshot": 68782.57493333345,
-        "w_boomerang": 59141.71754666676,
-        "w_volley": 54633.95733333312,
-        "w_fireball": 47234.80000000022
-      }
-    },
-    {
-      "version": 2,
-      "seed": 2,
-      "stance": "sword-barrage",
-      "mainSchool": "precision",
-      "subSchool": "guard",
-      "result": "victory",
-      "t": 1542.3166666655927,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 24,
-      "kills": 9638,
-      "gold": 78,
-      "damageTaken": 791.5162000000003,
-      "cards": [
-        "w_volley:4",
-        "w_backhammer:2",
-        "w_icespike:5",
-        "w_verdict:1",
-        "w_fireball:4",
-        "w_piercethrow:5",
-        "p_speed:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 113.66666666656329,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 84.0333333332569,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 103.03333333323963,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 405.61666666662643,
-          "boss": 113.66666666656329,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 409.26666666629444,
-          "boss": 84.0333333332569,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 426.69999999961203,
-          "boss": 103.03333333323963,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
-        "heals": 3,
-        "goldSpent": 125
-      },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.20399999999999996,
-      "goldAtLayerEnd": [
-        24,
-        20
-      ],
-      "damage": {
-        "w_piercethrow": 240833.95317332423,
-        "w_fireball": 99866.9482666639,
-        "w_volley": 98558.23125333164,
-        "w_icespike": 97035.37951999815,
-        "w_verdict": 88417.79487999824,
-        "w_backhammer": 21975.705066666575
-      }
-    },
-    {
-      "version": 2,
-      "seed": 3,
-      "stance": "sword-barrage",
-      "mainSchool": "precision",
-      "subSchool": "guard",
-      "result": "victory",
-      "t": 1382.3666666657382,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9549,
-      "gold": 187,
-      "damageTaken": 539.1400000000007,
-      "cards": [
-        "w_volley:5",
-        "w_strike:5",
-        "w_boomerang:4",
-        "w_chain:4",
-        "w_piercethrow:2",
-        "w_icespike:5",
-        "p_revive:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 61.11666666661108,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 61.88333333327705,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 44.53333333329283,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 379.6833333333167,
-          "boss": 61.11666666661108,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 407.183333332963,
-          "boss": 61.88333333327705,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 427.96666666627755,
-          "boss": 44.53333333329283,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 1,
-        "heals": 2,
-        "goldSpent": 191
-      },
-      "cuts": 4,
-      "cutEvents": 4,
-      "bossMaxStepLoss": 0.23733333333333329,
-      "goldAtLayerEnd": [
-        27,
-        110
-      ],
-      "damage": {
-        "w_strike": 226628.7484799963,
-        "w_chain": 184149.34250666221,
-        "w_icespike": 80761.93429333264,
-        "w_volley": 67880.48106666647,
-        "w_piercethrow": 65965.80800000015,
-        "w_boomerang": 65327.319466666864
-      }
-    },
-    {
-      "version": 2,
-      "seed": 11,
-      "stance": "sword-precision",
       "mainSchool": "barrage",
       "subSchool": "summon",
-      "result": "victory",
-      "t": 1446.1999999990135,
+      "result": "defeat",
+      "t": 1148.6666666659507,
       "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 22,
-      "kills": 7545,
-      "gold": 21,
-      "damageTaken": 1092.6807507653184,
+      "diedFloor": 3,
+      "diedPhase": "field",
+      "frenzied": false,
+      "level": 20,
+      "kills": 5240,
+      "gold": 13,
+      "damageTaken": 812.8100000000001,
       "cards": [
-        "w_homing:2",
-        "w_poisonfire:3",
-        "w_burst:5",
-        "w_nway:3",
-        "w_fan:2",
-        "w_frontgun:1"
+        "w_volley:5",
+        "w_firework:1",
+        "w_poisonfire:5",
+        "w_frontgun:3",
+        "w_clock:2",
+        "w_fan:3"
       ],
       "bossFights": [
         {
@@ -3040,2028 +6083,28 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 71.3166666666018,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 83.84999999992374,
+          "seconds": 84.06666666659021,
           "cleared": true
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 376.6166666666528,
+          "field": 381.3999999999818,
           "boss": 67.89999999993825,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 399.01666666630376,
-          "boss": 71.3166666666018,
+          "field": 396.4333333329728,
+          "boss": 84.06666666659021,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 447.4999999995931,
-          "boss": 83.84999999992374,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 0,
-        "refreshes": 0,
-        "heals": 6,
-        "goldSpent": 72
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.22638739393939392,
-      "goldAtLayerEnd": [
-        23,
-        17
-      ],
-      "damage": {
-        "w_burst": 199427.95658665846,
-        "w_homing": 81260.83423999908,
-        "w_nway": 76429.7159466662,
-        "w_fan": 66333.28234666621,
-        "w_poisonfire": 43355.3723733329,
-        "w_frontgun": 18446.15423999935
-      }
-    },
-    {
-      "version": 2,
-      "seed": 12,
-      "stance": "sword-precision",
-      "mainSchool": "barrage",
-      "subSchool": "melee",
-      "result": "victory",
-      "t": 1391.9833333323961,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9437,
-      "gold": 185,
-      "damageTaken": 1068.3685466666589,
-      "cards": [
-        "w_homing:5",
-        "w_frontgun:5",
-        "w_bounce:5",
-        "w_clock:3",
-        "w_darkorb:2",
-        "w_fan:4",
-        "p_curse:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 58.54999999994675,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 68.41666666660444,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 60.88333333327796,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 371.2833333333243,
-          "boss": 58.54999999994675,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 398.91666666630385,
-          "boss": 68.41666666660444,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 433.9333333329388,
-          "boss": 60.88333333327796,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 1,
-        "heals": 7,
-        "goldSpent": 280
-      },
-      "cuts": 4,
-      "cutEvents": 4,
-      "bossMaxStepLoss": 0.24606060606060606,
-      "goldAtLayerEnd": [
-        110,
-        113
-      ],
-      "damage": {
-        "w_bounce": 211261.9718399929,
-        "w_homing": 144414.79733332567,
-        "w_frontgun": 143589.66890666264,
-        "w_fan": 76200.11519999977,
-        "w_darkorb": 26827.207999999384,
-        "w_clock": 19786.17823999993
-      }
-    },
-    {
-      "version": 2,
-      "seed": 13,
-      "stance": "sword-precision",
-      "mainSchool": "barrage",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1569.8833333322343,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 24,
-      "kills": 9380,
-      "gold": 176,
-      "damageTaken": 980.6999999999999,
-      "cards": [
-        "w_homing:3",
-        "w_clock:5",
-        "w_firework:2",
-        "w_volley:3",
-        "w_frontgun:1",
-        "w_piercethrow:4"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 67.44999999993865,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 99.29999999990969,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 151.2333333331958,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 400.1666666666314,
-          "boss": 67.44999999993865,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 412.69999999962465,
-          "boss": 99.29999999990969,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 439.03333333293415,
-          "boss": 151.2333333331958,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 0,
-        "refreshes": 0,
-        "heals": 6,
-        "goldSpent": 72
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.18545454545454546,
-      "goldAtLayerEnd": [
-        22,
-        25
-      ],
-      "damage": {
-        "w_firework": 149041.33834666223,
-        "w_homing": 148498.62751998758,
-        "w_clock": 107734.84597332835,
-        "w_piercethrow": 61831.27269332963,
-        "w_volley": 30028.443306665584,
-        "w_frontgun": 26364.729173332496
-      }
-    },
-    {
-      "version": 2,
-      "seed": 11,
-      "stance": "sword-barrage",
-      "mainSchool": "barrage",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1352.7666666657651,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9497,
-      "gold": 102,
-      "damageTaken": 533.0100000000002,
-      "cards": [
-        "w_volley:5",
-        "w_nway:5",
-        "w_poisonfire:5",
-        "w_clock:1",
-        "w_bounce:1",
-        "w_firework:1",
-        "p_greed:3",
-        "p_lifesteal:1",
-        "p_chest:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 49.38333333328842,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 46.41666666662445,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 46.04999999995812,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 377.0999999999857,
-          "boss": 49.38333333328842,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 398.1499999996379,
-          "boss": 46.41666666662445,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 435.66666666627054,
-          "boss": 46.04999999995812,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 4,
-        "goldSpent": 193
-      },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.07540000000000001,
-      "goldAtLayerEnd": [
-        20,
-        40
-      ],
-      "damage": {
-        "w_volley": 258583.71061332827,
-        "w_nway": 236332.95455999533,
-        "w_poisonfire": 101337.53215999827,
-        "w_bounce": 60026.13823999884,
-        "w_clock": 19324.199999999983,
-        "w_firework": 11624.19999999998
-      }
-    },
-    {
-      "version": 2,
-      "seed": 12,
-      "stance": "sword-barrage",
-      "mainSchool": "barrage",
-      "subSchool": "melee",
-      "result": "victory",
-      "t": 1391.2499999990634,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9489,
-      "gold": 114,
-      "damageTaken": 1317.4999999999993,
-      "cards": [
-        "w_volley:5",
-        "w_nway:4",
-        "w_firework:4",
-        "w_burst:3",
-        "w_bounce:3",
-        "w_darkorb:3"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 73.31666666659999,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 75.58333333326459,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 31.099999999971715,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 381.54999999998165,
-          "boss": 73.31666666659999,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 399.3833333329701,
-          "boss": 75.58333333326459,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 430.3166666662754,
-          "boss": 31.099999999971715,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 0,
-        "heals": 6,
-        "goldSpent": 131
-      },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.27066666666666667,
-      "goldAtLayerEnd": [
-        24,
-        31
-      ],
-      "damage": {
-        "w_volley": 214711.9067733306,
-        "w_firework": 140773.16383999845,
-        "w_nway": 105394.42847999951,
-        "w_bounce": 102070.85119999827,
-        "w_darkorb": 95655.96767999942,
-        "w_burst": 41483.13226666677
-      }
-    },
-    {
-      "version": 2,
-      "seed": 13,
-      "stance": "sword-barrage",
-      "mainSchool": "barrage",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1554.783333332248,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 26,
-      "kills": 12385,
-      "gold": 167,
-      "damageTaken": 388.55268166663166,
-      "cards": [
-        "w_volley:3",
-        "w_bounce:4",
-        "w_burst:2",
-        "w_darkorb:5",
-        "w_poisonfire:4",
-        "w_firework:3",
-        "p_projspeed:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 97.8166666665777,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 47.19999999995707,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 75.133333333265,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 374.6666666666546,
-          "boss": 97.8166666665777,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 408.2499999996287,
-          "boss": 47.19999999995707,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 551.716666666165,
-          "boss": 75.133333333265,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 0,
-        "heals": 1,
-        "goldSpent": 62
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.20399999999999996,
-      "goldAtLayerEnd": [
-        30,
-        34
-      ],
-      "damage": {
-        "w_darkorb": 285131.49034660636,
-        "w_bounce": 275949.7324799563,
-        "w_firework": 100118.42399997426,
-        "w_poisonfire": 78101.8982399873,
-        "w_volley": 64634.95711999187,
-        "w_burst": 63426.53919999321
-      }
-    },
-    {
-      "version": 2,
-      "seed": 21,
-      "stance": "sword-precision",
-      "mainSchool": "melee",
-      "subSchool": "element",
-      "result": "victory",
-      "t": 1530.8499999989365,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9674,
-      "gold": 202,
-      "damageTaken": 702.8339999999998,
-      "cards": [
-        "w_homing:4",
-        "w_orbit:2",
-        "w_wave:5",
-        "w_aura:3",
-        "w_quake:5",
-        "w_thrust:2",
-        "p_area:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 70.44999999993593,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 94.63333333324726,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 138.1333333332077,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 369.86666666665894,
-          "boss": 70.44999999993593,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 431.78333333294063,
-          "boss": 94.63333333324726,
-          "cleared": true,
-          "frenzied": true
-        },
-        {
-          "floor": 3,
-          "field": 425.983333332946,
-          "boss": 138.1333333332077,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 3,
-        "goldSpent": 138
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.15515151515151512,
-      "goldAtLayerEnd": [
-        26,
-        39
-      ],
-      "damage": {
-        "w_homing": 179509.2032533198,
-        "w_quake": 176702.91775999483,
-        "w_orbit": 157170.5695999956,
-        "w_aura": 94941.99818666506,
-        "w_wave": 43627.373546666495,
-        "w_thrust": 31075.691413332843
-      }
-    },
-    {
-      "version": 2,
-      "seed": 22,
-      "stance": "sword-precision",
-      "mainSchool": "melee",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1565.7499999989047,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 10467,
-      "gold": 98,
-      "damageTaken": 1061.7167389333256,
-      "cards": [
-        "w_homing:3",
-        "w_aura:3",
-        "w_sweep:4",
-        "w_quake:3",
-        "w_swordwave:4",
-        "w_thrust:4",
-        "p_magnet:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 70.51666666660253,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 99.93333333324244,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 116.89999999989368,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 397.04999999996755,
-          "boss": 70.51666666660253,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 435.73333333293704,
-          "boss": 99.93333333324244,
-          "cleared": true,
-          "frenzied": true
-        },
-        {
-          "floor": 3,
-          "field": 445.6166666662615,
-          "boss": 116.89999999989368,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 1,
-        "heals": 4,
-        "goldSpent": 191
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.21575757575757581,
-      "goldAtLayerEnd": [
-        48,
-        55
-      ],
-      "damage": {
-        "w_aura": 364030.04716000264,
-        "w_quake": 127809.45599999656,
-        "w_homing": 112036.00458665437,
-        "w_swordwave": 54962.716533330924,
-        "w_thrust": 49484.79514666463,
-        "w_sweep": 31386.311573333125
-      }
-    },
-    {
-      "version": 2,
-      "seed": 23,
-      "stance": "sword-precision",
-      "mainSchool": "melee",
-      "subSchool": "barrage",
-      "result": "victory",
-      "t": 1345.7999999991048,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9857,
-      "gold": 50,
-      "damageTaken": 369.3820000000007,
-      "cards": [
-        "w_homing:3",
-        "w_orbitburst:3",
-        "w_sweep:5",
-        "w_orbit:3",
-        "w_aura:5",
-        "s_duck:3",
-        "p_area:1",
-        "p_greed:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 29.099999999973534,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 35.533333333301016,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 41.66666666662877,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 384.7999999999787,
-          "boss": 29.099999999973534,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 404.61666666629867,
-          "boss": 35.533333333301016,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 450.0833333329241,
-          "boss": 41.66666666662877,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 1,
-        "heals": 1,
-        "goldSpent": 181
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.03833333333333326,
-      "goldAtLayerEnd": [
-        38,
-        34
-      ],
-      "damage": {
-        "w_aura": 251281.63626665977,
-        "w_homing": 241637.63029332506,
-        "w_orbitburst": 111605.21322666494,
-        "w_orbit": 98217.81599999932,
-        "w_sweep": 50518.89717333291,
-        "s_duck": 10289.036479999875
-      }
-    },
-    {
-      "version": 2,
-      "seed": 21,
-      "stance": "sword-barrage",
-      "mainSchool": "melee",
-      "subSchool": "element",
-      "result": "victory",
-      "t": 1456.1166666656711,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9327,
-      "gold": 63,
-      "damageTaken": 807.8980000000005,
-      "cards": [
-        "w_volley:3",
-        "w_frenzy:4",
-        "w_thrust:3",
-        "w_sweep:2",
-        "w_swordwave:4",
-        "w_orbit:2",
-        "p_area:2",
-        "p_resonance:1",
-        "p_luck:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 104.28333333323849,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 69.46666666660349,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 82.7999999999247,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 375.59999999998706,
-          "boss": 104.28333333323849,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 397.3166666663053,
-          "boss": 69.46666666660349,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 426.6499999996121,
-          "boss": 82.7999999999247,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 6,
-        "goldSpent": 184
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.2121200000000001,
-      "goldAtLayerEnd": [
-        22,
-        39
-      ],
-      "damage": {
-        "w_orbit": 292004.073706659,
-        "w_thrust": 109413.31893333227,
-        "w_frenzy": 98113.39189333154,
-        "w_volley": 82599.49429333294,
-        "w_swordwave": 67857.39189333205,
-        "w_sweep": 32087.800000000094
-      }
-    },
-    {
-      "version": 2,
-      "seed": 22,
-      "stance": "sword-barrage",
-      "mainSchool": "melee",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1392.3999999990624,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9141,
-      "gold": 98,
-      "damageTaken": 414.19999999999993,
-      "cards": [
-        "w_volley:3",
-        "w_sweep:2",
-        "w_thrust:4",
-        "w_swordwave:5",
-        "w_wave:4",
-        "w_aura:4",
-        "p_area:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 101.18333333324131,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 44.49999999995953,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 51.06666666662022,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 366.8666666666617,
-          "boss": 101.18333333324131,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 395.0166666663074,
-          "boss": 44.49999999995953,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 433.7666666662723,
-          "boss": 51.06666666662022,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 0,
-        "heals": 3,
-        "goldSpent": 173
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.06,
-      "goldAtLayerEnd": [
-        18,
-        41
-      ],
-      "damage": {
-        "w_aura": 279536.7295999921,
-        "w_swordwave": 214702.66026666414,
-        "w_thrust": 99547.75125333256,
-        "w_volley": 61386.083519999636,
-        "w_sweep": 21898.85717333324,
-        "w_wave": 18757.31093333255
-      }
-    },
-    {
-      "version": 2,
-      "seed": 23,
-      "stance": "sword-barrage",
-      "mainSchool": "melee",
-      "subSchool": "precision",
-      "result": "victory",
-      "t": 1355.116666665763,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9343,
-      "gold": 114,
-      "damageTaken": 528.3000000000003,
-      "cards": [
-        "w_volley:4",
-        "w_swordwave:3",
-        "w_aura:5",
-        "w_sweep:5",
-        "w_orbitburst:1",
-        "w_orbit:2",
-        "p_might:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 38.88333333329797,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 53.51666666661799,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 55.34999999994966,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 375.1333333333208,
-          "boss": 38.88333333329797,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 398.5166666663042,
-          "boss": 53.51666666661799,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 433.7166666662723,
-          "boss": 55.34999999994966,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
-        "heals": 4,
-        "goldSpent": 142
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.06,
-      "goldAtLayerEnd": [
-        20,
-        48
-      ],
-      "damage": {
-        "w_aura": 436207.6536533453,
-        "w_volley": 90730.02229333254,
-        "w_swordwave": 69033.79999999974,
-        "w_orbitburst": 41711.20042666627,
-        "w_sweep": 35341.94560000003,
-        "w_orbit": 34772.50399999995
-      }
-    },
-    {
-      "version": 2,
-      "seed": 31,
-      "stance": "sword-precision",
-      "mainSchool": "element",
-      "subSchool": "guard",
-      "result": "victory",
-      "t": 1388.783333332399,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9421,
-      "gold": 146,
-      "damageTaken": 489.6228,
-      "cards": [
-        "w_homing:2",
-        "w_blizzard:4",
-        "w_linger:5",
-        "w_firepool:1",
-        "w_gas:2",
-        "w_storm:5",
-        "p_duration:3"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 67.38333333327205,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 52.29999999995243,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 53.966666666617584,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 387.28333333330977,
-          "boss": 67.38333333327205,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 399.1333333329703,
-          "boss": 52.29999999995243,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 428.71666666627686,
-          "boss": 53.966666666617584,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 2,
-        "goldSpent": 125
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.2031709090909091,
-      "goldAtLayerEnd": [
-        40,
-        46
-      ],
-      "damage": {
-        "w_linger": 168493.2330666626,
-        "w_blizzard": 158909.27797333236,
-        "w_storm": 157676.71509332818,
-        "w_homing": 96594.59999999954,
-        "w_gas": 76154.83477333255,
-        "w_firepool": 72162.74986666658
-      }
-    },
-    {
-      "version": 2,
-      "seed": 32,
-      "stance": "sword-precision",
-      "mainSchool": "element",
-      "subSchool": "element",
-      "result": "victory",
-      "t": 1462.816666665665,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 10043,
-      "gold": 147,
-      "damageTaken": 463.86990166661593,
-      "cards": [
-        "w_homing:4",
-        "w_gas:5",
-        "w_singularity:2",
-        "w_linger:4",
-        "w_pillar:4",
-        "w_erase:4"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 55.11666666661654,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 82.98333333325786,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 94.46666666658075,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 385.39999999997815,
-          "boss": 55.11666666661654,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 407.4166666662961,
-          "boss": 82.98333333325786,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 437.4333333329356,
-          "boss": 94.46666666658075,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 0,
-        "heals": 4,
-        "goldSpent": 160
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.21575757575757573,
-      "goldAtLayerEnd": [
-        32,
-        38
-      ],
-      "damage": {
-        "w_gas": 397903.53226666834,
-        "w_homing": 161348.1809066582,
-        "w_linger": 98305.55114666426,
-        "w_singularity": 51089.09226666657,
-        "w_erase": 30381.918933332236,
-        "w_pillar": 7414.1109333329805
-      }
-    },
-    {
-      "version": 2,
-      "seed": 33,
-      "stance": "sword-precision",
-      "mainSchool": "element",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1381.183333332406,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9354,
-      "gold": 233,
-      "damageTaken": 521.3440000000003,
-      "cards": [
-        "w_homing:4",
-        "w_lightbeam:5",
-        "w_erase:2",
-        "w_storm:5",
-        "w_linger:5",
-        "w_blizzard:2",
-        "p_slowaura:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 56.733333333281735,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 52.38333333328569,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 77.19999999992979,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 368.99999999999307,
-          "boss": 56.733333333281735,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 396.566666666306,
-          "boss": 52.38333333328569,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 429.29999999960967,
-          "boss": 77.19999999992979,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 1,
-        "heals": 3,
-        "goldSpent": 219
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.21498181818181825,
-      "goldAtLayerEnd": [
-        32,
-        98
-      ],
-      "damage": {
-        "w_storm": 321532.90634666313,
-        "w_homing": 150514.73685332882,
-        "w_lightbeam": 106113.75423999882,
-        "w_linger": 82013.1689599988,
-        "w_blizzard": 39662.03551999943,
-        "w_erase": 22620.010666666603
-      }
-    },
-    {
-      "version": 2,
-      "seed": 31,
-      "stance": "sword-barrage",
-      "mainSchool": "element",
-      "subSchool": "guard",
-      "result": "victory",
-      "t": 1428.1166666656966,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9528,
-      "gold": 111,
-      "damageTaken": 958.7362400000004,
-      "cards": [
-        "w_volley:5",
-        "w_lightbeam:3",
-        "w_icearray:2",
-        "w_storm:3",
-        "w_blizzard:5",
-        "w_quake:4"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 95.83333333324617,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 57.54999999994766,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 65.73333333327355,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 370.44999999999175,
-          "boss": 95.83333333324617,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 402.21666666630085,
-          "boss": 57.54999999994766,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 436.3333333329366,
-          "boss": 65.73333333327355,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 0,
-        "heals": 5,
-        "goldSpent": 114
-      },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.24902613333333334,
-      "goldAtLayerEnd": [
-        23,
-        33
-      ],
-      "damage": {
-        "w_lightbeam": 174070.89247999634,
-        "w_blizzard": 129292.92021332978,
-        "w_volley": 113310.58815999645,
-        "w_quake": 111218.16874666365,
-        "w_storm": 110358.16202666491,
-        "w_icearray": 37799.41056000002
-      }
-    },
-    {
-      "version": 2,
-      "seed": 32,
-      "stance": "sword-barrage",
-      "mainSchool": "element",
-      "subSchool": "element",
-      "result": "victory",
-      "t": 1440.2166666656856,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9668,
-      "gold": 100,
-      "damageTaken": 217.51,
-      "cards": [
-        "w_volley:5",
-        "w_icearray:4",
-        "w_firepool:4",
-        "w_pillar:4",
-        "w_gas:3",
-        "w_singularity:3",
-        "p_projspeed:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 94.88333333324704,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 47.93333333328974,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 63.64999999994211,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 391.9833333333055,
-          "boss": 94.88333333324704,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 408.3833333329619,
-          "boss": 47.93333333328974,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 433.3833333329393,
-          "boss": 63.64999999994211,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 1,
-        "heals": 0,
-        "goldSpent": 186
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.2248,
-      "goldAtLayerEnd": [
-        26,
-        38
-      ],
-      "damage": {
-        "w_firepool": 339855.1016533339,
-        "w_volley": 199809.5591466619,
-        "w_icearray": 95024.91413333228,
-        "w_gas": 64528.43007999856,
-        "w_singularity": 49720.42506666638,
-        "w_pillar": 7130.9999999999945
-      }
-    },
-    {
-      "version": 2,
-      "seed": 33,
-      "stance": "sword-barrage",
-      "mainSchool": "element",
-      "subSchool": "summon",
-      "result": "defeat",
-      "t": 1369.1999999990835,
-      "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "boss",
-      "frenzied": true,
-      "level": 25,
-      "kills": 9712,
-      "gold": 168,
-      "damageTaken": 947.2000000000004,
-      "cards": [
-        "w_volley:3",
-        "w_erase:4",
-        "w_blizzard:3",
-        "w_storm:5",
-        "w_firepool:2",
-        "w_icearray:3",
-        "p_duration:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 28.94999999997367,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 67.84999999993829,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 28.08333333330779,
-          "cleared": false
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 397.4499999999672,
-          "boss": 28.94999999997367,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 406.99999999962984,
-          "boss": 67.84999999993829,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 439.8666666662667,
-          "boss": 28.08333333330779,
-          "cleared": false,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 0,
-        "heals": 3,
-        "goldSpent": 85
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.27066666666666667,
-      "goldAtLayerEnd": [
-        37,
-        32
-      ],
-      "damage": {
-        "w_storm": 267907.8389333262,
-        "w_firepool": 124045.03605333145,
-        "w_blizzard": 99514.05706666583,
-        "w_volley": 78676.19999999982,
-        "w_icearray": 62978.47050666674,
-        "w_erase": 58855.37696000019
-      }
-    },
-    {
-      "version": 2,
-      "seed": 41,
-      "stance": "sword-precision",
-      "mainSchool": "summon",
-      "subSchool": "functional",
-      "result": "victory",
-      "t": 1451.383333332342,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 24,
-      "kills": 7822,
-      "gold": 115,
-      "damageTaken": 1711.785289999979,
-      "cards": [
-        "w_homing:4",
-        "s_hero:5",
-        "s_firefly:3",
-        "s_duck:2",
-        "w_turret:5",
-        "s_bull:1",
-        "p_lifesteal:1",
-        "p_growth:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 100.24999999990882,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 26.84999999997558,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 77.76666666659594,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 405.4833333332932,
-          "boss": 100.24999999990882,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 405.0833333329649,
-          "boss": 26.84999999997558,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 435.9499999996036,
-          "boss": 77.76666666659594,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 5,
-        "refreshes": 2,
-        "heals": 2,
-        "goldSpent": 225
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.06060606060606061,
-      "goldAtLayerEnd": [
-        105,
-        97
-      ],
-      "damage": {
-        "s_hero": 189276.32554666032,
-        "w_homing": 138275.97194666154,
-        "w_turret": 36784.246186665674,
-        "s_bull": 19743.799999999996,
-        "s_firefly": 18359.588799999947,
-        "s_duck": 11223.533866666607
-      }
-    },
-    {
-      "version": 2,
-      "seed": 42,
-      "stance": "sword-precision",
-      "mainSchool": "summon",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1289.449999999156,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 26,
-      "kills": 9535,
-      "gold": 90,
-      "damageTaken": 114.63600000000001,
-      "cards": [
-        "w_homing:2",
-        "s_hero:5",
-        "s_cerberus:5",
-        "s_mistletoe:4",
-        "s_bull:3",
-        "s_firefly:5",
-        "p_leftover:1",
-        "p_duration:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 17.749999999983856,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 30.14999999997258,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 30.83333333330529,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 366.21666666666226,
-          "boss": 17.749999999983856,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 406.3333333329638,
-          "boss": 30.14999999997258,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 438.16666666626827,
-          "boss": 30.83333333330529,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 6,
-        "refreshes": 1,
-        "heals": 0,
-        "goldSpent": 226
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.16253333333333342,
-      "goldAtLayerEnd": [
-        28,
-        46
-      ],
-      "damage": {
-        "s_mistletoe": 308629.71829333116,
-        "s_hero": 277658.6739199975,
-        "s_cerberus": 95751.29365333224,
-        "w_homing": 79793.59999999996,
-        "s_firefly": 42208.87786666615,
-        "s_bull": 9768.999999999995
-      }
-    },
-    {
-      "version": 2,
-      "seed": 43,
-      "stance": "sword-precision",
-      "mainSchool": "summon",
-      "subSchool": "functional",
-      "result": "defeat",
-      "t": 1253.3166666658556,
-      "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "field",
-      "frenzied": false,
-      "level": 23,
-      "kills": 7230,
-      "gold": 37,
-      "damageTaken": 1148.4999999999995,
-      "cards": [
-        "w_homing:3",
-        "s_hopper:5",
-        "s_bull:5",
-        "s_cerberus:3",
-        "s_duck:2",
-        "s_hero:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 62.73333333327628,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 83.26666666659094,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 366.0666666666624,
-          "boss": 62.73333333327628,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 406.3333333329638,
-          "boss": 83.26666666659094,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 334.9166666663622,
-          "boss": null,
-          "cleared": false,
-          "frenzied": false
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 0,
-        "refreshes": 1,
-        "heals": 6,
-        "goldSpent": 102
-      },
-      "cuts": 3,
-      "cutEvents": 3,
-      "bossMaxStepLoss": 0.02439393939393943,
-      "goldAtLayerEnd": [
-        28,
-        25
-      ],
-      "damage": {
-        "s_hopper": 221297.19999999562,
-        "w_homing": 121579.5999999984,
-        "s_bull": 86358.79999999946,
-        "s_cerberus": 9854.39999999999,
-        "s_hero": 6699.399999999994,
-        "s_duck": 2839.8
-      }
-    },
-    {
-      "version": 2,
-      "seed": 41,
-      "stance": "sword-barrage",
-      "mainSchool": "summon",
-      "subSchool": "functional",
-      "result": "victory",
-      "t": 1315.0499999991328,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 26,
-      "kills": 9395,
-      "gold": 200,
-      "damageTaken": 104,
-      "cards": [
-        "w_volley:2",
-        "s_imp:5",
-        "s_hero:5",
-        "s_firefly:5",
-        "s_mistletoe:5",
-        "w_drone:5",
-        "p_comprehension:1",
-        "p_magnet:1",
-        "p_invuln:1",
-        "p_regen:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 56.3666666666154,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 35.93333333330065,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 27.916666666641277,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 364.53333333333046,
-          "boss": 56.3666666666154,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 398.19999999963784,
-          "boss": 35.93333333330065,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 432.0999999996071,
-          "boss": 27.916666666641277,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 8,
-        "refreshes": 1,
-        "heals": 1,
-        "goldSpent": 311
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.1,
-      "goldAtLayerEnd": [
-        85,
-        95
-      ],
-      "damage": {
-        "s_mistletoe": 437129.2294400085,
-        "s_firefly": 141916.99999999895,
-        "w_drone": 71040.60000000006,
-        "s_imp": 68187.40000000007,
-        "s_hero": 60944.60000000005,
-        "w_volley": 41613.40000000002
-      }
-    },
-    {
-      "version": 2,
-      "seed": 42,
-      "stance": "sword-barrage",
-      "mainSchool": "summon",
-      "subSchool": "summon",
-      "result": "defeat",
-      "t": 1505.9833333322924,
-      "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "field",
-      "frenzied": false,
-      "level": 16,
-      "kills": 3596,
-      "gold": 2,
-      "damageTaken": 800.1868704999424,
-      "cards": [
-        "w_volley:3",
-        "s_duck:5",
-        "s_cerberus:3",
-        "s_hopper:1",
-        "w_poisonfire:1",
-        "w_turret:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 266.816666666424,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 215.3999999998041,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 381.06666666664876,
-          "boss": 266.816666666424,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 409.0499999996281,
-          "boss": 215.3999999998041,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 233.6499999997875,
+          "field": 218.86666666646772,
           "boss": null,
           "cleared": false,
           "frenzied": false
@@ -5069,743 +6112,34 @@
       ],
       "merchant": {
         "arrivals": 8,
-        "purchases": 0,
+        "purchases": 2,
         "refreshes": 0,
-        "heals": 4,
-        "goldSpent": 46
+        "heals": 5,
+        "goldSpent": 136,
+        "visitIncome": [
+          40,
+          80,
+          102,
+          114,
+          122,
+          129,
+          149
+        ]
       },
-      "cuts": 2,
-      "cutEvents": 2,
-      "bossMaxStepLoss": 0.04026666666666661,
+      "cuts": 3,
+      "cutEvents": 3,
+      "bossMaxStepLoss": 0.07199999999999998,
       "goldAtLayerEnd": [
         21,
-        21
+        16
       ],
       "damage": {
-        "s_duck": 59069.06526666377,
-        "s_hopper": 49708.97393333256,
-        "w_volley": 43894.77319999892,
-        "s_cerberus": 13156.630666666357,
-        "w_poisonfire": 9108.057066666372,
-        "w_turret": 5633.1362666663035
-      }
-    },
-    {
-      "version": 2,
-      "seed": 43,
-      "stance": "sword-barrage",
-      "mainSchool": "summon",
-      "subSchool": "functional",
-      "result": "victory",
-      "t": 1446.2166666656801,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9327,
-      "gold": 111,
-      "damageTaken": 233.41000000000003,
-      "cards": [
-        "w_volley:5",
-        "s_firefly:5",
-        "w_drone:2",
-        "s_duck:2",
-        "s_imp:3",
-        "s_mistletoe:4",
-        "p_magnet:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 149.98333333319692,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 38.48333333329833,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 58.599999999946704,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 366.3333333333288,
-          "boss": 149.98333333319692,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 408.19999999962874,
-          "boss": 38.48333333329833,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 424.6166666662806,
-          "boss": 58.599999999946704,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 1,
-        "heals": 3,
-        "goldSpent": 193
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.20399999999999996,
-      "goldAtLayerEnd": [
-        22,
-        32
-      ],
-      "damage": {
-        "s_mistletoe": 343110.81055999413,
-        "s_firefly": 216784.86399999756,
-        "w_volley": 107793.32501333255,
-        "s_imp": 25305.536533333317,
-        "w_drone": 17130.799999999992,
-        "s_duck": 10520.59999999999
-      }
-    },
-    {
-      "version": 2,
-      "seed": 51,
-      "stance": "sword-precision",
-      "mainSchool": "guard",
-      "subSchool": "barrage",
-      "result": "victory",
-      "t": 1382.8666666657377,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9785,
-      "gold": 128,
-      "damageTaken": 939.8041791666637,
-      "cards": [
-        "w_homing:4",
-        "w_fist:3",
-        "p_shieldbreak:5",
-        "w_retaliate:4",
-        "s_wall:3",
-        "w_erase:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 44.18333333329315,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 44.83333333329256,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 74.19999999993252,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 365.6833333333294,
-          "boss": 44.18333333329315,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 398.8333333329706,
-          "boss": 44.83333333329256,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 455.1333333329195,
-          "boss": 74.19999999993252,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 1,
-        "refreshes": 0,
-        "heals": 7,
-        "goldSpent": 118
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.24606060606060604,
-      "goldAtLayerEnd": [
-        21,
-        47
-      ],
-      "damage": {
-        "w_fist": 355512.13567999605,
-        "w_homing": 223882.1990399872,
-        "w_retaliate": 43456.130026666404,
-        "w_erase": 23724.567999999934
-      }
-    },
-    {
-      "version": 2,
-      "seed": 52,
-      "stance": "sword-precision",
-      "mainSchool": "guard",
-      "subSchool": "melee",
-      "result": "defeat",
-      "t": 1253.3999999991888,
-      "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "field",
-      "frenzied": false,
-      "level": 21,
-      "kills": 7800,
-      "gold": 20,
-      "damageTaken": 1500.3039999999996,
-      "cards": [
-        "w_homing:4",
-        "p_shieldbreak:5",
-        "w_fist:3",
-        "s_wall:1",
-        "w_retaliate:2"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 42.34999999996148,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 43.66666666662695,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 390.28333333330704,
-          "boss": 42.34999999996148,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 401.4166666663016,
-          "boss": 43.66666666662695,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 375.68333333299177,
-          "boss": null,
-          "cleared": false,
-          "frenzied": false
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 0,
-        "refreshes": 0,
-        "heals": 7,
-        "goldSpent": 92
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.05454545454545454,
-      "goldAtLayerEnd": [
-        17,
-        36
-      ],
-      "damage": {
-        "w_fist": 306514.2000000018,
-        "w_homing": 148293.9999999971,
-        "w_retaliate": 51168.600000000246
-      }
-    },
-    {
-      "version": 2,
-      "seed": 53,
-      "stance": "sword-precision",
-      "mainSchool": "guard",
-      "subSchool": "barrage",
-      "result": "victory",
-      "t": 1315.3666666657991,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 26,
-      "kills": 9101,
-      "gold": 238,
-      "damageTaken": 132.4,
-      "cards": [
-        "w_homing:2",
-        "w_fist:5",
-        "s_wall:2",
-        "w_retaliate:3",
-        "p_shieldbreak:3",
-        "w_poisonfire:5",
-        "p_growth:2",
-        "p_lifesteal:2",
-        "p_invuln:2",
-        "p_focus:1",
-        "p_shield:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 26.74999999997567,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 27.266666666641868,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 58.48333333328014,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 378.34999999998456,
-          "boss": 26.74999999997567,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 397.19999999963875,
-          "boss": 27.266666666641868,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 427.31666666627814,
-          "boss": 58.48333333328014,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 8,
-        "refreshes": 1,
-        "heals": 1,
-        "goldSpent": 322
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.04242424242424243,
-      "goldAtLayerEnd": [
-        75,
-        108
-      ],
-      "damage": {
-        "w_fist": 582526.5769600185,
-        "w_homing": 102997.999999999,
-        "w_poisonfire": 31026.582933333284,
-        "w_retaliate": 1569
-      }
-    },
-    {
-      "version": 2,
-      "seed": 51,
-      "stance": "sword-barrage",
-      "mainSchool": "guard",
-      "subSchool": "precision",
-      "result": "victory",
-      "t": 1345.6333333324383,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 24,
-      "kills": 9228,
-      "gold": 121,
-      "damageTaken": 439.4600000000002,
-      "cards": [
-        "w_volley:2",
-        "w_retaliate:2",
-        "w_fist:3",
-        "s_wall:4",
-        "p_shieldbreak:2",
-        "p_evasion:2",
-        "p_regen:2",
-        "w_linger:2",
-        "p_armor:1",
-        "p_shield:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 54.59999999995034,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 39.44999999996412,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 53.89999999995098,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 364.8999999999968,
-          "boss": 54.59999999995034,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 399.78333333296973,
-          "boss": 39.44999999996412,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 432.9999999996063,
-          "boss": 53.89999999995098,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 1,
-        "goldSpent": 108
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.06719999999999998,
-      "goldAtLayerEnd": [
-        25,
-        35
-      ],
-      "damage": {
-        "w_fist": 406626.05130667525,
-        "w_linger": 143841.21183999674,
-        "w_volley": 66931.99359999983,
-        "w_retaliate": 12532.999999999993,
-        "p_shieldbreak": 330.6
-      }
-    },
-    {
-      "version": 2,
-      "seed": 52,
-      "stance": "sword-barrage",
-      "mainSchool": "guard",
-      "subSchool": "melee",
-      "result": "victory",
-      "t": 1339.6833333324437,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 24,
-      "kills": 9076,
-      "gold": 88,
-      "damageTaken": 712.662,
-      "cards": [
-        "w_volley:5",
-        "s_wall:2",
-        "w_retaliate:4",
-        "p_shieldbreak:5",
-        "w_fist:5",
-        "w_backhammer:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 45.98333333329151,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 53.33333333328483,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 39.816666666630454,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 369.7166666666591,
-          "boss": 45.98333333329151,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 403.6166666662996,
-          "boss": 53.33333333328483,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 427.21666666627823,
-          "boss": 39.816666666630454,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 1,
-        "heals": 1,
-        "goldSpent": 141
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.1,
-      "goldAtLayerEnd": [
-        31,
-        37
-      ],
-      "damage": {
-        "w_fist": 396906.6654933453,
-        "w_volley": 167719.71135999745,
-        "w_retaliate": 26452.400000000085,
-        "w_backhammer": 3298.400000000001
-      }
-    },
-    {
-      "version": 2,
-      "seed": 53,
-      "stance": "sword-barrage",
-      "mainSchool": "guard",
-      "subSchool": "precision",
-      "result": "victory",
-      "t": 1331.5999999991177,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9702,
-      "gold": 121,
-      "damageTaken": 318.59999999999997,
-      "cards": [
-        "w_volley:5",
-        "w_retaliate:5",
-        "p_shieldbreak:2",
-        "w_fist:2",
-        "s_wall:3",
-        "p_lifesteal:2",
-        "w_poisonfire:3",
-        "p_vitality:2",
-        "p_comprehension:1",
-        "p_evasion:1",
-        "p_invuln:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 35.78333333330079,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 42.33333333329483,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 35.71666666663418,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 380.1166666666496,
-          "boss": 35.78333333330079,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 396.71666666630585,
-          "boss": 42.33333333329483,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 440.9333333329324,
-          "boss": 35.71666666663418,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 6,
-        "refreshes": 1,
-        "heals": 0,
-        "goldSpent": 214
-      },
-      "cuts": 6,
-      "cutEvents": 6,
-      "bossMaxStepLoss": 0.05333333333333334,
-      "goldAtLayerEnd": [
-        36,
-        110
-      ],
-      "damage": {
-        "w_fist": 521271.2667733631,
-        "w_volley": 106413.93919999854,
-        "w_poisonfire": 48203.78453333333,
-        "w_retaliate": 11374.198826666096
-      }
-    },
-    {
-      "version": 2,
-      "seed": 1,
-      "stance": "sword-barrage",
-      "mainSchool": "barrage",
-      "subSchool": "summon",
-      "result": "victory",
-      "t": 1341.3166666657755,
-      "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
-      "frenzied": true,
-      "level": 25,
-      "kills": 9562,
-      "gold": 67,
-      "damageTaken": 649.7500000000003,
-      "cards": [
-        "w_volley:5",
-        "w_frontgun:3",
-        "w_darkorb:4",
-        "w_bounce:2",
-        "w_poisonfire:5",
-        "w_fan:3",
-        "p_projspeed:1",
-        "p_armor:1"
-      ],
-      "bossFights": [
-        {
-          "floor": 1,
-          "boss": "hunter",
-          "seconds": 27.983333333307883,
-          "cleared": true
-        },
-        {
-          "floor": 2,
-          "boss": "prism",
-          "seconds": 37.416666666632636,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 65.99999999993997,
-          "cleared": true
-        }
-      ],
-      "layerSeconds": [
-        {
-          "floor": 1,
-          "field": 364.7333333333303,
-          "boss": 27.983333333307883,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 2,
-          "field": 397.19999999963875,
-          "boss": 37.416666666632636,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 447.983333332926,
-          "boss": 65.99999999993997,
-          "cleared": true,
-          "frenzied": true
-        }
-      ],
-      "merchant": {
-        "arrivals": 9,
-        "purchases": 4,
-        "refreshes": 0,
-        "heals": 3,
-        "goldSpent": 165
-      },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.22733333333333333,
-      "goldAtLayerEnd": [
-        29,
-        31
-      ],
-      "damage": {
-        "w_volley": 225207.50847999548,
-        "w_darkorb": 146446.35925332448,
-        "w_frontgun": 114709.67722666352,
-        "w_poisonfire": 93508.08074666529,
-        "w_bounce": 67829.80383999806,
-        "w_fan": 24960.96885333323
+        "w_volley": 130408.99999999866,
+        "w_frontgun": 59910.800000000236,
+        "w_poisonfire": 48698.800000000105,
+        "w_fan": 23411.40000000008,
+        "w_firework": 14134.79999999999,
+        "w_clock": 12809.999999999996
       }
     },
     {
@@ -5814,88 +6148,102 @@
       "stance": "sword-barrage",
       "mainSchool": "barrage",
       "subSchool": "guard",
-      "result": "defeat",
-      "t": 1443.399999999016,
+      "result": "victory",
+      "t": 1390.5666666657307,
       "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "boss",
+      "diedFloor": null,
+      "diedPhase": null,
       "frenzied": true,
-      "level": 24,
-      "kills": 9824,
-      "gold": 93,
-      "damageTaken": 859.8076000000007,
+      "level": 25,
+      "kills": 9308,
+      "gold": 177,
+      "damageTaken": 785.7700000000008,
       "cards": [
         "w_volley:5",
-        "w_poisonfire:5",
-        "w_blizzard:2",
-        "w_clock:3",
+        "w_clock:5",
+        "w_poisonfire:3",
         "w_firework:3",
-        "w_frontgun:2"
+        "w_gas:2",
+        "w_darkorb:3",
+        "p_projspeed:1",
+        "p_amount:2",
+        "e_gamble:1"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 70.46666666660258,
+          "seconds": 66.2999999999397,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 106.18333333323676,
+          "seconds": 53.983333333284236,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 48.81666666662227,
-          "cleared": false
+          "seconds": 53.48333333328469,
+          "cleared": true
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 374.216666666655,
-          "boss": 70.46666666660258,
+          "field": 387.98333333330913,
+          "boss": 66.2999999999397,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 394.4999999996412,
-          "boss": 106.18333333323676,
+          "field": 396.8666666663057,
+          "boss": 53.983333333284236,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 449.2166666662582,
-          "boss": 48.81666666662227,
-          "cleared": false,
+          "field": 431.94999999960726,
+          "boss": 53.48333333328469,
+          "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 0,
+        "purchases": 6,
         "refreshes": 1,
-        "heals": 4,
-        "goldSpent": 69
+        "heals": 7,
+        "goldSpent": 335,
+        "visitIncome": [
+          43,
+          85,
+          100,
+          205,
+          207,
+          207,
+          292,
+          335,
+          391
+        ]
       },
-      "cuts": 4,
-      "cutEvents": 4,
-      "bossMaxStepLoss": 0.29146666666666665,
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.07666666666666666,
       "goldAtLayerEnd": [
-        28,
-        29
+        114,
+        80
       ],
       "damage": {
-        "w_volley": 209000.37087999308,
-        "w_blizzard": 168491.95413332916,
-        "w_poisonfire": 99043.77674666437,
-        "w_firework": 46000.5182933329,
-        "w_clock": 29196.821226665925,
-        "w_frontgun": 21366.10858666509
+        "w_volley": 185148.88575999683,
+        "w_gas": 185127.5054933289,
+        "w_darkorb": 117527.36405332832,
+        "w_clock": 113579.37503999835,
+        "w_poisonfire": 60391.82602666658,
+        "w_firework": 43854.852373333095
       }
     },
     {
@@ -5905,87 +6253,99 @@
       "mainSchool": "barrage",
       "subSchool": "guard",
       "result": "victory",
-      "t": 1366.549999999086,
+      "t": 1413.8166666657096,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
       "level": 24,
-      "kills": 9452,
-      "gold": 50,
-      "damageTaken": 721.7600000000003,
+      "kills": 9961,
+      "gold": 34,
+      "damageTaken": 514.001209166659,
       "cards": [
         "w_volley:5",
-        "w_burst:3",
-        "w_poisonfire:5",
-        "w_bounce:2",
-        "w_frontgun:3",
-        "w_clock:2"
+        "w_burst:4",
+        "w_frontgun:2",
+        "w_poisonfire:4",
+        "w_fan:2",
+        "w_nway:3",
+        "p_projspeed:1"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 47.03333333329056,
+          "seconds": 46.93333333329065,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 63.5166666666089,
+          "seconds": 67.51666666660526,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 49.333333333288465,
+          "seconds": 72.06666666660112,
           "cleared": true
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 381.51666666664835,
-          "boss": 47.03333333329056,
+          "field": 384.43333333331236,
+          "boss": 46.93333333329065,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 398.98333333297046,
-          "boss": 63.5166666666089,
+          "field": 396.566666666306,
+          "boss": 67.51666666660526,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 426.1666666662792,
-          "boss": 49.333333333288465,
+          "field": 446.2999999995942,
+          "boss": 72.06666666660112,
           "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 1,
-        "refreshes": 0,
+        "purchases": 3,
+        "refreshes": 1,
         "heals": 3,
-        "goldSpent": 56
+        "goldSpent": 146,
+        "visitIncome": [
+          33,
+          73,
+          98,
+          117,
+          118,
+          122,
+          140,
+          153,
+          158
+        ]
       },
-      "cuts": 5,
-      "cutEvents": 5,
-      "bossMaxStepLoss": 0.29146666666666665,
+      "cuts": 6,
+      "cutEvents": 6,
+      "bossMaxStepLoss": 0.2173333333333333,
       "goldAtLayerEnd": [
-        17,
-        38
+        15,
+        25
       ],
       "damage": {
-        "w_volley": 180957.76191999394,
-        "w_poisonfire": 105074.49567999791,
-        "w_frontgun": 87268.54058666596,
-        "w_bounce": 70495.80202666561,
-        "w_burst": 47977.86015999933,
-        "w_clock": 20979.999999999993
+        "w_burst": 151186.72821332864,
+        "w_volley": 130988.2532266611,
+        "w_frontgun": 72905.55199999896,
+        "w_fan": 67543.67029333342,
+        "w_poisonfire": 58661.07807999975,
+        "w_nway": 50378.155946666586
       }
     }
   ]

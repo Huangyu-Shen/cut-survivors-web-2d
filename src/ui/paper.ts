@@ -2,6 +2,7 @@
 // look). Every panel of the interface is made here, so edges, shadows and grain
 // stay the same everywhere. Sizes are in the 1600×900 logical stage.
 import { BLUE, CARD, INK, RED, SHAPES, TABLE, WINE, rough, scrapAt, type Point, type ShapeName } from '../core';
+import { whenPapersClear } from './motion';
 
 export { BLUE, CARD, GOLD, INK, MID, ORANGE, PAPER, RED, SAGE, SHAPES, TABLE, WINE, hash, rough, scrapAt, type Point, type Scrap, type ShapeName } from '../core';
 
@@ -52,7 +53,9 @@ export interface PaperOptions { color?: string; lift?: number; jag?: number; rot
 export function paper(parent: Element, x: number, y: number, w: number, h: number, options: PaperOptions = {}): { box: HTMLDivElement; face: HTMLDivElement } {
   const { color = CARD, lift = 7, jag = 1.6, rotate = 0 } = options;
   const box = at(el('pp', parent), x, y, w, h);
-  box.style.filter = `drop-shadow(${lift * 0.75}px ${lift}px 0 rgba(55,38,18,.20))${lift > 4 ? ` drop-shadow(0 ${lift * 0.3}px ${lift * 0.5}px rgba(55,38,18,.12))` : ''}`;
+  // One shadow per piece: the old second drop-shadow doubled the filter cost of
+  // every animated sheet for almost no look (Area F U3).
+  box.style.filter = `drop-shadow(${lift * 0.75}px ${lift}px 0 rgba(55,38,18,.20))`;
   if (rotate) box.style.rotate = `${rotate}rad`;
   const face = el('pp-face', box);
   face.style.clipPath = polygon(rough([[0, 0], [w, 0], [w, h], [0, h]], jag));
@@ -92,10 +95,17 @@ export function button(parent: Element, x: number, y: number, w: number, h: numb
 }
 
 /** A sheet of table paper that slides over the battle. Put content in its layer. */
-export function sheet(stage: Element): { screen: HTMLDivElement; layer: HTMLDivElement } {
+export async function sheet(stage: Element): Promise<{ screen: HTMLDivElement; layer: HTMLDivElement }> {
+  // A new paper only arrives once the previous one has fully left (P2-2).
+  await whenPapersClear();
   const screen = el('screen', stage), layer = el('in', screen);
   screen.style.background = `${grain()}, ${TABLE}`;
-  screen.style.clipPath = polygon(rough([[0, 0], [3400, 0], [3400, 2250], [0, 2250]], 5));
+  // The old rough clip-path ran over the whole 3400×2250 sheet on every
+  // transition; only its top edge is ever seen, so keep just a small torn strip
+  // there (Area F U3).
+  const edge = at(el('', screen), 0, -26, 3400, 44);
+  edge.style.background = `${grain()}, ${TABLE}`;
+  edge.style.clipPath = polygon(rough([[0, 44], [0, 14], [3400, 10], [3400, 44]], 4));
   return { screen, layer };
 }
 

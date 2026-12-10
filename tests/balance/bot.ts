@@ -60,6 +60,9 @@ export interface MerchantRecord {
   refreshes: number;
   heals: number;
   goldSpent: number;
+  /** Cumulative income (purse + shop + reroll spending) at the end of each
+   *  arrived visit (KTD9): G5's early-buying floor reads the first two. */
+  visitIncome: number[];
 }
 
 /** The v2 run report the gates and the report read (plan U1/U4). */
@@ -469,7 +472,7 @@ export function playRun(options: BotOptions): BotReport {
   const limit = options.limit ?? 30 * 60;
   const cutPolicy = options.cutPolicy ?? 'smart';
   const policy = options.shopPolicy === 'never' ? NEVER_SHOP : SMART_SHOP;
-  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0 };
+  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [] };
   const bossFights: BossFightRecord[] = [];
   const goldAtLayerEnd: number[] = [];
 
@@ -478,6 +481,7 @@ export function playRun(options: BotOptions): BotReport {
   let diedPhase: 'field' | 'boss' | null = null, diedFloor: number | null = null;
   let lastDir = { x: 0, y: 0 }, tick = 0;
   let lastMerchantVisit = -1, shoppedVisit = -1;
+  let visitArrived = false, visitBefore = run.merchant.visit, rerollSpent = 0;
   let observedLayer = run.layerIndex;
   let bossMaxStepLoss = 0;
   let cutEvents = 0;
@@ -517,10 +521,21 @@ export function playRun(options: BotOptions): BotReport {
     if (run.merchant.phase === 'present' && run.merchant.visit !== lastMerchantVisit) {
       merchant.arrivals += 1;
       lastMerchantVisit = run.merchant.visit;
+      visitArrived = true;
+    }
+    if (run.merchant.visit !== visitBefore) {
+      // The visit slot closed (stay ran out or a BOSS kicked him out): record
+      // what the run had earned by then for the early-buying gate (KTD9).
+      if (visitArrived) merchant.visitIncome.push(run.gold + merchant.goldSpent + rerollSpent);
+      visitArrived = false;
+      visitBefore = run.merchant.visit;
     }
 
     while (run.level > handled) {
+      const goldBeforeAnswer = run.gold;
       const answer = answerLevel(run, mainSchool, cutPolicy);
+      // Paid rerolls are the only gold answerLevel spends (KTD9 income).
+      rerollSpent += goldBeforeAnswer - run.gold;
       if (answer.kind === 'cut') {
         sealUnownedCard(run, answer.card, CUT_TUNING);
         run.events.push(EVT_CUT, run.player.x, run.player.y, 0);

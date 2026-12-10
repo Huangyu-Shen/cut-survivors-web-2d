@@ -10,7 +10,7 @@ import {
 function run(overrides: Partial<RunSummary> = {}): RunSummary {
   return {
     stance: 'sword-precision', mainSchool: 'precision', result: 'victory', t: 1300, diedFloor: null, diedPhase: null, frenzied: true,
-    bossFights: [], merchant: { arrivals: 3, purchases: 3, refreshes: 0, heals: 0, goldSpent: 180 },
+    bossFights: [], merchant: { arrivals: 3, purchases: 3, refreshes: 0, heals: 0, goldSpent: 180, visitIncome: [40, 100] },
     goldAtLayerEnd: [100, 200], gold: 150, cuts: 4, cutEvents: 4, bossMaxStepLoss: 0.2,
     ...overrides,
   };
@@ -126,14 +126,35 @@ describe('G4 run length', () => {
 });
 
 describe('G5 economy', () => {
-  it('passes rising prices, bounded buys and a bounded purse', () => {
-    expect(gateEconomy([run()], [20, 30, 40, 55], 60).pass).toBe(true);
+  it('passes rising prices, bounded buys, a bounded purse and early buying power', () => {
+    expect(gateEconomy([run()], [20, 30, 40, 55], 40, 26).pass).toBe(true);
   });
 
   it('fails a flat refresh table, shelf sweeping or a hoard', () => {
-    expect(gateEconomy([run()], [20, 20, 40], 60).pass).toBe(false);
-    expect(gateEconomy([run({ merchant: { arrivals: 1, purchases: 3, refreshes: 0, heals: 0, goldSpent: 200 } })], [20, 30, 40], 60).pass).toBe(false);
-    expect(gateEconomy([run({ gold: GATE_BOUNDS.endGoldMultiple * 60 + 1 })], [20, 30, 40], 60).pass).toBe(false);
+    expect(gateEconomy([run()], [20, 20, 40], 40, 26).pass).toBe(false);
+    expect(gateEconomy([run({ merchant: { arrivals: 1, purchases: 3, refreshes: 0, heals: 0, goldSpent: 200, visitIncome: [40, 100] } })], [20, 30, 40], 40, 26).pass).toBe(false);
+    expect(gateEconomy([run({ gold: GATE_BOUNDS.endGoldMultiple * 40 + 1 })], [20, 30, 40], 40, 26).pass).toBe(false);
+  });
+
+  it('needs ≥80% of runs to afford the plan by their first two visits (KTD9)', () => {
+    const rich = run({ merchant: { arrivals: 2, purchases: 2, refreshes: 0, heals: 0, goldSpent: 66, visitIncome: [30, 90] } });
+    const broke = run({ merchant: { arrivals: 2, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [10, 20] } });
+    // Four of five clear the floor: exactly earlyBuyShareMin.
+    expect(gateEconomy([rich, rich, rich, rich, broke], [20, 30, 40, 55], 40, 26).pass).toBe(true);
+    expect(gateEconomy([rich, rich, rich, broke, broke], [20, 30, 40, 55], 40, 26).pass).toBe(false);
+  });
+
+  it('counts runs without recorded visit income as failures, never as skips (KTD9)', () => {
+    const silent = run({ merchant: { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [] } });
+    expect(gateEconomy([silent], [20, 30, 40, 55], 40, 26).pass).toBe(false);
+    // One entry only: visit 2 is still missing and drags its share down.
+    const oneVisit = run({ merchant: { arrivals: 1, purchases: 1, refreshes: 0, heals: 0, goldSpent: 26, visitIncome: [30] } });
+    expect(gateEconomy([oneVisit], [20, 30, 40, 55], 40, 26).pass).toBe(false);
+  });
+
+  it('blocks a price edit that would move the frozen gold ceiling (BF10)', () => {
+    // 6 × 45 = 270 > endGoldCeiling: raising the new-card price must not stretch the purse bound.
+    expect(gateEconomy([run()], [20, 30, 40, 55], 45, 26).pass).toBe(false);
   });
 });
 

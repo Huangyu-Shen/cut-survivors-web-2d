@@ -3,7 +3,7 @@ import { createRun, type Run } from '../../../src/game/world/run';
 import {
   createMerchantState, cardPrice, refreshPrice, healPrice,
   buyCard, refreshShelf, buyHeal, bossKickMerchant, tierPrice, tierKey,
-  buildShelf,
+  buildShelf, stepMerchant,
 } from '../../../src/game/loot/merchant';
 import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
 import { allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
@@ -34,13 +34,13 @@ describe('U8 AE1: card price escalation', () => {
     expect(cardPrice(run, card, state)).toBe(40);
   });
 
-  it('buy same tier once, next card in that tier = 50 (40 × 1.25)', () => {
+  it('buy same tier once, next card in that tier = 54 (40 × 1.35)', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_volley')!;
     const price = cardPrice(run, card, state);
     buyCard(run, card, state, price);
-    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(50);
+    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(54);
   });
 
   it('upgrade card price = 26 base, escalates separately', () => {
@@ -151,5 +151,55 @@ describe('purchase success / fail on gold', () => {
     expect(refreshShelf(run, s, 20)).toBe(true);
     expect(run.gold).toBe(80);
     expect(s.refreshCount).toBe(1);
+  });
+});
+
+describe('Covers F-AE5: the merchant walks in from beyond the screen edge', () => {
+  const plan = { ...MERCHANT, visits: [75] };
+
+  /** A run just past the first visit's time, with the merchant about to arrive. */
+  function aboutToArrive(): { run: Run; state: ReturnType<typeof createMerchantState> } {
+    const run = makeRun();
+    run.clock.elapsed = 75.1;
+    return { run, state: createMerchantState() };
+  }
+
+  it('Covers F-AE5. the walk starts past the screen edge on one bearing, headed for the plan distance', () => {
+    const { run, state } = aboutToArrive();
+    stepMerchant(run, state, plan, 0.016);
+    expect(state.phase).toBe('arriving');
+    const halfW = plan.enterSpan[0] / 2, halfH = plan.enterSpan[1] / 2;
+    const start = Math.hypot(state.x - run.player.x, state.y - run.player.y);
+    expect(start).toBeGreaterThanOrEqual(Math.min(halfW, halfH) + plan.enterMargin - 0.001);
+    expect(start).toBeLessThanOrEqual(Math.max(halfW, halfH) + plan.enterMargin + 0.001);
+    expect(Math.hypot(state.stopX - run.player.x, state.stopY - run.player.y)).toBeCloseTo(plan.distance, 6);
+  });
+
+  it('Covers F-AE5. he walks at enterSpeed and only sets up with the full stay once there', () => {
+    const { run, state } = aboutToArrive();
+    stepMerchant(run, state, plan, 0.016);
+    const left = () => Math.hypot(state.stopX - state.x, state.stopY - state.y);
+    const before = left();
+    stepMerchant(run, state, plan, 0.25);
+    expect(before - left()).toBeCloseTo(plan.enterSpeed * 0.25, 6);
+    expect(state.phase).toBe('arriving');
+    for (let i = 0; i < 60 * 3; i++) {
+      if (state.phase !== 'arriving') break;
+      stepMerchant(run, state, plan, 0.016);
+    }
+    expect(state.phase).toBe('present');
+    expect(left()).toBeCloseTo(0, 6);
+    expect(state.countdown).toBeLessThanOrEqual(plan.stay);
+    expect(state.countdown).toBeGreaterThan(plan.stay - 1);
+  });
+
+  it('Covers F-AE5. a BOSS fight interrupts the walk-in exactly like it interrupts a stall', () => {
+    const { run, state } = aboutToArrive();
+    stepMerchant(run, state, plan, 0.016);
+    expect(state.phase).toBe('arriving');
+    run.phase = 'boss';
+    stepMerchant(run, state, plan, 0.016);
+    expect(state.phase).toBe('absent');
+    expect(state.visit).toBe(1);
   });
 });

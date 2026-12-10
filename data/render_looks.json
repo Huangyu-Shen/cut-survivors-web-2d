@@ -12,5 +12,8 @@
     "bob_hz": 4,
     "gold_spin_hz": 2.6,
     "gold_frames": 8
+  },
+  "motion": {
+    "snap_distance": 120
   }
 }

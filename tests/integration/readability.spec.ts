@@ -204,6 +204,9 @@ test.describe('Area C readability (M1)', () => {
     expect(live.drop, 'the dummy really lost HP through stepRun').toBeGreaterThan(0);
     expect(live.drop % live.perHit, `dealt ${live.drop} must be whole hits of ${live.perHit}`).toBe(0);
 
+    // In manual mode a step(0) flushes the render pass so the tooltip reads the live rows
+    // (P1-3): without it the DOM tip lags the settled numbers behind the last drawn frame.
+    await page.evaluate(() => window.game!.step(0));
     await page.locator(`.hud-slots button[aria-label="${setup.name}"]`).hover();
     await expect(page.locator('.hud-tip .pp')).toBeVisible();
     const tip = await page.locator('.hud-tip .pp').textContent() ?? '';
@@ -215,6 +218,7 @@ test.describe('Area C readability (M1)', () => {
       (window as any).__slot = document.querySelector(`.hud-slots button[aria-label="${name}"]`);
     }, setup.name);
     await page.evaluate(() => window.game!.step(90, false));
+    await page.evaluate(() => window.game!.step(0));
     const held = await page.evaluate(name => {
       const node = (window as any).__slot as Element | null;
       const shown = document.querySelector('.hud-tip .pp') as HTMLElement | null;
@@ -301,6 +305,7 @@ test.describe('Area C readability (M1)', () => {
         r.player.safeFor = 1_000_000;
         g.step(1, false);
       }
+      g.step(0); // refresh the manual-mode picture so the DOM read is live (P1-3)
       const cool = [...document.querySelectorAll<HTMLElement>('.hud-slots .cool')].find(node => (node.textContent ?? '').length > 0);
       return Number(cool?.dataset.left ?? '-1');
     });
@@ -317,6 +322,7 @@ test.describe('Area C readability (M1)', () => {
         for (const s of r.summons) s.hp = 1_000_000_000;
         r.player.safeFor = 1_000_000;
         g.step(1, false);
+        g.step(0); // refresh the manual-mode picture so the DOM read is live (P1-3)
         const cool = [...document.querySelectorAll<HTMLElement>('.hud-slots .cool')].find(node => (node.textContent ?? '').length > 0);
         if (!cool || cool.style.display === 'none') return { hidden: true, steps: i };
       }

@@ -2,10 +2,11 @@
 // take plain view data and give back what the player did; they hold no rules.
 import './ui.css';
 
+export * from './curtain';
 export * from './paper';
 export * from './motion';
 export { makeStage } from './stage';
-export { makeHud, type HudView, type SlotView } from './screens/hud';
+export { makeHud, wantsPointer, type HudView, type SlotView } from './screens/hud';
 export { showChoice, type Choice, type ChoiceView, type OfferView } from './screens/cards';
 export { showCodex, showDamage, showSettings, type CodexEntry, type CodexTab, type DamageRow, type Setting } from './screens/panels';
 export { SETTLEMENT_BUTTONS, showCopyFallback, showSettlement, type SettlementActions, type SettlementPick, type SettlementRow, type SettlementView } from './screens/settlement';

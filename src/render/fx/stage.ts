@@ -44,6 +44,10 @@ export interface FxStage {
   gpu(): string;
   /** Draws the current scene immediately. */
   render(): void;
+  /** While idle (a modal screen is up) the frame loop advances the game but draws nothing. */
+  setIdle(idle: boolean): void;
+  /** How many frames reached the screen since startup, for the end-to-end checks. */
+  renderCount(): number;
   /** Starts Pixi's ticker after manual stepping is finished. */
   start(): void;
 }
@@ -52,12 +56,17 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   const fitted = () => Math.min(innerWidth / width, innerHeight / height);
   const app = new Application();
   await app.init({ canvas, width, height, resolution: fitted() * devicePixelRatio, background: '#EDE6D6', antialias: true, preference: 'webgl', autoStart: false });
+  // The ticker must not render on its own: the frame callback below owns one
+  // draw per frame, and a modal screen idles that draw (Area F U2/KTD3).
+  app.ticker.remove(app.render, app);
+  let idle = false, renders = 0;
   function fit(): void {
     const k = fitted();
     app.renderer.resize(width, height, k * devicePixelRatio);
     Object.assign(canvas.style, { display: 'block', width: `${width * k}px`, height: `${height * k}px`, margin: `${Math.max(0, (innerHeight - height * k) / 2)}px auto 0` });
   }
-  addEventListener('resize', fit);
+  // A resized screen repaints at once, even while a modal screen idles the loop.
+  addEventListener('resize', () => { fit(); app.render(); renders++; });
   fit();
   const paper = document.createElement('canvas');
   paper.width = width + 80;
@@ -89,10 +98,13 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);
         run(dt);
+        if (idle) return;
         bursts.update(dt);
         attacks.update(dt);
         numbers.update(dt);
         camera.update(world, dt);
+        app.render();
+        renders++;
       });
     },
     bake,
@@ -105,7 +117,9 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
       const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
       return `${vendor} / ${renderer}`;
     },
-    render() { app.render(); },
+    render() { app.render(); renders++; },
+    setIdle(value) { idle = value; },
+    renderCount: () => renders,
     start() { app.ticker.start(); },
   };
 }

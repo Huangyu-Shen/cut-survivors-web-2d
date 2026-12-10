@@ -25,13 +25,26 @@
 .hit { position: absolute; pointer-events: auto; cursor: pointer; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; text-align: left; }
 .hit:focus-visible { outline: 3px solid #2447A6; outline-offset: 4px; }
 .hit:disabled { cursor: default; filter: grayscale(1); opacity: .55; }
-.lifts { transition: translate .18s cubic-bezier(.22,1,.36,1), rotate .18s; }
-.lifts:hover:enabled, .lifts:focus-visible { translate: 0 -14px; rotate: -.5deg; }
+/* The hit box never moves; only the paper inside it lifts, so a cursor resting
+   on any edge cannot flip hover in and out (Area F U1). */
+.lifts > * { pointer-events: none; transition: translate .18s cubic-bezier(.22,1,.36,1); }
+.lifts:hover:enabled > *, .lifts:focus-visible > * { translate: 0 -14px; }
 .screen { position: absolute; left: -900px; top: -450px; width: 3400px; height: 2250px; pointer-events: auto; }
+/* The curtain behind the sheets (Area F U3): opaque while a modal chain is up.
+   Its fade-out shares the last paper's slide-down window and curve (P2-2), so the
+   battle shows through as the paper leaves instead of being covered for another
+   .38s after it; the fade-in keeps its own softer curve. */
+.curtain { pointer-events: none; opacity: 0; transition: opacity .38s cubic-bezier(.65,0,.35,1); }
+.curtain.held { pointer-events: auto; opacity: 1; transition: opacity .38s cubic-bezier(.22,1,.36,1); }
 .screen > .in { position: absolute; left: 900px; top: 450px; width: 1600px; height: 900px; }
 .veil { pointer-events: auto; background: rgba(20,15,11,.55); }
 .dashed { position: absolute; inset: 14px; border: 1.5px dashed rgba(32,27,23,.38); pointer-events: none; }
-.cutting .card:hover { cursor: crosshair; }
+/* The scissors are up: the whole choice screen shows a real scissors cursor
+   (32x32 inline SVG, hotspot between the blades) with crosshair fallback
+   (Area F U4). Toggling the scissors off restores the default cursor. */
+.cutting, .cutting * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g stroke='%23F3E9C9' stroke-width='5' stroke-linecap='round' fill='none'><path d='M5 3 L25 24'/><path d='M27 3 L7 24'/></g><g stroke='%23372612' stroke-width='2.6' stroke-linecap='round' fill='none'><path d='M5 3 L25 24'/><path d='M27 3 L7 24'/></g><g stroke='%23F3E9C9' stroke-width='4.8' fill='none'><circle cx='26.5' cy='27' r='2.8'/><circle cx='5.5' cy='27' r='2.8'/></g><g stroke='%23372612' stroke-width='2.4' fill='none'><circle cx='26.5' cy='27' r='2.8'/><circle cx='5.5' cy='27' r='2.8'/></g></svg>") 16 14, crosshair;
+}
 .cutting .card:hover .dashed { border: 2.5px dashed #D8381F; }
 .scissors { position: absolute; width: 0; height: 0; pointer-events: none; filter: drop-shadow(6px 8px 0 rgba(0,0,0,.28)); }
 .scissors .blade { rotate: calc(var(--k) * var(--open, .2) * 1rad); transform-origin: 0 0; }
@@ -48,4 +61,4 @@
 .bar > i { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform .25s cubic-bezier(.22,1,.36,1); }
 .low > .t { animation: blink .5s steps(2) infinite; color: #D8381F; }
 @keyframes blink { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .breathe, .turn, .nudge, .snip .blade, .low > .t { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .breathe, .turn, .nudge, .snip .blade, .low > .t { animation: none; } .curtain { transition: none; } }

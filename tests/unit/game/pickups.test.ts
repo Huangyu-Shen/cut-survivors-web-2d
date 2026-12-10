@@ -5,7 +5,7 @@ import {
 } from '../../../src/content';
 import {
   EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP, applyOffer, collectGroundXpForBoss, createRun,
-  effectiveLevel, enterPortal, grantEssence, grantKillRewards, pickupRadius, sealUnownedCard,
+  curveValue, effectiveLevel, enterPortal, grantEssence, grantKillRewards, pickupRadius, sealUnownedCard,
   spawnPickup, stepPickups, stepRun,
 } from '../../../src/game';
 import { refreshRunStats } from '../../../src/game';
@@ -195,5 +195,49 @@ describe('U2 ground pickups pool & essence', () => {
     // Explicit grantEssence helper handles unknown school by falling back to mainSchool
     const resolved = grantEssence(run, 'unknown', 1);
     expect(resolved).toBe(run.character.school);
+  });
+});
+
+describe('U7 kill-gold time faucet (KTD8)', () => {
+  it('interpolates tuning curves linearly and clamps at both ends', () => {
+    const curve: (readonly [number, number])[] = [[0, 14], [240, 14], [300, 1]];
+    expect(curveValue(curve, -10)).toBe(14);
+    expect(curveValue(curve, 120)).toBe(14);
+    expect(curveValue(curve, 270)).toBe(7.5);
+    expect(curveValue(curve, 999)).toBe(1);
+    expect(curveValue([], 10)).toBe(0);
+    // The shipped faucet is generous early and back to the base rate (or
+    // below) after it — the exact multipliers are tuning data.
+    expect(curveValue(LOOT.goldChanceByTime, 0)).toBeGreaterThan(curveValue(LOOT.goldChanceByTime, 300));
+    expect(curveValue(LOOT.goldChanceByTime, 300)).toBeLessThanOrEqual(1);
+  });
+
+  it('pays the time-faucet expectation for a fixed kill count at an unchanged rng draw count', () => {
+    // One normal kill costs exactly four rng draws (gold, heal, magnet, bomb):
+    // the faucet may multiply the chance, never the draws (plan KTD8).
+    const probe = makePickupRun();
+    let draws = 0;
+    (probe as { rng: () => number }).rng = () => { draws += 1; return 1; };
+    probe.enemies.killsThisStep.push({ kind: chaser.id, x: 0, y: 0 });
+    grantKillRewards(probe);
+    expect(draws).toBe(4);
+
+    // Fixed 300-kill counts at both ends of the faucet, with the gold draw
+    // sweeping evenly so realized drops sit on the expectation N × chance × mult.
+    const dropsAfter = (elapsed: number): number => {
+      const run = makePickupRun();
+      run.clock.elapsed = elapsed;
+      let call = 0, goldDraws = 0;
+      (run as { rng: () => number }).rng = () => (call++ % 4 === 0 ? (goldDraws++ + 0.5) / 300 : 1);
+      for (let k = 0; k < 300; k++) run.enemies.killsThisStep.push({ kind: chaser.id, x: k, y: 0 });
+      grantKillRewards(run);
+      return run.pickups.filter(p => p.kind === 'gold').reduce((sum, p) => sum + p.value, 0);
+    };
+    const early = dropsAfter(0);
+    const late = dropsAfter(300);
+    const expectedAt = (t: number) => 300 * LOOT.goldChance * curveValue(LOOT.goldChanceByTime, t);
+    expect(Math.abs(early - expectedAt(0))).toBeLessThanOrEqual(1);
+    expect(Math.abs(late - expectedAt(300))).toBeLessThanOrEqual(1);
+    expect(early).toBeGreaterThan(late);
   });
 });

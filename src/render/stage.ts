@@ -14,6 +14,7 @@ import {
 import { paintBatchAtlas, type BatchAtlas } from './batch/atlas';
 import { makeBatch, type Batch, type BatchStats } from './batch/containers';
 import { facingIndex } from './batch/facing';
+import { makeInterpolator } from './interp';
 import { crowdPaper } from './looks';
 import { makeFigurePool } from './summons/figure';
 import { makeSummonBaker } from './summons';
@@ -29,20 +30,28 @@ export const ACTOR_ORDER = ['pickupLayer', 'summonLayer', 'merchant', 'portal', 
 export interface Stage {
   /** Runs on every frame, before it is drawn, with seconds since the last one. */
   onFrame(run: (seconds: number) => void): void;
-  /** Positions the camera, hero, enemies and anything else from the authoritative run state. */
-  show(screen: Screen, state: Run, cuts?: readonly ShapeName[]): void;
+  /**
+   * Positions the camera, hero, enemies and anything else from the authoritative
+   * run state. `alpha` is how far the game is between the last two fixed steps:
+   * entities are drawn between their remembered and current spot.
+   */
+  show(screen: Screen, state: Run, cuts?: readonly ShapeName[], alpha?: number): void;
+  /** Remembers where every entity stands right before a simulation step moves it. */
+  snapshot(state: Run): void;
   /** Starts the one-off looks for what the latest step did: attacks, kills, level-ups, hits. */
   fire(state: Run): void;
   /** Advances the hero's and the batch's paper animation by real frame seconds. */
   animate(dt: number, state: Run): void;
   /** Draws now, outside the loop. */
   render(): void;
+  /** While idle (a modal screen is up) the loop keeps stepping but stops repainting the battle. */
+  setIdle(idle: boolean): void;
   /** Starts the frame loop. */
   start(): void;
   /** Applies the player's screen-feedback preferences (plan U6/KTD6). */
   configure(options: { screenShake: boolean; damageNumbers: boolean }): void;
   /** Read-only effect counts for the end-to-end checks. */
-  stats(): { numbers: number; trauma: number; batch: BatchStats; summons: { ally: number; enemy: number } };
+  stats(): { numbers: number; trauma: number; batch: BatchStats; summons: { ally: number; enemy: number }; draws: number; renders: number };
   /** The graphics card and driver the battle is drawn with, for the stress evidence. */
   gpu(): string;
 }
@@ -102,16 +111,36 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const batch: Batch = makeBatch(atlas, batchCaps(), fx.layers, pickupLayer);
   let batchT = 0, flashed = 0;
   let lastHp = -1, lastLevel = 0;
+  // Where every entity stood before the last fixed step, for the frame-to-frame
+  // glide; a jump past render_looks.motion.snap_distance snaps instead.
+  const interp = makeInterpolator(RENDER_LOOKS.motion.snap_distance);
+  let draws = 0;
 
-  function show(_screen: Screen, state: Run, cuts: readonly ShapeName[] = []): void {
+  function snapshot(state: Run): void {
     const p = state.player;
-    fx.field.position.set(W / 2 - p.x, H / 2 - p.y);
-    fx.ground.tilePosition.set(-p.x, -p.y);
+    interp.remember(p, p.x, p.y);
+    for (const e of state.enemies.enemies) interp.remember(e, e.x, e.y);
+    for (const summon of state.summons) interp.remember(summon, summon.x, summon.y);
+    for (const bullet of state.bullets) interp.remember(bullet, bullet.x, bullet.y);
+    for (const shot of state.enemyShots) interp.remember(shot, shot.x, shot.y);
+    for (const pick of state.pickups) interp.remember(pick, pick.x, pick.y);
+    interp.remember(state.merchant, state.merchant.x, state.merchant.y);
+  }
+
+  function show(_screen: Screen, state: Run, cuts: readonly ShapeName[] = [], alpha = 1): void {
+    draws++;
+    const p = state.player;
+    const [px, py] = interp.pos(p, p.x, p.y, alpha);
+    fx.field.position.set(W / 2 - px, H / 2 - py);
+    fx.ground.tilePosition.set(-px, -py);
     fx.ground.tint = paperTint(state.layers[state.layerIndex]!.paper);
-    hero.view.position.set(p.x, p.y);
+    hero.view.position.set(px, py);
     hero.update({ vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, 0);
-    merchant.view.visible = state.merchant.phase === 'present';
-    merchant.view.position.set(state.merchant.x, state.merchant.y);
+    merchant.view.visible = state.merchant.phase === 'present' || state.merchant.phase === 'arriving';
+    {
+      const [mx, my] = interp.pos(state.merchant, state.merchant.x, state.merchant.y, alpha);
+      merchant.view.position.set(mx, my);
+    }
     portal.view.visible = state.boss.portal !== null;
     if (state.boss.portal) portal.view.position.set(state.boss.portal.x, state.boss.portal.y);
     eliteUsed.clear();
@@ -124,9 +153,10 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     for (const e of state.enemies.enemies) {
       // Attachment hit-boxes are drawn as their red summon figure, never as crowd paper (KTD9).
       if (isAttachment(e)) continue;
+      const [ex, ey] = interp.pos(e, e.x, e.y, alpha);
       if (e.ai === 'ward' && e.hp > 0) {
         const reach = defs.get(e.kind)?.auraRadius;
-        if (reach) auras.push({ x: e.x, y: e.y, radius: reach });
+        if (reach) auras.push({ x: ex, y: ey, radius: reach });
       }
       if (e.boss) {
         bossSeen = true;
@@ -141,7 +171,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         // Each card the player has cut gets taped on the BOSS, the newest slapping on.
         for (; taped < cuts.length; taped++) boss.learn(cuts[taped]!, false);
         boss.view.visible = true;
-        boss.view.position.set(e.x, e.y);
+        boss.view.position.set(ex, ey);
         if (e.flash > 0) boss.hit();
         continue;
       }
@@ -154,21 +184,21 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         let figure = pool[index];
         if (!figure) { figure = makeElite(look, e.radius); eliteLayer.addChild(figure.view); pool.push(figure); }
         figure.view.visible = true;
-        figure.view.position.set(e.x, e.y);
-        figure.face(Math.atan2(p.y - e.y, p.x - e.x));
+        figure.view.position.set(ex, ey);
+        figure.face(Math.atan2(py - ey, px - ex));
         if (e.flash > 0) figure.hit();
-        drawEliteBar(eliteBars, e.x, e.y, e.radius, e.hp / (e.maxHp ?? e.hp));
+        drawEliteBar(eliteBars, ex, ey, e.radius, e.hp / (e.maxHp ?? e.hp));
         continue;
       }
       const frames = atlas.crowd.get(e.kind);
       if (!frames) continue;
-      const facing = facingIndex(p.x - e.x, p.y - e.y, FACINGS);
+      const facing = facingIndex(px - ex, py - ey, FACINGS);
       const flash = e.flash > 0;
       const texture = flash ? frames.flash[facing % frames.flash.length]! : frames.normal[facing]!;
       const particle = batch.crowd.all[crowdN]!;
       if (particle.texture !== texture) particle.texture = texture;
-      particle.x = e.x;
-      particle.y = e.y;
+      particle.x = ex;
+      particle.y = ey;
       crowdN++;
       if (flash) flashed++;
     }
@@ -179,16 +209,17 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     summons.begin();
     for (const summon of state.summons) {
       const figure = summons.acquire(summon);
-      figure.view.position.set(summon.x, summon.y);
+      const [sx, sy] = interp.pos(summon, summon.x, summon.y, alpha);
+      figure.view.position.set(sx, sy);
       figure.update(summon, batchT);
     }
     summons.end();
     fx.zones.draw(state.zones, auras, hazardDt);
-    fx.flight.draw(state.bullets);
+    fx.flight.draw(state.bullets, alpha, interp);
     const ring = orbitRing(state.cardStates);
     blades.view.visible = ring !== null;
     if (ring) {
-      blades.view.position.set(p.x, p.y);
+      blades.view.position.set(px, py);
       blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle);
     }
     batch.ensureLoot(state.pickups.length);
@@ -200,8 +231,9 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         : pick.kind === 'xp' ? atlas.loot.xp : atlas.loot[pick.kind];
       const particle = batch.loot.all[lootN]!;
       if (particle.texture !== texture) particle.texture = texture;
-      particle.x = pick.x;
-      particle.y = pick.y + Math.sin(batchT * bobHz + pick.id) * bobAmp;
+      const [kx, ky] = interp.pos(pick, pick.x, pick.y, alpha);
+      particle.x = kx;
+      particle.y = ky + Math.sin(batchT * bobHz + pick.id) * bobAmp;
       lootN++;
     }
     batch.loot.parkFrom(lootN);
@@ -210,8 +242,9 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     batch.ensureFoeShots(state.enemyShots.length);
     state.enemyShots.forEach((s, i) => {
       const particle = batch.foeShots.all[i]!;
-      particle.x = s.x;
-      particle.y = s.y;
+      const [sx, sy] = interp.pos(s, s.x, s.y, alpha);
+      particle.x = sx;
+      particle.y = sy;
       particle.texture = atlas.foeShots[facingIndex(s.dx, s.dy, FACINGS)]!;
     });
     batch.foeShots.parkFrom(state.enemyShots.length);
@@ -241,6 +274,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   return {
     onFrame(run) { fx.onFrame(run); },
     show,
+    snapshot,
     fire,
     animate(dt, state) {
       const p = state.player, frozen = state.clock.paused || state.phase === 'settlement';
@@ -253,6 +287,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, frozen ? 0 : dt);
     },
     render() { fx.render(); },
+    setIdle(idle) { fx.setIdle(idle); },
     start() { fx.start(); },
     configure(options) {
       fx.camera.configure({ shake: options.screenShake });
@@ -264,6 +299,8 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         trauma: fx.camera.trauma(),
         batch: { ...batch.counts(), flash: flashed, overflow: batch.overflow, leaks: batch.leaks() },
         summons: summons.drawn(),
+        draws,
+        renders: fx.renderCount(),
       };
     },
     gpu: () => fx.gpu(),

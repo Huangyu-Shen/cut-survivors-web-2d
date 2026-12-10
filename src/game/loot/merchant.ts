@@ -8,23 +8,26 @@ import type { SlotCapConfig } from '../cards/pool';
 
 /** 商人状态：在哪一阶段、还剩多少秒。 */
 export interface MerchantState {
-  phase: 'absent' | 'announcing' | 'present' | 'leaving';
+  phase: 'absent' | 'announcing' | 'arriving' | 'present' | 'leaving';
   /** 倒计时（秒）。announcing = 提前提示剩余；present = 到场停留剩余；leaving = 强制离开。 */
   countdown: number;
   /** 跨商人累计：每档卡（按 slot + school 分组）被买过几次 → 决定基础价。 */
   tierPurchases: Record<string, number>;
   /** 本局刷新次数 → 决定刷新价格。 */
   refreshCount: number;
-  /** Where he stands while present or announcing, in world coordinates. */
+  /** Where he stands while walking in, present or announcing, in world coordinates. */
   x: number;
   y: number;
+  /** Where the walk-in ends; fixed when the walk starts (Area F U5). */
+  stopX: number;
+  stopY: number;
   /** Index of the next visit in the schedule. */
   visit: number;
 }
 
 /** 初始化（在 Run 创建后首次商人生成前调用）。 */
 export function createMerchantState(): MerchantState {
-  return { phase: 'absent', countdown: 0, tierPurchases: {}, refreshCount: 0, x: 0, y: 0, visit: 0 };
+  return { phase: 'absent', countdown: 0, tierPurchases: {}, refreshCount: 0, x: 0, y: 0, stopX: 0, stopY: 0, visit: 0 };
 }
 
 /** 根据购买次数算当前档价格：base × premium^count，四舍五入。 */
@@ -158,16 +161,38 @@ export interface MerchantPlan {
   stay: number;
   notice: number;
   distance: number;
+  /** World units per second while he walks in from off screen. */
+  enterSpeed: number;
+  /** How far past the screen edge his walk starts. */
+  enterMargin: number;
+  /** The screen around the hero he walks in from beyond, [width, height]. */
+  enterSpan: readonly [number, number];
 }
 
 /**
- * Moves the merchant through absent → announcing → present → absent along the plan's visit
- * times. He sets up at a random spot around the hero when he arrives and stays put.
+ * Moves the merchant through absent → announcing → arriving → present → absent
+ * along the plan's visit times. He walks in from beyond the screen edge to a
+ * random spot around the hero and stays put (Area F U5).
  */
 export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan, dt: number): void {
   // He never sets up during the BOSS fight; a visit that falls in it is lost.
   if (run.phase !== 'field') {
     if (state.phase !== 'absent') { state.phase = 'absent'; state.countdown = 0; state.visit += 1; }
+    return;
+  }
+  if (state.phase === 'arriving') {
+    const dx = state.stopX - state.x, dy = state.stopY - state.y;
+    const left = Math.hypot(dx, dy);
+    const stride = plan.enterSpeed * dt;
+    if (left <= stride) {
+      state.x = state.stopX;
+      state.y = state.stopY;
+      state.phase = 'present';
+      state.countdown = plan.stay;
+    } else {
+      state.x += (dx / left) * stride;
+      state.y += (dy / left) * stride;
+    }
     return;
   }
   const at = plan.visits[state.visit];
@@ -179,11 +204,17 @@ export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan,
   if (at === undefined) return;
   const until = at - layerTime(run);
   if (until <= 0) {
+    // One random bearing (same single draw as before), along which he starts just
+    // past the screen edge and walks to the plan distance from the hero.
     const angle = run.rng() * Math.PI * 2;
-    state.phase = 'present';
-    state.countdown = plan.stay;
-    state.x = run.player.x + Math.cos(angle) * plan.distance;
-    state.y = run.player.y + Math.sin(angle) * plan.distance;
+    const dirX = Math.cos(angle), dirY = Math.sin(angle);
+    const exit = Math.min(plan.enterSpan[0] / 2 / Math.abs(dirX), plan.enterSpan[1] / 2 / Math.abs(dirY));
+    state.stopX = run.player.x + dirX * plan.distance;
+    state.stopY = run.player.y + dirY * plan.distance;
+    state.x = run.player.x + dirX * (exit + plan.enterMargin);
+    state.y = run.player.y + dirY * (exit + plan.enterMargin);
+    state.phase = 'arriving';
+    state.countdown = 0;
   } else if (until <= plan.notice) {
     state.phase = 'announcing';
     state.countdown = until;

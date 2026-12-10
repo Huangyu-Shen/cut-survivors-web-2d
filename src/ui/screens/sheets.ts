@@ -16,10 +16,10 @@ export interface SheetView {
 }
 export type SheetPick = { card: number } | { button: number };
 
-/** Shows a sheet and resolves with what was clicked, after the sheet has left. */
-export function showSheet(stage: HTMLElement, view: SheetView): Promise<SheetPick> {
+/** Shows a sheet and resolves with what was clicked, as the sheet starts leaving. */
+export async function showSheet(stage: HTMLElement, view: SheetView): Promise<SheetPick> {
+  const { screen, layer } = await sheet(stage);
   return new Promise(resolve => {
-    const { screen, layer } = sheet(stage);
     const head = at(el('', layer), 0, 0);
     const strip = paper(head, 250, 50, 1100, 130, { lift: 10, jag: 2 });
     tape(head, 300, 52, 120, -0.35);
@@ -33,9 +33,11 @@ export function showSheet(stage: HTMLElement, view: SheetView): Promise<SheetPic
       if (busy) return;
       busy = true;
       await move(node, [{ scale: 1 }, { scale: 0.95, offset: 0.4 }, { scale: 1.04 }], 220);
+      // The pick resolves as the last paper starts leaving (P2-2), so the caller's
+      // curtain release fades in the same 380ms window as this slide-down.
+      resolve(pick);
       await slideDown(screen);
       screen.remove();
-      resolve(pick);
     };
     const cards = view.cards ?? [], cw = 340, gap = cards.length > 3 ? 36 : 60, x0 = 800 - (cards.length * (cw + gap) - gap) / 2;
     cards.forEach((card, i) => {

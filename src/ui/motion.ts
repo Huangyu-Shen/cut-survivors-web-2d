@@ -19,4 +19,18 @@ export const slap = (node: Element, delay = 0) => move(node, [{ opacity: 0, tran
 export const jolt = (node: Element, by = 10) => move(node, [0, 1, -0.8, 0.6, -0.3, 0].map(k => ({ translate: `${k * by}px ${-k * by * 0.6}px` })), 300, 'linear');
 /** A whole screen slid up over the battle, and back down. */
 export const slideUp = (node: Element) => move(node, [{ transform: 'translateY(1370px)' }, { transform: 'none' }], 460);
-export const slideDown = (node: Element) => move(node, [{ transform: 'none' }, { transform: 'translateY(1370px)' }], 380, EASE.inOut);
+
+/** The paper currently leaving; the next sheet may only arrive once it is gone,
+ *  so two screens are never in the DOM at once (P2-2 keeps exits resolving early). */
+let leaving: Promise<unknown> = Promise.resolve();
+
+export function slideDown(node: Element): Promise<unknown> {
+  const end = move(node, [{ transform: 'none' }, { transform: 'translateY(1370px)' }], 380, EASE.inOut);
+  leaving = end.then(() => undefined, () => undefined);
+  return end;
+}
+
+/** Resolves once no paper is still leaving, so the next screen can arrive. */
+export function whenPapersClear(): Promise<void> {
+  return leaving.then(() => undefined);
+}

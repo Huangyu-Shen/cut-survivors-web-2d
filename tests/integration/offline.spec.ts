@@ -91,14 +91,15 @@ test('the offline merchant announces, sells a heal and lets the run continue', a
     r.player.hp = r.player.maxHp = 100000; r.cardStates.length = 0; // the crowd and any level-up are not what this test is about
     r.clock.elapsed = 62; // the first visit is at 75 s, announced 10 s before
     const seen: string[] = [];
-    for (let i = 0; i < 60 * 14; i++) {
+    for (let i = 0; i < 60 * 18; i++) {
       (r as never as { enemies: { enemies: unknown[] } }).enemies.enemies.length = 0;
       g.step(1, false);
       if (seen[seen.length - 1] !== r.merchant.phase) seen.push(r.merchant.phase);
     }
     return seen;
   });
-  expect(phases, 'announced, then in town').toEqual(['absent', 'announcing', 'present']);
+  // Area F U5: he now walks in from beyond the screen edge before he is in town.
+  expect(phases, 'announced, walks in from off screen, then in town').toEqual(['absent', 'announcing', 'arriving', 'present']);
   const before = await page.evaluate(() => {
     const g = window.game!, r = g.state as { player: { x: number; y: number; hp: number }; gold: number; merchant: { x: number; y: number } };
     r.player.hp = 10; r.gold = 500;

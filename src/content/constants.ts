@@ -76,11 +76,17 @@ export const BULLETS: BulletTuning = { ...constants.bullets, armorPenCap: consta
 export interface LootTuning {
   xpTime: readonly (readonly [number, number])[];
   goldChance: number;
+  /** Kill-gold chance multiplier over global run time, `[[seconds, multiplier]]` (KTD8). */
+  goldChanceByTime: readonly (readonly [number, number])[];
   goldAmount: number;
   /** Gold from the kinds that always drop some. */
   goldGuaranteed: number;
 }
-export const LOOT: LootTuning = { xpTime: constants.xp_time as unknown as LootTuning['xpTime'], ...constants.loot };
+export const LOOT: LootTuning = {
+  xpTime: constants.xp_time as unknown as LootTuning['xpTime'],
+  ...constants.loot,
+  goldChanceByTime: constants.loot.goldChanceByTime as unknown as LootTuning['goldChanceByTime'],
+};
 
 export interface OfferPoolWeights {
   newSameSchoolAttack: number;
@@ -169,12 +175,27 @@ export const MERCHANT_PRICES: MerchantPriceTuning = {
   healAmount: constants.merchant.heal_amount,
 };
 
-/** When the merchant comes, how long he stays, the warning lead and how far from the hero he sets up. */
-export const MERCHANT: { visits: readonly number[]; stay: number; notice: number; distance: number } = {
+/**
+ * When the merchant comes, how long he stays, the warning lead and how far from
+ * the hero he sets up. He walks in from beyond the screen edge at `enterSpeed`,
+ * starting `enterMargin` past the `enterSpan` viewport (Area F U5).
+ */
+export const MERCHANT: {
+  visits: readonly number[];
+  stay: number;
+  notice: number;
+  distance: number;
+  enterSpeed: number;
+  enterMargin: number;
+  enterSpan: readonly [number, number];
+} = {
   visits: constants.merchant.visits,
   stay: constants.merchant.stay,
   notice: constants.merchant.notice,
   distance: constants.merchant.distance,
+  enterSpeed: constants.merchant.enter_speed,
+  enterMargin: constants.merchant.enter_margin,
+  enterSpan: constants.merchant.enter_span as unknown as readonly [number, number],
 };
 export const MAIN_ATTACK_GUARANTEE_LEVEL: number = constants.main_attack_guarantee_level;
 

@@ -1,10 +1,11 @@
 // Pure HUD mapping: reads the authoritative run and hands the DOM layer plain values.
 // It never writes gameplay state, so tests can feed a real stepRun result straight in.
 import type { Card, UiText } from '../content';
-import { damageBreakdown, bossDef, bossEnemy, type CardReadout, type DamageBreakdown, type DebuffKind, type ReadoutMetric, type Run } from '../game';
+import { damageBreakdown, bossDef, bossEnemy, type CardReadout, type DamageBreakdown, type DebuffKind, type MerchantState, type ReadoutMetric, type Run } from '../game';
 import { debuffShape } from '../render';
 import type { ShapeName } from '../core';
 import type { HudView } from '../ui';
+import { mmss } from './report';
 
 /** Stable chip order, so a debuff keeps its HUD slot while it lives. */
 const DEBUFF_ORDER: readonly DebuffKind[] = ['slow', 'vulnerable', 'attackSlow', 'pull'];
@@ -26,6 +27,12 @@ function metricText(metric: ReadoutMetric, labels: UiText): string {
   const title = total ? `${name}（${labels.suffixes.total}）` : name;
   if (metric.unit === 'flag') return title;
   return `${title} ${formatValue(metric.value, metric.unit)}${labels.units[metric.unit] ?? ''}`;
+}
+
+/** The merchant edge arrow's label (P2-1): the countdown only reads meaningfully while
+ *  he is stalling, so the walk-in says so instead of showing a dead 00:00. */
+export function merchantPointerText(phase: MerchantState['phase'], countdown: number): string {
+  return phase === 'arriving' ? '商人赶来中' : `商人 ${mmss(countdown)}`;
 }
 
 /**

@@ -57,6 +57,9 @@ describe('pause build summary (U5)', () => {
       title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续'],
       rows: [['攻击卡', '追踪剑 Lv1\n飞剑连射 Lv2'], ['辅助卡', '力量 Lv2']],
     });
+    // Sheets only arrive after any previous paper has left (P2-2), so give the
+    // microtask queue one turn before reading the built DOM.
+    await new Promise(resolve => setTimeout(resolve, 0));
     const layer = stage.children[0]!.children[0]!;
     const results = layer.children.find(node => node.style.top === '214px')!;
     expect(results.style.height).toBe('158px');

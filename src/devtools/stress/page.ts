@@ -113,6 +113,7 @@ export async function startStress(): Promise<void> {
     };
     const move = phase === 'measuring' ? LEGS[Math.floor(steps / LEG_STEPS) % LEGS.length]! : arrows;
     mark = performance.now();
+    stage.snapshot(state);
     stepRun(state, move, STEP);
     keepLoad(state, LOAD, config.cards);
     passed('sim');
@@ -121,15 +122,15 @@ export async function startStress(): Promise<void> {
   }
 
   const advance = makeFixedStep(step);
-  function frame(seconds: number, run: () => void): void {
+  function frame(seconds: number, run: () => number): void {
     for (const p of PARTS) spent[p] = 0;
-    run();
+    const alpha = run();
     mark = performance.now();
     stage.fire(state);
     state.events.clear();
     passed('fx');
     stage.animate(seconds, state);
-    stage.show('play', state);
+    stage.show('play', state, [], alpha);
     passed('draw');
     stage.render();
     passed('render');
@@ -239,7 +240,7 @@ export async function startStress(): Promise<void> {
     stats: () => stage.stats(),
     step(n = 1, draw = true) {
       for (let i = 0; i < n; i++) {
-        if (draw) frame(STEP, step);
+        if (draw) frame(STEP, () => { step(); return 1; });
         else { step(); state.events.clear(); }
       }
     },
@@ -248,7 +249,7 @@ export async function startStress(): Promise<void> {
   if (params.get('run') === '1') begin();
   stage.show('play', state);
   stage.render();
-  frame(0, () => {});
+  frame(0, () => 1);
   if (manual) return;
 
   const due = makePacer(settings.frame.per_second);

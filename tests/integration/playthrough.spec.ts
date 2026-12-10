@@ -104,10 +104,10 @@ test('the merchant is announced, arrives, sells a heal and lets the hero go', as
     const g = window.game!, r = g.state as R, seen: string[] = [];
     r.player.hp = r.player.maxHp = 100000; r.cardStates.length = 0; // the crowd and any level-up are not what this test is about
     r.clock.elapsed = 62; // the first visit is at 75 s, announced 10 s before
-    for (let i = 0; i < 60 * 14; i++) { g.step(1, false); if (seen[seen.length - 1] !== r.merchant.phase) seen.push(r.merchant.phase); }
+    for (let i = 0; i < 60 * 18; i++) { g.step(1, false); if (seen[seen.length - 1] !== r.merchant.phase) seen.push(r.merchant.phase); }
     return seen;
   });
-  expect(phases, 'announced, then in town').toEqual(['absent', 'announcing', 'present']);
+  expect(phases, 'announced, then walks in, then in town').toEqual(['absent', 'announcing', 'arriving', 'present']);
   const before = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.player.hp = 10; r.gold = 500;
@@ -328,6 +328,9 @@ test('the portal opens, the BOSS fight starts, warns, and beating it leads to fl
     return { phase: r.phase, warned, cutAttack, boss: r.enemies.enemies.some(e => e.boss) };
   });
   expect(fight, 'the BOSS warns, and uses a card the hero cut').toEqual({ phase: 'boss', warned: true, cutAttack: true, boss: true });
+  // The confirm paper leaves as the fight resumes (P2-2); its subtitle shares the
+  // BOSS name with the HUD plate, so wait for it to go before matching text.
+  await expect(page.locator('.screen')).toHaveCount(0);
   await expect(page.getByText('断律巡狩者')).toBeVisible();
   await expect(page.getByText('带着你剪掉的 2 张卡')).toBeVisible();
   await page.evaluate(() => {

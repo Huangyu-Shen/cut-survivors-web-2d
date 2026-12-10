@@ -32,6 +32,9 @@ export interface GameHook {
     trauma: number;
     /** The batch layers' particle counts and their health (Area D). */
     batch?: { crowd: number; loot: number; foeShots: number; flash: number; overflow: number; leaks: number };
+    /** Scene updates since startup, and how many of them reached the screen (Area F U2). */
+    draws?: number;
+    renders?: number;
   };
   /** The prefs the settings screen saved, so checks can assert persistence. */
   readonly prefs?: unknown;

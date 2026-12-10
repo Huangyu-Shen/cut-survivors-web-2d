@@ -28,6 +28,19 @@ export interface HudView {
   debuffs: readonly DebuffChip[];
   /** Things off the screen worth walking to, such as the portal; angle from the hero in radians. */
   pointers?: readonly { angle: number; text: string; color: 'blue' | 'gold' | 'red' }[] | undefined;
+  /** The merchant's announcement countdown, a fixed note under the clock (Area F U5). */
+  merchantNote?: string | undefined;
+}
+
+/** The logical stage the HUD is laid out on; the edge-arrow view size (Area F U5). */
+const STAGE_W = 1600, STAGE_H = 900;
+
+/**
+ * Whether a target outside the screen around the hero earns an edge arrow
+ * (Area F U5/KTD6): in view, the thing speaks for itself.
+ */
+export function wantsPointer(target: { x: number; y: number }, hero: { x: number; y: number }): boolean {
+  return Math.abs(target.x - hero.x) > STAGE_W / 2 || Math.abs(target.y - hero.y) > STAGE_H / 2;
 }
 
 /** One drawn slot: its view index (for in-place refreshes), face nodes and hover hit area. */
@@ -59,6 +72,20 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const layer = label(clockCard.face, '', 24, 76, 'serif mid s16');
   layer.style.letterSpacing = '2px';
   tape(root, 158, 40, 84, -0.04);
+
+  // The merchant's announcement countdown, a fixed paper note under the clock
+  // (Area F U5): while he is only announced he has no spot worth an arrow yet.
+  const noteLayer = el('', root);
+  let noteKey = '\u0000';
+  function merchantNote(text: string) {
+    if (text === noteKey) return;
+    noteKey = text;
+    noteLayer.replaceChildren();
+    if (!text) return;
+    const piece = paper(noteLayer, 40, 154, 236, 36, { color: GOLD, lift: 4, jag: 1.2 });
+    piece.box.classList.add('merchant-note');
+    label(piece.face, text, 118, 9, 'serif s16', 'center');
+  }
 
   const levelCard = paper(root, 752, 30, 96, 44, { color: INK, lift: 5 });
   const level = label(levelCard.face, '', 48, 4, 'num light s28', 'center');
@@ -301,6 +328,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     root,
     update(view) {
       point(view.pointers ?? []);
+      merchantNote(view.merchantNote ?? '');
       xp.style.transform = `scaleX(${view.xp})`;
       clock.textContent = view.clock;
       layer.textContent = view.layerName;

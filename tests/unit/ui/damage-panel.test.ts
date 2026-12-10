@@ -82,6 +82,7 @@ describe('damage panel (U8/KTD9)', () => {
     let closed = false;
     const done = showDamage(root, rows);
     void done.then(() => { closed = true; });
+    await new Promise(resolve => setTimeout(resolve, 0)); // panels arrive after any leaving paper (P2-2)
 
     let text = textOf(root);
     expect(text).toContain('伤害记录');
@@ -121,6 +122,7 @@ describe('damage panel (U8/KTD9)', () => {
   it('keeps the zero-damage state readable and hides the pager', async () => {
     const root = new FakeElement();
     const done = showDamage(root, []);
+    await new Promise(resolve => setTimeout(resolve, 0)); // panels arrive after any leaving paper (P2-2)
     const text = textOf(root);
     expect(text).toContain('本局还没有造成伤害');
     expect(text).not.toContain('第 1 /');

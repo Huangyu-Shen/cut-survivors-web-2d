@@ -8,6 +8,7 @@ import { bossKickMerchant } from '../loot/merchant';
 import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { cutHazards, cutMoves, type CutCast, type CutMove } from './cutmoves';
+import { settledDashWidth } from './cut-math';
 import { resolveCutAction, type CutContext } from './cutexec';
 import { canPlaceCut, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
@@ -381,7 +382,7 @@ export function stepBossProduce(run: Run, dt: number): void {
     const pending = rewarns ? groups.slice(1).flat() : [];
     if (move.action === 'charge') {
       // The drawn corridor includes the caster's body edge, exactly like cut dashes (KTD11).
-      for (const h of hazards) if (h.shape === 'line') h.halfWidth = Math.max(h.halfWidth, enemy.radius);
+      for (const h of hazards) if (h.shape === 'line') h.halfWidth = settledDashWidth(h.halfWidth, enemy.radius).halfWidth;
     }
     const castIndex = boss.castCounts[move.id] ?? 0;
     boss.castCounts[move.id] = castIndex + 1;

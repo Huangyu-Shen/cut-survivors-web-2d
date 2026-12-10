@@ -82,6 +82,8 @@ export interface BalanceReport {
     avgBuysPerVisit: number;
     maxGoldLeft: number;
     refreshPrices: readonly number[];
+    /** Cumulative income at the end of the first two visits, by percentile (KTD9). */
+    visitIncome: { visit: number; samples: number; p10: number; median: number; p90: number }[];
   };
   cuts: { average: number; cutWinRate: number; neverCutWinRate: number };
   cards: CardAuditRow[];
@@ -189,8 +191,19 @@ export function buildReport(
     avgBuysPerVisit: 0,
     maxGoldLeft: Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold])),
     refreshPrices: REFRESH_PRICES,
+    visitIncome: [] as { visit: number; samples: number; p10: number; median: number; p90: number }[],
   };
   economy.avgBuysPerVisit = economy.arrivals > 0 ? economy.purchases / economy.arrivals : Infinity;
+  economy.visitIncome = [0, 1].map(visit => {
+    const incomes = runs.flatMap(r => {
+      const income = r.merchant.visitIncome?.[visit];
+      return income === undefined ? [] : [income];
+    });
+    return {
+      visit: visit + 1, samples: incomes.length,
+      p10: percentile(incomes, 0.1), median: percentile(incomes, 0.5), p90: percentile(incomes, 0.9),
+    };
+  });
   const cutRate = runs.filter(r => r.cuts > 0);
   const cutWinRate = cutRate.length > 0 ? cutRate.filter(r => r.result === 'victory').length / cutRate.length : NaN;
   const neverWinRate = parts.noCut.length > 0
@@ -202,7 +215,7 @@ export function buildReport(
     gateStanceBalance(runs),
     gateBosses(runs),
     gateRunLength(runs),
-    gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew),
+    gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew, MERCHANT_PRICES.cardBasePriceUpgrade),
     gateCuts(runs, parts.noCut, 6),
     gateCards(gateRows, allCards().length),
     gateDeterminism(determinism.first, determinism.second),
@@ -266,6 +279,9 @@ export function summaryMarkdown(report: BalanceReport, baseline: BalanceReport |
   lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);
   lines.push(`- 平均每次到访购买 ${num(report.economy.avgBuysPerVisit)} 件，最高结余 ${report.economy.maxGoldLeft} 金`);
   lines.push(`- 刷新价 ${report.economy.refreshPrices.join(' / ')}`);
+  for (const row of report.economy.visitIncome) {
+    lines.push(`- 第 ${row.visit} 次到访结束累计收入（${row.samples} 局）：P10 ${num(row.p10)}，中位 ${num(row.median)}，P90 ${num(row.p90)} 金`);
+  }
   lines.push(`- 平均剪卡 ${num(report.cuts.average)} 次；有剪卡胜率 ${pct(report.cuts.cutWinRate)}，从不剪卡 ${pct(report.cuts.neverCutWinRate)}`);
   const exempt = report.cards.filter(c => c.exempted !== null);
   lines.push('', '## 单卡审计', '');

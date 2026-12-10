@@ -19,8 +19,9 @@
 //   G4  A winning run lasts 20-25 minutes at the median, with the 10th-90th
 //       percentile inside 17-28 minutes.
 //   G5  The economy cannot be swept: at most two purchases per merchant visit,
-//       gold at a floor end / run end stays within a few new-card prices, and
-//       refresh prices strictly increase (data assertion).
+//       gold at a floor end / run end stays within a few new-card prices,
+//       refresh prices strictly increase (data assertion), and the first two
+//       visits can afford the plan's early purchases (KTD9 folded in).
 //   G6  Cutting is a real decision: it is used at least half the quota, it
 //       never costs a meaningful win-rate compared to never cutting, and the
 //       bot's own cut counter matches the game's cuts telemetry.
@@ -43,7 +44,12 @@ export interface RunSummary {
   /** True when any floor entered its rage phase during the run. */
   frenzied: boolean;
   bossFights: readonly { boss: string | null; seconds: number; cleared: boolean }[];
-  merchant: { arrivals: number; purchases: number; refreshes: number; heals: number; goldSpent: number };
+  merchant: {
+    arrivals: number; purchases: number; refreshes: number; heals: number; goldSpent: number;
+    /** Cumulative income (purse + shop + reroll spending) at the end of each
+     *  arrived visit (KTD9). Reports from before KTD9 may omit it. */
+    visitIncome?: readonly number[];
+  };
   goldAtLayerEnd: readonly number[];
   gold: number;
   cuts: number;
@@ -99,6 +105,10 @@ export const GATE_BOUNDS = {
   /** G5: purchases per visit, and gold ceiling as a multiple of a new card's price. */
   buysPerVisitMax: 2,
   endGoldMultiple: 6,
+  /** G5: share of runs whose first/second visit income must clear the early prices (KTD9). */
+  earlyBuyShareMin: 0.8,
+  /** G5: frozen gold ceiling in gold, so a price edit cannot move the gate (BF10). */
+  endGoldCeiling: 240,
   /** G6: share of the total cut quota the bot must use, and win-rate tolerance. */
   cutQuotaShareMin: 0.5,
   cutWinRateTolerance: 0.15,
@@ -223,9 +233,10 @@ export function gateRunLength(runs: readonly RunSummary[]): GateResult {
   };
 }
 
-/** G5: the purse cannot sweep the stall, and refresh prices strictly rise. */
+/** G5: the purse cannot sweep the stall, the early visits can afford the plan's
+ *  first purchases (KTD9), and refresh prices strictly rise. */
 export function gateEconomy(
-  runs: readonly RunSummary[], refreshPrices: readonly number[], newCardPrice: number,
+  runs: readonly RunSummary[], refreshPrices: readonly number[], newCardPrice: number, upgradePrice: number,
 ): GateResult {
   const arrivals = runs.reduce((sum, r) => sum + r.merchant.arrivals, 0);
   const purchases = runs.reduce((sum, r) => sum + r.merchant.purchases, 0);
@@ -233,12 +244,21 @@ export function gateEconomy(
   const richest = Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold]));
   const ceiling = GATE_BOUNDS.endGoldMultiple * newCardPrice;
   const rising = strictlyIncreasing(refreshPrices) && refreshPrices.length >= 3;
+  // Early buying power (KTD9): by the end of visit 1 a run must have earned an
+  // upgrade's price, and by the end of visit 2 a new card plus an upgrade. A
+  // run with no recorded visit sample counts as a failure, never as a skip.
+  const incomeAt = (r: RunSummary, visit: number): number => r.merchant.visitIncome?.[visit] ?? Number.NEGATIVE_INFINITY;
+  const firstShare = runs.filter(r => incomeAt(r, 0) >= upgradePrice).length / Math.max(1, runs.length);
+  const secondShare = runs.filter(r => incomeAt(r, 1) >= newCardPrice + upgradePrice).length / Math.max(1, runs.length);
+  const affordable = runs.length > 0
+    && firstShare >= GATE_BOUNDS.earlyBuyShareMin && secondShare >= GATE_BOUNDS.earlyBuyShareMin;
+  const frozen = ceiling <= GATE_BOUNDS.endGoldCeiling;
   return {
     id: 'G5',
     label: '商店经济张力',
-    pass: arrivals > 0 && perVisit <= GATE_BOUNDS.buysPerVisitMax && richest <= ceiling && rising,
-    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；刷新价 ${refreshPrices.join('/')}`,
-    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，结余 ≤ ${ceiling} 金，刷新价严格递增`,
+    pass: arrivals > 0 && perVisit <= GATE_BOUNDS.buysPerVisitMax && richest <= ceiling && rising && affordable && frozen,
+    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；刷新价 ${refreshPrices.join('/')}；前两访收入达标 ${(firstShare * 100).toFixed(0)}%/${(secondShare * 100).toFixed(0)}%（门槛 ${upgradePrice}/${newCardPrice + upgradePrice} 金）`,
+    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，结余 ≤ ${ceiling} 金，刷新价严格递增；到访1收入 ≥ ${upgradePrice} 金、到访2 ≥ ${newCardPrice + upgradePrice} 金的局 ≥ ${GATE_BOUNDS.earlyBuyShareMin * 100}%；6×新卡价 ≤ ${GATE_BOUNDS.endGoldCeiling} 金`,
   };
 }
 

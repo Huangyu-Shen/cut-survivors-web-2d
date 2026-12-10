@@ -39,6 +39,17 @@ function scaledInner(parent: HTMLElement, scale: number): HTMLDivElement {
   return inner;
 }
 
+/** Shrinks a wrapped text node's font until its lines fit the box, so the compiled cut
+ *  copy (real numbers now) always stays on its paper. */
+function fitText(node: HTMLDivElement, width: number, height: number, max: number, min: number): void {
+  let size = max;
+  node.style.fontSize = `${size}px`;
+  while (size > min && (node.scrollHeight > height || node.scrollWidth > width)) {
+    size -= 1;
+    node.style.fontSize = `${size}px`;
+  }
+}
+
 function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   const f = paper(parent, 0, 0, W, H, { lift: 12, jag: 2 }).face;
   el('dashed', f);
@@ -52,7 +63,7 @@ function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   at(el('t wrap s16 mid', f, offer.next), 24, 392, W - 48);
   const warn = paper(f, 28, 430, W - 56, 108, { color: INK, lift: 3, jag: 2.4 });
   label(warn.face, '若剪掉 · BOSS 会', 20, 16, 'serif coral s16');
-  at(el('t wrap light s16', warn.face, offer.boss), 16, 52, W - 88);
+  fitText(at(el('t wrap light s16', warn.face, offer.boss), 16, 52, W - 88), W - 88, 56, 16, 10);
 }
 
 /** One half of a card, above or below the slit. */
@@ -132,12 +143,12 @@ async function cutAway(layer: HTMLElement, cards: readonly HTMLElement[], offer:
 }
 
 /**
- * Shows the choice and resolves with what the player did, after its animation.
- * Keys: 1–6 choose, X takes up or puts down the scissors, R rerolls.
+ * Shows the choice and resolves with what the player did, as the last paper
+ * starts leaving. Keys: 1–6 choose, X takes up or puts down the scissors, R rerolls.
  */
-export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice> {
+export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice> {
+  const { screen, layer } = await sheet(stage);
   return new Promise(resolve => {
-    const { screen, layer } = sheet(stage);
     const head = at(el('', layer), 0, 0);
     const strip = paper(head, 70, 56, 1460, 134, { lift: 10, jag: 2 });
     tape(head, 120, 58, 120, -0.35);
@@ -200,7 +211,7 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
       tape(confirm, 800, noteY + 2, 150, -0.03);
       label(note.face, `剪掉「${offer.name}」？`, 340, 36, 'serif s46', 'center');
       offer.cutLines.forEach((line, i) => label(note.face, line, 340, lineTop + i * lineStep, 's18', 'center'));
-      label(note.face, `BOSS 多了：${offer.boss}`, 340, bossTop, 's18 red', 'center');
+      fitText(at(el('t wrap s18 red', note.face, `BOSS 多了：${offer.boss}`), 28, bossTop - 10, 624), 624, 56, 18, 10);
       const choose = (x: number, text: string, color: string, ink: string, run: () => void) => {
         const node = button(confirm!, x, noteY + noteH + buttonGap, 220, buttonH);
         label(paper(node, 0, 0, 220, buttonH, { color }).face, text, 110, 15, `serif s21 ${ink}`, 'center');
@@ -233,9 +244,12 @@ export function showChoice(stage: HTMLElement, view: ChoiceView): Promise<Choice
         await move(cards[choice.index]!, [{ transform: 'none' }, { transform: `translate(${800 - layout.cardW / 2 - layout.x[choice.index]!}px,-26px) scale(1.07)` }], 340, EASE.back);
         await move(cards[choice.index]!, [{ opacity: 1 }, { opacity: 1 }], 160);
       }
+      // The pick resolves as the last paper starts leaving (P2-2): the caller resumes
+      // the battle while this sheet slides away, so the curtain's 380ms fade and the
+      // slide-down run in one window instead of the curtain trailing the paper.
+      resolve(choice);
       await slideDown(screen);
       screen.remove();
-      resolve(choice);
     }
     function key(event: KeyboardEvent) {
       if (event.repeat) return;

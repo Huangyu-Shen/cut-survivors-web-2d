@@ -1,11 +1,11 @@
 export {
   collectGroundXpForBoss,
+  curveValue,
   effectiveLevel,
   pickupRadius,
   spawnKillPickups,
   spawnPickup,
   stepPickups,
-  xpFace,
 } from './pickups';
 export {
   buildShelf,

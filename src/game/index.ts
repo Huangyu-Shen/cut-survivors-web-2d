@@ -25,7 +25,7 @@ export {
 } from './cards';
 export { applyOffer } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
-export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, createMerchantState, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, shelfBook, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
+export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, createMerchantState, curveValue, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, shelfBook, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export { isFrenzied, timeAtTargetCap } from './layers/spawner';
 export {
@@ -33,6 +33,8 @@ export {
   splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonDamage, summonRoom, type SummonArchetype,
 } from './summons';
 export { bossDef, bossEnemy, dismissPortal, enterPortal, type ActiveWarning, type BossState } from './boss/fight';
+export { buildCutActions, type CutAction, type CutCast } from './boss/cutmoves';
+export { cutScale, settledDamage, settledDashWidth, settledSummonHp, type CutScale } from './boss/cut-math';
 export type { ExpandingRingAction, HelixAction, OwnAction, RearrangeAction, SequenceAction } from './boss/actions';
 export { isInside, type HazardShapeData } from './combat/hazard';
 export type { ActiveDebuff, DebuffKind } from './combat/debuffs';

@@ -30,10 +30,17 @@ export interface PickupLooks {
   gold_frames: number;
 }
 
+/** How the visual interpolation between fixed steps treats jumps. */
+export interface MotionLooks {
+  /** A step that moves an entity further than this is a teleport: it snaps, never glides. */
+  snap_distance: number;
+}
+
 /** The batch renderer's data table. */
 export interface RenderLooks {
   crowd: CrowdLooks;
   pickups: PickupLooks;
+  motion: MotionLooks;
 }
 
 function table(raw: unknown, name: string): Record<string, unknown> {
@@ -50,7 +57,7 @@ function value(row: Record<string, unknown>, name: string, key: string): number 
 
 /** Reads and validates data/render_looks.json; a missing key or an out-of-range value throws. */
 export function readRenderLooks(raw: unknown): RenderLooks {
-  const crowd = table(raw, 'crowd'), pickups = table(raw, 'pickups');
+  const crowd = table(raw, 'crowd'), pickups = table(raw, 'pickups'), motion = table(raw, 'motion');
   const bodyScale = value(crowd, 'crowd', 'body_scale');
   if (!(bodyScale > 0 && bodyScale <= 1.5)) throw new Error('render looks: crowd.body_scale must be in (0, 1.5]');
   const fadeShare = value(crowd, 'crowd', 'fade_share');
@@ -76,9 +83,13 @@ export function readRenderLooks(raw: unknown): RenderLooks {
       gold_spin_hz: value(pickups, 'pickups', 'gold_spin_hz'),
       gold_frames: goldFrames,
     },
+    motion: {
+      snap_distance: value(motion, 'motion', 'snap_distance'),
+    },
   };
   if (looks.crowd.lift < 0) throw new Error('render looks: crowd.lift must be 0 or more');
   if (looks.crowd.crowd_headroom < 0) throw new Error('render looks: crowd.crowd_headroom must be 0 or more');
+  if (!(looks.motion.snap_distance > 0)) throw new Error('render looks: motion.snap_distance must be more than 0');
   for (const key of ['bob_amp', 'bob_hz', 'gold_spin_hz'] as const) {
     if (looks.pickups[key] < 0) throw new Error(`render looks: pickups.${key} must be 0 or more`);
   }

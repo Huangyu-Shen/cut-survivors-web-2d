@@ -5,8 +5,8 @@ import { dropIn, lay, slap, slideDown, slideUp } from '../motion';
 import { paginate } from './paging';
 
 /** A sheet with a title and a back button; resolves done after it has left. */
-function panel(stage: HTMLElement, title: string, closeKeys: readonly string[] = ['Escape']): { layer: HTMLDivElement; done: Promise<void> } {
-  const { screen, layer } = sheet(stage);
+async function panel(stage: HTMLElement, title: string, closeKeys: readonly string[] = ['Escape']): Promise<{ layer: HTMLDivElement; done: Promise<void> }> {
+  const { screen, layer } = await sheet(stage);
   const head = at(el('', layer), 0, 0);
   const strip = paper(head, 120, 40, 1360, 96, { lift: 10, jag: 2 });
   tape(head, 180, 42, 110, -0.35);
@@ -42,8 +42,8 @@ export type Setting =
   | { key: string; name: string; note: string; kind: 'action'; action: string };
 
 /** Shows the settings; change is called as soon as one is touched. */
-export function showSettings(stage: HTMLElement, settings: readonly Setting[], change: (key: string, value: boolean | number) => void): Promise<void> {
-  const { layer, done } = panel(stage, '设置');
+export async function showSettings(stage: HTMLElement, settings: readonly Setting[], change: (key: string, value: boolean | number) => void): Promise<void> {
+  const { layer, done } = await panel(stage, '设置');
   settings.forEach((setting, i) => {
     const row = at(el('', layer), 300, 180 + i * 108);
     const face = paper(row, 0, 0, 1000, 88, { lift: 8 }).face;
@@ -110,8 +110,8 @@ export interface CodexTab { name: string; entries: readonly CodexEntry[] }
 const CODEX_PAGE_SIZE = 12;
 
 /** All cards by school plus the BOSS tab, paged; unseen entries stay face down. */
-export function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promise<void> {
-  const { layer, done } = panel(stage, '图鉴');
+export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): Promise<void> {
+  const { layer, done } = await panel(stage, '图鉴');
   const bar = at(el('', layer), 0, 0), grid = at(el('codex-grid', layer), 0, 0);
   const foot = at(el('', layer), 0, 0), detail = at(el('', layer), 0, 0);
   let active = 0, page = 0;
@@ -205,8 +205,8 @@ export interface DamageRow {
 const DAMAGE_PAGE_SIZE = 9;
 
 /** What each card has done in this run, largest first, with paging and an empty state. */
-export function showDamage(stage: HTMLElement, rows: readonly DamageRow[]): Promise<void> {
-  const { layer, done } = panel(stage, '伤害记录', ['Escape', 'Tab']);
+export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[]): Promise<void> {
+  const { layer, done } = await panel(stage, '伤害记录', ['Escape', 'Tab']);
   const face = paper(layer, 260, 176, 1080, 680, { lift: 12, jag: 2 }).face;
   const body = at(el('', face), 0, 0);
   const foot = at(el('', face), 0, 0);

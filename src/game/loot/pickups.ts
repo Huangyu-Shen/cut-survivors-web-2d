@@ -1,12 +1,12 @@
 // Ground pickups pool (xp/gold/heal/magnet/bomb) and BOSS effective-level calculation (U2, KTD6).
-import type { LootTuning } from '../../content';
 import { EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP } from '../combat/events';
 import type { PickupInstance, PickupKind } from '../world/contracts';
 import { addXp, layerTime, xpFor, type Run } from '../world/run';
 import { isAttachment } from '../enemies/runtime';
 
-/** Returns the XP face value of a normal kill this far into the current floor. */
-export function xpFace(curve: LootTuning['xpTime'], t: number): number {
+/** Piecewise-linear lookup over `[[t, v]]` key points with end clamping: the XP
+ *  face value over floor time, the kill-gold chance multiplier over run time. */
+export function curveValue(curve: readonly (readonly [number, number])[], t: number): number {
   if (curve.length === 0) return 0;
   if (t <= curve[0]![0]) return curve[0]![1];
   for (let i = 1; i < curve.length; i++) {
@@ -108,7 +108,7 @@ export function pickupRadius(run: Run): number {
 export function spawnKillPickups(run: Run): void {
   const loot = run.loot;
   if (!loot || run.enemies.killsThisStep.length === 0) return;
-  const face = xpFace(loot.xpTime, layerTime(run));
+  const face = curveValue(loot.xpTime, layerTime(run));
   const bonus = run.bonuses;
   const pt = run.pickupTuning;
   for (const kill of run.enemies.killsThisStep) {
@@ -118,7 +118,7 @@ export function spawnKillPickups(run: Run): void {
 
     if (def?.goldAlways) {
       spawnPickup(run, 'gold', kill.x, kill.y, loot.goldGuaranteed);
-    } else if (run.rng() < loot.goldChance) {
+    } else if (run.rng() < loot.goldChance * curveValue(loot.goldChanceByTime, run.t)) {
       spawnPickup(run, 'gold', kill.x, kill.y, loot.goldAmount);
     }
 

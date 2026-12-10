@@ -34,13 +34,13 @@ export const SETTLEMENT_BUTTONS = ['再来一局', '查看伤害', '一键复制
 const LIST_BODY = 430;
 
 /** The run's stats and the full ledger, with paging that no loadout can overflow. */
-export function showSettlement(
+export async function showSettlement(
   stage: HTMLElement,
   view: SettlementView,
   actions: SettlementActions,
 ): Promise<SettlementPick> {
+  const { screen, layer } = await sheet(stage);
   return new Promise(resolve => {
-    const { screen, layer } = sheet(stage);
     const head = at(el('', layer), 0, 0);
     const strip = paper(head, 250, 50, 1100, 130, { lift: 10, jag: 2 });
     tape(head, 300, 52, 120, -0.35);
@@ -148,9 +148,9 @@ const UI_FALLBACK_NOTE = '剪贴板不可用，请全选下面的战报并手动
  * textarea so the player can copy it by hand (plan U10/KTD10). Escape or the
  * button closes it.
  */
-export function showCopyFallback(stage: HTMLElement, text: string): Promise<void> {
+export async function showCopyFallback(stage: HTMLElement, text: string): Promise<void> {
+  const { screen, layer } = await sheet(stage);
   return new Promise(resolve => {
-    const { screen, layer } = sheet(stage);
     const head = at(el('', layer), 0, 0);
     const strip = paper(head, 420, 90, 760, 96, { lift: 10, jag: 2 });
     tape(head, 420, 92, 110, -0.35);

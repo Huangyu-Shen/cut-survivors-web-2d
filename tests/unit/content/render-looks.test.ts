@@ -19,15 +19,16 @@ describe('render looks reader', () => {
 
   it('reads every key, including the motion values, so no key is an orphan', () => {
     const read = readRenderLooks(looks);
-    expect(Object.keys(read).sort()).toEqual(['crowd', 'pickups']);
+    expect(Object.keys(read).sort()).toEqual(['crowd', 'motion', 'pickups']);
     expect(Object.keys(read.crowd).sort()).toEqual([
       'atlas_max_scale', 'body_scale', 'crowd_headroom', 'facings', 'fade_share', 'lift',
     ]);
     expect(Object.keys(read.pickups).sort()).toEqual(['bob_amp', 'bob_hz', 'gold_frames', 'gold_spin_hz']);
+    expect(Object.keys(read.motion).sort()).toEqual(['snap_distance']);
   });
 
   it.each([
-    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'],
+    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'], ['motion', null],
   ])('rejects a missing %s table', (name, value) => {
     const raw = copy();
     raw[name] = value;
@@ -48,6 +49,14 @@ describe('render looks reader', () => {
   ])('rejects pickups.%s = %s', (key, value) => {
     const raw = copy();
     raw.pickups[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+
+  it.each([
+    ['snap_distance', 0], ['snap_distance', -1], ['snap_distance', '120'],
+  ])('rejects motion.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.motion[key] = value;
     expect(() => readRenderLooks(raw)).toThrow(key);
   });
 });

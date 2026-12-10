@@ -12,6 +12,7 @@ import { EVT_HAZARD_IMPACT } from '../combat/events';
 import { queueHeroHit } from '../combat/hero';
 import { startDash } from './dash';
 import { openTriggerWindow } from './windows';
+import { settledDamage, settledDashWidth, settledSummonHp } from './cut-math';
 import type { CutCast } from './cutmoves';
 
 /** Everything a cast froze when its warning began. */
@@ -55,7 +56,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
           x: ctx.origin.x, y: ctx.origin.y,
           dx: Math.cos(angle), dy: Math.sin(angle),
           speed: a.speed, range: a.range, radius: a.radius,
-          damage: a.damage * layerDamage(run),
+          damage: settledDamage(a.damage, layerDamage(run)),
           castId: ctx.castId, casterId: ctx.casterId, fromCut: true,
         });
       }
@@ -67,15 +68,15 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
         dirX: ctx.target.x - ctx.origin.x, dirY: ctx.target.y - ctx.origin.y,
         distance: a.distance, speed: a.speed,
         // The corridor is drawn and judged with the caster's body edge included (KTD11).
-        halfWidth: Math.max(a.halfWidth, ctx.caster.radius),
-        damage: a.damage * layerDamage(run),
+        halfWidth: settledDashWidth(a.halfWidth, ctx.caster.radius).halfWidth,
+        damage: settledDamage(a.damage, layerDamage(run)),
         segments: ctx.dashLeft ?? a.count, warning: cast.warning, cast,
       });
       return;
     }
     case 'burst': {
       if (heroInsideAny(run, ctx.hazards)) {
-        const dmg = a.damage * layerDamage(run);
+        const dmg = settledDamage(a.damage, layerDamage(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
@@ -87,7 +88,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
         enqueueSpawn(run, {
           kind: 'zone', owner: 'boss', cardId: cast.cardId, source: 0,
           x: h.cx, y: h.cy, radius: h.radius,
-          damage: a.damage * layerDamage(run),
+          damage: settledDamage(a.damage, layerDamage(run)),
           tickInterval: a.tickInterval,
           duration: a.duration,
           castId: ctx.castId, casterId: ctx.casterId,
@@ -100,7 +101,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
       if (!hit || hit.shape !== 'circle') return;
       // A debuff cut may also hurt on landing (s_boar, KTD7): data damage × decay × layer.
       if (a.damage > 0) {
-        const dmg = a.damage * layerDamage(run);
+        const dmg = settledDamage(a.damage, layerDamage(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
@@ -108,21 +109,19 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
       return;
     }
     case 'trigger': {
-      openTriggerWindow(run, cast, ctx.castId, ctx.casterId, ctx.caster, ctx.origin, a.damage * layerDamage(run));
+      openTriggerWindow(run, cast, ctx.castId, ctx.casterId, ctx.caster, ctx.origin, settledDamage(a.damage, layerDamage(run)));
       return;
     }
     case 'summon': {
       const tune = run.bossSummonTuning;
-      const layerIndex = Math.max(0, Math.min((tune?.hpByLayer.length ?? 1) - 1, run.layerIndex));
-      const hpScale = tune?.hpByLayer[layerIndex] ?? 1;
       const radius = run.summonTuning?.defaultRadius ?? 0;
       for (const h of ctx.hazards) {
         if (h.shape !== 'circle') continue;
         enqueueSpawn(run, {
           kind: 'summon', owner: 'boss', cardId: cast.cardId, source: 0,
           x: h.cx, y: h.cy, facing: Math.atan2(run.player.y - h.cy, run.player.x - h.cx),
-          hp: a.hp * hpScale, radius, maxTime: a.life,
-          damage: a.damage * layerDamage(run), speed: a.speed, armor: 0,
+          hp: settledSummonHp(a.hp, tune?.hpByLayer ?? [], run.layerIndex), radius, maxTime: a.life,
+          damage: settledDamage(a.damage, layerDamage(run)), speed: a.speed, armor: 0,
           row: {}, archetype: a.archetype, fireRate: a.fireRate, range: a.range,
           castId: ctx.castId, casterId: ctx.casterId,
         });

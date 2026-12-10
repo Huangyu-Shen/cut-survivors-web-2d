@@ -85,6 +85,7 @@ describe('settlement page (U9/KTD10)', () => {
     let closed = false;
     const done = showSettlement(root, view, actions);
     void done.then(() => { closed = true; });
+    await new Promise(resolve => setTimeout(resolve, 0)); // sheets arrive after any leaving paper (P2-2)
 
     const text = textOf(root);
     for (const label of ['版本', '种子', '姿态', '主 / 副流派', '等级', '总击杀', '生存时间', '总有效伤害', '总承伤', '死亡来源']) {
@@ -133,6 +134,7 @@ describe('settlement page (U9/KTD10)', () => {
   it('closes with 回到标题 and shows an empty-list state', async () => {
     const root = new FakeElement();
     const done = showSettlement(root, { ...view, lists: [] }, { damage: vi.fn(), copy: vi.fn() });
+    await new Promise(resolve => setTimeout(resolve, 0)); // sheets arrive after any leaving paper (P2-2)
     expect(textOf(root)).toContain('这一局没有留下记录');
     expect(textOf(root)).not.toContain('第 1 /');
     buttonByText(root, '回到标题')!.onclick!();

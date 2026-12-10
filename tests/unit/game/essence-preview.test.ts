@@ -46,7 +46,7 @@ describe('essence preview (U4/KTD5)', () => {
     for (const school of Object.keys(STAT)) {
       const run = arena();
       const card = CARD(SAMPLE[school]!);
-      const preview = essencePreview(run, card.school, 10);
+      const preview = essencePreview(run, card.school, CUT_TUNING.unownedEssence);
       expect(preview.school).toBe(school);
       expect(preview.stat).toBe(STAT[school]);
       const before = statValue(run, preview.stat);
@@ -60,7 +60,7 @@ describe('essence preview (U4/KTD5)', () => {
 
   it('maps a functional card onto the character main school before previewing', () => {
     const run = arena();
-    const preview = essencePreview(run, 'functional', 10);
+    const preview = essencePreview(run, 'functional', CUT_TUNING.unownedEssence);
     expect(preview.school).toBe(run.character.school);
     expect(preview.stat).toBe('critChance');
     const before = currentBonuses(run).critChance;
@@ -74,7 +74,7 @@ describe('essence preview (U4/KTD5)', () => {
     const cap = run.bulletTuning!.cooldownCap;
     const before = currentBonuses(run).cooldown;
     expect(before).toBeLessThan(cap);
-    const preview = essencePreview(run, 'barrage', 10);
+    const preview = essencePreview(run, 'barrage', CUT_TUNING.unownedEssence);
     sealUnownedCard(run, CARD(SAMPLE.barrage!), CUT_TUNING);
     expect(currentBonuses(run).cooldown).toBe(cap);
     expect(currentBonuses(run).cooldown - before).toBeCloseTo(preview.effective, 9);
@@ -85,7 +85,7 @@ describe('essence preview (U4/KTD5)', () => {
     const run = arena();
     run.essence.precision = 45;
     const before = currentBonuses(run).critChance;
-    const preview = essencePreview(run, 'precision', 10);
+    const preview = essencePreview(run, 'precision', CUT_TUNING.unownedEssence);
     sealUnownedCard(run, CARD(SAMPLE.precision!), CUT_TUNING);
     expect(currentBonuses(run).critChance).toBe(1);
     expect(currentBonuses(run).critChance - before).toBeCloseTo(preview.effective, 9);
