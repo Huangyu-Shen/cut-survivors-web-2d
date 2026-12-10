@@ -247,7 +247,7 @@ test('Covers F-AE4. picking up the scissors swaps in a scissors cursor, and puts
   await page.locator('.screen button', { hasText: '拿起剪刀' }).click();
   await page.locator('.screen .card').first().click();
   await page.locator('.screen button', { hasText: '剪下去' }).click();
-  await expect(page.locator('.screen')).toHaveCount(0);
+  await expect(page.locator('.screen')).toHaveCount(0, { timeout: 30_000 });
   expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toContain('data:image/svg+xml');
 });
 

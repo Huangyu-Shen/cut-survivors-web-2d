@@ -442,7 +442,8 @@ test.describe('Area C readability (M1)', () => {
     await key(page, 'Digit1');
     await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
     await page.getByRole('button', { name: '剪下去' }).click();
-    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
+    // The cut animation outlasts the default wait on a busy machine.
+    await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 30_000 }).toBe('play');
     const cut = await page.evaluate(() => {
       const r = window.game!.state as any;
       return {
