@@ -6,7 +6,7 @@ import {
   EVT_BLOCK, EVT_BOSS_DEATH, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL,
   EVT_MARK_BURST, EVT_PICKUP, EVT_SHIELD_BREAK, type KillEvent,
 } from '../../game';
-import { ENEMY, type EffectLooks } from '../../content';
+import { ENEMY, RENDER_LOOKS, type EffectLooks } from '../../content';
 import type { Attacks } from './attacks';
 import type { Bursts, ImpactTones } from './bursts';
 import type { Camera } from './camera';
@@ -79,10 +79,10 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
         camera.shake(0.3);
         break;
       case EVT_DODGE:
-        numbers.add(x, y, 0, 'dodge');
+        numbers.add(x, y - RENDER_LOOKS.hero.number_lift, 0, 'dodge');
         break;
       case EVT_HERO_HURT:
-        if (value > 0) numbers.add(x, y, value, 'hurt');
+        if (value > 0) numbers.add(x, y - RENDER_LOOKS.hero.number_lift, value, 'hurt');
         break;
       case EVT_HAZARD_IMPACT:
         bursts.impact(x, y, EVENT_LOOK.impact, ENEMY_IMPACT);

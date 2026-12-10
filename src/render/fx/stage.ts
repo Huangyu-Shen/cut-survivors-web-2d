@@ -29,7 +29,7 @@ export interface FxStage {
   layers: Layers;
   /** The crowd's layer, below the warnings (same as layers.crowd). */
   below: Container;
-  /** Pickups, portal, merchant, elites, BOSS and hero, above the warnings (same as layers.actors). */
+  /** Pickups, portal, merchant, elites and BOSS, above the warnings (same as layers.actors). */
   above: Container;
   hazards: Hazards;
   zones: Zones;

@@ -24,8 +24,8 @@ import { actionWarnings, enemyWarnings, pullFlows, warningShapes } from './warni
 /** Which app-level screen is up. */
 export type Screen = 'title' | 'stance' | 'play' | 'choice' | 'shop' | 'pause' | 'damage' | 'settlement';
 
-/** The actors inside the actors layer, bottom to top (plan U13: summons sit above pickups, below elites). */
-export const ACTOR_ORDER = ['pickupLayer', 'summonLayer', 'merchant', 'portal', 'eliteLayer', 'bossSlot', 'eliteBars', 'hero'] as const;
+/** The actors inside the actors layer, bottom to top (plan U13: summons sit above pickups, below elites; the hero has a layer of their own above everything). */
+export const ACTOR_ORDER = ['pickupLayer', 'summonLayer', 'merchant', 'portal', 'eliteLayer', 'bossSlot', 'eliteBars'] as const;
 
 /** The drawn battle and the frame loop PixiJS runs for it. */
 export interface Stage {
@@ -102,16 +102,17 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fx: FxStage = await createFxStage(canvas, W, H, { reducedMotion: still });
   const hero: Hero = makeHero(RENDER_LOOKS.hero);
-  // The actors layer, bottom to top: pickups, summons, merchant, portal, elites, the BOSS, the hero.
+  // The actors layer, bottom to top: pickups, summons, merchant, portal, elites, the BOSS.
   const pickupLayer = new Container(), summonLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
   const merchant = makeMerchant();
   merchant.view.visible = false;
   const portal = makePortal();
   portal.view.visible = false;
   const actors: Record<(typeof ACTOR_ORDER)[number], Container> = {
-    pickupLayer, summonLayer, merchant: merchant.view, portal: portal.view, eliteLayer, bossSlot, eliteBars, hero: hero.view,
+    pickupLayer, summonLayer, merchant: merchant.view, portal: portal.view, eliteLayer, bossSlot, eliteBars,
   };
   for (const name of ACTOR_ORDER) fx.layers.actors.addChild(actors[name]);
+  fx.layers.hero.addChild(hero.view);
   const blades = makeBlades(RENDER_LOOKS.effects.orbit_blades);
   blades.view.visible = false;
   fx.layers.strikes.addChild(blades.view);

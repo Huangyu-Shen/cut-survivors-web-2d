@@ -66,6 +66,7 @@
   },
   "hero": {
     "rim_ink": 3,
-    "rim_paper": 4
+    "rim_paper": 4,
+    "number_lift": 36
   }
 }

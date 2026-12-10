@@ -113,6 +113,8 @@ export interface BudgetLooks {
 export interface HeroLooks {
   rim_ink: number;
   rim_paper: number;
+  /** How far above the hero damage taken and dodges start, so the hero never hides them. */
+  number_lift: number;
 }
 
 /** The batch renderer's data table. */
@@ -190,8 +192,8 @@ function readBudget(raw: unknown): BudgetLooks {
 
 function readHero(raw: unknown): HeroLooks {
   const hero = table(raw, 'hero');
-  const out = { rim_ink: value(hero, 'hero', 'rim_ink'), rim_paper: value(hero, 'hero', 'rim_paper') };
-  for (const key of ['rim_ink', 'rim_paper'] as const) {
+  const out = { rim_ink: value(hero, 'hero', 'rim_ink'), rim_paper: value(hero, 'hero', 'rim_paper'), number_lift: value(hero, 'hero', 'number_lift') };
+  for (const key of ['rim_ink', 'rim_paper', 'number_lift'] as const) {
     if (!(out[key] > 0)) throw new Error(`render looks: hero.${key} must be more than 0`);
   }
   return out;

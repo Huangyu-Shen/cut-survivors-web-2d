@@ -23,7 +23,8 @@ function runScene(stage: FxStage): void {
   const portal = makePortal(), boss = makeBoss(96, 'hunter'), hero = makeHero(RENDER_LOOKS.hero), blades = makeBlades(RENDER_LOOKS.effects.orbit_blades);
   portal.view.position.set(280, 250);
   boss.view.position.set(1220, 420);
-  stage.above.addChild(portal.view, boss.view, blades.view, hero.view);
+  stage.above.addChild(portal.view, boss.view, blades.view);
+  stage.layers.hero.addChild(hero.view);
   boss.learn(cutMark('w_bounce'), true);
   boss.learn(cutMark('p_regen'), true);
   const merchant = makeMerchant(), elite = makeElite('hex');

@@ -26,11 +26,10 @@ describe('summon looks (U13, M2)', () => {
     expect(new Set(SUMMON_IDS.map(id => JSON.stringify(bodyPolys(FIGURES[id]!, 3)))).size).toBe(SUMMON_IDS.length);
   });
 
-  it('draws summons above pickups and below elites and the hero', () => {
+  it('draws summons above pickups and below elites', () => {
     const at = (name: string) => ACTOR_ORDER.indexOf(name as (typeof ACTOR_ORDER)[number]);
     expect(at('summonLayer')).toBeGreaterThan(at('pickupLayer'));
     expect(at('summonLayer')).toBeLessThan(at('eliteLayer'));
-    expect(at('summonLayer')).toBeLessThan(at('hero'));
   });
 
   it('turns a summon immediately on update, not one frame later (review P2-1)', () => {

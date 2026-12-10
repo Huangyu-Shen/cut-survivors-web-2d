@@ -19,9 +19,9 @@ import { bossPlate, hudDebuffs } from '../../../src/app/hud-view';
 import { createPrefsStore } from '../../../src/platform';
 
 describe('battle layer order (R16)', () => {
-  it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers', () => {
+  it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers, hero', () => {
     // bursts holds only enemy impacts and the big moments; what the player scatters sits in strikes.
-    expect([...LAYER_ORDER]).toEqual(['zones', 'crowd', 'strikes', 'warnings', 'actors', 'bursts', 'numbers']);
+    expect([...LAYER_ORDER]).toEqual(['zones', 'crowd', 'strikes', 'warnings', 'actors', 'bursts', 'numbers', 'hero']);
   });
 
   it('gives every layer a strictly higher zIndex than the one below it', () => {
@@ -30,7 +30,7 @@ describe('battle layer order (R16)', () => {
     z.forEach((value, i) => { if (i) expect(value).toBeGreaterThan(z[i - 1]!); });
   });
 
-  it('keeps portal, merchant, elites, BOSS, hero, warnings and numbers above the crowd and the friendly zones', () => {
+  it('keeps portal, merchant, elites, BOSS, warnings and numbers above the crowd and the friendly zones', () => {
     const layers = makeLayers();
     for (const above of ['warnings', 'actors', 'numbers'] as const) {
       expect(layers[above].zIndex).toBeGreaterThan(layers.crowd.zIndex);
@@ -52,7 +52,7 @@ describe('battle layer order (R16)', () => {
     expect(layers.root.sortableChildren).toBe(true);
   });
 
-  it('draws the player\'s effects under the warnings and the hero, enemy impacts above them (R2)', () => {
+  it('draws the player\'s effects under the warnings and the actors, enemy impacts above them (R2)', () => {
     const layers = makeLayers();
     expect(EFFECT_PLACEMENT.strikes).toEqual(expect.arrayContaining(['attacks', 'scraps']));
     expect(EFFECT_PLACEMENT.bursts).toEqual(['bursts']);
@@ -66,7 +66,12 @@ describe('battle layer order (R16)', () => {
     expect(at('summonLayer')).toBeGreaterThan(at('pickupLayer'));
     expect(at('summonLayer')).toBeLessThan(at('eliteLayer'));
     expect(at('summonLayer')).toBeLessThan(at('bossSlot'));
-    expect(at('summonLayer')).toBeLessThan(at('hero'));
+  });
+
+  it('draws the hero above everything else on the battlefield (H-R1)', () => {
+    const layers = makeLayers();
+    for (const name of LAYER_ORDER) if (name !== 'hero') expect(layers.hero.zIndex).toBeGreaterThan(layers[name].zIndex);
+    expect([...ACTOR_ORDER] as string[]).not.toContain('hero');
   });
 });
 
@@ -111,8 +116,8 @@ describe('run events drive the looks', () => {
     e.push(EVT_HERO_HURT, 0, 0, 9);
     expect(() => dispatchEvents(e, [], s, ctx())).not.toThrow();
     expect(s.attacks.block).toHaveBeenCalledTimes(2);
-    expect(s.numbers.add).toHaveBeenCalledWith(0, 0, 0, 'dodge');
-    expect(s.numbers.add).toHaveBeenCalledWith(0, 0, 9, 'hurt');
+    expect(s.numbers.add).toHaveBeenCalledWith(0, -RENDER_LOOKS.hero.number_lift, 0, 'dodge');
+    expect(s.numbers.add).toHaveBeenCalledWith(0, -RENDER_LOOKS.hero.number_lift, 9, 'hurt');
   });
 
   it('runs impact, explosion, pickup and cut looks', () => {

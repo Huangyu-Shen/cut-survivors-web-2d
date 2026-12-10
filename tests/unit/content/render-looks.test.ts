@@ -29,7 +29,7 @@ describe('render looks reader', () => {
         size_floor: 0.7, near_radius: 90, near_fade: 60, near_alpha: 0.4, reduced_life: 0.6,
       },
     });
-    expect(read.hero).toEqual({ rim_ink: 3, rim_paper: 4 });
+    expect(read.hero).toEqual({ rim_ink: 3, rim_paper: 4, number_lift: 36 });
     expect(Object.keys(read.crowd).sort()).toEqual([
       'atlas_max_scale', 'body_scale', 'crowd_headroom', 'facings', 'fade_share', 'lift',
     ]);
@@ -111,7 +111,7 @@ describe('render looks reader', () => {
     expect(() => readRenderLooks(raw)).toThrow(key);
   });
 
-  it.each([['rim_ink', 0], ['rim_paper', -2]])('rejects hero.%s = %s', (key, value) => {
+  it.each([['rim_ink', 0], ['rim_paper', -2], ['number_lift', 0]])('rejects hero.%s = %s', (key, value) => {
     const raw = copy();
     raw.hero[key] = value;
     expect(() => readRenderLooks(raw)).toThrow(key);
