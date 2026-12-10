@@ -3,7 +3,7 @@
 // place in the world and an update to call every frame.
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, INK, ORANGE, RED, flattenPath, hash, outline, regular, scrapAt, type Point, type ShapeName } from '../../core';
-import { ENEMY, SCHOOL_COLORS, iconPath, type CutMark } from '../../content';
+import { ENEMY, SCHOOL_COLORS, iconPath, type CutMark, type HeroLooks } from '../../content';
 import type { DebuffKind } from '../../game';
 import { bossLayers, debuffShape } from '../looks';
 import { cut, cutHollow, easeBack, turn } from './cut';
@@ -16,10 +16,21 @@ export interface HeroView {
 }
 export interface Hero { view: Container; update(state: HeroView, dt: number): void }
 
+/** The hero silhouette's drawn radius, and how far the outline tucks under its torn edge. */
+const HERO_R = 23, SEAM = 1;
+
+/** An open ring between two sizes of the hero silhouette (the hole winds the other way). */
+const rimRing = (outer: number, inner: number, color: string): Container =>
+  cutHollow([outline('hero', outer), [...outline('hero', inner)].reverse()], color, 0, 0.6);
+
 /** The player: layered card and ink around a turning red core, health bar below. */
-export function makeHero(): Hero {
-  const view = new Container(), body = new Container();
-  const outer = cut(outline('hero', 23), CARD, 9), inner = cut(outline('hero', 14), INK, 2, 0.8), core = cut(outline('diamond', 6), RED, 1, 0.4);
+export function makeHero(look: HeroLooks): Hero {
+  const view = new Container(), body = new Container(), rim = new Container();
+  // An always-on outline: ink reads on paper and white blast cores, the paper ring outside it reads on the dark crowd.
+  const inkR = HERO_R + look.rim_ink;
+  rim.addChild(rimRing(inkR + look.rim_paper, inkR, CARD), rimRing(inkR, HERO_R - SEAM, INK));
+  rim.label = 'rim';
+  const outer = cut(outline('hero', HERO_R), CARD, 9), inner = cut(outline('hero', 14), INK, 2, 0.8), core = cut(outline('diamond', 6), RED, 1, 0.4);
   const shield = new Graphics(), bar = new Graphics(), feet = new Container();
   const chips: Record<DebuffKind, Container> = {
     slow: cut(outline(debuffShape('slow'), 7), ENEMY.debuffs.slow, 1, 0.5),
@@ -35,7 +46,7 @@ export function makeHero(): Hero {
   body.addChild(outer, inner, core);
   // The four debuff chips sit above the body card, or the r=23 body hides most of
   // each r=7 silhouette and the four families stop reading apart (R14/AE3).
-  view.addChild(shield, body, feet, bar);
+  view.addChild(shield, rim, body, feet, bar);
   let t = 0, facing = 0, drawn = '';
   return {
     view,
@@ -52,6 +63,10 @@ export function makeHero(): Hero {
       const step = Math.sin(t * (moving ? 16 : 3)), squash = step * (moving ? 0.06 : 0.025);
       body.scale.set(1 + squash, 1 - squash);
       body.y = moving ? -Math.abs(step) * 3 : 0;
+      // The outline moves with the body but never blinks with it.
+      rim.rotation = facing;
+      rim.scale.copyFrom(body.scale);
+      rim.y = body.y;
       body.alpha = state.safe && Math.floor(t * 18) % 2 ? 0.35 : 1;
       const kinds = state.debuffs;
       for (const [kind, chip] of Object.entries(chips) as [DebuffKind, Container][]) {
@@ -175,7 +190,7 @@ export interface Blades {
 }
 
 /** Swords circling their owner, each dragging a fading trail. */
-export function makeBlades(max = 8): Blades {
+export function makeBlades(max: number): Blades {
   const view = new Container(), trails = new Graphics();
   const BLADE: [number, number][] = [[22, 0], [-8, -6], [-14, 0], [-8, 6]];
   let blades: Container[] = [], color = BLUE;

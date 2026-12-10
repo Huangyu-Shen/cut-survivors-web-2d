@@ -4,6 +4,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, GOLD, INK, ORANGE, RED, hash, regular, rough, star, type Point } from '../../core';
 import { easeOut } from './cut';
+import { watchCreated } from './pooled';
 
 export interface Attacks {
   view: Container;
@@ -26,21 +27,34 @@ export interface Attacks {
   /** A shield or guard taking a blow. */
   block(x: number, y: number, r: number): void;
   update(dt: number): void;
+  /** Graphics made since startup; the pool keeps this at zero. */
+  created(): number;
 }
 
 interface Live { node: Graphics; age: number; life: number; step(node: Graphics, k: number, age: number): void }
 
-export function makeAttacks(max = 160): Attacks {
+export function makeAttacks({ capacity }: { capacity: number }): Attacks {
   const view = new Container();
   const live: Live[] = [];
+  const idle = Array.from({ length: capacity }, () => {
+    const node = new Graphics(); // pool:
+    node.visible = false;
+    return node;
+  });
+  view.addChild(...idle);
+  const created = watchCreated(view);
   let seed = 0;
 
   function play(x: number, y: number, life: number, step: Live['step']): Graphics {
     // The oldest goes first when the screen is full.
-    if (live.length >= max) live.shift()!.node.destroy();
-    const node = new Graphics();
+    const node = idle.pop() ?? live.shift()!.node;
+    node.clear();
     node.position.set(x, y);
-    view.addChild(node);
+    node.rotation = 0;
+    node.scale.set(1);
+    node.alpha = 1;
+    node.visible = true;
+    view.addChild(node); // moves it to the top, so the newest attack draws over older ones
     live.push({ node, age: 0, life, step });
     step(node, 0, 0);
     return node;
@@ -58,6 +72,7 @@ export function makeAttacks(max = 160): Attacks {
 
   return {
     view,
+    created,
     slash(x, y, angle, spread, r, color = BLUE) {
       play(x, y, 0.24, (g, k) => {
         const head = angle - spread / 2 + spread * easeOut(Math.min(1, k * 1.7)), tail = angle - spread / 2 + spread * Math.max(0, k * 1.6 - 0.6);
@@ -188,7 +203,9 @@ export function makeAttacks(max = 160): Attacks {
         const item = live[i]!;
         item.age += dt;
         if (item.age >= item.life) {
-          item.node.destroy();
+          item.node.clear();
+          item.node.visible = false;
+          idle.push(item.node);
           live.splice(i, 1);
           continue;
         }

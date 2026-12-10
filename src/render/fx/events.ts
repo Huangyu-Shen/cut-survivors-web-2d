@@ -6,14 +6,18 @@ import {
   EVT_BLOCK, EVT_BOSS_DEATH, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL,
   EVT_MARK_BURST, EVT_PICKUP, EVT_SHIELD_BREAK, type KillEvent,
 } from '../../game';
+import { ENEMY, type EffectLooks } from '../../content';
 import type { Attacks } from './attacks';
-import type { Bursts } from './bursts';
+import type { Bursts, ImpactTones } from './bursts';
 import type { Camera } from './camera';
 import type { Numbers } from './numbers';
 
 /** The effects the events drive. */
 export interface EventSinks {
   attacks: Pick<Attacks, 'slash' | 'pulse' | 'bolt' | 'blast' | 'block' | 'markBurst'>;
+  /** Scraps the player causes, drawn below the hero and the enemy warnings. */
+  scraps: Pick<Bursts, 'shred' | 'impact'>;
+  /** Enemy impacts and the big moments (elite or BOSS coming apart), drawn above the hero. */
   bursts: Pick<Bursts, 'shred' | 'impact' | 'collapse'>;
   camera: Pick<Camera, 'shake'>;
   numbers: Pick<Numbers, 'add'>;
@@ -28,14 +32,21 @@ export interface EventContext {
   radiusOf(kind: string, boss: boolean): number;
   /** Paper colour of an enemy kind. */
   colorOf(kind: string): string;
+  looks: Pick<EffectLooks, 'crit_slashes' | 'impact_min_radius'>;
 }
 
 /** Looks sizes: how big the hero's block ring, a hazard strike and a bomb pickup's blast are drawn. */
-export const EVENT_LOOK = { blockRing: 46, impact: 112, blast: 420, cutPulse: 180, critReach: 70, critSlashes: 6, markBurst: 64 } as const;
+export const EVENT_LOOK = { blockRing: 46, impact: 112, blast: 420, cutPulse: 180, critReach: 70, markBurst: 64 } as const;
+
+/** The enemy's impact papers: danger colours only the enemy side may wear. */
+export const ENEMY_IMPACT: ImpactTones = { edge: ENEMY.warning, core: CARD, scraps: [ENEMY.warning, ENEMY.shot_core, CARD] };
+
+/** The same star in the player's own colour. */
+export const friendlyImpact = (color: string): ImpactTones => ({ edge: color, core: CARD, scraps: [color, CARD, RED] });
 
 /** Draws everything the step's events and kills call for. */
 export function dispatchEvents(events: Events, kills: readonly KillEvent[], sinks: EventSinks, ctx: EventContext): void {
-  const { attacks, bursts, camera, numbers } = sinks, { hero } = ctx;
+  const { attacks, scraps, bursts, camera, numbers } = sinks, { hero } = ctx;
   const onElite = (x: number, y: number): { x: number; y: number } | undefined => ctx.elites.find(e => Math.hypot(e.x - x, e.y - y) <= e.radius + 16);
   let slashes = 0, bossDown = false;
   for (let i = 0; i < events.length; i++) {
@@ -47,8 +58,8 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
       case EVT_CRIT: {
         const target = onElite(x, y);
         numbers.add(x, y, value, 'crit');
-        if (slashes++ < EVENT_LOOK.critSlashes) attacks.slash(x, y, Math.atan2(y - hero.y, x - hero.x), 1.3, EVENT_LOOK.critReach, GOLD);
-        if (target && slashes <= EVENT_LOOK.critSlashes) attacks.bolt([[hero.x, hero.y], [x, y]], GOLD);
+        if (slashes++ < ctx.looks.crit_slashes) attacks.slash(x, y, Math.atan2(y - hero.y, x - hero.x), 1.3, EVENT_LOOK.critReach, GOLD);
+        if (target && slashes <= ctx.looks.crit_slashes) attacks.bolt([[hero.x, hero.y], [x, y]], GOLD);
         break;
       }
       case EVT_KILL:
@@ -64,7 +75,7 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
         break;
       case EVT_SHIELD_BREAK:
         attacks.block(hero.x, hero.y, EVENT_LOOK.blockRing * 1.5);
-        bursts.shred(hero.x, hero.y, BLUE, 16);
+        scraps.shred(hero.x, hero.y, BLUE, 16);
         camera.shake(0.3);
         break;
       case EVT_DODGE:
@@ -74,7 +85,7 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
         if (value > 0) numbers.add(x, y, value, 'hurt');
         break;
       case EVT_HAZARD_IMPACT:
-        bursts.impact(x, y, EVENT_LOOK.impact);
+        bursts.impact(x, y, EVENT_LOOK.impact, ENEMY_IMPACT);
         camera.shake(0.35);
         break;
       case EVT_EXPLOSION:
@@ -84,20 +95,20 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
       case EVT_BURST:
         // A fireball's own burst: value is the real radius the rules used.
         attacks.blast(x, y, value, ORANGE);
-        bursts.impact(x, y, Math.max(24, value));
+        scraps.impact(x, y, Math.max(ctx.looks.impact_min_radius, value), friendlyImpact(ORANGE));
         break;
       case EVT_MARK_BURST:
         attacks.markBurst(x, y, EVENT_LOOK.markBurst, RED);
-        bursts.shred(x, y, RED, 12);
+        scraps.shred(x, y, RED, 12);
         camera.shake(0.2);
         break;
       case EVT_PICKUP:
-        bursts.shred(x, y, GOLD, 5);
+        scraps.shred(x, y, GOLD, 5);
         break;
       case EVT_CUT:
         attacks.pulse(x, y, EVENT_LOOK.cutPulse, BLUE);
-        bursts.shred(x, y, CARD, 20);
-        bursts.shred(x, y, INK, 8);
+        scraps.shred(x, y, CARD, 20);
+        scraps.shred(x, y, INK, 8);
         break;
       default:
         break;
@@ -116,7 +127,7 @@ export function dispatchEvents(events: Events, kills: readonly KillEvent[], sink
       bursts.shred(kill.x, kill.y, ctx.colorOf(kill.kind), 24);
       camera.shake(0.3);
     } else {
-      bursts.shred(kill.x, kill.y, ctx.colorOf(kill.kind), 6);
+      scraps.shred(kill.x, kill.y, ctx.colorOf(kill.kind), 6);
     }
   }
 }

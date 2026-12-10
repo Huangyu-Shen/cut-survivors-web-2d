@@ -1,0 +1,84 @@
+{
+  "frames": 3601,
+  "seconds": 60.015,
+  "fps": 60.00166625010414,
+  "slowFrames": 1,
+  "slowShare": 0.00027770063871146905,
+  "hitches": 0,
+  "longestMs": 21.19999999999709,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "sim": {
+      "average": 2.0535129130753553,
+      "p99": 3.199999999254942
+    },
+    "fx": {
+      "average": 0.055790058348790306,
+      "p99": 0.30000000074505806
+    },
+    "draw": {
+      "average": 0.7155234656930053,
+      "p99": 1.3999999985098839
+    },
+    "render": {
+      "average": 1.3248264370964604,
+      "p99": 2.199999999254942
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 27379,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 0,
+    "xp": 358,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 6,
+    "numbers": 48,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 29,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "intel",
+  "flag": "--force_low_power_gpu",
+  "platform": "win32",
+  "label": "g-base",
+  "chrome": "158.0.8127.108",
+  "commit": "974fb96",
+  "time": "2026-12-10T19:32:03.092Z"
+}

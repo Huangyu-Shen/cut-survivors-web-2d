@@ -1,10 +1,10 @@
 // The battle's drawing order (plan R16). Bottom to top:
 //   zones    ground, friendly soft areas and walls, warden auras
 //   crowd    the ordinary enemy crowd
-//   strikes  friendly flying blades, orbiting blades and attack effects
+//   strikes  friendly flying blades, orbiting blades, attack effects and the paper the player scatters
 //   warnings enemy warnings, the BOSS pull and enemy shots
 //   actors   pickups, summons, merchant, portal, elites, the BOSS and the hero
-//   bursts   thrown paper
+//   bursts   enemy impacts, elites and the BOSS coming apart, level-ups
 //   numbers  damage numbers, always on top
 // Each layer has an explicit zIndex so the order holds whatever is added later.
 import { Container } from 'pixi.js';

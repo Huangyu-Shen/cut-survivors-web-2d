@@ -15,7 +15,7 @@ export {
 } from './bosses';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 export { PALETTE, SUMMON_LOOKS, readSummonLooks, type CampLook, type FigureLook, type SummonLooks, type SummonStates } from './summon-looks';
-export { DEBUFF_KINDS, ENEMY, RENDER_LOOKS, SCHOOL_COLORS, readRenderLooks, type CrowdLooks, type DebuffName, type EnemyPalette, type MotionLooks, type PickupLooks, type RenderLooks } from './render-looks';
+export { DEBUFF_KINDS, ENEMY, RENDER_LOOKS, SCHOOL_COLORS, readRenderLooks, type CrowdLooks, type DebuffName, type EffectLooks, type EnemyPalette, type HeroLooks, type MotionLooks, type PickupLooks, type RenderLooks } from './render-looks';
 export { ICON_ATTRIBUTION, MISC_ICONS, cardIcon, cutMark, iconPath, iconSvg, pickupIcon, type CutMark } from './icons';
 
 /** The seed of a run when the address gives none. */

@@ -5,6 +5,7 @@
 // battle renderer follows the same order.
 import { Application, Container, Graphics, Texture, TilingSprite } from 'pixi.js';
 import { star } from '../../core';
+import { RENDER_LOOKS } from '../../content';
 import { table } from '../horde/paper';
 import { makeAttacks, type Attacks } from './attacks';
 import { makeBursts, type Bursts } from './bursts';
@@ -38,7 +39,10 @@ export interface FxStage {
   /** The verdict marks above the crowd (Area F U18). */
   marks: Marks;
   numbers: Numbers;
+  /** Thrown paper above the hero: enemy impacts and the big moments. */
   bursts: Bursts;
+  /** Thrown paper the player causes, below the hero (KTD1). */
+  scraps: Bursts;
   attacks: Attacks;
   camera: Camera;
   /** Calls run on every frame with the seconds passed, before drawing. */
@@ -49,6 +53,8 @@ export interface FxStage {
   resolution(): number;
   /** The graphics card and driver the WebGL context draws with, for the stress evidence. */
   gpu(): string;
+  /** Ages every effect by dt: the ticker does it each frame; tool pages that step by hand call it. */
+  tick(dt: number): void;
   /** Draws the current scene immediately. */
   render(): void;
   /** While idle (a modal screen is up) the frame loop advances the game but draws nothing. */
@@ -58,6 +64,15 @@ export interface FxStage {
   /** Starts Pixi's ticker after manual stepping is finished. */
   start(): void;
 }
+
+/** Which effect goes into which layer, bottom to top inside each. */
+export const EFFECT_PLACEMENT = {
+  zones: ['zones'],
+  strikes: ['trails', 'flight', 'attacks', 'marks', 'scraps'],
+  warnings: ['hazards', 'pulls'],
+  bursts: ['bursts'],
+  numbers: ['numbers'],
+} as const;
 
 export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, height = 900): Promise<FxStage> {
   const fitted = () => Math.min(innerWidth / width, innerHeight / height);
@@ -86,8 +101,12 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   const world = new Container();
   const field = new Container();
   const layers = makeLayers(), below = layers.crowd, above = layers.actors;
-  const hazards = makeHazards(), bursts = makeBursts(), attacks = makeAttacks(), camera = makeCamera(width, height);
-  const zones = makeZones(), pulls = makePulls(), numbers = makeNumbers();
+  const sizes = RENDER_LOOKS.effects;
+  const hazards = makeHazards(), camera = makeCamera(width, height);
+  const bursts = makeBursts({ pieces: sizes.burst_pieces, waves: sizes.wave_capacity });
+  const scraps = makeBursts({ pieces: sizes.scrap_pieces, waves: sizes.wave_capacity });
+  const attacks = makeAttacks({ capacity: sizes.attack_capacity });
+  const zones = makeZones(), pulls = makePulls(), numbers = makeNumbers(sizes.number_capacity);
   // Camera shake moves the whole world; field moves game objects by -hero.
   const bake = (node: Container): Texture => app.renderer.generateTexture({ target: node, resolution: 2, antialias: true });
   const flight = makeFlight(bake);
@@ -95,25 +114,29 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   const chip = new Graphics().poly(star(6, 6, 4, 0.4).flat()).fill(0xffffff);
   const trails = makeTrails(bake(chip));
   const marks = makeMarks(bake);
-  layers.zones.addChild(zones.view);
-  layers.strikes.addChild(trails.view, flight.view, attacks.view, marks.view);
-  layers.warnings.addChild(hazards.view, pulls.view);
-  layers.bursts.addChild(bursts.view);
-  layers.numbers.addChild(numbers.view);
+  const placed = { zones, trails, flight, attacks, marks, scraps, hazards, pulls, bursts, numbers };
+  for (const [layer, names] of Object.entries(EFFECT_PLACEMENT) as [keyof typeof EFFECT_PLACEMENT, readonly (keyof typeof placed)[]][]) {
+    layers[layer].addChild(...names.map(name => placed[name].view));
+  }
   field.addChild(layers.root);
   world.addChild(field);
   app.stage.addChild(ground, world, camera.frame);
+  function tick(dt: number): void {
+    trails.update(dt);
+    bursts.update(dt);
+    scraps.update(dt);
+    attacks.update(dt);
+    numbers.update(dt);
+  }
   return {
-    field, ground, layers, below, above, hazards, zones, pulls, flight, trails, marks, numbers, bursts, attacks, camera,
+    tick,
+    field, ground, layers, below, above, hazards, zones, pulls, flight, trails, marks, numbers, bursts, scraps, attacks, camera,
     onFrame(run) {
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);
         run(dt);
         if (idle) return;
-        trails.update(dt);
-        bursts.update(dt);
-        attacks.update(dt);
-        numbers.update(dt);
+        tick(dt);
         camera.update(world, dt);
         app.render();
         renders++;

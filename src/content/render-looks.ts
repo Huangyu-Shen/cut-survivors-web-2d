@@ -68,11 +68,39 @@ export interface MotionLooks {
   snap_distance: number;
 }
 
+/** Fixed sizes of the pooled battle effects; nothing is created in a fight. */
+export interface EffectLooks {
+  /** Attack shapes (slash, pulse, blast …) that can play at once. */
+  attack_capacity: number;
+  /** Thrown scraps for the enemy side and the big moments, above the hero. */
+  burst_pieces: number;
+  /** Thrown scraps the player causes, below the hero. */
+  scrap_pieces: number;
+  /** Expanding rings and stars each of the two scrap sets can play at once. */
+  wave_capacity: number;
+  /** Damage numbers on screen at once. */
+  number_capacity: number;
+  /** Crit slashes drawn per step. */
+  crit_slashes: number;
+  /** Blades drawn circling the hero. */
+  orbit_blades: number;
+  /** Smallest drawn radius of a fireball's own burst. */
+  impact_min_radius: number;
+}
+
+/** The hero's two-tone outline: an ink ring inside a paper ring. */
+export interface HeroLooks {
+  rim_ink: number;
+  rim_paper: number;
+}
+
 /** The batch renderer's data table. */
 export interface RenderLooks {
   crowd: CrowdLooks;
   pickups: PickupLooks;
   motion: MotionLooks;
+  effects: EffectLooks;
+  hero: HeroLooks;
   /** Enemy-family paints and the seven school bottoms (plan U10/U11). */
   palette: { enemy: EnemyPalette; schools: Readonly<Record<School, string>> };
 }
@@ -101,6 +129,30 @@ function paints(row: Record<string, unknown>, name: string, key: string, count?:
     throw new Error(`render looks: ${name}.${key} must be ${count ? `a list of ${count}` : 'a list of'} palette colour names`);
   }
   return (v as string[]).map(c => PALETTE[c]!);
+}
+
+const EFFECT_COUNTS = ['attack_capacity', 'burst_pieces', 'scrap_pieces', 'wave_capacity', 'number_capacity', 'crit_slashes', 'orbit_blades'] as const;
+
+function readEffects(raw: unknown): EffectLooks {
+  const effects = table(raw, 'effects');
+  const out = {} as EffectLooks;
+  for (const key of EFFECT_COUNTS) {
+    const n = value(effects, 'effects', key);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`render looks: effects.${key} must be a whole number of at least 1`);
+    out[key] = n;
+  }
+  out.impact_min_radius = value(effects, 'effects', 'impact_min_radius');
+  if (!(out.impact_min_radius > 0)) throw new Error('render looks: effects.impact_min_radius must be more than 0');
+  return out;
+}
+
+function readHero(raw: unknown): HeroLooks {
+  const hero = table(raw, 'hero');
+  const out = { rim_ink: value(hero, 'hero', 'rim_ink'), rim_paper: value(hero, 'hero', 'rim_paper') };
+  for (const key of ['rim_ink', 'rim_paper'] as const) {
+    if (!(out[key] > 0)) throw new Error(`render looks: hero.${key} must be more than 0`);
+  }
+  return out;
 }
 
 /** Reads the palette block: every enemy paint and the seven school bottoms. */
@@ -151,6 +203,8 @@ export function readRenderLooks(raw: unknown): RenderLooks {
   if (!Number.isInteger(goldFrames) || goldFrames < 1) throw new Error('render looks: pickups.gold_frames must be a whole number of at least 1');
   const looks: RenderLooks = {
     palette: readPalette(raw),
+    effects: readEffects(raw),
+    hero: readHero(raw),
     crowd: {
       body_scale: bodyScale,
       fade_share: fadeShare,

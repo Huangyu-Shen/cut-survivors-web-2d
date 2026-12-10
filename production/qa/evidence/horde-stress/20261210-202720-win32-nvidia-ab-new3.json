@@ -1,0 +1,84 @@
+{
+  "frames": 3601,
+  "seconds": 60.01539999999999,
+  "fps": 60.00126634163899,
+  "slowFrames": 0,
+  "slowShare": 0,
+  "hitches": 0,
+  "longestMs": 17.399999999999636,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "sim": {
+      "average": 1.7276589836127656,
+      "p99": 2.5
+    },
+    "fx": {
+      "average": 0.2747014718059367,
+      "p99": 0.6000000014901161
+    },
+    "draw": {
+      "average": 0.5660927520278128,
+      "p99": 0.8999999985098839
+    },
+    "render": {
+      "average": 1.1486809219315677,
+      "p99": 3
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 27379,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 0,
+    "xp": 358,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 6,
+    "numbers": 19,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 29,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "nvidia",
+  "flag": "--force_high_performance_gpu",
+  "platform": "win32",
+  "label": "ab-new3",
+  "chrome": "158.0.8127.108",
+  "commit": "974fb96",
+  "time": "2026-12-10T20:27:20.710Z"
+}

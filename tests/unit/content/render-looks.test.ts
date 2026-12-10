@@ -20,7 +20,12 @@ describe('render looks reader', () => {
 
   it('reads every key, including the motion and palette values, so no key is an orphan', () => {
     const read = readRenderLooks(looks);
-    expect(Object.keys(read).sort()).toEqual(['crowd', 'motion', 'palette', 'pickups']);
+    expect(Object.keys(read).sort()).toEqual(['crowd', 'effects', 'hero', 'motion', 'palette', 'pickups']);
+    expect(read.effects).toEqual({
+      attack_capacity: 160, burst_pieces: 700, scrap_pieces: 700, wave_capacity: 48,
+      number_capacity: 48, crit_slashes: 6, orbit_blades: 8, impact_min_radius: 24,
+    });
+    expect(read.hero).toEqual({ rim_ink: 3, rim_paper: 4 });
     expect(Object.keys(read.crowd).sort()).toEqual([
       'atlas_max_scale', 'body_scale', 'crowd_headroom', 'facings', 'fade_share', 'lift',
     ]);
@@ -44,7 +49,7 @@ describe('render looks reader', () => {
   });
 
   it.each([
-    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'], ['motion', null], ['palette', null],
+    ['crowd', null], ['pickups', undefined], ['crowd', 'yes'], ['motion', null], ['palette', null], ['effects', null], ['hero', undefined],
   ])('rejects a missing %s table', (name, value) => {
     const raw = copy();
     raw[name] = value;
@@ -91,6 +96,20 @@ describe('render looks reader', () => {
   ])('rejects motion.%s = %s', (key, value) => {
     const raw = copy();
     raw.motion[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+
+  it.each([
+    ['attack_capacity', 0], ['scrap_pieces', 1.5], ['wave_capacity', -1], ['orbit_blades', '8'], ['impact_min_radius', 0],
+  ])('rejects effects.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.effects[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+
+  it.each([['rim_ink', 0], ['rim_paper', -2]])('rejects hero.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.hero[key] = value;
     expect(() => readRenderLooks(raw)).toThrow(key);
   });
 });

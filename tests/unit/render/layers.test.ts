@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
-import { makeEvents } from '../../../src/core';
+import { Container, Graphics } from 'pixi.js';
+import { CARD, INK, ORANGE, makeEvents } from '../../../src/core';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
   CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT,
-  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards,
+  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards, ENEMY, RENDER_LOOKS,
 } from '../../../src/content';
 import {
-  EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT,
+  EVT_BLOCK, EVT_BOSS_DEATH, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT,
   EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_PICKUP, EVT_SHIELD_BREAK, createRun, enterPortal, stepRun,
   type ActiveWarning, type ExpandingRingAction, type RearrangeAction, type Run,
 } from '../../../src/game';
-import { EVENT_LOOK, LAYER_ORDER, dashCaps, dispatchEvents, makeCamera, makeHero, makeLayers, makeNumbers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
+import { EFFECT_PLACEMENT, ENEMY_IMPACT, EVENT_LOOK, LAYER_ORDER, dashCaps, dispatchEvents, friendlyImpact, makeCamera, makeHero, makeLayers, makeNumbers, makeTracker, orbitRing, type EventContext, type EventSinks } from '../../../src/render/fx';
 import { bossLayers, enemyShape } from '../../../src/render/looks';
 import { ACTOR_ORDER } from '../../../src/render/stage';
 import { actionWarnings, pullFlows, warningShapes } from '../../../src/render/warnings';
@@ -20,6 +20,7 @@ import { createPrefsStore } from '../../../src/platform';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers', () => {
+    // bursts holds only enemy impacts and the big moments; what the player scatters sits in strikes.
     expect([...LAYER_ORDER]).toEqual(['zones', 'crowd', 'strikes', 'warnings', 'actors', 'bursts', 'numbers']);
   });
 
@@ -51,6 +52,15 @@ describe('battle layer order (R16)', () => {
     expect(layers.root.sortableChildren).toBe(true);
   });
 
+  it('draws the player\'s effects under the warnings and the hero, enemy impacts above them (R2)', () => {
+    const layers = makeLayers();
+    expect(EFFECT_PLACEMENT.strikes).toEqual(expect.arrayContaining(['attacks', 'scraps']));
+    expect(EFFECT_PLACEMENT.bursts).toEqual(['bursts']);
+    expect(layers.strikes.zIndex).toBeLessThan(layers.warnings.zIndex);
+    expect(layers.strikes.zIndex).toBeLessThan(layers.actors.zIndex);
+    expect(layers.bursts.zIndex).toBeGreaterThan(layers.actors.zIndex);
+  });
+
   it('keeps summons above pickups and below elites inside the actors layer (plan U13)', () => {
     const at = (name: string) => ACTOR_ORDER.indexOf(name as (typeof ACTOR_ORDER)[number]);
     expect(at('summonLayer')).toBeGreaterThan(at('pickupLayer'));
@@ -63,13 +73,14 @@ describe('battle layer order (R16)', () => {
 function sinks() {
   return {
     attacks: { slash: vi.fn(), pulse: vi.fn(), bolt: vi.fn(), blast: vi.fn(), block: vi.fn() },
+    scraps: { shred: vi.fn(), impact: vi.fn() },
     bursts: { shred: vi.fn(), impact: vi.fn(), collapse: vi.fn() },
     camera: { shake: vi.fn() },
     numbers: { add: vi.fn() },
   } satisfies EventSinks;
 }
 const ctx = (over: Partial<EventContext> = {}): EventContext => ({
-  hero: { x: 0, y: 0 }, elites: [], radiusOf: (_k, boss) => (boss ? 96 : 30), colorOf: () => '#D8381F', ...over,
+  hero: { x: 0, y: 0 }, elites: [], looks: RENDER_LOOKS.effects, radiusOf: (_k, boss) => (boss ? 96 : 30), colorOf: () => '#D8381F', ...over,
 });
 
 describe('run events drive the looks', () => {
@@ -111,7 +122,8 @@ describe('run events drive the looks', () => {
     e.push(EVT_PICKUP, 0, 0, 0);
     e.push(EVT_CUT, 0, 0, 0);
     expect(() => dispatchEvents(e, [], s, ctx())).not.toThrow();
-    expect(s.bursts.impact).toHaveBeenCalledWith(10, 10, EVENT_LOOK.impact);
+    expect(s.bursts.impact).toHaveBeenCalledWith(10, 10, EVENT_LOOK.impact, ENEMY_IMPACT);
+    expect(s.scraps.shred).toHaveBeenCalled(); // pickup and cut paper is the player's
     expect(s.attacks.blast).toHaveBeenCalledTimes(1);
     expect(s.attacks.pulse).toHaveBeenCalledTimes(1);
   });
@@ -136,7 +148,26 @@ describe('run events drive the looks', () => {
     e.push(EVT_KILL, 5, 5, 0);
     dispatchEvents(e, [{ kind: 'chaser', x: 5, y: 5 }, { kind: 'warden', x: 9, y: 9, isElite: true }], s, ctx());
     expect(s.bursts.collapse).toHaveBeenCalledTimes(1);
-    expect(s.bursts.shred).toHaveBeenCalledTimes(2);
+    expect(s.bursts.shred).toHaveBeenCalledTimes(1); // the elite
+    expect(s.scraps.shred).toHaveBeenCalledTimes(1); // the plain kill
+  });
+
+  it('draws a fireball burst below the hero in player colours only, never as an enemy impact (R1, AE1)', () => {
+    const e = makeEvents(4), s = sinks();
+    e.push(EVT_BURST, 40, 50, 10);
+    dispatchEvents(e, [], s, ctx());
+    expect(s.bursts.impact).not.toHaveBeenCalled();
+    expect(s.scraps.impact).toHaveBeenCalledWith(40, 50, RENDER_LOOKS.effects.impact_min_radius, friendlyImpact(ORANGE));
+    const tones = friendlyImpact(ORANGE);
+    for (const paint of [tones.edge, tones.core, ...tones.scraps]) expect(Object.values(ENEMY).flat()).not.toContain(paint);
+  });
+
+  it('keeps hazard impacts in enemy colours on the top layer, and level-ups there too', () => {
+    const e = makeEvents(4), s = sinks();
+    e.push(EVT_HAZARD_IMPACT, 1, 2, 0);
+    dispatchEvents(e, [], s, ctx());
+    expect(s.scraps.impact).not.toHaveBeenCalled();
+    expect(s.bursts.impact).toHaveBeenCalledWith(1, 2, EVENT_LOOK.impact, ENEMY_IMPACT);
   });
 
   it('survives an empty step and unknown event ids', () => {
@@ -149,7 +180,7 @@ describe('run events drive the looks', () => {
 
 describe('damage numbers', () => {
   it('adds hits that land together into one number and keeps the strongest look', () => {
-    const t = makeTracker();
+    const t = makeTracker(RENDER_LOOKS.effects.number_capacity);
     t.add(100, 100, 10, 'hit');
     t.add(110, 105, 25, 'crit');
     expect(t.items).toHaveLength(1);
@@ -292,13 +323,38 @@ function stepUntil(run: Run, done: () => boolean, seconds: number): boolean {
 
 describe('U12 readability wiring', () => {
   it('draws the four foot debuff papers above the hero body, not hidden under it', () => {
-    const hero = makeHero();
+    const hero = makeHero(RENDER_LOOKS.hero);
     const order = hero.view.children.map(c => c.label);
     const bodyAt = order.indexOf('body'), feetAt = order.indexOf('feet');
     expect(bodyAt).toBeGreaterThanOrEqual(0);
     expect(feetAt).toBeGreaterThan(bodyAt);
     expect(order.indexOf('bar')).toBeGreaterThan(feetAt);
     expect(hero.view.children[feetAt]!.children).toHaveLength(4);
+  });
+
+  it('puts a two-ring outline behind the body that never blinks and turns with it (R3)', () => {
+    const hero = makeHero(RENDER_LOOKS.hero);
+    const order = hero.view.children.map(c => c.label);
+    expect(order.indexOf('rim')).toBeGreaterThan(order.indexOf('shield'));
+    expect(order.indexOf('rim')).toBeLessThan(order.indexOf('body'));
+    const rim = hero.view.children[order.indexOf('rim')]!, body = hero.view.children[order.indexOf('body')]!;
+    const state = { vx: 0, vy: 40, hp: 10, maxHp: 10, shield: 0, safe: true, debuffs: [] };
+    const seen = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      hero.update(state, 1 / 18);
+      seen.add(body.alpha);
+      expect(rim.alpha).toBe(1);
+      expect(rim.scale.x).toBe(body.scale.x);
+      expect(rim.y).toBe(body.y);
+    }
+    expect(seen).toContain(0.35);
+    expect(rim.rotation).not.toBe(0);
+    // Two open rings: neither covers the middle, so a blinking body still shows the table through it.
+    const filled = rim.children.flatMap(ring => ring.children).filter(g => g.visible) as Graphics[];
+    expect(filled).toHaveLength(2);
+    for (const g of filled) expect(g.containsPoint({ x: 0, y: 0 })).toBe(false);
+    const paints = filled.map(g => g.context.instructions.map(i => (i as { data: { style: { color: number } } }).data.style.color));
+    expect(new Set(paints.flat())).toEqual(new Set([CARD, INK].map(c => parseInt(c.slice(1), 16))));
   });
 
   it('gives the three BOSS ids three different paper silhouettes', () => {
@@ -374,7 +430,7 @@ describe('effect preferences (U6/KTD6)', () => {
   });
 
   it('switching damage numbers off clears them and blocks hit/crit/hurt, but keeps 闪避', () => {
-    const numbers = makeNumbers();
+    const numbers = makeNumbers(RENDER_LOOKS.effects.number_capacity);
     numbers.configure({ enabled: false });
     numbers.add(10, 0, 5, 'hit');
     numbers.add(20, 0, 9, 'crit');
@@ -388,7 +444,7 @@ describe('effect preferences (U6/KTD6)', () => {
   });
 
   it('clears numbers already on screen when the switch goes off', () => {
-    const numbers = makeNumbers();
+    const numbers = makeNumbers(RENDER_LOOKS.effects.number_capacity);
     numbers.add(0, 0, 5, 'hit');
     expect(numbers.showing()).toBe(1);
     numbers.configure({ enabled: false });

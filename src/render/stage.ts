@@ -43,6 +43,8 @@ export interface Stage {
   fire(state: Run): void;
   /** Advances the hero's and the batch's paper animation by real frame seconds. */
   animate(dt: number, state: Run): void;
+  /** Ages the effects when the frame loop is not running (tool pages stepping by hand). */
+  tickEffects(dt: number): void;
   /** Draws now, outside the loop. */
   render(): void;
   /** While idle (a modal screen is up) the loop keeps stepping but stops repainting the battle. */
@@ -59,6 +61,8 @@ export interface Stage {
     trails: number;
     /** Verdict marks drawn this frame (Area F U18). */
     marks: number;
+    /** Effect graphics made since startup; the pools keep this at zero (R6). */
+    effects: { created: number };
     draws: number; renders: number;
   };
   /** The graphics card and driver the battle is drawn with, for the stress evidence. */
@@ -95,7 +99,7 @@ function batchCaps(): { crowd: number; loot: number; foeShots: number } {
 export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const W = 1600, H = 900;
   const fx: FxStage = await createFxStage(canvas, W, H);
-  const hero: Hero = makeHero();
+  const hero: Hero = makeHero(RENDER_LOOKS.hero);
   // The actors layer, bottom to top: pickups, summons, merchant, portal, elites, the BOSS, the hero.
   const pickupLayer = new Container(), summonLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
   const merchant = makeMerchant();
@@ -106,7 +110,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     pickupLayer, summonLayer, merchant: merchant.view, portal: portal.view, eliteLayer, bossSlot, eliteBars, hero: hero.view,
   };
   for (const name of ACTOR_ORDER) fx.layers.actors.addChild(actors[name]);
-  const blades = makeBlades(8);
+  const blades = makeBlades(RENDER_LOOKS.effects.orbit_blades);
   blades.view.visible = false;
   fx.layers.strikes.addChild(blades.view);
   const summons = makeFigurePool(makeSummonBaker(fx.bake), summonLayer);
@@ -264,7 +268,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     blades.view.visible = ring !== null;
     if (ring) {
       blades.view.position.set(px, py);
-      blades.update(Math.min(8, ring.count), ring.radius, 0, ring.angle, owners.get(ring.source)?.color);
+      blades.update(Math.min(RENDER_LOOKS.effects.orbit_blades, ring.count), ring.radius, 0, ring.angle, owners.get(ring.source)?.color);
     }
     batch.ensureLoot(state.pickups.length);
     const { bob_amp: bobAmp, bob_hz: bobHz, gold_spin_hz: spin, gold_frames: goldFrames } = RENDER_LOOKS.pickups;
@@ -327,6 +331,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       elites,
       radiusOf: (kind, big) => (big ? bossRadius || BOSS_FALLBACK_RADIUS : radii.get(kind) ?? ENEMY_FALLBACK_RADIUS),
       colorOf: kind => (kind ? crowdPaper(kind) : ENEMY.boss_layers[0]!),
+      looks: RENDER_LOOKS.effects,
     });
     if (p.hp < lastHp) fx.camera.hurt();
     if (state.level > lastLevel) fx.bursts.levelUp(p.x, p.y);
@@ -349,6 +354,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
       }
       hero.update({ vx: frozen ? 0 : p.vx, vy: frozen ? 0 : p.vy, hp: p.hp, maxHp: p.maxHp, shield: p.shield, safe: p.safeFor > 0, debuffs: state.debuffs.map(d => d.kind) }, frozen ? 0 : dt);
     },
+    tickEffects(dt) { fx.tick(dt); },
     render() { fx.render(); },
     setIdle(idle) { fx.setIdle(idle); },
     start() { fx.start(); },
@@ -364,6 +370,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         summons: summons.drawn(),
         trails: fx.trails.count(),
         marks: fx.marks.count(),
+        effects: { created: fx.attacks.created() + fx.bursts.created() + fx.scraps.created() + fx.numbers.created() },
         draws,
         renders: fx.renderCount(),
       };

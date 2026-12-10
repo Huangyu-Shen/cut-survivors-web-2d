@@ -40,5 +40,19 @@
   },
   "motion": {
     "snap_distance": 120
+  },
+  "effects": {
+    "attack_capacity": 160,
+    "burst_pieces": 700,
+    "scrap_pieces": 700,
+    "wave_capacity": 48,
+    "number_capacity": 48,
+    "crit_slashes": 6,
+    "orbit_blades": 8,
+    "impact_min_radius": 24
+  },
+  "hero": {
+    "rim_ink": 3,
+    "rim_paper": 4
   }
 }

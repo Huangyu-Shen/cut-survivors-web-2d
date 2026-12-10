@@ -4,6 +4,7 @@
 //   ?run=1       measure as soon as the page is up
 //   ?expect=x    the graphics card the run is meant to measure (a word of its name)
 //   ?manual=1    the loop does not run; only window.game.step() moves the battle
+//   ?field=empty no stress load: the plain starting field, for checks that read pixels
 //   ?skills=1    adds the M3 skill cards (fireball, boomerang, verdict, strike) to the build
 //
 // Arrows move the hero outside a measured run; Enter starts one; S saves its result.
@@ -71,9 +72,12 @@ const ROOM = Math.ceil((RULES.warmupSeconds + RULES.seconds + 5) * settings.fram
 export async function startStress(): Promise<void> {
   document.documentElement.dataset.page = 'cut-survivor-stress';
   const config = buildRunConfig(settings.seed);
+  // The load's 150 enemy shots and 3 warnings are drawn over the player's effects, so a
+  // pixel check on those effects needs a field without them.
+  const empty = params.get('field') === 'empty';
   const fresh = (): Run => {
     const run = createRun({ character: CHARACTERS[0]!, ...config });
-    loadRun(run, config.cards, LOAD, BUILD);
+    if (!empty) loadRun(run, config.cards, LOAD, BUILD);
     return run;
   };
   let state = fresh();
@@ -119,17 +123,21 @@ export async function startStress(): Promise<void> {
     mark = performance.now();
     stage.snapshot(state);
     stepRun(state, move, STEP);
-    keepLoad(state, LOAD, config.cards);
+    if (!empty) keepLoad(state, LOAD, config.cards);
     passed('sim');
     steps++;
     keys.endStep();
   }
 
   const advance = makeFixedStep(step);
+  const injected: [kind: number, x: number, y: number, value: number][] = [];
   function frame(seconds: number, run: () => number): void {
     for (const p of PARTS) spent[p] = 0;
     const alpha = run();
     mark = performance.now();
+    for (const event of injected.splice(0)) state.events.push(...event);
+    // This page owns the loop, so it ages the effects as the game's frame loop would.
+    stage.tickEffects(seconds);
     stage.fire(state);
     state.events.clear();
     passed('fx');
@@ -236,12 +244,15 @@ export async function startStress(): Promise<void> {
     get state() {
       return {
         steps, hero: { ...state.player }, kills: state.kills, onField: summary(),
+        time: state.clock.elapsed, gold: state.gold,
+        damage: { effective: Array.from(state.damageRecord.effective), overkill: Array.from(state.damageRecord.overkill), hits: Array.from(state.damageRecord.hits) },
         gpu: stage.gpu(), batch: stage.stats().batch,
       };
     },
     press: keys.press,
     hold: keys.hold,
     stats: () => stage.stats(),
+    inject(kind, x, y, value) { injected.push([kind, x, y, value]); },
     step(n = 1, draw = true) {
       for (let i = 0; i < n; i++) {
         if (draw) frame(STEP, () => { step(); return 1; });

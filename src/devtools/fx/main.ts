@@ -1,9 +1,9 @@
 // The battle effects in a scripted scene, for looking at and tuning them.
 // Open /fx.html under npm run dev; /fx.html?view=summons shows the summon sheet instead.
 import { BLUE, ORANGE, RED, WINE, makeEvents, outline, type ShapeName } from '../../core';
-import { cutMark } from '../../content';
+import { RENDER_LOOKS, cutMark } from '../../content';
 import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_CRIT, EVT_DODGE, EVT_EXPLOSION, EVT_HERO_HURT, EVT_HIT } from '../../game';
-import { createFxStage, cut, dispatchEvents, makeBlades, makeBoss, makeElite, makeEliteBars, makeFigurePool, makeHero, makeMerchant, makePickup, makePortal, makeSummonBaker, orbitRing, turn, type FxStage, type Warning } from '../../render';
+import { ENEMY_IMPACT, createFxStage, cut, dispatchEvents, makeBlades, makeBoss, makeElite, makeEliteBars, makeFigurePool, makeHero, makeMerchant, makePickup, makePortal, makeSummonBaker, orbitRing, turn, type FxStage, type Warning } from '../../render';
 import { previewSummon, runSummonPreview } from './summons';
 
 const stage = await createFxStage(document.querySelector('canvas')!);
@@ -20,7 +20,7 @@ function runScene(stage: FxStage): void {
     stage.below.addChild(node);
     return { node, color, gone: 0 };
   });
-  const portal = makePortal(), boss = makeBoss(96, 'hunter'), hero = makeHero(), blades = makeBlades();
+  const portal = makePortal(), boss = makeBoss(96, 'hunter'), hero = makeHero(RENDER_LOOKS.hero), blades = makeBlades(RENDER_LOOKS.effects.orbit_blades);
   portal.view.position.set(280, 250);
   boss.view.position.set(1220, 420);
   stage.above.addChild(portal.view, boss.view, blades.view, hero.view);
@@ -44,12 +44,12 @@ function runScene(stage: FxStage): void {
   stage.above.addChild(eliteBar.view);
   const ring = { template: 'orbit', levels: [{ count: 5, distance: 110, radius: 55, period: 3, inner: 0.25 }] };
   const events = makeEvents(64);
-  const sinks = { attacks: stage.attacks, bursts: stage.bursts, camera: stage.camera, numbers: stage.numbers };
+  const sinks = { attacks: stage.attacks, scraps: stage.scraps, bursts: stage.bursts, camera: stage.camera, numbers: stage.numbers };
   const bossRadius = 96;
   const play = (): void => {
     dispatchEvents(events, [], sinks, {
       hero: { x: hero.view.x, y: hero.view.y }, elites: [{ x: 640, y: 190, radius: 34 }, { x: 1220, y: 420, radius: bossRadius }],
-      radiusOf: (_k, big) => (big ? bossRadius : 34), colorOf: () => RED,
+      radiusOf: (_k, big) => (big ? bossRadius : 34), colorOf: () => RED, looks: RENDER_LOOKS.effects,
     });
     events.clear();
   };
@@ -92,7 +92,7 @@ function runScene(stage: FxStage): void {
       if (far < 96) {
         one.node.visible = false;
         one.gone = 1.5;
-        stage.bursts.shred(one.node.x, one.node.y, one.color);
+        stage.scraps.shred(one.node.x, one.node.y, one.color);
       }
     }
     const beat = (t % 2.4) / 1.8;
@@ -119,7 +119,7 @@ function runScene(stage: FxStage): void {
     const due = Math.floor((t + 0.6) / 2.4);
     if (due > strikes) {
       strikes = due;
-      stage.bursts.impact(960, 690, 112);
+      stage.bursts.impact(960, 690, 112, ENEMY_IMPACT);
       stage.camera.shake(0.35);
     }
   });
@@ -140,7 +140,7 @@ function runScene(stage: FxStage): void {
     ['受伤事件', () => { events.push(EVT_HERO_HURT, hero.view.x, hero.view.y, 14); play(); }],
     ['炸弹', () => { events.push(EVT_EXPLOSION, hero.view.x, hero.view.y, 0); play(); }],
     ['首领击碎事件', () => { events.push(EVT_BOSS_DEATH, boss.view.x, boss.view.y, 0); play(); }],
-    ['击杀', () => { for (let i = 0; i < 12; i++) stage.bursts.shred(hero.view.x + (Math.random() - 0.5) * 260, hero.view.y + (Math.random() - 0.5) * 200, RED, 8); }],
+    ['击杀', () => { for (let i = 0; i < 12; i++) stage.scraps.shred(hero.view.x + (Math.random() - 0.5) * 260, hero.view.y + (Math.random() - 0.5) * 200, RED, 8); }],
     ['升级', () => stage.bursts.levelUp(hero.view.x, hero.view.y)],
     ['受伤', () => { hp = hp > 24 ? hp - 24 : 100; safe = 0.6; stage.camera.hurt(); }],
     ['首领学招', () => { boss.learn(cutMark((['w_fireball', 'w_sweep', 'w_chain', 'w_icespike'] satisfies string[])[learned++ % 4]!)); stage.camera.shake(0.5); }],

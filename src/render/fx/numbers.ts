@@ -3,6 +3,7 @@
 // keep their own look so they stay readable in a crowd.
 import { Container, Text, type TextStyleOptions } from 'pixi.js';
 import { CARD, GOLD, INK, RED, WINE } from '../../core';
+import { watchCreated } from './pooled';
 
 /** What a number says: a plain hit, a crit, a hit on an elite or BOSS, damage to the hero, or a dodge. */
 export type NumberKind = 'hit' | 'crit' | 'elite' | 'hurt' | 'dodge';
@@ -28,7 +29,7 @@ export interface NumberTracker {
 }
 
 /** The merging and ageing, with nothing drawn. At most `max` numbers; the oldest goes first. */
-export function makeTracker(max = 48): NumberTracker {
+export function makeTracker(max: number): NumberTracker {
   const items: Floating[] = [];
   return {
     items,
@@ -72,27 +73,25 @@ export interface Numbers {
   configure(options: { enabled: boolean }): void;
   /** How many numbers are showing. */
   showing(): number;
+  /** Text objects made since startup; the pool keeps this at zero. */
+  created(): number;
 }
 
 /** The numbers as drawn text: a fixed pool, each floating up as it ages. */
-export function makeNumbers(max = 48): Numbers {
+export function makeNumbers(max: number): Numbers {
   const view = new Container(), tracker = makeTracker(max);
-  const pool: { text: Text; shown: string }[] = [];
-  function slot(i: number): { text: Text; shown: string } {
-    let s = pool[i];
-    if (!s) {
-      const text = new Text({ text: '', style: STYLES.hit });
-      text.anchor.set(0.5);
-      view.addChild(text);
-      s = { text, shown: '' };
-      pool.push(s);
-    }
-    return s;
-  }
+  const pool = Array.from({ length: max }, () => {
+    const text = new Text({ text: '', style: STYLES.hit });
+    text.anchor.set(0.5);
+    text.visible = false;
+    view.addChild(text);
+    return { text, shown: '' };
+  });
+  const created = watchCreated(view);
   function sync(): void {
     const list = tracker.items;
     list.forEach((n, i) => {
-      const s = slot(i), label = n.kind === 'dodge' ? '闪避' : String(n.value), key = `${n.kind}:${label}`;
+      const s = pool[i]!, label = n.kind === 'dodge' ? '闪避' : String(n.value), key = `${n.kind}:${label}`;
       if (s.shown !== key) {
         s.text.text = label;
         s.text.style = STYLES[n.kind];
@@ -120,5 +119,6 @@ export function makeNumbers(max = 48): Numbers {
       if (!enabled) { tracker.clear(); sync(); }
     },
     showing: () => tracker.items.length,
+    created,
   };
 }

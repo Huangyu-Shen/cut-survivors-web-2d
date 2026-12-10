@@ -26,6 +26,8 @@ export interface GameHook {
   step(n?: number, draw?: boolean): void;
   /** The core loop's log: the loop() steps (act, result, reward). A check empties it after each step. */
   readonly events?: unknown[];
+  /** Tool pages only: queues one battle event for the next drawn step. */
+  inject?(kind: number, x: number, y: number, value: number): void;
   /** Live effect counts (damage numbers on screen, camera shake energy), for checks. */
   stats?(): {
     numbers: number;
