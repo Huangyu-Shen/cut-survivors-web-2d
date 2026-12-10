@@ -99,15 +99,22 @@ test('a heavy build leaves the hero readable: effects beside them fade once over
   const errors = await open(page, 'manual=1&skills=1');
   await page.evaluate(() => window.game!.step(300, true));
   for (let n = 1; n <= 10; n++) {
-    const broken = await page.evaluate(([share, limit]) => {
+    const { checked, broken } = await page.evaluate(([share, limit, burst]) => {
       const wrong: string[] = [];
+      let over = 0;
+      // The natural fight rarely passes the budget, so each window starts with a volley beside the hero.
+      const hero = (window.game!.state as { hero: { x: number; y: number } }).hero;
+      for (let i = 0; i < limit!; i++) window.game!.inject!(burst!, hero.x, hero.y, 120);
       for (let i = 0; i < 300; i++) {
         window.game!.step(1, true);
         const e = (window.game!.stats!() as unknown as { effects: Effects }).effects;
-        if (e.nearCount && e.load > limit && e.nearAlpha > e.nearAlphaUndimmed * share + 0.01) wrong.push(`${e.nearAlpha}/${e.nearAlphaUndimmed}`);
+        if (!e.nearCount || e.load <= limit!) continue;
+        over++;
+        if (e.nearAlpha > e.nearAlphaUndimmed * share! + 0.01) wrong.push(`${e.nearAlpha}/${e.nearAlphaUndimmed}`);
       }
-      return wrong;
-    }, [NEAR_ALPHA, looks.effects.budget.limit] as const);
+      return { checked: over, broken: wrong };
+    }, [NEAR_ALPHA, looks.effects.budget.limit, EVT_BURST]);
+    expect(checked, `window ${n} went over budget`).toBeGreaterThan(0);
     expect(broken, `window ${n}`).toEqual([]);
     await page.screenshot({ path: `production/qa/evidence/area-g-ae2-${String(n).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 70 });
   }

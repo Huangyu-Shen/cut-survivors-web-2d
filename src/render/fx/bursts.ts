@@ -132,7 +132,9 @@ export function makeBursts({ pieces: capacity, waves: waveCapacity, budget }: { 
         w.age += dt;
         const k = Math.min(1, w.age / w.life);
         w.node.scale.set(w.from + (w.to - w.from) * easeOut(k));
-        w.node.alpha = w.claim ? budget!.aged(w.claim, 1 - k * k) : 1 - k * k;
+        // The impact enters the frame's record once, through the wave that holds its claim.
+        const own = 1 - k * k;
+        w.node.alpha = !w.claim ? own : w.owns ? budget!.aged(w.claim, own) : budget!.alpha(w.claim, own);
         if (k >= 1) end(w);
       }
     },
