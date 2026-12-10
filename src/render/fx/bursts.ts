@@ -5,6 +5,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, GOLD, ORANGE, makePool, makeRng, outline, regular, star } from '../../core';
 import { ENEMY } from '../../content';
+import type { Budget, Claim } from './budget';
 import { easeOut } from './cut';
 import { watchCreated } from './pooled';
 
@@ -27,7 +28,7 @@ export interface Bursts {
   created(): number;
 }
 
-export function makeBursts({ pieces: capacity, waves: waveCapacity }: { pieces: number; waves: number }): Bursts {
+export function makeBursts({ pieces: capacity, waves: waveCapacity, budget }: { pieces: number; waves: number; budget?: Budget }): Bursts {
   const view = new Container(), rings = new Container();
   const pool = makePool(capacity), rng = makeRng(23);
   const pieces = Array.from({ length: capacity }, (_, i) => {
@@ -41,7 +42,7 @@ export function makeBursts({ pieces: capacity, waves: waveCapacity }: { pieces: 
     const node = new Graphics(); // pool:
     node.visible = false;
     rings.addChild(node);
-    return { node, age: 0, life: 0, from: 0, to: 0, started: 0, busy: false };
+    return { node, age: 0, life: 0, from: 0, to: 0, started: 0, busy: false, claim: undefined as Claim | undefined, owns: false };
   });
   const created = watchCreated(view, rings);
   let started = 0;
@@ -62,15 +63,25 @@ export function makeBursts({ pieces: capacity, waves: waveCapacity }: { pieces: 
     fall[i] = gravity;
   }
   /** A ring shape that scales and fades; the oldest is redrawn when all are busy. */
-  function wave(draw: (g: Graphics) => void, x: number, y: number, seconds: number, from: number, to: number): void {
+  function wave(draw: (g: Graphics) => void, x: number, y: number, seconds: number, from: number, to: number, claim?: Claim, owns = false): void {
     const w = waves.find(one => !one.busy) ?? waves.reduce((a, b) => (a.started <= b.started ? a : b));
-    Object.assign(w, { age: 0, life: seconds, from, to, started: ++started, busy: true });
+    end(w);
+    const size = claim?.size ?? 1, life = claim ? budget!.life(seconds) : seconds;
+    Object.assign(w, { age: 0, life, from: from * size, to: to * size, started: ++started, busy: true, claim, owns });
     draw(w.node.clear());
     w.node.position.set(x, y);
-    w.node.scale.set(from);
-    w.node.alpha = 1;
+    w.node.scale.set(w.from);
+    w.node.alpha = claim ? budget!.alpha(claim, 1) : 1;
     w.node.visible = true;
     rings.addChild(w.node); // newest on top
+  }
+
+  /** Frees a wave, giving back the room its impact held. */
+  function end(w: (typeof waves)[number]): void {
+    if (w.claim && w.owns) budget!.release(w.claim);
+    w.claim = undefined;
+    w.busy = false;
+    w.node.visible = false;
   }
 
   return {
@@ -80,8 +91,10 @@ export function makeBursts({ pieces: capacity, waves: waveCapacity }: { pieces: 
       for (let n = 0; n < count; n++) toss(x, y, n % 4 === 3 ? CARD : color, 230, 0.5, 1, 260);
     },
     impact(x, y, r, tones) {
-      wave(g => g.poly(star(10, r, r * 0.56).flat()).fill({ color: tones.edge, alpha: 0.85 }), x, y, 0.32, 0.45, 1.12);
-      wave(g => g.poly(star(10, r * 0.55, r * 0.3, 0.3).flat()).fill(tones.core), x, y, 0.22, 0.5, 1.1);
+      // One claim for the whole impact, held by its longer outer star.
+      const claim = budget?.admit('impact', x, y, r);
+      wave(g => g.poly(star(10, r, r * 0.56).flat()).fill({ color: tones.edge, alpha: 0.85 }), x, y, 0.32, 0.45, 1.12, claim, true);
+      wave(g => g.poly(star(10, r * 0.55, r * 0.3, 0.3).flat()).fill(tones.core), x, y, 0.22, 0.5, 1.1, claim);
       for (let n = 0; n < 16; n++) toss(x, y, tones.scraps[n % tones.scraps.length]!, r * 4, 0.45, 1, 200);
     },
     levelUp(x, y) {
@@ -119,11 +132,8 @@ export function makeBursts({ pieces: capacity, waves: waveCapacity }: { pieces: 
         w.age += dt;
         const k = Math.min(1, w.age / w.life);
         w.node.scale.set(w.from + (w.to - w.from) * easeOut(k));
-        w.node.alpha = 1 - k * k;
-        if (k >= 1) {
-          w.busy = false;
-          w.node.visible = false;
-        }
+        w.node.alpha = w.claim ? budget!.aged(w.claim, 1 - k * k) : 1 - k * k;
+        if (k >= 1) end(w);
       }
     },
     showing: () => pool.count,

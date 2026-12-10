@@ -3,6 +3,7 @@
 // is started once and plays itself out.
 import { Container, Graphics } from 'pixi.js';
 import { BLUE, CARD, GOLD, INK, ORANGE, RED, hash, regular, rough, star, type Point } from '../../core';
+import type { BigKind, Budget, Claim } from './budget';
 import { easeOut } from './cut';
 import { watchCreated } from './pooled';
 
@@ -31,9 +32,12 @@ export interface Attacks {
   created(): number;
 }
 
-interface Live { node: Graphics; age: number; life: number; step(node: Graphics, k: number, age: number): void }
+interface Live { node: Graphics; age: number; life: number; step(node: Graphics, k: number, age: number): void; claim: Claim | undefined }
 
-export function makeAttacks({ capacity }: { capacity: number }): Attacks {
+/** The disc a large effect covers, for the budget. */
+interface Area { kind: BigKind; r: number }
+
+export function makeAttacks({ capacity, budget }: { capacity: number; budget?: Budget }): Attacks {
   const view = new Container();
   const live: Live[] = [];
   const idle = Array.from({ length: capacity }, () => {
@@ -45,18 +49,25 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
   const created = watchCreated(view);
   let seed = 0;
 
-  function play(x: number, y: number, life: number, step: Live['step']): Graphics {
+  function drop(item: Live): Graphics {
+    if (item.claim) budget!.release(item.claim);
+    return item.node;
+  }
+
+  function play(x: number, y: number, life: number, step: Live['step'], area?: Area): Graphics {
     // The oldest goes first when the screen is full.
-    const node = idle.pop() ?? live.shift()!.node;
+    const node = idle.pop() ?? drop(live.shift()!);
+    const claim = area && budget?.admit(area.kind, x, y, area.r);
     node.clear();
     node.position.set(x, y);
     node.rotation = 0;
-    node.scale.set(1);
+    node.scale.set(claim?.size ?? 1);
     node.alpha = 1;
     node.visible = true;
     view.addChild(node); // moves it to the top, so the newest attack draws over older ones
-    live.push({ node, age: 0, life, step });
+    live.push({ node, age: 0, life: claim ? budget!.life(life) : life, step, claim });
     step(node, 0, 0);
+    if (claim) node.alpha = budget!.alpha(claim, node.alpha);
     return node;
   }
 
@@ -88,7 +99,7 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
         const now = r * easeOut(k), jag = edge.map(([px, py], i): Point => { const q = now * (1 + (hash(i) - 0.5) * 0.14); return [px * q, py * q]; });
         g.clear().poly(jag.flat()).fill({ color, alpha: 0.2 * (1 - k) }).stroke({ color, width: 10 * (1 - k) + 2 });
         g.alpha = 1 - k * k;
-      });
+      }, { kind: 'pulse', r });
     },
     fan(x, y, angle, spread, r, color = ORANGE) {
       // A cone of separate blades: each walks out along its own spoke, so the
@@ -112,7 +123,7 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
         const now = r * easeOut(k);
         g.clear().circle(0, 0, Math.max(1, now)).stroke({ color, width: 9 * (1 - k) + 2, alpha: 0.85 });
         g.alpha = 1 - k * k;
-      });
+      }, { kind: 'ring', r });
     },
     strike(x, y, r, color = RED) {
       play(x, y, 0.65, (g, k) => {
@@ -137,7 +148,7 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
           g.circle(0, 0, r * 0.5 * Math.min(1, (k - 0.18) * 2.4)).fill({ color, alpha: 0.85 * (1 - k) }).circle(0, 0, r * 0.22).fill({ color: CARD, alpha: 0.95 * (1 - k) });
         }
         g.alpha = 1 - Math.max(0, k - 0.75) / 0.25;
-      });
+      }, { kind: 'strike', r });
     },
     bolt(points, color = GOLD) {
       const base = ++seed;
@@ -176,7 +187,7 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
         g.clear().poly(star(11, q, q * 0.62, turned).flat()).fill(color).poly(star(9, q * 0.66, q * 0.36, turned + 0.4).flat()).fill(k < 0.4 ? CARD : RED);
         if (k > 0.25) g.circle(0, 0, q * 0.5 * (k - 0.25) * 1.9).fill({ color: INK, alpha: 0.85 });
         g.alpha = 1 - k ** 3;
-      });
+      }, { kind: 'blast', r });
     },
     markBurst(x, y, r, color = RED) {
       // Three claw cuts crossing outward, the verdict's third mark tearing open.
@@ -190,7 +201,7 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
         }
         g.circle(0, 0, r * 0.3 * (0.4 + k)).fill({ color: CARD, alpha: 0.7 * (1 - k) });
         g.alpha = 1 - k * k;
-      });
+      }, { kind: 'markBurst', r });
     },
     block(x, y, r) {
       play(x, y, 0.28, (g, k) => {
@@ -203,13 +214,14 @@ export function makeAttacks({ capacity }: { capacity: number }): Attacks {
         const item = live[i]!;
         item.age += dt;
         if (item.age >= item.life) {
-          item.node.clear();
+          drop(item).clear();
           item.node.visible = false;
           idle.push(item.node);
           live.splice(i, 1);
           continue;
         }
         item.step(item.node, item.age / item.life, item.age);
+        if (item.claim) item.node.alpha = budget!.aged(item.claim, item.node.alpha);
       }
     },
   };

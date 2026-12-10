@@ -41,6 +41,8 @@ export interface Result extends Verdict {
   onField: Record<string, number>;
   kills: number;
   rules: Rules;
+  /** The player's large effects over the measured frames (Area G R8). */
+  effects: { peakBig: number; meanBig: number; budgetHits: number; nearAlphaMean: number; created: number };
   /** The measured page runs the shipped battle draw, not the old demo horde. */
   pipeline: 'main-stage';
 }
@@ -93,6 +95,8 @@ export async function startStress(): Promise<void> {
   const gaps = new Float64Array(ROOM);
   const times = Object.fromEntries(PARTS.map(p => [p, new Float64Array(ROOM)])) as Record<Part, Float64Array>;
   let frames = 0, elapsed = 0;
+  // Running sums over the measured frames, so recording allocates nothing.
+  let counted = 0, peakBig = 0, bigSum = 0, hitsBefore = 0, nearFrames = 0, nearSum = 0;
   const spent = Object.fromEntries(PARTS.map(p => [p, 0])) as Record<Part, number>; // this frame
   let verdict: Result | undefined;
   // The panel's running averages.
@@ -102,6 +106,7 @@ export async function startStress(): Promise<void> {
   function begin(): void {
     state = fresh();
     phase = 'measuring'; steps = 0; frames = 0; elapsed = 0; verdict = undefined; window.stressResult = undefined;
+    counted = 0; peakBig = 0; bigSum = 0; nearFrames = 0; nearSum = 0; hitsBefore = stage.stats().effects.hits;
     stage.show('play', state);
   }
 
@@ -136,9 +141,10 @@ export async function startStress(): Promise<void> {
     const alpha = run();
     mark = performance.now();
     for (const event of injected.splice(0)) state.events.push(...event);
-    // This page owns the loop, so it ages the effects as the game's frame loop would.
-    stage.tickEffects(seconds);
     stage.fire(state);
+    // This page owns the loop, so it ages the effects as the game's frame loop would:
+    // after the step's new ones have started, before the draw.
+    stage.tickEffects(seconds);
     state.events.clear();
     passed('fx');
     stage.animate(seconds, state);
@@ -180,6 +186,14 @@ export async function startStress(): Promise<void> {
     gaps[frames] = gap * 1000;
     for (const p of PARTS) times[p][frames] = spent[p];
     frames++; elapsed += gap;
+    const effects = stage.stats().effects;
+    if (elapsed <= RULES.warmupSeconds) hitsBefore = effects.hits;
+    else {
+      counted++;
+      peakBig = Math.max(peakBig, effects.big);
+      bigSum += effects.big;
+      if (effects.nearCount) { nearFrames++; nearSum += effects.nearAlpha; }
+    }
     if (elapsed >= RULES.warmupSeconds + RULES.seconds || frames === ROOM) finish();
   }
 
@@ -203,6 +217,12 @@ export async function startStress(): Promise<void> {
     verdict = {
       ...judged, gpu, renderer: gpu, canvas: size, parts, rules: RULES, kills: state.kills,
       onField: { ...summary() }, pipeline: 'main-stage',
+      effects: {
+        peakBig, meanBig: counted ? bigSum / counted : 0,
+        budgetHits: stage.stats().effects.hits - hitsBefore,
+        nearAlphaMean: nearFrames ? nearSum / nearFrames : 0,
+        created: stage.stats().effects.created,
+      },
     };
     phase = 'done';
     panelNow = true; // show the verdict on this very frame

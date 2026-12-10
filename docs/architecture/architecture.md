@@ -64,6 +64,8 @@ cut-survivors-web-2d/
 | `app` | 以上全部 |
 | `devtools` | 全部；正式模块不得引用它 |
 
+画面层级与可读性（`render/fx`）：玩家自己的效果画在主角和敌方预警之下，敌方冲击、精英与 BOSS 碎裂、升级在最上层；大面积玩家特效按面积占用一份共享预算（`budget.ts`），超出后变淡、爆炸缩小、主角身边再淡一些；特效图形开局建好、反复使用。数值都在 `data/render_looks.json`。
+
 只有 `render` 能引用 PixiJS。`core`、`content` 和 `game` 不使用浏览器接口（`tsconfig.core.json` 的类型检查保证）。
 
 数据流向：

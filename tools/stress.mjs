@@ -129,6 +129,7 @@ export async function stressRun({ time, platform = process.platform, cards = car
         `${card.title}：${passed ? '通过' : valid ? '不通过' : '不算数'}`,
         `  实际显卡：${result.gpu}`,
         `  画面 ${result.canvas.width}×${result.canvas.height}，平均 ${result.fps.toFixed(1)} 帧，慢帧 ${(result.slowShare * 100).toFixed(2)}%，卡顿 ${result.hitches} 次，最长间隔 ${result.longestMs.toFixed(1)} 毫秒`,
+        ...(result.effects ? [`  大面积特效 峰值 ${result.effects.peakBig}，平均 ${result.effects.meanBig.toFixed(1)}，超预算 ${result.effects.budgetHits} 次，主角旁平均不透明度 ${result.effects.nearAlphaMean.toFixed(2)}，新建图形 ${result.effects.created}`] : []),
         ...[...invalid, ...result.failures].map(reason => `  原因：${reason}`),
       ].join('\n'));
     } catch (error) {

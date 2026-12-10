@@ -86,6 +86,27 @@ export interface EffectLooks {
   orbit_blades: number;
   /** Smallest drawn radius of a fireball's own burst. */
   impact_min_radius: number;
+  budget: BudgetLooks;
+}
+
+/** How much of the screen the player's large effects may fill (render/fx/budget.ts). */
+export interface BudgetLooks {
+  /** A radius that costs exactly 1; cost grows with area between the two bounds. */
+  ref_radius: number;
+  cost_min: number;
+  cost_max: number;
+  /** Summed cost past which effects are drawn fainter, and the one under reduced motion. */
+  limit: number;
+  reduced_limit: number;
+  /** How faint and how small an effect may get. */
+  alpha_floor: number;
+  size_floor: number;
+  /** Past the limit, effects this close to the hero fade to near_alpha, back to full over near_fade. */
+  near_radius: number;
+  near_fade: number;
+  near_alpha: number;
+  /** Share of its time a large effect plays under reduced motion. */
+  reduced_life: number;
 }
 
 /** The hero's two-tone outline: an ink ring inside a paper ring. */
@@ -143,6 +164,27 @@ function readEffects(raw: unknown): EffectLooks {
   }
   out.impact_min_radius = value(effects, 'effects', 'impact_min_radius');
   if (!(out.impact_min_radius > 0)) throw new Error('render looks: effects.impact_min_radius must be more than 0');
+  out.budget = readBudget(effects);
+  return out;
+}
+
+const BUDGET_KEYS = [
+  'ref_radius', 'cost_min', 'cost_max', 'limit', 'reduced_limit', 'alpha_floor', 'size_floor',
+  'near_radius', 'near_fade', 'near_alpha', 'reduced_life',
+] as const;
+
+function readBudget(raw: unknown): BudgetLooks {
+  const budget = table(raw, 'budget');
+  const out = {} as BudgetLooks;
+  for (const key of BUDGET_KEYS) {
+    out[key] = value(budget, 'effects.budget', key);
+    if (!(out[key] > 0)) throw new Error(`render looks: effects.budget.${key} must be more than 0`);
+  }
+  for (const key of ['alpha_floor', 'size_floor', 'near_alpha', 'reduced_life'] as const) {
+    if (out[key] > 1) throw new Error(`render looks: effects.budget.${key} must be at most 1`);
+  }
+  if (out.reduced_limit > out.limit) throw new Error('render looks: effects.budget.reduced_limit must be at most limit');
+  if (out.cost_min > out.cost_max) throw new Error('render looks: effects.budget.cost_min must be at most cost_max');
   return out;
 }
 

@@ -8,6 +8,7 @@ import { star } from '../../core';
 import { RENDER_LOOKS } from '../../content';
 import { table } from '../horde/paper';
 import { makeAttacks, type Attacks } from './attacks';
+import { makeBudget, type Budget } from './budget';
 import { makeBursts, type Bursts } from './bursts';
 import { makeCamera, type Camera } from './camera';
 import { makeFlight, type Flight } from './flight';
@@ -44,6 +45,8 @@ export interface FxStage {
   /** Thrown paper the player causes, below the hero (KTD1). */
   scraps: Bursts;
   attacks: Attacks;
+  /** The room the player's large effects share. */
+  budget: Budget;
   camera: Camera;
   /** Calls run on every frame with the seconds passed, before drawing. */
   onFrame(run: (seconds: number) => void): void;
@@ -74,7 +77,7 @@ export const EFFECT_PLACEMENT = {
   numbers: ['numbers'],
 } as const;
 
-export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, height = 900): Promise<FxStage> {
+export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, height = 900, { reducedMotion = false } = {}): Promise<FxStage> {
   const fitted = () => Math.min(innerWidth / width, innerHeight / height);
   const app = new Application();
   await app.init({ canvas, width, height, resolution: fitted() * devicePixelRatio, background: '#EDE6D6', antialias: true, preference: 'webgl', autoStart: false });
@@ -104,8 +107,9 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   const sizes = RENDER_LOOKS.effects;
   const hazards = makeHazards(), camera = makeCamera(width, height);
   const bursts = makeBursts({ pieces: sizes.burst_pieces, waves: sizes.wave_capacity });
-  const scraps = makeBursts({ pieces: sizes.scrap_pieces, waves: sizes.wave_capacity });
-  const attacks = makeAttacks({ capacity: sizes.attack_capacity });
+  const budget = makeBudget(sizes.budget, reducedMotion);
+  const scraps = makeBursts({ pieces: sizes.scrap_pieces, waves: sizes.wave_capacity, budget });
+  const attacks = makeAttacks({ capacity: sizes.attack_capacity, budget });
   const zones = makeZones(), pulls = makePulls(), numbers = makeNumbers(sizes.number_capacity);
   // Camera shake moves the whole world; field moves game objects by -hero.
   const bake = (node: Container): Texture => app.renderer.generateTexture({ target: node, resolution: 2, antialias: true });
@@ -122,6 +126,7 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   world.addChild(field);
   app.stage.addChild(ground, world, camera.frame);
   function tick(dt: number): void {
+    budget.frame();
     trails.update(dt);
     bursts.update(dt);
     scraps.update(dt);
@@ -130,7 +135,7 @@ export async function createFxStage(canvas: HTMLCanvasElement, width = 1600, hei
   }
   return {
     tick,
-    field, ground, layers, below, above, hazards, zones, pulls, flight, trails, marks, numbers, bursts, scraps, attacks, camera,
+    field, ground, layers, below, above, hazards, zones, pulls, flight, trails, marks, numbers, bursts, scraps, attacks, budget, camera,
     onFrame(run) {
       app.ticker.add(ticker => {
         const dt = Math.min(0.05, ticker.deltaMS / 1000);

@@ -71,6 +71,13 @@ describe('stressRun', () => {
     expect(text).toContain('平均帧数 40.0，低于 59');
   });
 
+  it('prints the large-effect numbers of a run that reports them', async () => {
+    const { text } = await attempt({
+      measure: card => ({ ...passing(card), result: { ...passing(card).result, effects: { peakBig: 12, meanBig: 4.26, budgetHits: 7, nearAlphaMean: 0.311, created: 0 } } }),
+    });
+    expect(text).toContain('大面积特效 峰值 12，平均 4.3，超预算 7 次，主角旁平均不透明度 0.31，新建图形 0');
+  });
+
   it('goes on to the next card when a run breaks, and says what broke', async () => {
     const { result, measured, saved, text } = await attempt({
       measure: card => { if (card === 'intel') throw new Error('browser closed'); return passing(card); },

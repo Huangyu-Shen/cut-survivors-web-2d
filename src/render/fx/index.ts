@@ -7,6 +7,7 @@ export { makeLabel } from './label';
 export { makeBursts, type Bursts, type ImpactTones } from './bursts';
 export { makeCamera, type Camera } from './camera';
 export { makeAttacks, type Attacks } from './attacks';
+export { makeBudget, type BigKind, type Budget, type BudgetStats } from './budget';
 export { drawEliteBar, makeElite, makeEliteBars, makeMerchant, makePickup, type EliteLook, type PickupKind, type Thing } from './things';
 export { EFFECT_PLACEMENT, createFxStage, type FxStage } from './stage';
 export { LAYER_ORDER, LAYER_STEP, makeLayers, type LayerName, type Layers } from './layers';

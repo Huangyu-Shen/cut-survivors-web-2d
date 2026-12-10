@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { ORANGE } from '../../../src/core';
 import { ENEMY } from '../../../src/content';
-import { makeAttacks, makeBursts, friendlyImpact } from '../../../src/render/fx';
+import { RENDER_LOOKS } from '../../../src/content';
+import { makeAttacks, makeBudget, makeBursts, friendlyImpact } from '../../../src/render/fx';
 
 const rings = (view: Container): Graphics[] => view.children[0]!.children as Graphics[];
 
@@ -66,5 +67,39 @@ describe('scrap rings and pieces', () => {
     for (const ring of rings(bursts.view).filter(g => g.visible)) {
       for (const step of ring.context.instructions) expect((step as { data: { style: { color: number } } }).data.style.color).not.toBe(warning);
     }
+  });
+});
+
+describe('effects share the budget', () => {
+  const look = RENDER_LOOKS.effects.budget;
+  const shapes = (view: { children: unknown[] }) => view.children as Graphics[];
+
+  it('draws a blast past the limit fainter and smaller, but still shows it (AE3)', () => {
+    const budget = makeBudget(look, false);
+    const attacks = makeAttacks({ capacity: 32, budget });
+    attacks.blast(0, 0, look.ref_radius, ORANGE);
+    const first = shapes(attacks.view).at(-1)!;
+    for (let i = 0; i < look.limit; i++) attacks.blast(0, 0, look.ref_radius, ORANGE);
+    const last = shapes(attacks.view).at(-1)!;
+    expect(last.visible).toBe(true);
+    expect(last.alpha).toBeGreaterThan(0);
+    expect(last.alpha).toBeLessThan(first.alpha);
+    expect(last.scale.x).toBeLessThan(1);
+    expect(last.scale.x).toBeGreaterThanOrEqual(look.size_floor);
+    attacks.pulse(0, 0, 100);
+    expect(shapes(attacks.view).at(-1)!.scale.x).toBe(1);
+  });
+
+  it('gives the room back when the oldest shape is reused or ends', () => {
+    const budget = makeBudget(look, false);
+    const attacks = makeAttacks({ capacity: 2, budget });
+    for (let i = 0; i < 1000; i++) attacks.blast(0, 0, look.ref_radius);
+    expect(budget.stats()).toMatchObject({ load: 2, big: 2 });
+    attacks.update(10);
+    expect(budget.stats()).toMatchObject({ load: 0, big: 0 });
+    const bursts = makeBursts({ pieces: 8, waves: 3, budget });
+    for (let i = 0; i < 100; i++) bursts.impact(0, 0, look.ref_radius, friendlyImpact(ORANGE));
+    bursts.update(10);
+    expect(budget.stats()).toMatchObject({ load: 0, big: 0 });
   });
 });

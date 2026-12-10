@@ -1,0 +1,91 @@
+{
+  "frames": 3601,
+  "seconds": 60.015299999999996,
+  "fps": 60.00136631825551,
+  "slowFrames": 0,
+  "slowShare": 0,
+  "hitches": 0,
+  "longestMs": 17.599999999998545,
+  "valid": true,
+  "invalid": [],
+  "failures": [],
+  "passed": true,
+  "gpu": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "parts": {
+    "sim": {
+      "average": 1.69425159674143,
+      "p99": 2.5
+    },
+    "fx": {
+      "average": 0.2540127742643474,
+      "p99": 0.6000000014901161
+    },
+    "draw": {
+      "average": 0.545070813672389,
+      "p99": 0.8000000007450581
+    },
+    "render": {
+      "average": 1.0888919744271266,
+      "p99": 3.300000000745058
+    }
+  },
+  "rules": {
+    "warmupSeconds": 5,
+    "seconds": 60,
+    "minFps": 59,
+    "slowMs": 20,
+    "slowShare": 0.01,
+    "hitchMs": 30,
+    "hitches": 3,
+    "longestMs": 50,
+    "softwareRenderers": [
+      "swiftshader",
+      "llvmpipe",
+      "softpipe",
+      "software rasterizer",
+      "basic render driver",
+      "microsoft basic render"
+    ]
+  },
+  "kills": 27644,
+  "onField": {
+    "normals": 2000,
+    "elites": 3,
+    "foeShots": 150,
+    "shots": 3,
+    "xp": 356,
+    "pickups": 400,
+    "warnings": 3,
+    "summons": 8,
+    "hostileSummons": 4,
+    "numbers": 44,
+    "crowd": 2000,
+    "loot": 400,
+    "shotParticles": 150,
+    "flash": 170,
+    "overflow": 0,
+    "leaks": 0
+  },
+  "pipeline": "main-stage",
+  "effects": {
+    "peakBig": 8,
+    "meanBig": 1.5456817550680366,
+    "budgetHits": 3,
+    "nearAlphaMean": 0.7722252391602296,
+    "created": 0
+  },
+  "fullscreen": "cdp",
+  "power": "plugged",
+  "card": "nvidia",
+  "flag": "--force_high_performance_gpu",
+  "platform": "win32",
+  "label": "g-m2",
+  "chrome": "158.0.8127.108",
+  "commit": "736cd6e",
+  "time": "2026-12-10T21:21:49.544Z"
+}

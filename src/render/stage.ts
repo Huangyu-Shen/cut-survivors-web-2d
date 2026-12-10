@@ -10,7 +10,7 @@ import { isAttachment, type Run } from '../game';
 import {
   createFxStage, dispatchEvents, drawEliteBar, footprintSpread, isFullTurn, makeBlades, makeBoss, makeElite, makeHero,
   makeMerchant, makePortal, orbitRing,
-  type AuraLook, type Boss, type EliteLook, type FxStage, type Hero, type MarkSpot,
+  type AuraLook, type Boss, type BudgetStats, type EliteLook, type FxStage, type Hero, type MarkSpot,
 } from './fx';
 import { paintBatchAtlas, type BatchAtlas } from './batch/atlas';
 import { makeBatch, type Batch, type BatchStats } from './batch/containers';
@@ -61,8 +61,8 @@ export interface Stage {
     trails: number;
     /** Verdict marks drawn this frame (Area F U18). */
     marks: number;
-    /** Effect graphics made since startup; the pools keep this at zero (R6). */
-    effects: { created: number };
+    /** Effect graphics made since startup (the pools keep it at zero, R6) and the large effects' budget (R4). */
+    effects: { created: number } & BudgetStats;
     draws: number; renders: number;
   };
   /** The graphics card and driver the battle is drawn with, for the stress evidence. */
@@ -98,7 +98,9 @@ function batchCaps(): { crowd: number; loot: number; foeShots: number } {
  */
 export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   const W = 1600, H = 900;
-  const fx: FxStage = await createFxStage(canvas, W, H);
+  // The player asked for less motion: large effects end sooner and trails are off.
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fx: FxStage = await createFxStage(canvas, W, H, { reducedMotion: still });
   const hero: Hero = makeHero(RENDER_LOOKS.hero);
   // The actors layer, bottom to top: pickups, summons, merchant, portal, elites, the BOSS, the hero.
   const pickupLayer = new Container(), summonLayer = new Container(), eliteLayer = new Container(), bossSlot = new Container(), eliteBars = new Graphics();
@@ -127,8 +129,6 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
   // Where every entity stood before the last fixed step, for the frame-to-frame
   // glide; a jump past render_looks.motion.snap_distance snaps instead.
   const interp = makeInterpolator(RENDER_LOOKS.motion.snap_distance);
-  // The player asked for less motion: attacks still play, their paper trails do not.
-  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** The card that owns each source slot this frame (held or sealed, U14/KTD13). */
   const owners = new Map<number, AttackLook>();
   const marked: MarkSpot[] = [];
@@ -303,6 +303,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     const p = state.player;
     if (lastHp < 0) { lastHp = p.hp; lastLevel = state.level; }
     readOwners(state);
+    fx.budget.focus(p.x, p.y, W, H);
     // Projectile shots are drawn in flight from run.bullets; instant attacks draw
     // the footprint of the card's own look, so the picture matches the hit area.
     for (const shot of state.pendingShots) {
@@ -370,7 +371,7 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
         summons: summons.drawn(),
         trails: fx.trails.count(),
         marks: fx.marks.count(),
-        effects: { created: fx.attacks.created() + fx.bursts.created() + fx.scraps.created() + fx.numbers.created() },
+        effects: { created: fx.attacks.created() + fx.bursts.created() + fx.scraps.created() + fx.numbers.created(), ...fx.budget.stats() },
         draws,
         renders: fx.renderCount(),
       };

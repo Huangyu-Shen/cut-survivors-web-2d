@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import looks from '../../data/render_looks.json' with { type: 'json' };
 
 const EVT_HAZARD_IMPACT = 11, EVT_BURST = 21;
 
@@ -86,4 +87,68 @@ test('a fireball under the hero wears no enemy colour, and the hero keeps its ou
   expect(counts.enemy, 'the hazard impact keeps the enemy colour').toBeGreaterThan(100);
   expect(counts.dark, 'the ink ring shows around the hero').toBeGreaterThan(0.15);
   expect(errors).toEqual([]);
+});
+
+interface Effects { big: number; load: number; hits: number; nearCount: number; nearAlpha: number; nearAlphaUndimmed: number; created: number }
+const effectsNow = (page: Page) => page.evaluate(() => (window.game!.stats!() as unknown as { effects: Effects }).effects);
+/** data/render_looks.json effects.budget.near_alpha. */
+const NEAR_ALPHA = looks.effects.budget.near_alpha;
+
+test('a heavy build leaves the hero readable: effects beside them fade once over budget (AE2)', async ({ page }) => {
+  test.setTimeout(600_000);
+  const errors = await open(page, 'manual=1&skills=1');
+  await page.evaluate(() => window.game!.step(300, true));
+  for (let n = 1; n <= 10; n++) {
+    const broken = await page.evaluate(([share, limit]) => {
+      const wrong: string[] = [];
+      for (let i = 0; i < 300; i++) {
+        window.game!.step(1, true);
+        const e = (window.game!.stats!() as unknown as { effects: Effects }).effects;
+        if (e.nearCount && e.load > limit && e.nearAlpha > e.nearAlphaUndimmed * share + 0.01) wrong.push(`${e.nearAlpha}/${e.nearAlphaUndimmed}`);
+      }
+      return wrong;
+    }, [NEAR_ALPHA, looks.effects.budget.limit] as const);
+    expect(broken, `window ${n}`).toEqual([]);
+    await page.screenshot({ path: `production/qa/evidence/area-g-ae2-${String(n).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 70 });
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a blast past the budget still plays and is counted (AE3)', async ({ page }) => {
+  const errors = await open(page, 'manual=1&field=empty');
+  const hero = await page.evaluate(() => (window.game!.state as { hero: { x: number; y: number } }).hero);
+  const blast = (count: number) => page.evaluate(([x, y, kind, n]) => {
+    for (let i = 0; i < n!; i++) window.game!.inject!(kind!, x! + 300, y!, 120);
+    window.game!.step(1, true);
+  }, [hero.x, hero.y, EVT_BURST, count]);
+  await blast(Math.ceil(looks.effects.budget.limit / 2));
+  const full = await effectsNow(page);
+  await blast(1);
+  const over = await effectsNow(page);
+  expect(over.big).toBeGreaterThan(full.big);
+  expect(over.hits).toBeGreaterThan(full.hits);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion plays fewer large effects at once (AE4)', async ({ page }) => {
+  test.setTimeout(600_000);
+  const meanBig = async (reducedMotion: 'reduce' | 'no-preference') => {
+    await page.emulateMedia({ reducedMotion });
+    const errors = await open(page, 'manual=1&skills=1');
+    await page.evaluate(() => window.game!.step(300, true));
+    const mean = await page.evaluate(() => {
+      let sum = 0;
+      for (let i = 0; i < 900; i++) {
+        window.game!.step(1, true);
+        sum += (window.game!.stats!() as unknown as { effects: Effects }).effects.big;
+      }
+      return sum / 900;
+    });
+    expect(errors).toEqual([]);
+    return mean;
+  };
+  const usual = await meanBig('no-preference');
+  const calm = await meanBig('reduce');
+  expect(usual).toBeGreaterThan(0);
+  expect(calm).toBeLessThan(usual * 0.7);
 });

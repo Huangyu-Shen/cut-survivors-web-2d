@@ -24,6 +24,10 @@ describe('render looks reader', () => {
     expect(read.effects).toEqual({
       attack_capacity: 160, burst_pieces: 700, scrap_pieces: 700, wave_capacity: 48,
       number_capacity: 48, crit_slashes: 6, orbit_blades: 8, impact_min_radius: 24,
+      budget: {
+        ref_radius: 120, cost_min: 0.25, cost_max: 4, limit: 10, reduced_limit: 5, alpha_floor: 0.35,
+        size_floor: 0.7, near_radius: 90, near_fade: 60, near_alpha: 0.4, reduced_life: 0.6,
+      },
     });
     expect(read.hero).toEqual({ rim_ink: 3, rim_paper: 4 });
     expect(Object.keys(read.crowd).sort()).toEqual([
@@ -111,5 +115,15 @@ describe('render looks reader', () => {
     const raw = copy();
     raw.hero[key] = value;
     expect(() => readRenderLooks(raw)).toThrow(key);
+  });
+});
+
+describe('effect budget table', () => {
+  it.each([
+    ['limit', 0], ['alpha_floor', 1.5], ['near_radius', 0], ['reduced_limit', 11], ['cost_min', 5], ['reduced_life', undefined],
+  ])('rejects effects.budget.%s = %s', (key, value) => {
+    const raw = copy();
+    raw.effects.budget[key] = value;
+    expect(() => readRenderLooks(raw)).toThrow(key === 'cost_min' ? 'cost_min' : key);
   });
 });
