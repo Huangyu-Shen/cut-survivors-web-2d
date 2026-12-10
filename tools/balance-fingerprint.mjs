@@ -13,7 +13,8 @@ export function fingerprintData(dir = 'data') {
   const files = readdirSync(dir).filter(name => name.endsWith('.json')).sort();
   const hash = createHash('sha256');
   for (const name of files) {
-    const bytes = readFileSync(join(dir, name));
+    // A checkout may rewrite line endings, which changes no value.
+    const bytes = Buffer.from(readFileSync(join(dir, name), 'utf8').replaceAll('\r\n', '\n'));
     hash.update(`${name}:${bytes.length}:`);
     hash.update(bytes);
     hash.update('\n');

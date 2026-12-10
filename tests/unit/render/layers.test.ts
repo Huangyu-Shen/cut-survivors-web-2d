@@ -348,7 +348,11 @@ describe('U12 readability wiring', () => {
       expect(rim.y).toBe(body.y);
     }
     expect(seen).toContain(0.35);
-    expect(rim.rotation).not.toBe(0);
+    // The same transform order as the body: pieces turn first, then the parent squashes.
+    const facing = body.children[0]!.children[0]!.rotation;
+    expect(facing).not.toBe(0);
+    expect(rim.rotation).toBe(0);
+    for (const ring of rim.children) expect(ring.rotation).toBe(facing);
     // Two open rings: neither covers the middle, so a blinking body still shows the table through it.
     const filled = rim.children.flatMap(ring => ring.children).filter(g => g.visible) as Graphics[];
     expect(filled).toHaveLength(2);

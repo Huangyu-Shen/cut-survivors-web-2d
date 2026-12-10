@@ -23,19 +23,21 @@ const record = (page: Page) => page.evaluate(() => {
 test('drawing the fight changes nothing about it (AE6)', async ({ page }) => {
   test.setTimeout(240_000);
   const errors = await open(page, 'manual=1&skills=1');
-  await page.evaluate(() => window.game!.step(300, true));
+  await page.evaluate(() => window.game!.step(1200, true));
   const drawn = await record(page);
   await open(page, 'manual=1&skills=1');
-  await page.evaluate(() => window.game!.step(300, false));
+  await page.evaluate(() => window.game!.step(1200, false));
   expect(await record(page)).toEqual(drawn);
   expect(drawn.kills as number).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
 test('a long fight reuses the effects it started with (AE5)', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const errors = await open(page, 'manual=1&skills=1');
+  // Warm up until the pools have filled, then a further minute of drawn fighting.
   await page.evaluate(() => window.game!.step(300, true));
+  await page.evaluate(() => window.game!.step(3600, true));
   const created = await page.evaluate(() => (window.game!.stats!() as unknown as { effects: { created: number } }).effects.created);
   expect(created).toBe(0);
   expect(errors).toEqual([]);

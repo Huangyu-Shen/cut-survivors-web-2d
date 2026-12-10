@@ -63,8 +63,9 @@ export function makeHero(look: HeroLooks): Hero {
       const step = Math.sin(t * (moving ? 16 : 3)), squash = step * (moving ? 0.06 : 0.025);
       body.scale.set(1 + squash, 1 - squash);
       body.y = moving ? -Math.abs(step) * 3 : 0;
-      // The outline moves with the body but never blinks with it.
-      rim.rotation = facing;
+      // The outline moves with the body but never blinks with it. Each ring turns inside
+      // rim, so the squash stays on the world's axes, as the body's does.
+      for (const ring of rim.children) ring.rotation = facing;
       rim.scale.copyFrom(body.scale);
       rim.y = body.y;
       body.alpha = state.safe && Math.floor(t * 18) % 2 ? 0.35 : 1;
