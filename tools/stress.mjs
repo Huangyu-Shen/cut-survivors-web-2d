@@ -7,6 +7,7 @@
 //   npm run stress -- --label=m1
 //   npm run stress -- --card=gpu --no-build
 //   npm run stress -- --skills --label=m3-skills
+//   npm run stress -- --skills --hud --label=h-m1   (with the DOM HUD and damage ranking)
 //   npm run stress -- --dry-run
 
 import { spawnSync } from 'node:child_process';
@@ -60,20 +61,21 @@ export function selectCards(cards, wanted) {
 }
 
 /**
- * Command-line options: `--card=<name>`, `--no-build`, `--dry-run`, `--label=<name>`, `--skills`.
+ * Command-line options: `--card=<name>`, `--no-build`, `--dry-run`, `--label=<name>`, `--skills`, `--hud`.
  *
  * @example
  * parseArgs(['--label=m1', '--no-build']); // { label: 'm1', noBuild: true, ... }
  */
 export function parseArgs(argv) {
-  const options = { card: '', noBuild: false, dryRun: false, label: 'run', skills: false };
+  const options = { card: '', noBuild: false, dryRun: false, label: 'run', skills: false, hud: false };
   for (const arg of argv) {
     if (arg === '--no-build') options.noBuild = true;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--skills') options.skills = true;
+    else if (arg === '--hud') options.hud = true;
     else if (arg.startsWith('--card=')) options.card = arg.slice('--card='.length);
     else if (arg.startsWith('--label=')) options.label = arg.slice('--label='.length);
-    else throw new Error(`不认识的参数：${arg}（可用：--card=、--no-build、--dry-run、--label=、--skills）`);
+    else throw new Error(`不认识的参数：${arg}（可用：--card=、--no-build、--dry-run、--label=、--skills、--hud）`);
   }
   options.label = options.label.replace(/[^\w.-]+/g, '_') || 'run';
   return options;
@@ -286,7 +288,7 @@ export function shortCommit(run = () => spawnSync('git', ['rev-parse', '--short'
   }
 }
 
-async function measureInChrome(card, skills = false) {
+async function measureInChrome(card, skills = false, hud = false) {
   const { chromium } = await import('@playwright/test');
   let fullscreenFailureSeen;
   for (const mode of ['window', 'kiosk']) {
@@ -300,7 +302,7 @@ async function measureInChrome(card, skills = false) {
       const devtools = await page.context().newCDPSession(page);
       // Load the page first: a window-state full screen survives navigation, and a
       // page's own full screen must be requested on the page that will be measured.
-      await page.goto(`${pathToFileURL(resolve('dist-stress', 'stress.html')).href}?expect=${card.name === 'gpu' ? '' : card.name}${skills ? '&skills=1' : ''}`);
+      await page.goto(`${pathToFileURL(resolve('dist-stress', 'stress.html')).href}?expect=${card.name === 'gpu' ? '' : card.name}${skills ? '&skills=1' : ''}${hud ? '&hud=1' : ''}`);
       await page.waitForFunction(() => typeof window.game?.press === 'function', null, { timeout: 30000 });
       activateChrome(process.platform);
       const fullscreen = await acquireFullscreen({ page, cdp: devtools, kiosk });
@@ -352,7 +354,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       commit: shortCommit,
       build: () => options.noBuild || spawnSync('npm run build:stress', { shell: true, stdio: 'inherit' }).status === 0,
       power: () => powerSource(),
-      measure: card => measureInChrome(card, options.skills),
+      measure: card => measureInChrome(card, options.skills, options.hud),
       save: (name, content) => { mkdirSync(EVIDENCE, { recursive: true }); writeFileSync(join(EVIDENCE, name), content); },
       log: line => console.log(line),
     });

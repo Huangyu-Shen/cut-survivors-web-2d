@@ -5,6 +5,7 @@
 //   ?expect=x    the graphics card the run is meant to measure (a word of its name)
 //   ?manual=1    the loop does not run; only window.game.step() moves the battle
 //   ?field=empty no stress load: the plain starting field, for checks that read pixels
+//   ?hud=1       mounts the game's DOM HUD and the damage ranking (value style) over the battle
 //   ?skills=1    adds the M3 skill cards (fireball, boomerang, verdict, strike) to the build
 //
 // Arrows move the hero outside a measured run; Enter starts one; S saves its result.
@@ -17,7 +18,8 @@ import { createRun, isAttachment, stepRun, type Run } from '../../game';
 import { install, manual, params } from '../../hook';
 import { createKeyboard } from '../../platform';
 import { createStage } from '../../render';
-import { buildRunConfig } from '../../app';
+import { battleHudView, buildRunConfig, createDamageHud } from '../../app';
+import { makeHud, makeStage } from '../../ui';
 import { judge, type Rules, type Verdict } from './judge';
 import { keepLoad, loadRun, type LoadCounts } from './load';
 import { makePacer } from './pace';
@@ -89,6 +91,11 @@ export async function startStress(): Promise<void> {
   const stage = await createStage(canvas);
   // The same effect switches the game exposes, settable from the URL for measurements.
   stage.configure({ screenShake: params.get('shake') !== '0', damageNumbers: params.get('numbers') !== '0' });
+  // The DOM layer the game draws over the battle, so its cost is measured too.
+  const dom = params.get('hud') === '1' ? (() => {
+    const hud = makeHud(makeStage(document.body).root);
+    return { hud, damage: createDamageHud(hud.root) };
+  })() : undefined;
 
   let phase: 'free' | 'measuring' | 'done' = 'free';
   let steps = 0;
@@ -105,6 +112,7 @@ export async function startStress(): Promise<void> {
 
   function begin(): void {
     state = fresh();
+    dom?.damage.reset();
     phase = 'measuring'; steps = 0; frames = 0; elapsed = 0; verdict = undefined; window.stressResult = undefined;
     counted = 0; peakBig = 0; bigSum = 0; nearFrames = 0; nearSum = 0; hitsBefore = stage.stats().effects.hits;
     stage.show('play', state);
@@ -128,6 +136,7 @@ export async function startStress(): Promise<void> {
     mark = performance.now();
     stage.snapshot(state);
     stepRun(state, move, STEP);
+    dom?.damage.sample(state);
     if (!empty) keepLoad(state, LOAD, config.cards);
     passed('sim');
     steps++;
@@ -149,6 +158,10 @@ export async function startStress(): Promise<void> {
     passed('fx');
     stage.animate(seconds, state);
     stage.show('play', state, [], alpha);
+    if (dom) {
+      dom.hud.update({ ...battleHudView(state), leftInset: dom.damage.reach('values') });
+      dom.damage.update(state, performance.now(), 'values', 0.5);
+    }
     passed('draw');
     stage.render();
     passed('render');
