@@ -49,7 +49,7 @@ after it runs `project.yaml` holds the real values.
 
 ## 版本号
 
-每批发布到主分支的改动都要升版本号并在 [CHANGELOG.md](./CHANGELOG.md) 顶部记一条（给玩家看的话）。小改动升第三位（0.1.x），加了新内容才升第二位。`tests/unit/tools/package.test.ts` 检查两处版本一致。
+每批发布到主分支、玩家能感觉到的改动都要升版本号并在 [CHANGELOG.md](./CHANGELOG.md) 顶部记一条（给玩家看的话）。小改动升第三位（0.1.x），加了新内容才升第二位。`tests/unit/tools/package.test.ts` 检查两处版本一致。
 
 ## Documented Solutions
 
