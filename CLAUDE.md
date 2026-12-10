@@ -51,6 +51,8 @@ after it runs `project.yaml` holds the real values.
 
 每批发布到主分支、玩家能感觉到的改动都要升版本号并在 [CHANGELOG.md](./CHANGELOG.md) 顶部记一条（给玩家看的话）。小改动升第三位（0.1.x），加了新内容才升第二位。`tests/unit/tools/package.test.ts` 检查两处版本一致。
 
+升版本后：`npm run package`，打 `v<版本>` 标签推送，用 `gh release create` 把 `release/` 里该版本的文件传到本仓库的 Release，正文用 CHANGELOG.md 里那一段。GitHub 会丢掉文件名里的中文，试玩说明改名为 `.guide.md` 再传。
+
 ## Documented Solutions
 
 `docs/solutions/` — documented solutions to past problems (bugs, geometry invariants, test patterns), organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in documented areas.
