@@ -5,7 +5,7 @@ import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
-  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SCHOOLS, SEED, SLOT_CAPS, STATS_VIEW,
+  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, RUN_LOG, SCHOOLS, SEED, SLOT_CAPS, STATS_VIEW,
   SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards, cutMark,
   type CutMark, type GuideId,
 } from '../content';
@@ -16,17 +16,20 @@ import {
   remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, tidyShelf, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
-import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
+import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, downloadText, runStore, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
 import { createStage, type Screen } from '../render';
 import {
-  banner, createCurtain, createGuideStrip, makeHud, makeStage, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  banner, createCurtain, createGuideStrip, makeHud, makeStage, showCharts, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
   type CodexTab, type DamageRow, type DamageTotals, type HudView, type SettlementRow, type SettlementView, type Setting, type SheetCard,
 } from '../ui';
 import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
 import { battleHudView, createDamageHud, cutMarks, damageSourceFace, damageSourceName } from './battle-hud';
 import { pauseSummary } from './hud-view';
+import { chartTabs, damageViews, type ChartWords } from './chart-view';
 import { createPerfMonitor } from './perf';
+import { createRecorder, type Recorder } from './recorder';
+import { runFileText } from './run-file';
 import { SCHOOL, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 import { buildRunConfig } from './run-config';
@@ -42,6 +45,11 @@ const MERCHANT_REACH = FIELD_TUNING.merchantReach;
 const NUMBER = new Intl.NumberFormat('en-US');
 /** Card lookup by id for the damage panel and the report (plan U8/U9). */
 const CARDS_BY_ID = new Map(CARDS_TABLE.map(card => [card.id, card]));
+/** What the charts and the data file call a damage source or a hit kind. */
+const WORDS: ChartWords = {
+  source: key => damageSourceName({ key, ...(CARDS_BY_ID.has(key) ? { cardId: key } : {}) }),
+  kind: kind => UI_TEXT.deaths[kind] ?? kind,
+};
 /**
  * Dev/E2E only: `?build=w_fireball,w_boomerang` hands every fresh run those
  * cards at start, the same way `?scene=`/`?seed=` pick a page for the checks.
@@ -64,7 +72,9 @@ export async function startGame(): Promise<void> {
   const hud = makeHud(ui.root);
   const damageHud = createDamageHud(hud.root);
   const perf = createPerfMonitor(STATS_VIEW.perf);
-  perf.setEnabled(prefs.perfMonitor, 0);
+  // Frames are always counted; the setting only shows the corner readout (R4).
+  perf.setEnabled(true, 0);
+  let showFps = prefs.perfMonitor;
   hud.root.style.display = 'none';
   const guideStrip = createGuideStrip(hud.root);
   // Between the battle and the sheets, so sheet-to-sheet swaps never flash the
@@ -94,6 +104,11 @@ export async function startGame(): Promise<void> {
   /** Nodes already offered this run, so standing states do not re-read prefs at 60Hz. */
   const firedGuides = new Set<GuideId>();
   let rerolls = 0;
+  /** The record of the run being played; null before the first one starts. */
+  let recorder: Recorder | null = null;
+  let runInfo = { id: '', startedAt: '', stamp: '' };
+  /** Game seconds at which the run in progress is next saved. */
+  let nextSave = RUN_LOG.autosave_seconds;
   /** Increments whenever navigation invalidates a sheet still animating out. */
   let generation = 0;
 
@@ -101,7 +116,7 @@ export async function startGame(): Promise<void> {
     run = createRun({ character, ...runConfig });
     damageHud.reset();
     perf.reset();
-    perf.setEnabled(loadPrefs().perfMonitor, 0);
+    perf.setEnabled(true, 0);
     // The E2E address may ask for a specific build (see DEBUG_BUILD above).
     for (const id of DEBUG_BUILD) {
       const card = CARDS_BY_ID.get(id);
@@ -112,7 +127,56 @@ export async function startGame(): Promise<void> {
     observedLayer = 0;
     firedGuides.clear();
     rerolls = 0;
+    recorder = createRecorder(RUN_LOG, () => clock.now());
+    const now = new Date();
+    const two = (n: number): string => String(n).padStart(2, '0');
+    runInfo = {
+      id: `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      startedAt: now.toLocaleString('zh-CN', { hour12: false }),
+      stamp: `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}`,
+    };
+    nextSave = RUN_LOG.autosave_seconds;
+    recorder.observe(run, 0, perf.take);
     return run;
+  }
+
+  /** The report with the screen it was measured on. */
+  function makeReport(): Report {
+    const measured = perf.summary();
+    const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
+    return buildReport(run, BUILD, UI_TEXT, measured === null ? null : {
+      ...measured,
+      gpu: stage.gpu(),
+      canvas: { width: canvas.width, height: canvas.height },
+    });
+  }
+
+  /** Writes the run's data file into this machine's recent runs (R9). */
+  function keepRun(finished: boolean): string | null {
+    if (!recorder) return null;
+    const report = makeReport();
+    if (!finished) report.outcome = 'unfinished';
+    const text = runFileText(report, recorder.record, {
+      id: runInfo.id, startedAt: runInfo.startedAt, finished, browser: navigator.userAgent,
+      intervalSeconds: RUN_LOG.interval_seconds, heatCell: RUN_LOG.heat_cell,
+    }, WORDS.source, WORDS.kind);
+    runStore.put({
+      id: runInfo.id, startedAt: runInfo.startedAt, finished, text,
+      label: `${report.stance} · ${mmss(report.survived)} · Lv${report.level}`,
+    }, RUN_LOG.keep_runs);
+    return text;
+  }
+
+  /** Saves the run in progress, so a closed page does not lose it. */
+  function keepUnfinished(): void {
+    if (recorder && run.phase !== 'settlement' && run.t > 0) keepRun(false);
+  }
+
+  /** Downloads one run's data as a file the friend can send. */
+  function saveFile(text: string, stamp: string): void {
+    const saved = downloadText(`剪纸幸存者-数据-${BUILD}-${stamp}.txt`, text);
+    if (saved) void banner(ui.root, '已保存', '把下载的这个文件发给黄鱼就行');
+    else void showCopyFallback(ui.root, text);
   }
 
   const pointer = createPointerMove({
@@ -126,7 +190,7 @@ export async function startGame(): Promise<void> {
 
   /** The HUD plus the damage ranking's reach, so left arrows stay clear of it. */
   function hudView(): HudView {
-    const fps = perf.displayFps();
+    const fps = showFps ? perf.displayFps() : null;
     return {
       ...battleHudView(run),
       leftInset: damageHud.reach(ranking.damagePanel),
@@ -200,7 +264,7 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     const { rows, total } = damageSheet();
-    await showDamage(ui.root, rows, total, STATS_VIEW.recent_seconds);
+    await showDamage(ui.root, rows, total, STATS_VIEW.recent_seconds, recorder ? damageViews(recorder.record, WORDS, RUN_LOG) : []);
     if (ticket !== generation) return;
     scene = from;
     // The Tab or Escape that closed the panel must not fire again on the next step,
@@ -229,7 +293,7 @@ export async function startGame(): Promise<void> {
       const pick = await showSheet(ui.root, {
         title: 'Cut Survivor',
         subtitle: '剪纸幸存者 · 第一次朋友试玩',
-        buttons: ['开始游戏', '图鉴'],
+        buttons: ['开始游戏', '图鉴', '最近对局'],
         rows: [
           ['操作', 'WASD / 方向键 · 按住左键朝光标移动'],
           ['暂停', 'P / Esc　·　M 静音'],
@@ -244,10 +308,36 @@ export async function startGame(): Promise<void> {
         if (ticket !== generation) return;
         continue;
       }
+      if (pick.button === 2) {
+        await showRuns(ticket);
+        if (ticket !== generation) return;
+        continue;
+      }
       break;
     }
     modal = false;
     await chooseStance();
+  }
+
+  /** The runs kept on this machine; picking one downloads its file again (F2). */
+  async function showRuns(ticket: number): Promise<void> {
+    for (;;) {
+      const runs = runStore.list();
+      const pick = await showSheet(ui.root, {
+        title: '最近对局',
+        subtitle: runs.length === 0 ? '还没有打过的局' : '点哪一局，就把那一局的数据文件存下来',
+        cards: runs.map(kept => ({
+          title: kept.finished ? '已结束' : '未完成',
+          lines: [kept.startedAt, kept.label],
+          tag: '保存数据',
+          face: { kind: 'shape', shape: 'plus' } as const,
+        })),
+        buttons: ['返回'],
+      });
+      if (ticket !== generation || 'button' in pick) return;
+      const kept = runs[pick.card]!;
+      saveFile(kept.text, kept.startedAt.replace(/\D+/g, '-'));
+    }
   }
 
   async function chooseStance(): Promise<void> {
@@ -327,7 +417,7 @@ export async function startGame(): Promise<void> {
       { key: 'damageNumbers', name: '伤害数字', note: '命中时飘出的数字', kind: 'switch', value: now.damageNumbers },
       { key: 'damagePanel', name: '伤害榜样式', note: '战斗中按 Tab 切换', kind: 'choice', value: now.damagePanel, options: PANEL_OPTIONS },
       { key: 'panelOpacity', name: '榜单底板', note: '越少越透明', kind: 'level', value: Math.round(now.panelOpacity * 10), min: Math.round(STATS_VIEW.panel.opacity_min * 10) },
-      { key: 'perfMonitor', name: '性能监测', note: '左上角帧数，战报附性能段落', kind: 'switch', value: now.perfMonitor },
+      { key: 'perfMonitor', name: '性能监测', note: '左上角显示帧数', kind: 'switch', value: now.perfMonitor },
       { key: 'guides', name: '重置指引', note: '重新显示新手指引', kind: 'action', action: '重置' },
     ];
   }
@@ -344,8 +434,7 @@ export async function startGame(): Promise<void> {
     else if (key === 'perfMonitor') {
       const on = value === true;
       savePrefs({ perfMonitor: on });
-      // Turning it on mid-run keeps the game time it began at, so the report can say so (R12).
-      perf.setEnabled(on, run.t);
+      showFps = on;
     }
     else if (key === 'guides') { resetSeenGuides(); guides.clear(); firedGuides.clear(); }
   }
@@ -360,6 +449,8 @@ export async function startGame(): Promise<void> {
     run.player.vy = 0;
     pointer.release();
     draw();
+    recorder?.note(run, '暂停');
+    keepUnfinished();
     let pick = await pauseSheet();
     while (ticket === generation && 'button' in pick && (pick.button === 1 || pick.button === 2 || pick.button === 3)) {
       if (pick.button === 1) await openDamage('pause');
@@ -368,6 +459,7 @@ export async function startGame(): Promise<void> {
       pick = await pauseSheet();
     }
     if (ticket !== generation) return;
+    recorder?.note(run, '离开暂停');
     modal = false;
     if ('button' in pick && pick.button === 4) endRun();
     else {
@@ -435,15 +527,15 @@ export async function startGame(): Promise<void> {
     run.clock.paused = true;
     pointer.release();
     draw();
-    const measured = perf.summary();
-    const report = buildReport(run, BUILD, UI_TEXT, measured === null ? null : {
-      ...measured,
-      gpu: stage.gpu(),
-      canvas: { width: canvas.width, height: canvas.height },
-    });
+    recorder?.close(run, perf.take);
+    const report = makeReport();
+    const file = keepRun(true);
+    const stamp = runInfo.stamp, record = recorder?.record;
     void showSettlement(ui.root, settlementView(report), {
       damage: () => openDamage('settlement'),
       copy: () => copyReport(report),
+      charts: () => (record ? showCharts(ui.root, chartTabs(record, report, WORDS, RUN_LOG)) : undefined),
+      save: () => (file ? saveFile(file, stamp) : undefined),
     }).then(pick => {
       if (ticket !== generation) return;
       modal = false;
@@ -517,10 +609,11 @@ export async function startGame(): Promise<void> {
       };
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
+      recorder?.note(run, elite ? '精英奖励备选' : '升级备选', offerViews(choices, run).map(offer => offer.name).join('、'));
       const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
-        if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
+        if (run.gold >= cost) { run.gold -= cost; rerolls += 1; recorder?.note(run, '刷新备选', `${cost} 金`); }
         continue;
       }
       const choice = choices[pick.index]!;
@@ -540,7 +633,10 @@ export async function startGame(): Promise<void> {
       const settled = applyOffer(run, choice, CARDS_TABLE);
       // 上一条提示已经在这张选卡纸条上看过了；只有最后一次选卡的结果才单独弹页。
       notice = undefined;
-      if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
+      if (settled.comprehension) {
+        notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
+        recorder?.note(run, '悟道', settled.comprehension.name);
+      }
       answered();
       syncCodex(run);
       hints = takeHints(remainingCuts(run));
@@ -586,17 +682,19 @@ export async function startGame(): Promise<void> {
       if (ticket !== generation) return;
       if ('button' in pick) {
         if (pick.button === 0) break;
-        if (refreshShelf(run, merchant, refresh)) shelf = null;
+        if (refreshShelf(run, merchant, refresh)) { shelf = null; recorder?.note(run, '刷新货架', `${refresh} 金`); }
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
-        if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) {
+        const price = cardPrice(run, card, merchant, MERCHANT_PRICES);
+        if (buyCard(run, card, merchant, price)) {
+          recorder?.note(run, '购买', `${card.name} ${price} 金`);
           const settled = applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
           if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
           // 买后整理当前货架：悟道升满的、槽位已满的新卡都撤下（R12）。
           shelf.cards = tidyShelf(run, shelf.cards, SLOT_CAPS, CARDS_TABLE);
         }
         syncCodex(run);
-      } else buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount);
+      } else if (buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount)) recorder?.note(run, '购买', `回血 ${heal} 金`);
     }
     modal = false;
     scene = 'play';
@@ -676,6 +774,8 @@ export async function startGame(): Promise<void> {
       stage?.snapshot(run);
       stepRun(run, pointer.input(keys), STEP);
       damageHud.sample(run);
+      recorder?.observe(run, STEP, perf.take);
+      if (run.t >= nextSave) { nextSave = run.t + RUN_LOG.autosave_seconds; keepUnfinished(); }
       if (!modal && !run.clock.paused) guides.tick(STEP);
       stage?.fire(run);
       playEventsFrom(run.events, sfx);
@@ -741,11 +841,13 @@ export async function startGame(): Promise<void> {
   // frame monitor forgets its last frame too, so the time away is not one gap (R10).
   window.addEventListener('blur', () => {
     perf.invalidate();
+    if (scene !== 'title' && run.phase !== 'settlement') recorder?.note(run, '切走窗口');
     if (scene === 'play' && !modal) void pauseGame();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') perf.invalidate();
+    if (document.visibilityState === 'hidden') { perf.invalidate(); keepUnfinished(); }
   });
+  window.addEventListener('pagehide', keepUnfinished);
 
   // Tab belongs to the damage panel in battle; every other screen keeps native
   // keyboard focus order (plan U8/KTD9).

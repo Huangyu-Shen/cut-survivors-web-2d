@@ -14,3 +14,5 @@ export { SETTLEMENT_BUTTONS, showCopyFallback, showSettlement, type SettlementAc
 export { banner, showSheet, type SheetCard, type SheetPick, type SheetView } from './screens/sheets';
 export { showStance } from './screens/stance';
 export { createGuideStrip, type GuideStrip } from './screens/guide-strip';
+export { chartSvg, niceMax, type ChartSpec, type Mark, type Series, type Slice } from './charts/charts';
+export { showCharts, type ChartTab } from './screens/charts';

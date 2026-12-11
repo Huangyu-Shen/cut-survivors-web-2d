@@ -2,10 +2,12 @@
 // the damage breakdown.
 import { BLUE, CARD, INK, MID, RED, at, button, el, faceMark, label, paper, sheet, tape, type FaceMark } from '../paper';
 import { dropIn, lay, slap, slideDown, slideUp } from '../motion';
+import { drawCharts, tabRow, type ChartTab } from './charts';
 import { paginate } from './paging';
 
 /** A sheet with a title and a back button; resolves done after it has left. */
-async function panel(stage: HTMLElement, title: string, closeKeys: readonly string[] = ['Escape']): Promise<{ layer: HTMLDivElement; done: Promise<void> }> {
+/** A titled full screen with a back button; `done` resolves when it closes. */
+export async function panel(stage: HTMLElement, title: string, closeKeys: readonly string[] = ['Escape']): Promise<{ layer: HTMLDivElement; done: Promise<void> }> {
   const { screen, layer } = await sheet(stage);
   const head = at(el('', layer), 0, 0);
   const strip = paper(head, 120, 40, 1360, 96, { lift: 10, jag: 2 });
@@ -248,7 +250,7 @@ const DAMAGE_COLUMNS = [
 const DAMAGE_PAGE_SIZE = 9;
 
 /** Every figure for every source, largest first, with paging, totals and an empty state. */
-export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[], total?: DamageTotals, recentSeconds?: number): Promise<void> {
+export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[], total?: DamageTotals, recentSeconds?: number, views: readonly ChartTab[] = []): Promise<void> {
   const { layer, done } = await panel(stage, '伤害记录', ['Escape', 'Tab']);
   const face = paper(layer, 50, 176, 1500, 680, { lift: 12, jag: 2 }).face;
   const body = at(el('', face), 0, 0);
@@ -300,6 +302,15 @@ export async function showDamage(stage: HTMLElement, rows: readonly DamageRow[],
     }
   }
 
+  if (views.length > 0 && rows.length > 0) {
+    const chart = at(el('', face), 0, 0);
+    tabRow(layer, ['表格', ...views.map(view => view.name)], 640, 64, 120, index => {
+      chart.replaceChildren();
+      const view = views[index - 1];
+      body.style.display = foot.style.display = view ? 'none' : '';
+      if (view) drawCharts(at(el('', chart), 20, 20), view, 1460, 640);
+    });
+  }
   drawPage();
   return done;
 }

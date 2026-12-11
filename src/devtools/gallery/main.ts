@@ -78,7 +78,7 @@ const screens: Record<string, [string, () => void]> = {
       { name: '持卡', value: '追踪剑 Lv3、飞剑连射 Lv2、反射球 Lv1、力量 Lv2、吐纳 Lv1、连锁闪电 Lv1' },
       { name: '已剪卡', value: '反射球（弹幕）、吐纳（护盾）、火球（点杀）' },
     ],
-  }, { damage: () => void showDamage(root, []), copy: () => void showCopyFallback(root, '剪纸幸存者 · 战报\n结果：败北\n版本：dev') })],
+  }, { damage: () => void showDamage(root, []), copy: () => void showCopyFallback(root, '剪纸幸存者 · 战报\n结果：败北\n版本：dev'), charts: () => undefined, save: () => undefined })],
   pause: ['暂停', () => void showSheet(root, { title: '先歇一下', subtitle: '战斗已经停住', buttons: ['继续', '伤害构成', '图鉴', '设置', '结束这一局'], rows: [['攻击卡', '追踪剑 Lv.3、飞剑连射 Lv.2'], ['辅助卡', '力量 Lv.2'], ['已归 BOSS', '反射球'], ['本局伤害最高', '追踪剑 · 62%']] })],
   codex: ['图鉴', () => void showCodex(root, [
     ...['点杀', '弹幕', '环绕', '元素', '召唤', '护盾', '通用'].map((name, s) => ({

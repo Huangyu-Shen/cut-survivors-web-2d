@@ -9,7 +9,7 @@ import type { PerfSummary } from './perf';
 const NUMBER = new Intl.NumberFormat('en-US');
 
 /** How the run ended: the hero won, fell, or the player finished it on purpose. */
-export type ReportOutcome = 'victory' | 'defeat' | 'ended';
+export type ReportOutcome = 'victory' | 'defeat' | 'ended' | 'unfinished';
 
 /** One floor's telemetry, ready to print. */
 export interface ReportLayer {
@@ -167,7 +167,7 @@ function perfLines(report: Report, perf: ReportPerf): string[] {
 
 /** The copied battle report: plain Chinese text, one field per line, no JSON (R8). */
 export function reportText(report: Report): string {
-  const result = report.outcome === 'victory' ? '胜利' : report.outcome === 'defeat' ? '败北' : '主动结束';
+  const result = { victory: '胜利', defeat: '败北', ended: '主动结束', unfinished: '未完成' }[report.outcome];
   const layers = report.layers.length === 0
     ? ['· 没有进入任何一层']
     : report.layers.map(layer => {

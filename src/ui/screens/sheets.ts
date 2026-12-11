@@ -12,7 +12,7 @@ export interface SheetCard {
 }
 export interface SheetView {
   title: string; subtitle: string;
-  /** Up to four. */
+  /** Up to five; the fifth makes them narrower. */
   cards?: readonly SheetCard[];
   /** Name and value rows, for results. */
   rows?: readonly (readonly [string, string])[];
@@ -44,7 +44,7 @@ export async function showSheet(stage: HTMLElement, view: SheetView): Promise<Sh
       await slideDown(screen);
       screen.remove();
     };
-    const cards = view.cards ?? [], cw = 340, gap = cards.length > 3 ? 36 : 60, x0 = 800 - (cards.length * (cw + gap) - gap) / 2;
+    const cards = view.cards ?? [], cw = cards.length > 4 ? 276 : 340, gap = cards.length > 4 ? 24 : cards.length > 3 ? 36 : 60, x0 = 800 - (cards.length * (cw + gap) - gap) / 2;
     cards.forEach((card, i) => {
       const node = button(layer, x0 + i * (cw + gap), 236, cw, 500);
       node.disabled = card.disabled ?? false;

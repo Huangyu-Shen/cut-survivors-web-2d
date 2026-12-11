@@ -23,13 +23,19 @@ export interface SettlementActions {
   damage: () => void | Promise<void>;
   /** 一键复制战报: copies and reports; resolves when the copy flow settles. */
   copy: () => void | Promise<void>;
+  /** 数据图表: opens the run's chart page; resolves when it closes. */
+  charts: () => void | Promise<void>;
+  /** 保存数据发给黄鱼: downloads the run's data file. */
+  save: () => void | Promise<void>;
 }
 
 /** Resolves with the index of the button that closed the page (再来一局 or 回到标题). */
 export type SettlementPick = { button: number };
 
 /** The buttons in order; 查看伤害 and 一键复制战报 act in place (plan U9). */
-export const SETTLEMENT_BUTTONS = ['再来一局', '查看伤害', '一键复制战报', '回到标题'] as const;
+export const SETTLEMENT_BUTTONS = ['再来一局', '查看伤害', '一键复制战报', '回到标题', '数据图表', '保存数据发给黄鱼'] as const;
+/** Left-to-right order on the page; the button indices above stay put. */
+const BUTTON_ORDER = [0, 1, 4, 5, 2, 3] as const;
 /** Height available to the paged list body inside the right paper. */
 const LIST_BODY = 430;
 
@@ -128,13 +134,16 @@ export async function showSettlement(
       screen.remove();
       resolve(pick);
     };
-    SETTLEMENT_BUTTONS.forEach((text, i) => {
-      const node = button(layer, 220 + i * 300, 780, 260, 64);
-      label(paper(node, 0, 0, 260, 64, { color: i === 0 ? RED : '#FBF7EC' }).face, text, 130, 18, `serif s21 ${i === 0 ? 'light' : ''}`, 'center');
-      if (i === 1) node.onclick = () => { void slap(node); runAction(actions.damage); };
-      else if (i === 2) node.onclick = () => { void slap(node); runAction(actions.copy); };
+    const inPlace: Partial<Record<number, () => void | Promise<void>>> = { 1: actions.damage, 2: actions.copy, 4: actions.charts, 5: actions.save };
+    BUTTON_ORDER.forEach((i, slot) => {
+      const node = button(layer, 80 + slot * 244, 780, 220, 64);
+      // 再来一局 and the one the friend is asked to press stand out.
+      const color = i === 0 ? RED : i === 5 ? BLUE : '#FBF7EC';
+      label(paper(node, 0, 0, 220, 64, { color }).face, SETTLEMENT_BUTTONS[i]!, 110, 18, `serif s21 ${i === 0 || i === 5 ? 'light' : ''}`, 'center');
+      const action = inPlace[i];
+      if (action) node.onclick = () => { void slap(node); runAction(action); };
       else node.onclick = () => void close({ button: i }, node);
-      void lay(node, 480 + i * 70);
+      void lay(node, 480 + slot * 70);
     });
     void slideUp(screen);
   });

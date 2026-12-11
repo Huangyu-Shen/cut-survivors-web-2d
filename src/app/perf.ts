@@ -35,6 +35,15 @@ export interface PerfMinute {
   boss: boolean;
 }
 
+/** The frames counted since the last `take`. */
+export interface PerfSlice {
+  fps: number;
+  /** The slowest one-second window; the slice's average when it held no full one. */
+  lowestFps: number;
+  longestMs: number;
+  hitches: number;
+}
+
 /** Everything the battle report prints about performance. */
 export interface PerfSummary {
   /** Game seconds at which recording began; 0 means the run's own start. */
@@ -64,6 +73,8 @@ export interface PerfMonitor {
   setEnabled(on: boolean, gameSeconds: number): void;
   /** The corner readout, or null while the monitor is off. */
   displayFps(): number | null;
+  /** Hands over and clears the frames counted since the last call; null when none were. */
+  take(): PerfSlice | null;
   /** The whole record, or null when no frame was ever counted. */
   summary(): PerfSummary | null;
 }
@@ -109,6 +120,13 @@ export function createPerfMonitor(config: PerfLooks): PerfMonitor {
 
   const minutes: MinuteBucket[] = [];
 
+  // The stretch the run recorder takes at each of its points.
+  let sliceSeconds = 0, sliceFrames = 0, sliceLow = Infinity, sliceLongest = 0, sliceHitches = 0;
+
+  function clearSlice(): void {
+    sliceSeconds = 0; sliceFrames = 0; sliceLow = Infinity; sliceLongest = 0; sliceHitches = 0;
+  }
+
   function bucket(gameSeconds: number): MinuteBucket {
     const minute = Math.floor(gameSeconds / MINUTE_SECONDS);
     const current = minutes[minutes.length - 1];
@@ -123,7 +141,10 @@ export function createPerfMonitor(config: PerfLooks): PerfMonitor {
     frames++;
     seconds += gap;
     if (ms > longestMs) longestMs = ms;
-    if (ms >= config.hitch_ms) hitches++;
+    if (ms >= config.hitch_ms) { hitches++; sliceHitches++; }
+    sliceSeconds += gap;
+    sliceFrames++;
+    if (ms > sliceLongest) sliceLongest = ms;
     const bin = Math.min(MAX_BIN, Math.round(ms / BIN_MS));
     gaps.set(bin, (gaps.get(bin) ?? 0) + 1);
     gapTotal++;
@@ -148,6 +169,7 @@ export function createPerfMonitor(config: PerfLooks): PerfMonitor {
     if (secondSeconds >= 1) {
       const fps = secondFrames / secondSeconds;
       minute.lowestFps = minute.lowestFps === 0 ? fps : Math.min(minute.lowestFps, fps);
+      sliceLow = Math.min(sliceLow, fps);
       secondSeconds = 0;
       secondFrames = 0;
     }
@@ -216,6 +238,7 @@ export function createPerfMonitor(config: PerfLooks): PerfMonitor {
       shownFps = null;
       windowSeconds = 0; windowFrames = 0;
       minutes.length = 0;
+      clearSlice();
     },
     setEnabled(on, gameSeconds) {
       enabled = on;
@@ -230,6 +253,13 @@ export function createPerfMonitor(config: PerfLooks): PerfMonitor {
     },
     displayFps() {
       return enabled ? shownFps : null;
+    },
+    take() {
+      if (sliceFrames === 0 || sliceSeconds <= 0) return null;
+      const fps = sliceFrames / sliceSeconds;
+      const slice = { fps, lowestFps: Number.isFinite(sliceLow) ? sliceLow : fps, longestMs: sliceLongest, hitches: sliceHitches };
+      clearSlice();
+      return slice;
     },
     summary() {
       if (frames === 0) return null;
