@@ -3,8 +3,9 @@ import { createRun, type Run } from '../../../src/game/world/run';
 import {
   createMerchantState, cardPrice, refreshPrice, healPrice,
   buyCard, refreshShelf, buyHeal, bossKickMerchant, tierPrice,
-  buildShelf, stepMerchant,
+  buildShelf, stepMerchant, priceScale,
 } from '../../../src/game/loot/merchant';
+import { curveValue } from '../../../src/game/loot/pickups';
 import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
 import { BOSSES, allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
 import { advanceLayer } from '../../../src/game/layers/transition';
@@ -29,11 +30,11 @@ describe('U8: merchant presence windows', () => {
 
 describe('U8 AE1: card price escalation', () => {
   // 断言按 R10/KTD3 改写：全部卡共用一个购买次数，每买一张所有卡价 ×1.15（旧断言按流派分别涨价）。
-  it('first buy of new B-tier card = 400', () => {
+  it('first buy of new B-tier card = 2.6 minutes of opening income', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_volley')!;
-    expect(cardPrice(run, card, state)).toBe(400);
+    expect(cardPrice(run, card, state)).toBe(156);
   });
 
   it('buy one card, every other card is up 15% — same school or not (R10)', () => {
@@ -42,53 +43,58 @@ describe('U8 AE1: card price escalation', () => {
     run.gold = 1000;
     const card = BOOK.find(c => c.id === 'w_volley')!;
     buyCard(run, card, state, cardPrice(run, card, state));
-    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(460);
+    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(179);
     // 另一个流派的新卡同样 ×1.15。
     const other = BOOK.find(c => c.school === 'summon' && !run.cards.owned.includes(c.id) && c.id !== run.startingWeapon)!;
-    expect(cardPrice(run, other, state)).toBe(460);
-    // 升级卡（主角初始武器）共用同一计数：260 × 1.15 = 299。
+    expect(cardPrice(run, other, state)).toBe(179);
+    // 升级卡（主角初始武器）共用同一计数：120 × 1.15 = 138。
     const upgrade = BOOK.find(c => c.id === run.startingWeapon)!;
     expect(cardPrice(run, upgrade, state)).toBe(Math.round(MERCHANT_PRICES.cardBasePriceUpgrade * MERCHANT_PRICES.purchasePremium));
   });
 
-  it('upgrade card price = 260 base, escalates with the same shared counter', () => {
+  it('upgrade card price = 120 base, escalates with the same shared counter', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_homing')!;
-    expect(cardPrice(run, card, state)).toBe(260);
+    expect(cardPrice(run, card, state)).toBe(120);
     state.cardPurchases = 2;
-    expect(cardPrice(run, card, state)).toBe(tierPrice(260, 2, 1.15));
+    expect(cardPrice(run, card, state)).toBe(tierPrice(120, 2, 1.15));
   });
 });
 
 describe('U8 AE2: refresh price schedule', () => {
   it('REFRESH_PRICES strictly increases', () => {
-    expect(REFRESH_PRICES).toEqual([200, 300, 400, 550, 700]);
+    expect(REFRESH_PRICES).toEqual([120, 150, 180, 210, 240]);
     for (let i = 1; i < REFRESH_PRICES.length; i++) expect(REFRESH_PRICES[i]!).toBeGreaterThan(REFRESH_PRICES[i - 1]!);
   });
-  it('first refresh = 200', () => {
+  it('first refresh = 120', () => {
     const s = createMerchantState();
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(200);
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(120);
   });
-  it('third refresh = 400, fourth = 550', () => {
+  it('third refresh = 180, fourth = 210', () => {
     const s = createMerchantState();
     s.refreshCount = 2;
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(400);
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(180);
     s.refreshCount = 3;
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(550);
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(210);
   });
   it('later refreshes keep rising by the last step', () => {
     const s = createMerchantState();
     s.refreshCount = 5;
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(850);
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(270);
     s.refreshCount = 9;
-    expect(refreshPrice(s, REFRESH_PRICES)).toBe(1450);
+    expect(refreshPrice(s, REFRESH_PRICES)).toBe(390);
   });
-  it('every price rises 8% per minute of the run', () => {
+  it('every price follows the same reference income curve', () => {
     const run = makeRun();
+    // 开局 t=0：缩放为 1，升级卡就是基础价。
+    expect(priceScale(run)).toBe(1);
+    expect(cardPrice(run, BOOK.find(c => c.id === 'w_homing')!, createMerchantState())).toBe(120);
+    // 第 10 分钟：曲线 800 金/分钟 ÷ 开局 60 金/分钟。
     run.clock.elapsed = 600;
-    const card = BOOK.find(c => c.id === 'w_homing')!;
-    expect(cardPrice(run, card, createMerchantState())).toBe(Math.round(260 * 1.8));
+    expect(priceScale(run)).toBeCloseTo(curveValue(MERCHANT_PRICES.incomeReference, 600) / 60, 6);
+    expect(cardPrice(run, BOOK.find(c => c.id === 'w_homing')!, createMerchantState()))
+      .toBe(Math.round(120 * priceScale(run)));
   });
 });
 

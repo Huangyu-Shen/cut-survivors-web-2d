@@ -37,10 +37,12 @@ export function slotFull(run: Run, caps: SlotCapConfig, book: readonly Card[]): 
  * @param book The full card table (passed in from content layer, game layer can't import it directly).
  */
 export function buildOfferPool(run: Run, caps: SlotCapConfig, book: readonly Card[]): PoolResult {
-  // Starting weapon always occupies its slot; sealed cards never return to the pool.
+  // Starting weapon always occupies its slot; sealed cards never return to the pool;
+  // cards removed at the stall never come back as "new" either (KTD2).
   const ownedIds = new Set(run.cards.owned);
   ownedIds.add(run.startingWeapon);
   for (const id of run.cards.sealed) ownedIds.add(id);
+  for (const id of run.cards.deleted) ownedIds.add(id);
 
   const { attackFull, supportFull } = slotFull(run, caps, book);
 

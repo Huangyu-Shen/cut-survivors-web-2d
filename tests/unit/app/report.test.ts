@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, UI_TEXT, XP_CURVE, allCards,
+  PICKUP_TUNING, SETTLEMENT_TUNING, UI_TEXT, XP_CURVE, allCards,
 } from '../../../src/content';
 import { bossDef, createRun, queueHeroHit, recordHit, stepRun, type Run } from '../../../src/game';
 import { buildReport, mmss, reportText } from '../../../src/app/report';
@@ -192,5 +192,32 @@ describe('battle report (U9/KTD10)', () => {
     expect(mmss(192)).toBe('03:12');
     expect(mmss(3599)).toBe('59:59');
     expect(mmss(-4)).toBe('00:00');
+  });
+
+  it('turns the real purse left at the end into score, printed with its source', () => {
+    const run = arena();
+    run.gold = 1234;
+    run.player.hp = 10;
+    run.player.shield = 0;
+    run.player.safeFor = 0;
+    queueHeroHit(run, 9999, 'enemy_contact', 0);
+    stepRun(run, { x: 0, y: 0 }, 1 / 60);
+    expect(run.phase, 'the hit ends the run through the real step loop').toBe('settlement');
+
+    const report = buildReport(run, 'dev', UI_TEXT);
+    expect(report.gold).toBe(run.gold);
+    expect(report.score).toBe(Math.round(run.gold * SETTLEMENT_TUNING.scorePerGold));
+    const line = reportText(report).split('\n').find(text => text.startsWith('结余金币'));
+    expect(line, 'the copied report carries the carried gold').toBeDefined();
+    expect(line).toContain(`${new Intl.NumberFormat('en-US').format(run.gold)} 金`);
+    expect(line).toContain(`折合 ${new Intl.NumberFormat('en-US').format(report.score)} 分`);
+    expect(line).toContain(`1 金 = ${SETTLEMENT_TUNING.scorePerGold} 分`);
+  });
+
+  it('says nothing about gold when the purse is empty', () => {
+    const report = buildReport(fallen(), 'dev', UI_TEXT);
+    expect(report.gold).toBe(0);
+    expect(report.score).toBe(0);
+    expect(reportText(report)).not.toContain('结余金币');
   });
 });

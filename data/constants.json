@@ -19,11 +19,11 @@
     "support": 6
   },
   "refresh_prices": [
-    200,
-    300,
-    400,
-    550,
-    700
+    120,
+    150,
+    180,
+    210,
+    240
   ],
   "offer_pool_weights": {
     "new_same_school_attack": 3,
@@ -77,10 +77,19 @@
     "enter_span": [1600, 900],
     "purchase_premium": 1.15,
     "heal_premium": 1.15,
-    "card_base_price_new": 400,
-    "card_base_price_upgrade": 260,
-    "heal_base_price": 130,
-    "price_per_minute": 0.08,
+    "premium_cap_count": 2,
+    "income_reference": [
+      [0, 60],
+      [90, 170],
+      [210, 180],
+      [450, 800],
+      [1500, 1000]
+    ],
+    "card_base_price_new": 156,
+    "card_base_price_upgrade": 120,
+    "heal_base_price": 120,
+    "delete_base_price": 180,
+    "delete_premium": 1.15,
     "heal_amount": 60
   },
   "xp": {
@@ -194,5 +203,8 @@
     "element_duration": 0.04,
     "summon_damage": 0.03,
     "guard_armor": 1
+  },
+  "settlement": {
+    "score_per_gold": 1
   }
 }

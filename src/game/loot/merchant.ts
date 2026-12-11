@@ -2,9 +2,10 @@
 // 商人在战斗中定时到场，提供三类货架：卡 / 回血 / 刷新。
 // 价格按购买次数递增，跨商人不归零，全部数值从数据表注入。
 
-import { layerTime, type Run } from '../world/run';
+import { layerTime, refreshRunStats, type Run } from '../world/run';
 import type { Card, MerchantPriceTuning } from '../../content';
 import type { SlotCapConfig } from '../cards/pool';
+import { curveValue } from './pickups';
 
 /** 商人状态：在哪一阶段、还剩多少秒。 */
 export interface MerchantState {
@@ -17,6 +18,8 @@ export interface MerchantState {
   healPurchases: number;
   /** 本局刷新次数 → 决定刷新价格。 */
   refreshCount: number;
+  /** 本局付费删卡次数 → 决定删卡价格（与购买、回血各自计数）。 */
+  deletes: number;
   /** Where he stands while walking in, present or announcing, in world coordinates. */
   x: number;
   y: number;
@@ -31,27 +34,39 @@ export interface MerchantState {
 
 /** 初始化（在 Run 创建后首次商人生成前调用）。 */
 export function createMerchantState(): MerchantState {
-  return { phase: 'absent', countdown: 0, cardPurchases: 0, healPurchases: 0, refreshCount: 0, x: 0, y: 0, stopX: 0, stopY: 0, visit: 0 };
+  return { phase: 'absent', countdown: 0, cardPurchases: 0, healPurchases: 0, refreshCount: 0, deletes: 0, x: 0, y: 0, stopX: 0, stopY: 0, visit: 0 };
 }
 
-/** 换层时只重置到访状态；购买、回血、刷新次数整局保留（R9/KTD3）。 */
+/** 换层时只重置到访状态；购买、回血、刷新、删卡次数整局保留（R9/KTD3）。 */
 export function carryMerchantToNextLayer(state: MerchantState): MerchantState {
   return {
     ...createMerchantState(),
     cardPurchases: state.cardPurchases,
     healPurchases: state.healPurchases,
     refreshCount: state.refreshCount,
+    deletes: state.deletes,
   };
 }
 
-/** 根据购买次数算当前档价格：base × premium^count，四舍五入。 */
-export function tierPrice(base: number, timesPurchased: number, premium: number): number {
-  return Math.round(base * Math.pow(premium, timesPurchased));
+/** 根据购买次数算当前档价格：base × premium^count，四舍五入。`capCount` 之后 premium 不再累乘。 */
+export function tierPrice(base: number, timesPurchased: number, premium: number, capCount = Number.POSITIVE_INFINITY): number {
+  return Math.round(base * Math.pow(premium, Math.min(timesPurchased, capCount)));
 }
 
-/** Every price rises with the run clock: base × (1 + pricePerMinute × minutes). */
+/**
+ * 价格随时间只由基准收入曲率决定：`income_reference(t) / income_reference(0)`。
+ * 这条曲线是全期唯一的定价缩放口径，卡、刷新、回血、重掷共用它。
+ */
+export function priceScaleAt(t: number, prices: MerchantPriceTuning | null): number {
+  const curve = prices?.incomeReference;
+  if (!curve || curve.length === 0) return 1;
+  const start = curveValue(curve, 0);
+  return start > 0 ? curveValue(curve, t) / start : 1;
+}
+
+/** 当前这一局的价格缩放：基准收入曲率在本局时刻的比值。 */
 export function priceScale(run: Run, prices: MerchantPriceTuning | null = run.merchantPrices): number {
-  return 1 + (prices?.pricePerMinute ?? 0) * (run.t / 60);
+  return priceScaleAt(run.t, prices);
 }
 
 /** 计算买一张卡的价格（全部卡共用购买次数，R10/KTD3）。 */
@@ -64,7 +79,7 @@ export function cardPrice(
   if (!prices) throw new Error('cardPrice requires MerchantPriceTuning');
   const owned = run.cards.owned.includes(card.id) || run.startingWeapon === card.id;
   const base = owned ? prices.cardBasePriceUpgrade : prices.cardBasePriceNew;
-  return tierPrice(base * priceScale(run, prices), state.cardPurchases, prices.purchasePremium);
+  return tierPrice(base * priceScale(run, prices), state.cardPurchases, prices.purchasePremium, prices.premiumCapCount);
 }
 
 /** The price of the next reroll: the table, then its last step again and again, never capped. */
@@ -115,6 +130,61 @@ export function buyHeal(
   return true;
 }
 
+/**
+ * 删卡价格：3 分钟收入档起价，比封顶后的单卡价更贵，并随删卡次数按
+ * `deletePremium` 递增、在 `premiumCapCount` 之后封顶（KTD2）。
+ */
+export function deletePrice(
+  run: Run,
+  state: MerchantState,
+  prices: MerchantPriceTuning | null = run.merchantPrices,
+): number {
+  if (!prices) throw new Error('deletePrice requires MerchantPriceTuning');
+  return tierPrice(
+    prices.deleteBasePrice * priceScale(run, prices),
+    state.deletes,
+    prices.deletePremium,
+    prices.premiumCapCount,
+  );
+}
+
+/** 可以被删掉的卡：已持有、不是起手武器、也没被剪卡封存（KTD2）。 */
+export function canDelete(run: Run, cardId: string): boolean {
+  return run.cards.owned.includes(cardId)
+    && cardId !== run.startingWeapon
+    && !run.cards.sealed.includes(cardId)
+    && !run.cards.deleted.includes(cardId);
+}
+
+/** 删卡候选：牌组里当前能被永久移除的卡，顺序与持卡顺序一致。 */
+export function deleteCandidates(run: Run): Card[] {
+  return run.cardStates.filter(state => canDelete(run, state.card.id)).map(state => state.card);
+}
+
+/**
+ * 把一张卡从这一局永久移除：离开牌组与运行时状态，并进入独立排除集
+ * `run.cards.deleted`，让货架、升级页、悟道与精英奖励都不再发出它。
+ * 不复用 `sealed`——剪卡封存会连带改写 BOSS 与剪刀规则。
+ */
+export function removeCard(run: Run, cardId: string): boolean {
+  const at = run.cards.owned.indexOf(cardId);
+  if (at < 0) return false;
+  run.cards.owned.splice(at, 1);
+  run.cardStates = run.cardStates.filter(state => state.card.id !== cardId);
+  run.cards.deleted.push(cardId);
+  refreshRunStats(run);
+  return true;
+}
+
+/** 付费删卡：扣金、删卡、计数 +1。返回 true 表示成交；不可删或金币不足时不改任何状态。 */
+export function buyDelete(run: Run, state: MerchantState, cardId: string, price: number): boolean {
+  if (!canDelete(run, cardId) || run.gold < price) return false;
+  if (!removeCard(run, cardId)) return false;
+  run.gold -= price;
+  state.deletes += 1;
+  return true;
+}
+
 /** BOSS phase → 商人强制离开。 */
 export function bossKickMerchant(run: Run, state: MerchantState): void {
   if (run.phase === 'boss') {
@@ -129,8 +199,9 @@ export function isCardMaxed(run: Run, card: Card): boolean {
   return state !== undefined && state.level >= state.card.levels.length - 1;
 }
 
-/** True when the stall may still sell this card: not maxed, and a new card only into an open slot. */
+/** True when the stall may still sell this card: never a deleted one, not maxed, and a new card only into an open slot. */
 function canSell(run: Run, card: Card, book: readonly Card[], caps: SlotCapConfig): boolean {
+  if (run.cards.deleted.includes(card.id)) return false;
   if (run.cards.owned.includes(card.id) || run.startingWeapon === card.id || run.cardStates.some(s => s.card.id === card.id)) {
     return !isCardMaxed(run, card);
   }
@@ -182,7 +253,7 @@ export function buildShelf(
   const supportFull = supportOwned >= caps.support;
 
   const newCards = book.filter(c => {
-    if (ownedIds.has(c.id)) return false;
+    if (ownedIds.has(c.id) || run.cards.deleted.includes(c.id)) return false;
     if (c.slot === 'attack' && attackFull) return false;
     if (c.slot === 'support' && supportFull) return false;
     return true;
@@ -202,12 +273,12 @@ export function buildShelf(
 }
 
 /**
- * The unsealed card book in the order the stall draws from: sealed cards are
- * out, then a Fisher-Yates shuffle drawn from `run.rng` in exactly this order,
- * so the app and the balance bot see the same shelf for the same run (plan U2).
+ * The unsealed, un-deleted card book in the order the stall draws from: sealed
+ * cards are out, then a Fisher-Yates shuffle drawn from `run.rng` in exactly this
+ * order, so the app and the balance bot see the same shelf for the same run (plan U2).
  */
 export function shelfBook(run: Run, cards: readonly Card[]): Card[] {
-  const book = cards.filter(card => !run.cards.sealed.includes(card.id));
+  const book = cards.filter(card => !run.cards.sealed.includes(card.id) && !run.cards.deleted.includes(card.id));
   for (let i = book.length - 1; i > 0; i--) {
     const j = Math.floor(run.rng() * (i + 1));
     [book[i], book[j]] = [book[j]!, book[i]!];

@@ -43,6 +43,14 @@ describe('balance report', () => {
     // the package fingerprint gate to read.
     const refreshes = report.runs.reduce((sum, run) => sum + run.merchant.refreshes, 0);
     expect(refreshes, 'the bot never refreshed a shelf').toBeGreaterThan(0);
+    // U4: 两行经济观测必须来自这一轮真实运行（KTD5，不做 pass/fail）。
+    const summary = summaryMarkdown(report, existsSync(BASELINE_PATH)
+      ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as BalanceReport
+      : null);
+    expect(summary).toMatch(/- 卡价折合分钟收入（开局 0s.*：\d+\.\d 分钟 \/ \d+\.\d 分钟 \/ \d+\.\d 分钟/);
+    expect(summary).toMatch(/- 局末结余占比：\d+%（[^）]*）/);
+    expect(report.economy.leftoverShare).toBeGreaterThanOrEqual(0);
+    expect(report.economy.powerMinutes).toHaveLength(3);
     const baseline = existsSync(BASELINE_PATH)
       ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as BalanceReport
       : null;

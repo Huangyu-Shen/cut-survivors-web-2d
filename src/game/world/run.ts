@@ -41,6 +41,8 @@ export type InputState = Move;
 export interface CardLoadout {
   owned: string[];
   sealed: string[];
+  /** Cards removed for good at the stall: gone from the deck and never offered again (KTD2). */
+  deleted: string[];
 }
 
 /** The single authoritative state of one run. */
@@ -258,7 +260,7 @@ export function createRun(options: RunOptions): Run {
     layerStart: 0,
     subSchool,
     player: createPlayer(options.character),
-    cards: { owned: [], sealed: [] },
+    cards: { owned: [], sealed: [], deleted: [] },
     cardStates: [],
     baseStats: statsFromCharacter(options.character, options.combat?.critFactor ?? options.bullets?.critBase ?? 1),
     bonuses: cardBonuses([], options.bullets?.cooldownCap),

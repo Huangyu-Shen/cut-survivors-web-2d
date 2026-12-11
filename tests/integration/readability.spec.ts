@@ -857,6 +857,8 @@ test.describe('Area C readability (M1)', () => {
       }));
       r.telemetry.damageTaken = 345;
       r.telemetry.lastHitSource = { phase: 'field', kind: 'enemy_shot', sourceId: 'chaser' };
+      // v0.1.7 U3: 局末结余要带着换算出处出现在结算页与战报里。
+      r.gold = 1234;
       r.player.hp = 0;
       r.player.safeFor = 0;
       g.step(1, true);
@@ -872,11 +874,14 @@ test.describe('Area C readability (M1)', () => {
     for (const marker of [
       '这一局先到这里', '版本', '种子', '姿态', '主 / 副流派', '等级', '总击杀', '生存时间',
       '总有效伤害', '总承伤', '死亡来源', '召唤', 'BOSS 战', '狂暴', '持卡',
+      '结余金币', '结算分数（1 金 = 1 分）',
       '再来一局', '查看伤害', '一键复制战报', '回到标题',
     ]) {
       expect(pageText, `${marker} is on the settlement`).toContain(marker);
     }
     expect(pageText).toContain('这一局先到这里');
+    expect(pageText, 'the carried gold is printed with its source').toContain('1,234');
+    expect(pageText).toContain('结算分数（1 金 = 1 分）');
     expect(pageText, 'the survival and the boss summon agree').toContain('生存 03:20');
     expect(pageText).toContain('召唤 00:20');
     expect(pageText).toContain('BOSS 战 00:30');
@@ -967,6 +972,7 @@ test.describe('Area C readability (M1)', () => {
     for (const marker of [
       '结果：', '版本：', '种子：7', '姿态：', '主 / 副流派：', '等级：', '总击杀：', '生存时长：',
       '逐层：', '召唤 ', 'BOSS 战 ', '狂暴 ', '总有效伤害：', '总承伤：', '死亡来源：', '持卡：', '已剪卡：',
+      '结余金币：1,234 金', '折合 1,234 分',
     ]) {
       expect(fallback.value, `${marker} is in the fallback report`).toContain(marker);
     }

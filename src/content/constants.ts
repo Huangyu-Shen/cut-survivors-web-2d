@@ -170,22 +170,31 @@ export interface MerchantPriceTuning {
   purchasePremium: number;
   /** Separate escalation multiplier for heals, counted on its own (KTD3). */
   healPremium: number;
+  /** Purchases counted before the premium stops rising, keeping the worst card tier inside the 2-4 minute band. */
+  premiumCapCount: number;
   cardBasePriceNew: number;
   cardBasePriceUpgrade: number;
   healBasePrice: number;
+  /** Base of the paid card removal, one step dearer than a card (KTD2). */
+  deleteBasePrice: number;
+  /** Escalation multiplier per card removed, capped by `premiumCapCount` like the purchase premium. */
+  deletePremium: number;
   healAmount: number;
-  /** Share added to every shop and reroll price per minute of the run. */
-  pricePerMinute: number;
+  /** Reference income over run time, gold per minute: the one clock curve every price scales with. */
+  incomeReference: readonly (readonly [number, number])[];
 }
 
 export const MERCHANT_PRICES: MerchantPriceTuning = {
   purchasePremium: constants.merchant.purchase_premium,
   healPremium: constants.merchant.heal_premium,
+  premiumCapCount: constants.merchant.premium_cap_count,
   cardBasePriceNew: constants.merchant.card_base_price_new,
   cardBasePriceUpgrade: constants.merchant.card_base_price_upgrade,
   healBasePrice: constants.merchant.heal_base_price,
+  deleteBasePrice: constants.merchant.delete_base_price,
+  deletePremium: constants.merchant.delete_premium,
   healAmount: constants.merchant.heal_amount,
-  pricePerMinute: constants.merchant.price_per_minute,
+  incomeReference: constants.merchant.income_reference as unknown as readonly (readonly [number, number])[],
 };
 
 /**
@@ -339,6 +348,16 @@ export const ESSENCE_TUNING: EssenceTuning = {
   elementDuration: constants.essence.element_duration,
   summonDamage: constants.essence.summon_damage,
   guardArmor: constants.essence.guard_armor,
+};
+
+/** 局末结余金币的换算（KTD4）：结余按这一比例折成结算分数。 */
+export interface SettlementTuning {
+  /** Score per one gold left at the end of the run. */
+  scorePerGold: number;
+}
+
+export const SETTLEMENT_TUNING: SettlementTuning = {
+  scorePerGold: constants.settlement.score_per_gold,
 };
 
 /** Returns the XP needed to reach level `level` (1-based). */

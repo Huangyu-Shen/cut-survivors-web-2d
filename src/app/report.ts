@@ -1,7 +1,7 @@
 // The battle report: the one model the settlement page and the clipboard share,
 // so the visible page and the copied text cannot drift (plan U9/KTD10). Pure
 // functions over the run; no DOM here, which keeps the text easy to test.
-import type { UiText } from '../content';
+import { SETTLEMENT_TUNING, type UiText } from '../content';
 import { bossDef, damageBreakdown, type Run } from '../game';
 import { SCHOOL } from './offers';
 import type { PerfSummary } from './perf';
@@ -54,6 +54,10 @@ export interface Report {
   cards: ReportCard[];
   /** Every cut, in cut order. */
   cuts: ReportCut[];
+  /** Gold left at the end of the run, before it is turned into score (KTD4). */
+  gold: number;
+  /** The carried gold turned into points by `settlement.score_per_gold`. */
+  score: number;
   /** The performance paragraph; null when the monitor was never on this run. */
   perf: ReportPerf | null;
 }
@@ -130,6 +134,8 @@ export function buildReport(run: Run, build: string, labels: UiText, perf: Repor
       .filter(state => !sealed.has(state.card.id))
       .map(state => ({ name: state.card.name, level: state.level + 1 })),
     cuts: run.telemetry.cutsHistory.map(cut => ({ name: cardName(run, cut.cardId), school: schoolName(cut.school) })),
+    gold: run.gold,
+    score: Math.round(run.gold * SETTLEMENT_TUNING.scorePerGold),
     perf,
   };
 }
@@ -196,6 +202,13 @@ export function reportText(report: Report): string {
     `总有效伤害：${NUMBER.format(Math.round(report.totalEffective))}`,
     `总承伤：${NUMBER.format(Math.round(report.damageTaken))}`,
   ];
+  // 结余与分数同一行：分数绝不脱离它的换算出处单独出现（KTD4）。
+  if (report.gold > 0) {
+    const conversion = SETTLEMENT_TUNING.scorePerGold > 0
+      ? `，折合 ${NUMBER.format(report.score)} 分（1 金 = ${SETTLEMENT_TUNING.scorePerGold} 分）`
+      : '';
+    lines.push(`结余金币：${NUMBER.format(report.gold)} 金${conversion}`);
+  }
   if (report.deathSource) lines.push(`死亡来源：${report.deathSource}`);
   lines.push(`持卡：${cards}`, `已剪卡：${cuts}`);
   if (report.perf) lines.push(...perfLines(report, report.perf));

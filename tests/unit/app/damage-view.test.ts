@@ -13,7 +13,7 @@ function fakeRun(t = 100): Run {
   return {
     t,
     cardStates: WEAPONS.map((card, source) => ({ card, level: 1, source, wait: 0 })),
-    cards: { owned: WEAPONS.map(c => c.id), sealed: [] },
+    cards: { owned: WEAPONS.map(c => c.id), sealed: [], deleted: [] },
     damageRecord: {
       effective: new Float64Array(8), overkill: new Float64Array(8), hits: new Uint32Array(8),
       kills: new Uint32Array(8), since: new Float64Array(8), keys: [],
