@@ -13,6 +13,10 @@ export interface OfferView {
   boss: string;
   /** Already held: cutting it asks a second time. */
   owned: boolean;
+  /** What cutting it pays, shown on the card before the player decides. */
+  gain: string;
+  /** A short highlight such as the starting weapon's school. */
+  tag?: string;
   /** The confirm dialog's lines: what cutting this card really does (plan U4). */
   cutLines: readonly string[];
   /** False for fallback supplies, which the scissors never touch. */
@@ -22,6 +26,10 @@ export interface ChoiceView {
   offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
   /** Replaces the headline, e.g. for an elite reward. */
   title?: string;
+  /** An elite's free reward rather than a level-up. */
+  elite?: boolean;
+  /** Set after this choice's one cut: what it paid. No more cutting or rerolling, only the pick. */
+  cutDone?: string;
   /** The marks of the cards the BOSS already carries. */
   bossCuts: readonly CutMark[];
   /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13).
@@ -78,15 +86,16 @@ function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   // any seat (review P1-2), so no gold/orange/green rotation under the icon.
   paper(f, W / 2 - 74, 84, 148, 148, { color: PAPER, lift: 4, jag: 2, rotate: [-0.05, 0.04, -0.03][index % 3]! });
   faceMark(f, offer.face, W / 2, 158, 46, BLUE, 8, [-0.1, 0.12, 0][index % 3]!).classList.add('breathe');
+  if (offer.tag) label(f, offer.tag, W - 34, 80, 'serif red s16', 'right');
   label(f, offer.name, W / 2, 246, 'serif s46', 'center');
   const body = at(el('', f), 24, 304, W - 48, 118);
   Object.assign(body.style, { display: 'flex', flexDirection: 'column', gap: '6px', overflow: 'hidden' });
   const core = el('t wrap s18', body, offer.core);
   const next = el('t wrap s16 mid', body, offer.next);
   fitStack(body, 118, [core, next], [18, 16], 11);
-  const warn = paper(f, 28, 430, W - 56, 108, { color: INK, lift: 3, jag: 2.4 });
-  label(warn.face, '若剪掉 · BOSS 会', 20, 16, 'serif coral s16');
-  fitText(at(el('t wrap light s16', warn.face, offer.boss), 16, 52, W - 88), W - 88, 56, 16, 10);
+  const warn = paper(f, 28, 424, W - 56, 118, { color: INK, lift: 3, jag: 2.4 });
+  if (offer.gain) fitText(at(el('t wrap light s16', warn.face, offer.gain), 16, 12, W - 88), W - 88, 38, 16, 10);
+  fitText(at(el('t wrap serif coral s16', warn.face, offer.cuttable ? `BOSS 会学：${offer.boss}` : offer.boss), 16, 56, W - 88), W - 88, 54, 16, 10);
 }
 
 /** One half of a card, above or below the slit. */
@@ -178,9 +187,10 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     const strip = paper(head, 70, 56, 1460, 134, { lift: 10, jag: 2 });
     tape(head, 120, 58, 120, -0.35);
     tape(head, 1486, 60, 120, 0.32);
-    label(strip.face, view.title ?? '剪，还是留？', 42, 26, 'serif s64');
-    label(strip.face, '选一张让自己变强；', 540, 34, 'serif s21');
-    label(strip.face, '剪掉一张，它会贴到每一层 BOSS 身上。', 540, 74, 'serif red s21');
+    const done0 = view.cutDone !== undefined;
+    label(strip.face, view.title ?? (done0 ? '剪好了，再挑一张' : '剪，还是留？'), 42, 26, 'serif s64');
+    label(strip.face, view.elite ? '打倒精英的奖励：免费挑一张。' : done0 ? view.cutDone! : '选一张让自己变强；', 540, 34, 'serif s21');
+    label(strip.face, done0 ? '从剩下的里面选一张带走。' : '也可以先剪掉一张（BOSS 会学走它），再从剩下的里选。', 540, 74, 'serif red s21');
     label(strip.face, '剪刀', 1240, 54, 'serif mid s21');
     const left = label(strip.face, `×${view.cuts}`, 1350, 28, 'num s58', 'center');
     const hints = [view.hints?.upgrade, view.hints?.cut, view.hints?.notice].filter((text): text is string => Boolean(text)).join('　·　');
@@ -191,6 +201,7 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     }
     void dropIn(head, 120);
 
+    if (view.elite) strip.box.classList.add('choice-elite');
     let cutting = false, busy = false, confirm: HTMLElement | undefined;
     const layout = cardLayout(view.offers.length);
     const cards = view.offers.map((offer, index) => {
@@ -209,15 +220,16 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
       node.onclick = run;
       return label(paper(node, 0, 0, 250, 52, { lift: 6 }).face, text, 125, 13, 'serif s21', 'center');
     };
-    const cutLabel = action(535, '[X] 拿起剪刀', () => toggle(), view.cuts < 1);
-    action(815, `[R] 刷新 ${view.rerollCost} 金`, () => void done({ kind: 'reroll' }), view.gold < view.rerollCost);
+    const canCut = !done0 && view.cuts > 0, canReroll = !done0 && view.gold >= view.rerollCost;
+    const cutLabel = done0 ? undefined : action(535, '[X] 拿起剪刀', () => toggle(), !canCut);
+    if (!done0) action(815, `[R] 刷新 ${view.rerollCost} 金`, () => void done({ kind: 'reroll' }), !canReroll);
 
     function toggle() {
-      if (busy || view.cuts < 1) return;
+      if (busy || !canCut) return;
       cutting = !cutting;
       confirm?.remove();
       layer.classList.toggle('cutting', cutting);
-      cutLabel.textContent = cutting ? '[X] 放下剪刀' : '[X] 拿起剪刀';
+      cutLabel!.textContent = cutting ? '[X] 放下剪刀' : '[X] 拿起剪刀';
     }
     function ask(index: number) {
       const offer = view.offers[index]!;
@@ -279,7 +291,7 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     function key(event: KeyboardEvent) {
       if (event.repeat) return;
       if (event.code === 'KeyX') toggle();
-      else if (event.code === 'KeyR' && view.gold >= view.rerollCost) void done({ kind: 'reroll' });
+      else if (event.code === 'KeyR' && canReroll) void done({ kind: 'reroll' });
       else if (event.code === 'Escape') confirm?.remove();
       else { const slot = digitIndex(event.code); if (slot !== null) pick(slot); }
     }

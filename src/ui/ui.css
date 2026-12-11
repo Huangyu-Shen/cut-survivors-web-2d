@@ -47,6 +47,8 @@
   cursor: var(--scissors-cursor, crosshair), crosshair;
 }
 .cutting .card:hover .dashed { border: 2.5px dashed #D8381F; }
+/* An elite's free reward wears a gold glow so it never reads as an ordinary level-up. */
+.choice-elite { filter: drop-shadow(0 0 22px #F2B632); }
 .scissors { position: absolute; width: 0; height: 0; pointer-events: none; filter: drop-shadow(6px 8px 0 rgba(0,0,0,.28)); }
 .scissors .blade { rotate: calc(var(--k) * var(--open, .2) * 1rad); transform-origin: 0 0; }
 .snip .blade { animation: snip .18s ease-in-out infinite alternate; }

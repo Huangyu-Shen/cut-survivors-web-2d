@@ -600,6 +600,8 @@ export async function startGame(): Promise<void> {
     let hints = takeHints(remainingCuts(run));
     // 悟道结果提示（KTD5）：带进下一张选卡纸条；最后一次升级后单独提示。
     let notice: string | undefined;
+    // After the one cut of a choice: the two cards left over, and what the cut paid.
+    let left: { choices: ReturnType<typeof buildOffers>; receipt: string } | undefined;
     for (;;) {
       const elite = (run.eliteRewards ?? 0) > 0;
       if (!elite && run.level <= handledLevel) break;
@@ -608,10 +610,11 @@ export async function startGame(): Promise<void> {
         if (elite) run.eliteRewards = (run.eliteRewards ?? 0) - 1;
         else handledLevel += 1;
       };
-      const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
+      const choices = left?.choices ?? buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      recorder?.note(run, elite ? '精英奖励备选' : '升级备选', offerViews(choices, run).map(offer => offer.name).join('、'));
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
+      if (!left) recorder?.note(run, elite ? '精英奖励备选' : '升级备选', offerViews(choices, run).map(offer => offer.name).join('、'));
+      const views = offerViews(choices, run);
+      const pick = await showChoice(ui.root, { offers: views, cuts: remainingCuts(run), ...(left ? { cutDone: left.receipt } : {}), ...(elite ? { elite: true } : {}), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; recorder?.note(run, '刷新备选', `${cost} 金`); }
@@ -619,13 +622,15 @@ export async function startGame(): Promise<void> {
       }
       const choice = choices[pick.index]!;
       if (pick.kind === 'cut') {
-        if (choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
+        if (!left && choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
           const owned = run.cardStates.some(state => state.card.id === choice.card.id);
           // Cut history is recorded inside the cut primitives, one entry per cut (plan U7).
           if (owned) sealOwnedCard(run, choice.card.id);
           else sealUnownedCard(run, choice.card, CUT_TUNING);
           run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
-          answered();
+          const rest = choices.filter((_, i) => i !== pick.index);
+          if (rest.length > 0) left = { choices: rest, receipt: `已剪掉「${choice.card.name}」，${views[pick.index]!.gain.replace('剪掉', '')}` };
+          else answered();
           syncCodex(run);
           hints = takeHints(remainingCuts(run));
         }
@@ -640,6 +645,7 @@ export async function startGame(): Promise<void> {
         recorder?.note(run, '悟道', settled.comprehension.name);
       }
       answered();
+      left = undefined;
       syncCodex(run);
       hints = takeHints(remainingCuts(run));
     }

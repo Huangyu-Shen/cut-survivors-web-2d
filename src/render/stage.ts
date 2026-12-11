@@ -273,13 +273,13 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<Stage> {
     }
     batch.ensureLoot(state.pickups.length);
     const { bob_amp: bobAmp, bob_hz: bobHz, gold_spin_hz: spin, gold_frames: goldFrames } = RENDER_LOOKS.pickups;
-    batch.ensureDrops(state.pickups.length);
     let lootN = 0, dropN = 0;
     for (const pick of state.pickups) {
       const texture = pick.kind === 'gold'
         ? atlas.loot.gold[Math.floor(batchT * spin + pick.id) % goldFrames]!
         : pick.kind === 'xp' ? atlas.loot.xp : atlas.loot[pick.kind];
       const drop = pick.kind !== 'gold' && pick.kind !== 'xp';
+      if (drop) batch.ensureDrops(dropN + 1);
       const particle = drop ? batch.drops.all[dropN++]! : batch.loot.all[lootN++]!;
       if (particle.texture !== texture) particle.texture = texture;
       const [kx, ky] = interp.pos(pick, pick.x, pick.y, alpha);

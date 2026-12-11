@@ -97,6 +97,20 @@ function essenceLine(preview: EssencePreview): string {
   return preview.stat === 'armor' ? `${label} +${shown}` : `${label} +${shown}%`;
 }
 
+/** What cutting this card pays the player right now, in one line for the card face. */
+function cutGain(card: Card, owned: boolean, run: Run): string {
+  if (owned) return '剪掉只腾一格，没有金币';
+  const gained = cutLines(card, false, run).slice(1);
+  return gained.length > 0 ? `剪掉你得 ${gained.join('、')}` : '剪掉只移出卡池';
+}
+
+/** The tag on a card of the starting weapon's school; it only claims extra damage while 共鸣 is held. */
+function schoolTag(card: Card, run: Run): string | undefined {
+  if (card.school !== run.character.school) return undefined;
+  const resonating = run.cardStates.some(state => (state.card.levels[state.level]?.resonanceBonus ?? 0) > 0);
+  return resonating ? '同流派 · 共鸣增伤' : '与主武器同流派';
+}
+
 /** The confirm dialog's lines for cutting one card (plan U4/KTD5): owned cards are sealed
  *  (effect kept, slot freed), unowned ones leave the pool for good. */
 function cutLines(card: Card, state: boolean, run: Run): string[] {
@@ -112,7 +126,7 @@ function cutLines(card: Card, state: boolean, run: Run): string[] {
 function describe(choice: OfferChoice, run: Run): OfferView {
   if (choice.kind !== 'card') {
     const text = choice.kind === 'heal' ? `回复 ${choice.amount} 点生命` : choice.kind === 'gold' ? `获得 ${choice.amount} 金币` : `获得 ${choice.amount} 点${SCHOOL[choice.school] ?? ''}精华`;
-    return { name: choice.kind === 'heal' ? '回血' : choice.kind === 'gold' ? '金币' : '精华', kind: '补给', levelText: '', core: text, next: '', face: { kind: 'shape', shape: 'plus' }, boss: '不能被剪', owned: false, cutLines: [], cuttable: false };
+    return { name: choice.kind === 'heal' ? '回血' : choice.kind === 'gold' ? '金币' : '精华', kind: '补给', levelText: '', core: text, next: '', face: { kind: 'shape', shape: 'plus' }, boss: '不能被剪', gain: '', owned: false, cutLines: [], cuttable: false };
   }
   const card: Card = choice.card;
   const state = run.cardStates.find(s => s.card.id === card.id);
@@ -127,6 +141,8 @@ function describe(choice: OfferChoice, run: Run): OfferView {
     next: state ? (next ? changes(card.levels[level]!, next) : '已满级') : (card.levels[1] ? `Lv2：${changes(card.levels[0]!, card.levels[1])}` : '只有一级'),
     face: { kind: 'card', mark: cutMark(card.id) },
     boss: bossLine(card, run),
+    gain: cutGain(card, state !== undefined, run),
+    ...(schoolTag(card, run) ? { tag: schoolTag(card, run)! } : {}),
     owned: state !== undefined,
     cutLines: cutLines(card, state !== undefined, run),
     cuttable: true,

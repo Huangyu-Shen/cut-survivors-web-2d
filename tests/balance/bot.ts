@@ -348,10 +348,9 @@ function offerWorth(run: Run, choice: OfferChoice, mainSchool: string): number {
   return choice.card.slot === 'attack' ? (main ? 4.8 : 3.5) : (main ? 3.2 : 2.2);
 }
 
-/** The bot's answer to one level-up: cut this offer, or take that offer. */
-type LevelAnswer = { kind: 'cut'; card: Card } | { kind: 'offer'; choice: OfferChoice };
+/** The bot's answer to one choice: at most one card cut, then one of the others taken. */
+interface LevelAnswer { cut?: Card; choice?: OfferChoice }
 
-/** The bot's answer to one level-up: a cut, or the best offer. */
 function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never'): LevelAnswer {
   const offers = (): OfferChoice[] => buildOffers(run, {
     slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool, tuning: OFFER_TUNING,
@@ -371,18 +370,22 @@ function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never')
   if (cutPolicy === 'smart' && run.phase !== 'boss' && remainingCuts(run) > 0) {
     const victim = choices.find(c => c.kind === 'card' && !owns(run, c.card.id)
       && c.card.school !== mainSchool && !alreadySealed(run, c.card.id));
-    // A cut spends the whole level-up, so skip it only when this level offers a
-    // brand-new main-school attack; an owned upgrade can wait while the pool thins.
-    const newMainAttack = choices.some(c => c.kind === 'card' && c.card.school === mainSchool
-      && c.card.slot === 'attack' && !owns(run, c.card.id));
-    if (victim && !newMainAttack) return { kind: 'cut', card: victim.card };
+    // Cutting no longer costs the pick: cut the off-school newcomer, then take the best of the rest.
+    if (victim && victim.kind === 'card') {
+      const rest = choices.filter(c => c !== victim);
+      return { cut: victim.card, ...(rest.length > 0 ? { choice: bestOffer(run, rest, mainSchool) } : {}) };
+    }
   }
+  return { choice: bestOffer(run, choices, mainSchool) };
+}
+
+function bestOffer(run: Run, choices: readonly OfferChoice[], mainSchool: string): OfferChoice {
   let best = choices[0]!, bestScore = -1;
   for (const choice of choices) {
     const score = offerWorth(run, choice, mainSchool);
     if (score > bestScore) { best = choice; bestScore = score; }
   }
-  return { kind: 'offer', choice: best };
+  return best;
 }
 
 /** The app's reroll counter is UI state; the bot keeps its own tally on the run object. */
@@ -571,13 +574,12 @@ export function playRun(options: BotOptions): BotReport {
       const answer = answerLevel(run, mainSchool, cutPolicy);
       // Paid rerolls are the only gold answerLevel spends (KTD9 income).
       rerollSpent += goldBeforeAnswer - run.gold;
-      if (answer.kind === 'cut') {
-        sealUnownedCard(run, answer.card, CUT_TUNING);
+      if (answer.cut) {
+        sealUnownedCard(run, answer.cut, CUT_TUNING);
         run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
         cutEvents += 1;
-      } else {
-        applyOffer(run, answer.choice, CARDS);
       }
+      if (answer.choice) applyOffer(run, answer.choice, CARDS);
       if (elite) run.eliteRewards = (run.eliteRewards ?? 0) - 1;
       else handled += 1;
     }

@@ -405,7 +405,7 @@ test.describe('Area C readability (M1)', () => {
     // The gold line comes from the run's injected cut tuning, never a copied literal.
     const unownedGold = await page.evaluate(() => (window.game!.state as any).cutTuning?.unownedGold ?? 0);
     expect(unownedGold).toBeGreaterThan(0);
-    await expect(page.getByText(`金币 +${unownedGold}`)).toBeVisible();
+    await expect(page.getByText(`金币 +${unownedGold}`, { exact: true })).toBeVisible();
     const preview = await page.evaluate(() => {
       const text = document.body.innerText;
       const name = /剪掉「([^」]+)」？/.exec(text)?.[1] ?? '';
@@ -443,18 +443,23 @@ test.describe('Area C readability (M1)', () => {
     await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
     await page.getByRole('button', { name: '剪下去' }).click();
     // The cut animation outlasts the default wait on a busy machine.
-    await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 30_000 }).toBe('play');
+    // The cut pays at once; stats are read before the follow-up pick changes them.
+    await expect(page.getByText('剪好了，再挑一张')).toBeVisible({ timeout: 30_000 });
     const cut = await page.evaluate(() => {
       const r = window.game!.state as any;
       return {
         gold: r.gold, sealed: r.cards.sealed.length, cards: r.cardStates.length,
         critChance: r.bonuses.critChance, cooldown: r.bonuses.cooldown, radius: r.bonuses.radius,
         durationBonus: r.bonuses.durationBonus, damage: r.bonuses.damage, armor: r.player.armor,
+        held: r.cardStates.map((s: any) => s.card.name),
       };
     });
+    await key(page, 'Digit1');
+    await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 30_000 }).toBe('play');
     expect(cut.gold - preview.gold, 'the cut pays the gold the confirm promised').toBe(unownedGold);
     expect(cut.sealed).toBe(preview.sealed + 1);
     expect(cut.cards, 'an unowned card is never gained by cutting it').toBe(0);
+    expect(await page.evaluate(() => (window.game!.state as any).cardStates.map((s: any) => s.card.name))).not.toContain(preview.name);
     const match = /^(暴击率|冷却缩减|范围|持续|全部伤害|护甲) \+([\d.]+)(%?)$/.exec(preview.line)!;
     const label = match[1]!, gain = Number(match[2]) / (match[3] === '%' ? 100 : 1);
     const stat = ({ 暴击率: 'critChance', 冷却缩减: 'cooldown', 范围: 'radius', 持续: 'durationBonus', 全部伤害: 'damage', 护甲: 'armor' } as Record<string, string>)[label]!;
@@ -1438,7 +1443,7 @@ test.describe('Area C readability (M1)', () => {
       };
     });
     expect(hint.text).toContain('挑一张带走，同名卡再拿会升级。');
-    expect(hint.text).toContain('剪掉的卡会交给 BOSS，想清楚再下剪。');
+    expect(hint.text).toContain('可以先剪一张换奖励，再从剩下的里挑');
     expect(hint.veils, 'the inline note adds no blocking veil').toBe(0);
     expect(hint.box).not.toBeNull();
     expect(Math.min(...hint.cards.map(card => card.top)), 'the note never covers a card').toBeGreaterThanOrEqual(hint.box!.bottom);
