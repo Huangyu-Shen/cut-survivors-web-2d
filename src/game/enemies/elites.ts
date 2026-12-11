@@ -7,7 +7,7 @@ import { buildCutActions, cutHazards, retargetCut, warningDamage, type CastProfi
 import { ownMoves } from '../boss/moves';
 import { casterDashBusy } from '../boss/dash';
 import { resolveCutAction } from '../boss/cutexec';
-import { canPlaceCut, hazardContainsCircle, isLethalCut } from '../boss/safety';
+import { canPlaceCut, followIfFair, hazardContainsCircle, isLethalCut } from '../boss/safety';
 import { queueHeroHit } from '../combat/hero';
 import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT } from '../combat/events';
 import { eliteCutMoves } from '../cut/cut';
@@ -305,7 +305,10 @@ export function stepElitesConsume(run: Run, dt: number): void {
     const cast = w.move.cast;
     if (cast && run.boss.tuning) {
       const to = { x: run.player.x, y: run.player.y };
-      if (retargetCut(cast, run.boss.tuning, w.hazards, { x: w.originX, y: w.originY }, { x: w.targetX, y: w.targetY }, to, w.move.warning - w.t, { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 }, w.owner.radius)) {
+      const tune = run.boss.tuning, rest = w.move.warning - w.t;
+      const dodger = { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 };
+      if (followIfFair(run, w.hazards, isLethalCut(cast.action), rest, tune.caps.safeSamples,
+        () => retargetCut(cast, tune, w.hazards, { x: w.originX, y: w.originY }, { x: w.targetX, y: w.targetY }, to, rest, dodger, w.owner.radius))) {
         w.targetX = to.x;
         w.targetY = to.y;
       }

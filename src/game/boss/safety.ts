@@ -204,3 +204,18 @@ export function canPlaceCut(run: Run, planned: readonly HazardShapeData[], warni
   if (!lethal) return true;
   return hasSafeSpot(run, existingHazards(run), planned, warningSeconds, caps.safeSamples);
 }
+
+/**
+ * Lets a live warning follow the hero only while it still leaves him a way out beside every
+ * other threat: `move` reshapes `hazards` in place, and an unfair result is put back.
+ */
+export function followIfFair(
+  run: Run, hazards: HazardShapeData[], lethal: boolean, rest: number, samples: number, move: () => boolean,
+): boolean {
+  const others = lethal ? existingHazards(run).filter(h => !hazards.includes(h)) : [];
+  const before = hazards.map(h => ({ ...h }));
+  if (!move()) return false;
+  if (!lethal || hasSafeSpot(run, others, hazards, rest, samples)) return true;
+  hazards.splice(0, hazards.length, ...before);
+  return false;
+}

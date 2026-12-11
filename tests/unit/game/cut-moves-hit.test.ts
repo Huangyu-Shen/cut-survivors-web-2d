@@ -70,4 +70,16 @@ describe('every cut card hurts a hero who stands still', () => {
     }
     expect(run.player.hp).toBeLessThan(hp);
   });
+
+  it.each(['p_focus', 'w_singularity'])('lets a hero walk out of the %s strike', cardId => {
+    const run = fight(cardId, 420);
+    const hp = run.player.hp;
+    for (let i = 0; i < Math.round(8 / STEP); i++) {
+      run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
+      run.bullets.length = 0;
+      run.cardStates.length = 0;
+      stepRun(run, { x: 0, y: run.boss.warnings.length > 0 ? 1 : 0 }, STEP);
+    }
+    expect(run.player.hp).toBe(hp);
+  });
 });

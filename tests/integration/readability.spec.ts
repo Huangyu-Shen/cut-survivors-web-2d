@@ -444,7 +444,7 @@ test.describe('Area C readability (M1)', () => {
     await page.getByRole('button', { name: '剪下去' }).click();
     // The cut animation outlasts the default wait on a busy machine.
     // The cut pays at once; stats are read before the follow-up pick changes them.
-    await expect(page.getByText('剪好了，再挑一张')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('再挑一张')).toBeVisible({ timeout: 30_000 });
     const cut = await page.evaluate(() => {
       const r = window.game!.state as any;
       return {

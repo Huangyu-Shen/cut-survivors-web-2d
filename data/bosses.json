@@ -429,7 +429,7 @@
       "id": "core",
       "name": "终律核心",
       "level": 20,
-      "hp": 46000,
+      "hp": 43700,
       "speed": 75,
       "radius": 92,
       "contactDamage": 30,

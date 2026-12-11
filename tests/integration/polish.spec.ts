@@ -248,7 +248,7 @@ test('Covers F-AE4. picking up the scissors swaps in a scissors cursor, and puts
   await page.locator('.screen .card').first().click();
   await page.locator('.screen button', { hasText: '剪下去' }).click();
   // One cut, then the pick from what is left: no second cut and no reroll.
-  await expect(page.getByText('剪好了，再挑一张')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('再挑一张')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.screen .card')).toHaveCount(2);
   await expect(page.locator('.screen button', { hasText: '拿起剪刀' })).toHaveCount(0);
   await page.locator('.screen .card').first().click();

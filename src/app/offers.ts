@@ -56,7 +56,8 @@ function actionLine(action: CutAction, scale?: CutScale): string {
     case 'trigger': {
       const t = action.threshold;
       const scope = `半径 ${trimmed(action.radius)}、持续 ${trimmed(action.duration)} 秒`;
-      const punish = action.damage > 0 ? `、惩罚伤害 ${trimmed(dmg(action.damage))}` : '';
+      const punish = (action.damage > 0 ? `、惩罚伤害 ${trimmed(dmg(action.damage))}` : '')
+        + (action.strike > 0 ? `，另有落点伤害 ${trimmed(dmg(action.strike))}` : '');
       if (action.condition === 'wagerKills') {
         const bounty = `${Math.floor(action.bountyMin)}–${Math.floor(action.bountyMax)}`;
         return `赌注：限时内击杀 ${trimmed(t)} 个得赏金 ${bounty}，未达标且在圈内才受罚（${scope}${punish}）`;
@@ -108,7 +109,7 @@ function cutGain(card: Card, owned: boolean, run: Run): string {
 function schoolTag(card: Card, run: Run): string | undefined {
   if (card.school !== run.character.school) return undefined;
   const resonating = run.cardStates.some(state => (state.card.levels[state.level]?.resonanceBonus ?? 0) > 0);
-  return resonating ? '同流派 · 共鸣增伤' : '与主武器同流派';
+  return resonating ? '同流派增伤' : '同流派';
 }
 
 /** The confirm dialog's lines for cutting one card (plan U4/KTD5): owned cards are sealed

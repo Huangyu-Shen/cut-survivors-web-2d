@@ -86,7 +86,7 @@ function drawCard(parent: HTMLElement, offer: OfferView, index: number): void {
   // any seat (review P1-2), so no gold/orange/green rotation under the icon.
   paper(f, W / 2 - 74, 84, 148, 148, { color: PAPER, lift: 4, jag: 2, rotate: [-0.05, 0.04, -0.03][index % 3]! });
   faceMark(f, offer.face, W / 2, 158, 46, BLUE, 8, [-0.1, 0.12, 0][index % 3]!).classList.add('breathe');
-  if (offer.tag) label(f, offer.tag, W - 34, 80, 'serif red s16', 'right');
+  if (offer.tag) label(f, offer.tag, 34, 84, 'serif red s18');
   label(f, offer.name, W / 2, 246, 'serif s46', 'center');
   const body = at(el('', f), 24, 304, W - 48, 118);
   Object.assign(body.style, { display: 'flex', flexDirection: 'column', gap: '6px', overflow: 'hidden' });
@@ -188,8 +188,8 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     tape(head, 120, 58, 120, -0.35);
     tape(head, 1486, 60, 120, 0.32);
     const done0 = view.cutDone !== undefined;
-    label(strip.face, view.title ?? (done0 ? '剪好了，再挑一张' : '剪，还是留？'), 42, 26, 'serif s64');
-    label(strip.face, view.elite ? '打倒精英的奖励：免费挑一张。' : done0 ? view.cutDone! : '选一张让自己变强；', 540, 34, 'serif s21');
+    label(strip.face, done0 ? '再挑一张' : view.title ?? '剪，还是留？', 42, 26, 'serif s64');
+    label(strip.face, done0 ? view.cutDone! : view.elite ? '打倒精英的奖励：免费挑一张。' : '选一张让自己变强；', 540, 34, 'serif s21');
     label(strip.face, done0 ? '从剩下的里面选一张带走。' : '也可以先剪掉一张（BOSS 会学走它），再从剩下的里选。', 540, 74, 'serif red s21');
     label(strip.face, '剪刀', 1240, 54, 'serif mid s21');
     const left = label(strip.face, `×${view.cuts}`, 1350, 28, 'num s58', 'center');

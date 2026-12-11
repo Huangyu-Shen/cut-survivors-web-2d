@@ -232,8 +232,8 @@ export function retargetCut(
 ): boolean {
   const a = cast.action;
   if (a.kind === 'summon') return false;
-  // A trigger's first shape stays on the caster; only its strike follows.
-  const moving = a.kind === 'trigger' ? hazards.slice(1) : hazards;
+  // A window or debuff circle stays where it was drawn; only its small strike follows.
+  const moving = a.kind === 'trigger' || (a.kind === 'debuff' && a.chip) ? hazards.slice(1) : hazards;
   const half = Math.max(0, ...moving.map(h => (h.shape === 'line' ? h.halfWidth : h.shape === 'circle' ? h.radius : 0)));
   if (rest <= (half + dodger.radius) / Math.max(1, dodger.speed) + tune.aimLockMargin) return false;
   if (a.kind === 'projectile' || a.kind === 'dash') {
@@ -265,7 +265,11 @@ export function cutHazards(cast: CutCast, tune: CutMoveTuning, origin: Point, ta
     case 'dash': return [line(toward, a.distance, Math.max(a.halfWidth, bodyRadius))];
     case 'burst':
     case 'zone': return scattered(target, a.count, a.radius);
-    case 'debuff': return [{ shape: 'circle', cx: target.x, cy: target.y, radius: a.radius }];
+    // A debuff too wide to walk out of keeps its scratch on a small circle that can be.
+    case 'debuff': return [
+      { shape: 'circle', cx: target.x, cy: target.y, radius: a.radius },
+      ...(a.chip ? [{ shape: 'circle' as const, cx: target.x, cy: target.y, radius: tune.defaultRadius }] : []),
+    ];
     // The window around the caster, then the strike on the hero's spot.
     case 'trigger': return [
       { shape: 'circle', cx: origin.x, cy: origin.y, radius: a.radius },

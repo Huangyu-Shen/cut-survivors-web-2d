@@ -113,8 +113,8 @@
       "text": "寒冰猪：震出一圈冰霜气流，减速范围内的敌人",
       "levels": [
         { "damage": 9, "cooldown": 5, "count": 1, "duration": 10, "slowPercent": 0.4, "slowDuration": 2, "fireRate": 1.2, "range": 200, "pulse": 1 },
-        { "damage": 15, "cooldown": 4.8, "count": 1, "duration": 10, "slowPercent": 0.45, "slowDuration": 2.2, "fireRate": 1.1, "range": 210, "pulse": 1 },
-        { "damage": 24, "cooldown": 4.5, "count": 1, "duration": 11, "slowPercent": 0.5, "slowDuration": 2.5, "fireRate": 1, "range": 220, "pulse": 1 },
+        { "damage": 18, "cooldown": 4.8, "count": 1, "duration": 10, "slowPercent": 0.45, "slowDuration": 2.2, "fireRate": 1.1, "range": 210, "pulse": 1 },
+        { "damage": 25, "cooldown": 4.5, "count": 1, "duration": 11, "slowPercent": 0.5, "slowDuration": 2.5, "fireRate": 1, "range": 220, "pulse": 1 },
         { "damage": 38, "cooldown": 4.2, "count": 2, "duration": 12, "slowPercent": 0.55, "slowDuration": 2.8, "fireRate": 0.9, "range": 230, "pulse": 1 },
         { "damage": 68, "cooldown": 4, "count": 2, "duration": 12, "slowPercent": 0.6, "slowDuration": 3, "fireRate": 0.8, "range": 240, "pulse": 1 }
       ],
@@ -124,7 +124,7 @@
       "id": "s_hero", "slot": "attack", "template": "summon",
       "text": "英灵：强力近战召唤物，继承主角部分属性",
       "levels": [
-        { "damage": 37, "cooldown": 7, "count": 1, "duration": 8, "attackInterval": 0.8, "inheritPercent": 0.3 },
+        { "damage": 45, "cooldown": 7, "count": 1, "duration": 8, "attackInterval": 0.7, "inheritPercent": 0.3 },
         { "damage": 54, "cooldown": 6.5, "count": 1, "duration": 9, "attackInterval": 0.75, "inheritPercent": 0.35 },
         { "damage": 81, "cooldown": 6, "count": 1, "duration": 10, "attackInterval": 0.7, "inheritPercent": 0.4 },
         { "damage": 125, "cooldown": 5.5, "count": 1, "duration": 11, "attackInterval": 0.65, "inheritPercent": 0.45 },
@@ -138,7 +138,7 @@
       "levels": [
         { "damage": 13, "cooldown": 6.5, "count": 1, "duration": 9, "fireRate": 1, "headCount": 3, "range": 360 },
         { "damage": 21, "cooldown": 6.2, "count": 1, "duration": 10, "fireRate": 0.95, "headCount": 3, "range": 380 },
-        { "damage": 33, "cooldown": 5.8, "count": 1, "duration": 11, "fireRate": 0.9, "headCount": 3, "range": 400 },
+        { "damage": 45, "cooldown": 5.8, "count": 1, "duration": 11, "fireRate": 0.9, "headCount": 3, "range": 400 },
         { "damage": 53, "cooldown": 5.5, "count": 1, "duration": 12, "fireRate": 0.85, "headCount": 3, "range": 420 },
         { "damage": 99, "cooldown": 5, "count": 1, "duration": 13, "fireRate": 0.8, "headCount": 4, "range": 440 }
       ],

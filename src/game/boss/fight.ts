@@ -10,7 +10,7 @@ import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { cutHazards, cutMoves, retargetCut, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
 import { resolveCutAction, type CutContext } from './cutexec';
-import { canPlaceCut, existingHazards, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
+import { canPlaceCut, existingHazards, followIfFair, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
 import { isAttachment } from '../enemies/runtime';
 import type { BossDash, DashRewarn } from './dash';
@@ -441,7 +441,10 @@ function followHero(run: Run, warning: ActiveWarning, bodyRadius: number): void 
   const x = warning.originX, y = warning.originY, tx = warning.targetX, ty = warning.targetY;
   if (!cast || !tune || x === undefined || y === undefined || tx === undefined || ty === undefined) return;
   const to = { x: run.player.x, y: run.player.y };
-  if (!retargetCut(cast, tune, warning.hazards, { x, y }, { x: tx, y: ty }, to, warning.move.warning - warning.t, { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 }, bodyRadius)) return;
+  const rest = warning.move.warning - warning.t;
+  const dodger = { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 };
+  if (!followIfFair(run, warning.hazards, isLethalCut(cast.action), rest, tune.caps.safeSamples,
+    () => retargetCut(cast, tune, warning.hazards, { x, y }, { x: tx, y: ty }, to, rest, dodger, bodyRadius))) return;
   warning.targetX = to.x;
   warning.targetY = to.y;
 }

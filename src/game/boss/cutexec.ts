@@ -97,15 +97,17 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
       return;
     }
     case 'debuff': {
-      const hit = ctx.hazards.find(h => isInside(h, run.player.x, run.player.y));
-      if (!hit || hit.shape !== 'circle') return;
-      // A debuff cut may also hurt on landing (s_boar, KTD7): data damage × decay × layer.
-      if (a.damage > 0) {
+      // The wide circle carries the debuff; a scratch the card never had has its own small
+      // strike (the second shape), and a card with real damage hits the whole circle (KTD7).
+      const [area, strike] = ctx.hazards;
+      if (!area || area.shape !== 'circle') return;
+      const struck = a.chip ? strike : area;
+      if (a.damage > 0 && struck && isInside(struck, run.player.x, run.player.y)) {
         const dmg = settledDamage(a.damage, layerDamage(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
-      applyDebuff(run, DEBUFF_KIND[a.field], a.amount, a.duration, hit.cx, hit.cy, hit.radius, ctx.casterId);
+      if (isInside(area, run.player.x, run.player.y)) applyDebuff(run, DEBUFF_KIND[a.field], a.amount, a.duration, area.cx, area.cy, area.radius, ctx.casterId);
       return;
     }
     case 'trigger': {

@@ -470,7 +470,7 @@
           "slowDuration": 2.6
         },
         {
-          "damage": 22,
+          "damage": 23,
           "cooldown": 2,
           "radius": 270,
           "duration": 0.5,
@@ -530,7 +530,7 @@
           "pull": 150
         },
         {
-          "damage": 44,
+          "damage": 49,
           "cooldown": 4.2,
           "radius": 320,
           "duration": 0.3,
@@ -577,7 +577,7 @@
           "shieldCap": 50
         },
         {
-          "damage": 60,
+          "damage": 67,
           "cooldown": 5.6,
           "radius": 110,
           "duration": 0.3,
@@ -587,7 +587,7 @@
           "shieldCap": 60
         },
         {
-          "damage": 85,
+          "damage": 95,
           "cooldown": 5.4,
           "radius": 110,
           "duration": 0.3,
@@ -597,7 +597,7 @@
           "shieldCap": 75
         },
         {
-          "damage": 150,
+          "damage": 168,
           "cooldown": 5.2,
           "radius": 110,
           "duration": 0.3,
@@ -658,7 +658,7 @@
           "clearMax": 28
         },
         {
-          "damage": 46,
+          "damage": 50,
           "cooldown": 4.4,
           "radius": 280,
           "duration": 0.1,

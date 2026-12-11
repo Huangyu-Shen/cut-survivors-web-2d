@@ -26,7 +26,7 @@ function makeRun(sealed: string[] = []): Run {
     loot: LOOT,
     combat: COMBAT_TUNING,
     ai: AI_TUNING,
-    // This suite is about the cut previews; the elites' own attack has its own test file.
+    // This suite is about the cut previews; the elites' own attack is covered in elite-attack.test.ts.
     bossDefs: BOSSES.map(def => ({ ...def, eliteMove: undefined as never })),
     bossScaling: BOSS_SCALING,
     cutMoves: CUT_MOVES,
