@@ -32,9 +32,14 @@ function forceRng(run: Run, value: number): void {
 function world(run: Run): CardWorld {
   return {
     hero: { x: 0, y: 0, faceX: 1, faceY: 0 },
-    nearest: (from, range) => {
+    nearest: (from, range, _pref, sector) => {
       let best: { x: number; y: number } | null = null, bestD = range * range;
-      for (const e of run.enemies.enemies) { const d = (e.x - from.x) ** 2 + (e.y - from.y) ** 2; if (d < bestD) { bestD = d; best = e; } }
+      for (const e of run.enemies.enemies) {
+        const dx = e.x - from.x, dy = e.y - from.y;
+        if (sector && dx * sector.dirX + dy * sector.dirY <= 0) continue;
+        const d = dx ** 2 + dy ** 2;
+        if (d < bestD) { bestD = d; best = e; }
+      }
       return best;
     },
     shoot: () => {}, zone: () => {}, summon: () => {}, summonRoom: () => 0, hasTakenDamage: () => false,
@@ -376,11 +381,11 @@ describe('melee and projectile card extras (U3)', () => {
     return shots;
   };
 
-  it('w_sweep cuts the arc in front of the hero and leaves his back alone', () => {
-    const run = arena(['w_sweep'], [[100, 0], [-100, 0]]);
+  it('w_sweep aims at the nearest enemy in radius, so a pursuer behind still gets cut', () => {
+    // 旧语义“弧斩不打背后”按 KTD4 新语义改写：有弧的斩击瞄向半径内最近的敌人。
+    const run = arena(['w_sweep'], [[-100, 0]]);
     hit(run);
     expect(run.enemies.enemies[0]!.hp).toBeLessThan(1000);
-    expect(run.enemies.enemies[1]!.hp).toBe(1000);
   });
 
   it('w_frenzy lands three cuts inside one cooldown, four at level 5', () => {
@@ -535,5 +540,98 @@ describe('stance traits wire into the real run (U6)', () => {
     expect(run.cardStates[0]!.extraNext).toBe(false);
     stepRun(run, { x: 0, y: 0 }, 1 / 60); // step N+2: no repeat reset signal
     expect(run.tookDamageThisStep).toBe(false);
+  });
+});
+
+describe('KTD4: 瞄准由数据字段决定（R14/R15）', () => {
+  /** Hero keeps walking right; one pursuer stays behind him on the left.
+   *  `enemies: [def]` keeps stepRun's enemy movement and bullet collision alive
+   *  (both gates on a non-empty enemyDefs roster). */
+  function pursuitRun(cardId: string): Run {
+    const run = createRun({
+      character: CHARACTERS[0]!, layers: LAYERS, seed: 1, xpCurve: XP_CURVE,
+      cards: CARDS, enemies: [def], bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, pickupTuning: PICKUP_TUNING,
+    });
+    run.cardStates = buildCardStates([cardId], CARDS);
+    refreshRunStats(run);
+    run.enemies.enemies.push({
+      kind: def.id, ai: def.ai, x: -120, y: 0, hp: 1000, radius: 12,
+      speed: CHARACTERS[0]!.speed, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0,
+    });
+    return run;
+  }
+
+  it('主角持续向右走、追兵在左：后向重锤、弧斩、扇射都让追兵掉血', () => {
+    for (const cardId of ['w_backhammer', 'w_sweep', 'w_fan']) {
+      const run = pursuitRun(cardId);
+      for (let i = 0; i < 300; i++) stepRun(run, { x: 1, y: 0 }, 1 / 60);
+      expect(run.enemies.enemies[0]!.hp, cardId).toBeLessThan(1000);
+    }
+  });
+
+  it('后向重锤身后没有目标时就朝身后打，不朝面前打', () => {
+    const run = arena(['w_backhammer'], [[300, 0]]); // 只有面前有敌人
+    const shots = play(run, 0.1).filter(s => s.speed > 0);
+    expect(shots.length).toBeGreaterThan(0);
+    for (const s of shots) expect(s.dx).toBeLessThan(-0.9);
+  });
+
+  it('弧斩没有目标时朝面向方向', () => {
+    const shots = play(arena(['w_sweep']), 0.1);
+    expect(shots).toHaveLength(1);
+    expect(shots[0]!.dx).toBeCloseTo(1);
+  });
+});
+
+describe('KTD5: 悟道结果由入账函数返回（R17）', () => {
+  it('Covers AE4. 悟道触发且所选卡满级，另一张卡升一级并出现提示；全满级时不报错', () => {
+    const run = arena(['p_comprehension', 'w_strike', 'w_homing']);
+    forceRng(run, 0);
+    const strike = run.cardStates.find(s => s.card.id === 'w_strike')!;
+    strike.level = strike.card.levels.length - 1; // 所选卡已满级
+    // 悟道改升另一张未满级持有卡；把其他卡也顶满，只留 w_homing 可升。
+    const comp = run.cardStates.find(s => s.card.id === 'p_comprehension')!;
+    comp.level = comp.card.levels.length - 1;
+    const homing = run.cardStates.find(s => s.card.id === 'w_homing')!;
+    const before = homing.level;
+    const result = applyOffer(run, { kind: 'card', card: strike.card }, CARDS);
+    // 另一张未封存、未满级的持有卡升一级，返回值指名道姓供界面提示。
+    expect(homing.level).toBe(before + 1);
+    expect(result.comprehension).toEqual({ cardId: 'w_homing', name: homing.card.name, level: homing.level + 1 });
+
+    // 全满级时没有可升的卡：不报错，也没有提示。
+    for (const state of run.cardStates) state.level = state.card.levels.length - 1;
+    const none = applyOffer(run, { kind: 'card', card: strike.card }, CARDS);
+    expect(none.comprehension).toBeNull();
+  });
+
+  it('悟道在所选卡未满级时多升这张卡，并在结果里指名道姓', () => {
+    const run = arena(['p_comprehension']);
+    forceRng(run, 0);
+    const pick = CARDS.find(c => c.id === 'w_strike')!;
+    const result = applyOffer(run, { kind: 'card', card: pick }, CARDS);
+    const state = run.cardStates.find(s => s.card.id === 'w_strike')!;
+    expect(state.level).toBe(1);
+    expect(result.comprehension).toEqual({ cardId: 'w_strike', name: pick.name, level: 2 });
+  });
+});
+
+describe('KTD6: 复活逐级更强', () => {
+  it('复活 1 到 5 级逐级更强，各级都满血复活', () => {
+    const strength = (level: number): { count: number; invuln: number } => {
+      const run = bare(['p_revive']);
+      run.cardStates[0]!.level = level - 1;
+      refreshRunStats(run);
+      run.player.hp = 0;
+      stepRun(run, { x: 0, y: 0 }, 1 / 60);
+      expect(run.player.hp, `Lv${level} 满血复活`).toBe(CHARACTERS[0]!.maxHp);
+      return { count: run.bonuses.reviveCount, invuln: run.player.safeFor };
+    };
+    let prev = { count: 0, invuln: 0 };
+    for (let level = 1; level <= 5; level++) {
+      const now = strength(level);
+      expect(now.count > prev.count || now.invuln > prev.invuln, `Lv${level} 必须比上一级强`).toBe(true);
+      prev = now;
+    }
   });
 });

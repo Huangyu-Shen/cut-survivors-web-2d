@@ -74,6 +74,7 @@
     "regenPerSec": "每秒回复",
     "reviveCount": "复活次数",
     "reviveHpPercent": "复活回复",
+    "reviveInvulnSeconds": "复活后无敌",
     "lifestealPercent": "吸血",
     "invulnPeriod": "无敌间隔",
     "invulnDuration": "无敌时长",

@@ -8,14 +8,23 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
   state.wait -= dt;
   if (state.wait > 0) return;
   const { hero } = world;
-  const target = world.nearest(hero, row.range!, pref);
-  if (!target) return;
+  // KTD4（由 row.backward 数据字段决定，不按卡 ID 分支）：
+  // 后向卡瞄主角身后半圈里最近的敌人，没有就直接朝身后打；
+  // 其他卡瞄最近的敌人，一个都没有才停手等（plan KTD15）。
+  let aim: number;
+  if ((row.backward ?? 0) > 0) {
+    const rear = world.nearest(hero, row.range!, pref, { dirX: -hero.faceX, dirY: -hero.faceY });
+    aim = rear
+      ? Math.atan2(rear.y - hero.y, rear.x - hero.x)
+      : Math.atan2(hero.faceY, hero.faceX) + Math.PI;
+  } else {
+    const target = world.nearest(hero, row.range!, pref);
+    if (!target) return;
+    const gx = target.x - hero.x, gy = target.y - hero.y, d = Math.hypot(gx, gy);
+    // An enemy on the hero's centre still gets hit: shoot where the hero faces.
+    aim = d > 0 ? Math.atan2(gy, gx) : Math.atan2(hero.faceY, hero.faceX);
+  }
   state.wait = row.cooldown!;
-  const gx = target.x - hero.x, gy = target.y - hero.y, d = Math.hypot(gx, gy);
-  // An enemy on the hero's centre still gets hit: shoot where the hero faces.
-  let aim = d > 0 ? Math.atan2(gy, gx) : Math.atan2(hero.faceY, hero.faceX);
-  // A backward strike leaves away from where the hero looks, for enemies at his back.
-  if ((row.backward ?? 0) > 0) aim += Math.PI;
   const count = row.count!;
   const baseSpread = world.defaultSpread ?? 0;
   // `spread` is the whole fan in radians; without it each gap uses injected defaultSpread.

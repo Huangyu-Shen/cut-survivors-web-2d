@@ -155,7 +155,7 @@
       "id": "p_shield",
       "slot": "support",
       "template": "passive",
-      "text": "护盾：开局 +30 / +45 / +60 / +80 / +100 护盾值",
+      "text": "护盾：入手即得 30 / 45 / 60 / 80 / 100 点护盾，升级补到新值；护盾不自动恢复",
       "levels": [
         {
           "maxShield": 30
@@ -248,27 +248,32 @@
       "id": "p_revive",
       "slot": "support",
       "template": "passive",
-      "text": "复活：死亡时以 100% / 80% / 85% / 90% / 100% 生命复活 1 / 1 / 1 / 1 / 2 次",
+      "text": "复活：死亡时满血复活，复活后无敌 0.6 / 1.2 / 1.8 / 2.4 / 3 秒，复活 1 / 1 / 1 / 1 / 2 次",
       "levels": [
         {
           "reviveCount": 1,
-          "reviveHpPercent": 1
+          "reviveHpPercent": 1,
+          "reviveInvulnSeconds": 0.6
         },
         {
           "reviveCount": 1,
-          "reviveHpPercent": 0.8
+          "reviveHpPercent": 1,
+          "reviveInvulnSeconds": 1.2
         },
         {
           "reviveCount": 1,
-          "reviveHpPercent": 0.85
+          "reviveHpPercent": 1,
+          "reviveInvulnSeconds": 1.8
         },
         {
           "reviveCount": 1,
-          "reviveHpPercent": 0.9
+          "reviveHpPercent": 1,
+          "reviveInvulnSeconds": 2.4
         },
         {
           "reviveCount": 2,
-          "reviveHpPercent": 1
+          "reviveHpPercent": 1,
+          "reviveInvulnSeconds": 3
         }
       ],
       "boss": {

@@ -45,11 +45,14 @@ export function regenHero(run: Run, dt: number): void {
   run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * rate * dt);
 }
 
-/** Revives the hero on death while the loadout still has a charge (p_revive). */
+/** Revives the hero on death while the loadout still has a charge (p_revive).
+ *  Every level revives at full HP and grants `reviveInvulnSeconds` of
+ *  invulnerability after the revive, so each level is strictly stronger (KTD6). */
 export function tryRevive(run: Run): boolean {
   if (run.revivesUsed >= run.bonuses.reviveCount) return false;
   run.revivesUsed += 1;
   run.player.hp = Math.max(1, Math.round(run.player.maxHp * run.bonuses.reviveHpPercent));
+  run.player.safeFor = Math.max(run.player.safeFor, run.bonuses.reviveInvuln);
   return true;
 }
 

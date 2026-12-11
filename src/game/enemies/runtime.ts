@@ -8,7 +8,7 @@
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
 import type { CutMove } from '../boss/cutmoves';
-import type { TargetPreference } from '../cards/behaviour';
+import type { AimSector, TargetPreference } from '../cards/behaviour';
 import type { HazardShapeData } from '../combat/hazard';
 import { currentLayer, layerTime, type Run } from '../world/run';
 import { pickEnemy, rageMultipliers, spawnRateAt, targetCount } from '../layers/spawner';
@@ -317,12 +317,14 @@ export function enemyTargetKind(e: EnemyInstance): 'boss' | 'elite' | 'ranged' |
   return 'normal';
 }
 
-/** Finds best living enemy within `range` of `from` (lowest `pref` score if supplied, else closest). */
+/** Finds best living enemy within `range` of `from` (lowest `pref` score if supplied, else closest).
+ *  `sector` narrows the search to the half-circle along its direction (KTD4 rear-half aim). */
 export function nearestEnemy(
   runtime: EnemyRuntime,
   from: { x: number; y: number },
   range: number,
   pref?: TargetPreference,
+  sector?: AimSector,
 ): EnemyInstance | null {
   let best: EnemyInstance | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
@@ -333,6 +335,7 @@ export function nearestEnemy(
     const dy = e.y - from.y;
     const d2 = dx * dx + dy * dy;
     if (d2 >= maxD2) continue;
+    if (sector && dx * sector.dirX + dy * sector.dirY <= 0) continue;
     if (!pref) {
       if (d2 < bestScore) { bestScore = d2; best = e; }
     } else {

@@ -1,7 +1,7 @@
 // The game's rules: plain TypeScript with no browser in it (tsconfig.core.json
 // holds that), so Vitest runs them in Node.
 export { createClock, tickClock, type RunClock } from './world/clock';
-export { createRun, currentLayer, essencePreview, grantEssence, refreshRunStats, stepRun, xpFor, type CardLoadout, type EssencePreview, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
+export { createRun, currentLayer, essencePreview, grantEssence, grantGold, refreshRunStats, stepRun, xpFor, type CardLoadout, type EssencePreview, type InputState, type Run, type RunOptions, type RunPhase } from './world/run';
 export type { ActiveZone, CutHistoryEntry, DeathSource, HeroDamageHook, HeroShieldHook, LayerTelemetry, PendingHeroHit, PickupInstance, PickupKind, RunTelemetry, SummonInstance } from './world/contracts';
 export { createPlayer, essenceStatModifiers, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, enemyTargetKind, isAttachment, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
@@ -23,9 +23,9 @@ export {
   READOUT_FIELD_COVERAGE, READOUT_INTERNAL_FIELDS, READOUT_METRIC_UNITS,
   type Bonuses, type CardReadout, type ReadoutMetric, type ReadoutUnit,
 } from './cards';
-export { applyOffer } from './cards/apply';
+export { applyOffer, type ComprehensionResult, type OfferResult } from './cards/apply';
 export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
-export { buildShelf, buyCard, buyHeal, cardPrice, collectGroundXpForBoss, createMerchantState, curveValue, effectiveLevel, healPrice, pickupRadius, refreshPrice, refreshShelf, shelfBook, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
+export { buildShelf, buyCard, buyHeal, cardPrice, carryMerchantToNextLayer, collectGroundXpForBoss, createMerchantState, curveValue, effectiveLevel, healPrice, isCardMaxed, pickupRadius, refreshPrice, refreshShelf, shelfBook, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export { isFrenzied, timeAtTargetCap } from './layers/spawner';
 export {

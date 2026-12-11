@@ -29,6 +29,13 @@ export const area = (): Behaviour => (state, row, world, dt) => {
     x = target.x; y = target.y;
     const dx = target.x - world.hero.x, dy = target.y - world.hero.y, d = Math.hypot(dx, dy);
     if (d > 0) { aimX = dx / d; aimY = dy / d; }
+  } else if (row.arc !== undefined) {
+    // KTD4: 扇形区域瞄向半径内最近的敌人，没有目标才用朝向——边退边打也能喷到追兵。
+    const target = world.nearest(world.hero, row.radius!);
+    if (target) {
+      const dx = target.x - world.hero.x, dy = target.y - world.hero.y, d = Math.hypot(dx, dy);
+      if (d > 0) { aimX = dx / d; aimY = dy / d; }
+    }
   }
   // A wall anchors ahead of the hero along his facing, not on top of him (plan U4).
   if (row.blockCount !== undefined) {

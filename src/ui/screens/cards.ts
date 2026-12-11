@@ -22,8 +22,9 @@ export interface ChoiceView {
   offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
   /** The marks of the cards the BOSS already carries. */
   bossCuts: readonly CutMark[];
-  /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13). */
-  hints?: { readonly upgrade?: string; readonly cut?: string };
+  /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13).
+   *  `notice` carries the 悟道 result strip (KTD5). */
+  hints?: { readonly upgrade?: string; readonly cut?: string; readonly notice?: string };
 }
 export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' };
 
@@ -180,7 +181,7 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     label(strip.face, '剪掉一张，它会贴到每一层 BOSS 身上。', 540, 74, 'serif red s21');
     label(strip.face, '剪刀', 1240, 54, 'serif mid s21');
     const left = label(strip.face, `×${view.cuts}`, 1350, 28, 'num s58', 'center');
-    const hints = [view.hints?.upgrade, view.hints?.cut].filter((text): text is string => Boolean(text)).join('　·　');
+    const hints = [view.hints?.upgrade, view.hints?.cut, view.hints?.notice].filter((text): text is string => Boolean(text)).join('　·　');
     if (hints) {
       const note = paper(layer, 380, 198, 840, 34, { color: GOLD, lift: 4, jag: 1.4 });
       note.box.classList.add('choice-hint');

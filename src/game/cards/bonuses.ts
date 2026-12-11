@@ -31,6 +31,8 @@ export interface Bonuses {
   /** Deaths survived and the HP share restored on each (p_revive). */
   reviveCount: number;
   reviveHpPercent: number;
+  /** Seconds of invulnerability after each revive (p_revive, KTD6). */
+  reviveInvuln: number;
   /** Share of dealt damage healed back (p_lifesteal). */
   lifesteal: number;
   /** Seconds between invulnerability windows and how long each lasts (p_invuln). */
@@ -66,7 +68,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
   const sum: Bonuses = {
     damage: 0, cooldown: 0, count: 0, radius: 0, projSpeed: 0, critChance: 0, critFactor: 0,
     maxHpBonus: 0, armorBonus: 0, maxShield: 0, dodgeBonus: 0, speedBonus: 0, regenPerSec: 0,
-    reviveCount: 0, reviveHpPercent: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
+    reviveCount: 0, reviveHpPercent: 0, reviveInvuln: 0, lifesteal: 0, invulnPeriod: 0, invulnDuration: 0, armorPen: 0,
     resonanceBonus: 0, maxStacks: 0, rangeBonus: 0, slowRadius: 0, slowAmount: 0, summonDamage: 0, durationBonus: 0,
     xpBonus: 0, goldBonus: 0, autoLevelUpChance: 0, enemiesPerSummon: 0, summonCount: 0, offerBonus: 0,
   };
@@ -88,6 +90,7 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
     sum.regenPerSec += row.regenPerSec ?? 0;
     sum.reviveCount += row.reviveCount ?? 0;
     sum.reviveHpPercent += row.reviveHpPercent ?? 0;
+    sum.reviveInvuln += row.reviveInvulnSeconds ?? 0;
     sum.lifesteal += row.lifestealPercent ?? 0;
     sum.invulnPeriod += row.invulnPeriod ?? 0;
     sum.invulnDuration += row.invulnDuration ?? 0;
@@ -158,6 +161,7 @@ export const PASSIVE_ROW_BONUS: Readonly<Record<string, keyof Bonuses>> = {
   regenPerSec: 'regenPerSec',
   reviveCount: 'reviveCount',
   reviveHpPercent: 'reviveHpPercent',
+  reviveInvulnSeconds: 'reviveInvuln',
   lifestealPercent: 'lifesteal',
   invulnPeriod: 'invulnPeriod',
   invulnDuration: 'invulnDuration',

@@ -138,7 +138,7 @@
       "id": "w_fan",
       "slot": "attack",
       "template": "area",
-      "text": "扇射：短时间内喷出扇形弹幕",
+      "text": "扇射：朝最近的敌人喷出扇形弹幕，没有目标时朝面向方向",
       "levels": [
         {
           "damage": 10,
@@ -202,22 +202,27 @@
       "id": "p_amount",
       "slot": "support",
       "template": "passive",
-      "text": "复数：所有弹体类卡数量 +1 / +1 / +2 / +2 / +3",
+      "text": "复数：所有弹体类卡数量 +1 / +1 / +2 / +2 / +3，弹速 +0% / +5% / +5% / +10% / +10%",
       "levels": [
         {
-          "countBonus": 1
+          "countBonus": 1,
+          "projSpeedBonus": 0
         },
         {
-          "countBonus": 1
+          "countBonus": 1,
+          "projSpeedBonus": 0.05
         },
         {
-          "countBonus": 2
+          "countBonus": 2,
+          "projSpeedBonus": 0.05
         },
         {
-          "countBonus": 2
+          "countBonus": 2,
+          "projSpeedBonus": 0.1
         },
         {
-          "countBonus": 3
+          "countBonus": 3,
+          "projSpeedBonus": 0.1
         }
       ],
       "boss": {

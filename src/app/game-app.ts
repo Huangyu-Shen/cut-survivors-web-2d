@@ -12,7 +12,7 @@ import {
 import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, isCardMaxed, refreshPrice, refreshShelf, currentLayer,
   remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
@@ -504,10 +504,12 @@ export async function startGame(): Promise<void> {
     draw();
     // One note strip per pending level: a refresh keeps it, an answered level clears it.
     let hints = takeHints(remainingCuts(run));
+    // 悟道结果提示（KTD5）：带进下一张选卡纸条；最后一次升级后单独提示。
+    let notice: string | undefined;
     while (run.level > handledLevel) {
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -527,10 +529,15 @@ export async function startGame(): Promise<void> {
         }
         continue;
       }
-      applyOffer(run, choice, CARDS_TABLE);
+      const settled = applyOffer(run, choice, CARDS_TABLE);
+      if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
       handledLevel += 1;
       syncCodex(run);
       hints = takeHints(remainingCuts(run));
+    }
+    if (notice) {
+      await showSheet(ui.root, { title: '悟道', subtitle: notice, buttons: ['继续'] });
+      if (ticket !== generation) return;
     }
     modal = false;
     scene = 'play';
@@ -551,6 +558,8 @@ export async function startGame(): Promise<void> {
     draw();
     const merchant = run.merchant;
     let shelf = null as ReturnType<typeof buildShelf> | null;
+    // 悟道结果提示（KTD5）：买卡触发时显示在货架副标题上。
+    let notice: string | undefined;
     const mmss = (n: number): string => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
     for (;;) {
       if (!shelf) {
@@ -559,18 +568,24 @@ export async function startGame(): Promise<void> {
       const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
       const cards: SheetCard[] = shelf.cards.map(card => {
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES), state = run.cardStates.find(s => s.card.id === card.id);
-        const maxed = state !== undefined && state.level >= card.levels.length - 1;
-        return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: maxed ? '已满级' : `${price} 金`, face: ({ kind: 'card', mark: cutMark(card.id) } as const), disabled: maxed || run.gold < price };
+        // 满级卡已被 buildShelf 过滤，这里永远显示可买的下一级（R12：任何界面不出现 Lv6）。
+        return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: `${price} 金`, face: ({ kind: 'card', mark: cutMark(card.id) } as const), disabled: run.gold < price };
       });
       cards.push({ title: '回血', lines: [`回复 ${MERCHANT_PRICES.healAmount} 点生命`], tag: `${heal} 金`, face: ({ kind: 'shape', shape: 'plus' } as const), disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
-      const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
+      const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}${notice ? `　·　${notice}` : ''}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
       if (ticket !== generation) return;
       if ('button' in pick) {
         if (pick.button === 0) break;
         if (refreshShelf(run, merchant, refresh)) shelf = null;
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
-        if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
+        if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) {
+          const settled = applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
+          if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
+          // 买到满级后从当前货架移除（R12）。
+          const at = shelf.cards.indexOf(card);
+          if (at >= 0 && isCardMaxed(run, card)) shelf.cards.splice(at, 1);
+        }
         syncCodex(run);
       } else buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount);
     }

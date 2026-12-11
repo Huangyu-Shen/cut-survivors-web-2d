@@ -106,6 +106,7 @@ export const READOUT_METRIC_UNITS: Readonly<Record<string, ReadoutUnit>> = {
   regenPerSec: 'percent',
   reviveCount: 'count',
   reviveHpPercent: 'percent',
+  reviveInvulnSeconds: 'seconds',
   lifestealPercent: 'percent',
   invulnPeriod: 'seconds',
   invulnDuration: 'seconds',

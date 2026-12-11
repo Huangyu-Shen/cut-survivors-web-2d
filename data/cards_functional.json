@@ -111,22 +111,27 @@
       "id": "p_luck",
       "slot": "support",
       "template": "passive",
-      "text": "幸运：升级抽卡时 +1 / +1 / +2 / +2 / +3 张候选",
+      "text": "幸运：升级抽卡时 +1 / +1 / +2 / +2 / +3 张候选，经验 +0% / +5% / +5% / +10% / +10%",
       "levels": [
         {
-          "offerBonus": 1
+          "offerBonus": 1,
+          "xpBonus": 0
         },
         {
-          "offerBonus": 1
+          "offerBonus": 1,
+          "xpBonus": 0.05
         },
         {
-          "offerBonus": 2
+          "offerBonus": 2,
+          "xpBonus": 0.05
         },
         {
-          "offerBonus": 2
+          "offerBonus": 2,
+          "xpBonus": 0.1
         },
         {
-          "offerBonus": 3
+          "offerBonus": 3,
+          "xpBonus": 0.1
         }
       ],
       "boss": {
@@ -213,7 +218,7 @@
       "id": "p_magnet",
       "slot": "support",
       "template": "passive",
-      "text": "吸引：所有弹体范围 +10% / +15% / +20% / +25% / +30%（拉怪聚集）",
+      "text": "吸引：所有弹体范围 +10% / +15% / +20% / +25% / +30%",
       "levels": [
         {
           "rangeBonus": 0.1

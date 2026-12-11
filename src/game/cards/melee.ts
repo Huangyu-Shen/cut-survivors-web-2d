@@ -9,9 +9,19 @@ import type { Behaviour } from './behaviour';
 export const melee = (): Behaviour => (state, row, world, dt) => {
   const swing = () => {
     const { hero } = world;
+    // KTD4: 有弧的斩击瞄向半径内最近的敌人，没有目标才用朝向——
+    // 边退边打（背对追兵）时也能扫到追兵，由 row.arc 数据字段决定，不按卡 ID 分支。
+    let dx = hero.faceX, dy = hero.faceY;
+    if (row.arc !== undefined) {
+      const target = world.nearest(hero, row.radius!);
+      if (target) {
+        const ax = target.x - hero.x, ay = target.y - hero.y, d = Math.hypot(ax, ay);
+        if (d > 0) { dx = ax / d; dy = ay / d; }
+      }
+    }
     world.shoot({
       x: hero.x, y: hero.y,
-      dx: hero.faceX, dy: hero.faceY,
+      dx, dy,
       speed: 0, range: row.radius!, damage: row.damage!,
       pierce: 1, homing: false, source: state.source,
       arc: row.arc,

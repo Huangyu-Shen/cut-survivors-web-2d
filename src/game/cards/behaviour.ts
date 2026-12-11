@@ -81,6 +81,12 @@ export interface ZoneSpec {
 /** Target preference for nearest(): lower score = better match. */
 export type TargetPreference = (enemy: Point, distance: number) => number;
 
+/** Directional filter for nearest(): only targets in the half-circle along (dirX, dirY). */
+export interface AimSector {
+  dirX: number;
+  dirY: number;
+}
+
 /** What a summon card asks the run to deploy; positions and caps belong to the run (plan U9). */
 export interface SummonSpec {
   /** The card id, which doubles as the summon kind. */
@@ -102,7 +108,7 @@ export interface CardWorld {
    * When pref is supplied, prefer enemies with lower score (closer or matching priority);
    * default is "pure distance".
    */
-  nearest(from: Point, range: number, pref?: TargetPreference): Point | null;
+  nearest(from: Point, range: number, pref?: TargetPreference, sector?: AimSector): Point | null;
   /** Default spread in radians per extra projectile when card row omits `spread`. */
   readonly defaultSpread?: number;
   shoot(shot: Shot): void;
