@@ -4,9 +4,9 @@
       "id": "w_drone", "slot": "attack", "template": "summon",
       "text": "无人机：召唤一架自动追击敌人的无人机",
       "levels": [
-        { "damage": 7, "cooldown": 4.5, "count": 1, "duration": 8, "fireRate": 0.8, "range": 420, "bulletCount": 1, "moveSpeed": 180 },
-        { "damage": 8, "cooldown": 4.3, "count": 1, "duration": 9, "fireRate": 0.75, "range": 440, "bulletCount": 1, "moveSpeed": 190 },
-        { "damage": 8, "cooldown": 4.1, "count": 2, "duration": 10, "fireRate": 0.7, "range": 460, "bulletCount": 1, "moveSpeed": 200 },
+        { "damage": 11, "cooldown": 4.5, "count": 1, "duration": 8, "fireRate": 0.8, "range": 420, "bulletCount": 1, "moveSpeed": 180 },
+        { "damage": 14, "cooldown": 4.3, "count": 1, "duration": 9, "fireRate": 0.75, "range": 440, "bulletCount": 1, "moveSpeed": 190 },
+        { "damage": 20, "cooldown": 4.1, "count": 2, "duration": 10, "fireRate": 0.7, "range": 460, "bulletCount": 1, "moveSpeed": 200 },
         { "damage": 31, "cooldown": 3.9, "count": 2, "duration": 11, "fireRate": 0.65, "range": 480, "bulletCount": 2, "moveSpeed": 210 },
         { "damage": 61, "cooldown": 3.7, "count": 2, "duration": 12, "fireRate": 0.6, "range": 500, "bulletCount": 2, "moveSpeed": 220 }
       ],
@@ -17,8 +17,8 @@
       "text": "炮台：在原地部署一座持续射击的炮台",
       "levels": [
         { "damage": 13, "cooldown": 5, "count": 1, "duration": 10, "fireRate": 0.5, "range": 380, "bulletSpeed": 460 },
-        { "damage": 14, "cooldown": 4.8, "count": 1, "duration": 11, "fireRate": 0.48, "range": 400, "bulletSpeed": 470 },
-        { "damage": 14, "cooldown": 4.5, "count": 1, "duration": 12, "fireRate": 0.45, "range": 420, "bulletSpeed": 480 },
+        { "damage": 21, "cooldown": 4.8, "count": 1, "duration": 11, "fireRate": 0.48, "range": 400, "bulletSpeed": 470 },
+        { "damage": 35, "cooldown": 4.5, "count": 1, "duration": 12, "fireRate": 0.45, "range": 420, "bulletSpeed": 480 },
         { "damage": 53, "cooldown": 4.2, "count": 2, "duration": 13, "fireRate": 0.42, "range": 440, "bulletSpeed": 490 },
         { "damage": 99, "cooldown": 4, "count": 2, "duration": 14, "fireRate": 0.4, "range": 460, "bulletSpeed": 500 }
       ],
@@ -40,9 +40,9 @@
       "id": "s_bull", "slot": "attack", "template": "summon",
       "text": "冲锋牛：召唤一只直线冲锋的壮牛",
       "levels": [
-        { "damage": 28, "cooldown": 6, "count": 1, "duration": 10, "chargeSpeed": 420, "chargeInterval": 2.5 },
-        { "damage": 29, "cooldown": 5.8, "count": 1, "duration": 10, "chargeSpeed": 440, "chargeInterval": 2.4 },
-        { "damage": 29, "cooldown": 5.5, "count": 1, "duration": 11, "chargeSpeed": 460, "chargeInterval": 2.3 },
+        { "damage": 30, "cooldown": 6, "count": 1, "duration": 10, "chargeSpeed": 420, "chargeInterval": 2.5 },
+        { "damage": 46, "cooldown": 5.8, "count": 1, "duration": 10, "chargeSpeed": 440, "chargeInterval": 2.4 },
+        { "damage": 70, "cooldown": 5.5, "count": 1, "duration": 11, "chargeSpeed": 460, "chargeInterval": 2.3 },
         { "damage": 108, "cooldown": 5.2, "count": 1, "duration": 12, "chargeSpeed": 480, "chargeInterval": 2.2 },
         { "damage": 201, "cooldown": 5, "count": 2, "duration": 12, "chargeSpeed": 500, "chargeInterval": 2 }
       ],
@@ -53,8 +53,8 @@
       "text": "战地鸭：召唤三只鸭子，近身啄击敌人",
       "levels": [
         { "damage": 3, "cooldown": 3.5, "count": 3, "duration": 8, "attackInterval": 0.6, "moveSpeed": 260 },
-        { "damage": 3, "cooldown": 3.3, "count": 3, "duration": 9, "attackInterval": 0.58, "moveSpeed": 270 },
-        { "damage": 3, "cooldown": 3, "count": 3, "duration": 10, "attackInterval": 0.55, "moveSpeed": 280 },
+        { "damage": 4, "cooldown": 3.3, "count": 3, "duration": 9, "attackInterval": 0.58, "moveSpeed": 270 },
+        { "damage": 6, "cooldown": 3, "count": 3, "duration": 10, "attackInterval": 0.55, "moveSpeed": 280 },
         { "damage": 9, "cooldown": 2.8, "count": 4, "duration": 11, "attackInterval": 0.52, "moveSpeed": 290 },
         { "damage": 10, "cooldown": 2.5, "count": 5, "duration": 12, "attackInterval": 0.5, "moveSpeed": 300 }
       ],
@@ -65,8 +65,8 @@
       "text": "分裂萤：死亡时分裂成两只小萤",
       "levels": [
         { "damage": 8, "cooldown": 4, "count": 2, "duration": 9, "splitCount": 2, "fireRate": 1.2, "moveSpeed": 150 },
-        { "damage": 8, "cooldown": 3.8, "count": 2, "duration": 10, "splitCount": 2, "fireRate": 1.1, "moveSpeed": 150 },
-        { "damage": 10, "cooldown": 3.6, "count": 2, "duration": 11, "splitCount": 2, "fireRate": 1, "moveSpeed": 150 },
+        { "damage": 13, "cooldown": 3.8, "count": 2, "duration": 10, "splitCount": 2, "fireRate": 1.1, "moveSpeed": 150 },
+        { "damage": 22, "cooldown": 3.6, "count": 2, "duration": 11, "splitCount": 2, "fireRate": 1, "moveSpeed": 150 },
         { "damage": 38, "cooldown": 3.4, "count": 3, "duration": 12, "splitCount": 3, "fireRate": 0.9, "moveSpeed": 150 },
         { "damage": 68, "cooldown": 3.2, "count": 3, "duration": 12, "splitCount": 3, "fireRate": 0.8, "moveSpeed": 150 }
       ],
@@ -77,8 +77,8 @@
       "text": "灵植：原地生长一株藤蔓，持续抽打敌人",
       "levels": [
         { "damage": 12, "cooldown": 4.5, "count": 1, "duration": 10, "fireRate": 0.8, "range": 280, "pulse": 1 },
-        { "damage": 12, "cooldown": 4.3, "count": 1, "duration": 11, "fireRate": 0.75, "range": 300, "pulse": 1 },
-        { "damage": 12, "cooldown": 4, "count": 1, "duration": 12, "fireRate": 0.7, "range": 320, "pulse": 1 },
+        { "damage": 18, "cooldown": 4.3, "count": 1, "duration": 11, "fireRate": 0.75, "range": 300, "pulse": 1 },
+        { "damage": 28, "cooldown": 4, "count": 1, "duration": 12, "fireRate": 0.7, "range": 320, "pulse": 1 },
         { "damage": 43, "cooldown": 3.8, "count": 2, "duration": 13, "fireRate": 0.65, "range": 340, "pulse": 1 },
         { "damage": 84, "cooldown": 3.5, "count": 2, "duration": 14, "fireRate": 0.6, "range": 360, "pulse": 1 }
       ],
@@ -89,8 +89,8 @@
       "text": "小鬼：快速冲向敌人自爆",
       "levels": [
         { "damage": 23, "cooldown": 5, "count": 2, "duration": 8, "explosionRadius": 120, "speed": 340 },
-        { "damage": 24, "cooldown": 4.8, "count": 2, "duration": 9, "explosionRadius": 120, "speed": 350 },
-        { "damage": 24, "cooldown": 4.5, "count": 2, "duration": 10, "explosionRadius": 140, "speed": 360 },
+        { "damage": 36, "cooldown": 4.8, "count": 2, "duration": 9, "explosionRadius": 120, "speed": 350 },
+        { "damage": 56, "cooldown": 4.5, "count": 2, "duration": 10, "explosionRadius": 140, "speed": 360 },
         { "damage": 86, "cooldown": 4.2, "count": 3, "duration": 11, "explosionRadius": 140, "speed": 380 },
         { "damage": 156, "cooldown": 4, "count": 3, "duration": 12, "explosionRadius": 160, "speed": 400 }
       ],
@@ -101,8 +101,8 @@
       "text": "跳跃兔：不断跳到敌人头顶踩踏",
       "levels": [
         { "damage": 20, "cooldown": 4.5, "count": 2, "duration": 9, "hopInterval": 1, "hopHeight": 60, "moveSpeed": 160 },
-        { "damage": 21, "cooldown": 4.3, "count": 2, "duration": 10, "hopInterval": 0.95, "hopHeight": 65, "moveSpeed": 165 },
-        { "damage": 21, "cooldown": 4, "count": 2, "duration": 11, "hopInterval": 0.9, "hopHeight": 70, "moveSpeed": 170 },
+        { "damage": 38, "cooldown": 4.3, "count": 2, "duration": 10, "hopInterval": 0.95, "hopHeight": 65, "moveSpeed": 165 },
+        { "damage": 49, "cooldown": 4, "count": 2, "duration": 11, "hopInterval": 0.9, "hopHeight": 70, "moveSpeed": 170 },
         { "damage": 77, "cooldown": 3.8, "count": 3, "duration": 12, "hopInterval": 0.85, "hopHeight": 75, "moveSpeed": 175 },
         { "damage": 148, "cooldown": 3.5, "count": 3, "duration": 12, "hopInterval": 0.8, "hopHeight": 80, "moveSpeed": 180 }
       ],
@@ -113,8 +113,8 @@
       "text": "寒冰猪：震出一圈冰霜气流，减速范围内的敌人",
       "levels": [
         { "damage": 9, "cooldown": 5, "count": 1, "duration": 10, "slowPercent": 0.4, "slowDuration": 2, "fireRate": 1.2, "range": 200, "pulse": 1 },
-        { "damage": 9, "cooldown": 4.8, "count": 1, "duration": 10, "slowPercent": 0.45, "slowDuration": 2.2, "fireRate": 1.1, "range": 210, "pulse": 1 },
-        { "damage": 10, "cooldown": 4.5, "count": 1, "duration": 11, "slowPercent": 0.5, "slowDuration": 2.5, "fireRate": 1, "range": 220, "pulse": 1 },
+        { "damage": 15, "cooldown": 4.8, "count": 1, "duration": 10, "slowPercent": 0.45, "slowDuration": 2.2, "fireRate": 1.1, "range": 210, "pulse": 1 },
+        { "damage": 24, "cooldown": 4.5, "count": 1, "duration": 11, "slowPercent": 0.5, "slowDuration": 2.5, "fireRate": 1, "range": 220, "pulse": 1 },
         { "damage": 38, "cooldown": 4.2, "count": 2, "duration": 12, "slowPercent": 0.55, "slowDuration": 2.8, "fireRate": 0.9, "range": 230, "pulse": 1 },
         { "damage": 68, "cooldown": 4, "count": 2, "duration": 12, "slowPercent": 0.6, "slowDuration": 3, "fireRate": 0.8, "range": 240, "pulse": 1 }
       ],
@@ -124,9 +124,9 @@
       "id": "s_hero", "slot": "attack", "template": "summon",
       "text": "英灵：强力近战召唤物，继承主角部分属性",
       "levels": [
-        { "damage": 29, "cooldown": 7, "count": 1, "duration": 8, "attackInterval": 0.8, "inheritPercent": 0.3 },
-        { "damage": 31, "cooldown": 6.5, "count": 1, "duration": 9, "attackInterval": 0.75, "inheritPercent": 0.35 },
-        { "damage": 31, "cooldown": 6, "count": 1, "duration": 10, "attackInterval": 0.7, "inheritPercent": 0.4 },
+        { "damage": 37, "cooldown": 7, "count": 1, "duration": 8, "attackInterval": 0.8, "inheritPercent": 0.3 },
+        { "damage": 54, "cooldown": 6.5, "count": 1, "duration": 9, "attackInterval": 0.75, "inheritPercent": 0.35 },
+        { "damage": 81, "cooldown": 6, "count": 1, "duration": 10, "attackInterval": 0.7, "inheritPercent": 0.4 },
         { "damage": 125, "cooldown": 5.5, "count": 1, "duration": 11, "attackInterval": 0.65, "inheritPercent": 0.45 },
         { "damage": 232, "cooldown": 5, "count": 1, "duration": 12, "attackInterval": 0.6, "inheritPercent": 0.5 }
       ],
@@ -137,8 +137,8 @@
       "text": "三首犬：三方向同时吐火的大型召唤物",
       "levels": [
         { "damage": 13, "cooldown": 6.5, "count": 1, "duration": 9, "fireRate": 1, "headCount": 3, "range": 360 },
-        { "damage": 14, "cooldown": 6.2, "count": 1, "duration": 10, "fireRate": 0.95, "headCount": 3, "range": 380 },
-        { "damage": 14, "cooldown": 5.8, "count": 1, "duration": 11, "fireRate": 0.9, "headCount": 3, "range": 400 },
+        { "damage": 21, "cooldown": 6.2, "count": 1, "duration": 10, "fireRate": 0.95, "headCount": 3, "range": 380 },
+        { "damage": 33, "cooldown": 5.8, "count": 1, "duration": 11, "fireRate": 0.9, "headCount": 3, "range": 400 },
         { "damage": 53, "cooldown": 5.5, "count": 1, "duration": 12, "fireRate": 0.85, "headCount": 3, "range": 420 },
         { "damage": 99, "cooldown": 5, "count": 1, "duration": 13, "fireRate": 0.8, "headCount": 4, "range": 440 }
       ],

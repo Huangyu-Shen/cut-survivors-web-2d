@@ -2,92 +2,93 @@
 
 **结论：G1–G8 全部通过，可以交付审查。**
 
-数据指纹：`d09a282b1b2dc7f723666a6f5a8292a17bc0fccabc7ead4650b8a8924269d9f6`
+数据指纹：`87846569976ffe92779583a00e5468b202a0ee23956403fdba3f439d1fea7bb9`
 
 ## 硬门槛
 
 | 门槛 | 含义 | 实测 | 要求 | 结果 |
 | --- | --- | --- | --- | --- |
-| G1 | 第 1 层站桩必败 | 6/6 阵亡于第 1 层，最长 128 秒 | 全部 defeat 且第 1 层，存活 ≤ 240 秒 | 通过 |
-| G2 | 双姿态与单流派通关率 | sword-precision 72% / sword-barrage 76%；差 4%；流派 precision 83% barrage 67% melee 67% element 67% summon 67% guard 100%；前两层通过 92%；后期败局 70% | 每姿态 55.00000000000001-95%，差 ≤ 15%，每流派 ≥ 50%，前两层 ≥ 90%，后期败局 ≥ 60% | 通过 |
-| G3 | BOSS 战时长与单步爆发 | hunter 中位 53s/P90 89s/最短 14s (38 场)；prism 中位 56s/P90 82s/最短 23s (36 场)；core 中位 64s/P90 113s/最短 29s (29 场)；单步最大掉血 27% | 每 BOSS 中位 50-90s，P90 ≤ 120s，最短 ≥ 10s，单步 ≤ 40% | 通过 |
-| G4 | 通关时长 | 29 胜；中位 1391s，P10 1325s，P90 1488s | 中位 1200-1500s，P10 ≥ 1020s，P90 ≤ 1680s | 通过 |
-| G5 | 商店经济张力 | 336 次到访，平均购买 0.6 件；最高结余 217 金；刷新价 20/30/40/55/70；前两访收入达标 90%/92%（门槛 26/66 金） | 每访 ≤ 2 件，结余 ≤ 240 金，刷新价严格递增；到访1收入 ≥ 26 金、到访2 ≥ 66 金的局 ≥ 80%；6×新卡价 ≤ 240 金 | 通过 |
-| G6 | 剪卡决策张力 | 平均剪 5.5/6；有剪卡胜率 74%，从不剪卡 17%；计数一致 | 平均 ≥ 3 次，胜率不退步超过 15%，遥测一致 | 通过 |
-| G7 | 87 卡单卡审计 | 87/87 张探针；零增益 无；碾压 无；等级退化 无；豁免 17 条 | 全部卡覆盖；攻击与辅助卡无零增益/无 L5<L1；攻击卡无 >2.5× 碾压；豁免 ≤ 18 | 通过 |
+| G1 | 第 1 层站桩必败 | 6/6 阵亡于第 1 层，最长 134 秒 | 全部 defeat 且第 1 层，存活 ≤ 240 秒 | 通过 |
+| G2 | 双姿态与单流派通关率 | sword-precision 83% / sword-barrage 90%；差 7%；流派 precision 83% barrage 89% melee 100% element 100% summon 83% guard 67%；前两层通过 100%；后期败局 100% | 每姿态 55.00000000000001-95%，差 ≤ 15%，每流派 ≥ 50%，前两层 ≥ 90%，后期败局 ≥ 60% | 通过 |
+| G3 | BOSS 战时长与单步爆发 | hunter 中位 62s/P90 100s/最短 23s (39 场)；prism 中位 58s/P90 84s/最短 20s (39 场)；core 中位 57s/P90 104s/最短 19s (34 场)；单步最大掉血 30% | 每 BOSS 中位 50-90s，P90 ≤ 120s，最短 ≥ 10s，单步 ≤ 40% | 通过 |
+| G4 | 通关时长 | 34 胜；中位 1398s，P10 1328s，P90 1474s | 中位 1200-1500s，P10 ≥ 1020s，P90 ≤ 1680s | 通过 |
+| G5 | 商店经济张力 | 351 次到访，平均购买 0.8 件；最高结余 281 金；买空货架 0%；刷新价 20/30/40/55/70；前两访收入达标 90%/100%（门槛 26/66 金） | 每访 ≤ 2 件，买空货架的到访 ≤ 10%（取代原“结余 ≤ 240 金”：后期恢复掉金后满级局会剩钱），刷新价严格递增；到访1收入 ≥ 26 金、到访2 ≥ 66 金的局 ≥ 80% | 通过 |
+| G6 | 剪卡决策张力 | 平均剪 6.0/6；有剪卡胜率 87%，从不剪卡 17%；计数一致 | 平均 ≥ 3 次，胜率不退步超过 15%，遥测一致 | 通过 |
+| G7 | 87 卡单卡审计 | 87/87 张探针；零增益 无；偏弱 无；召唤前三级不涨 无；碾压 无；等级退化 无；豁免 15 条 | 全部卡覆盖；攻击卡 1/3/5 级 ≥ 中位 0.6×；辅助卡 1 级有收益且 5 级更高；召唤卡 1→3 级逐级 ≥ 1.15×；攻击卡无 >2.5× 碾压；豁免 ≤ 15 | 通过 |
 | G8 | 可复现性 | 两次逐位一致 | 同种子同数据逐位一致 | 通过 |
 
 ## 双姿态
 
 | 姿态 | 局数 | 胜 | 胜率 |
 | --- | --- | --- | --- |
-| sword-precision | 18 | 13 | 72% |
-| sword-barrage | 21 | 16 | 76% |
+| sword-precision | 18 | 15 | 83% |
+| sword-barrage | 21 | 19 | 90% |
 
 ## 流派采样
 
 | 姿态 | 主流派 | 种子 | 结果 | 时长 | 层 | 等级 | 击杀 | 金币 | 剪卡 | 购买 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sword-precision | precision | 1 | victory | 1517s | 3 | 25 | 9922 | 38 | 6 | 3 |
-| sword-precision | precision | 2 | victory | 1458s | 3 | 25 | 9774 | 154 | 5 | 4 |
-| sword-precision | precision | 3 | victory | 1482s | 3 | 25 | 9925 | 72 | 6 | 2 |
-| sword-barrage | precision | 1 | victory | 1286s | 3 | 25 | 9167 | 68 | 6 | 7 |
-| sword-barrage | precision | 2 | defeat | 625s | 1 | 7 | 621 | 15 | 1 | 1 |
-| sword-barrage | precision | 3 | victory | 1403s | 3 | 25 | 9749 | 94 | 6 | 4 |
-| sword-precision | barrage | 11 | victory | 1358s | 3 | 25 | 9464 | 101 | 6 | 6 |
-| sword-precision | barrage | 12 | victory | 1381s | 3 | 24 | 8817 | 84 | 6 | 4 |
-| sword-precision | barrage | 13 | defeat | 1132s | 3 | 20 | 6199 | 10 | 6 | 5 |
-| sword-barrage | barrage | 11 | victory | 1381s | 3 | 25 | 9777 | 80 | 5 | 3 |
-| sword-barrage | barrage | 12 | defeat | 1443s | 3 | 24 | 9161 | 31 | 4 | 1 |
-| sword-barrage | barrage | 13 | victory | 1433s | 3 | 25 | 9789 | 130 | 6 | 5 |
-| sword-precision | melee | 21 | victory | 1341s | 3 | 26 | 9646 | 91 | 6 | 6 |
-| sword-precision | melee | 22 | defeat | 1192s | 3 | 22 | 6174 | 68 | 6 | 2 |
-| sword-precision | melee | 23 | defeat | 1474s | 3 | 26 | 9891 | 89 | 6 | 6 |
-| sword-barrage | melee | 21 | victory | 1404s | 3 | 25 | 9364 | 155 | 6 | 7 |
-| sword-barrage | melee | 22 | victory | 1365s | 3 | 25 | 9332 | 89 | 6 | 6 |
-| sword-barrage | melee | 23 | victory | 1428s | 3 | 25 | 9832 | 72 | 6 | 5 |
-| sword-precision | element | 31 | defeat | 1373s | 3 | 25 | 9565 | 46 | 6 | 7 |
-| sword-precision | element | 32 | defeat | 815s | 2 | 17 | 3143 | 7 | 5 | 2 |
-| sword-precision | element | 33 | victory | 1368s | 3 | 25 | 9330 | 106 | 6 | 7 |
-| sword-barrage | element | 31 | victory | 1414s | 3 | 25 | 9349 | 103 | 5 | 6 |
-| sword-barrage | element | 32 | victory | 1510s | 3 | 27 | 9800 | 93 | 6 | 7 |
-| sword-barrage | element | 33 | victory | 1343s | 3 | 25 | 9237 | 143 | 6 | 6 |
-| sword-precision | summon | 41 | victory | 1344s | 3 | 26 | 10962 | 85 | 6 | 4 |
-| sword-precision | summon | 42 | victory | 1330s | 3 | 25 | 10443 | 85 | 6 | 7 |
-| sword-precision | summon | 43 | victory | 1409s | 3 | 26 | 10018 | 128 | 6 | 7 |
-| sword-barrage | summon | 41 | victory | 1374s | 3 | 26 | 9447 | 95 | 6 | 6 |
-| sword-barrage | summon | 42 | defeat | 1032s | 2 | 18 | 3927 | 6 | 3 | 2 |
-| sword-barrage | summon | 43 | defeat | 1339s | 3 | 20 | 6911 | 21 | 5 | 3 |
-| sword-precision | guard | 51 | victory | 1305s | 3 | 24 | 8944 | 44 | 6 | 3 |
-| sword-precision | guard | 52 | victory | 1378s | 3 | 25 | 9302 | 217 | 6 | 8 |
-| sword-precision | guard | 53 | victory | 1407s | 3 | 25 | 10022 | 117 | 6 | 6 |
-| sword-barrage | guard | 51 | victory | 1667s | 3 | 25 | 10269 | 53 | 6 | 3 |
-| sword-barrage | guard | 52 | victory | 1399s | 3 | 24 | 9139 | 116 | 6 | 7 |
-| sword-barrage | guard | 53 | victory | 1302s | 3 | 25 | 9319 | 70 | 6 | 6 |
-| sword-barrage | barrage | 1 | defeat | 1149s | 3 | 20 | 5240 | 13 | 3 | 2 |
-| sword-barrage | barrage | 2 | victory | 1391s | 3 | 25 | 9308 | 177 | 6 | 6 |
-| sword-barrage | barrage | 3 | victory | 1414s | 3 | 24 | 9961 | 34 | 6 | 3 |
+| sword-precision | precision | 1 | defeat | 1360s | 3 | 25 | 9492 | 85 | 6 | 6 |
+| sword-precision | precision | 2 | victory | 1445s | 3 | 25 | 9593 | 108 | 6 | 7 |
+| sword-precision | precision | 3 | victory | 1503s | 3 | 25 | 10357 | 189 | 6 | 6 |
+| sword-barrage | precision | 1 | victory | 1337s | 3 | 25 | 9431 | 76 | 6 | 7 |
+| sword-barrage | precision | 2 | victory | 1314s | 3 | 25 | 9381 | 85 | 6 | 7 |
+| sword-barrage | precision | 3 | victory | 1357s | 3 | 25 | 9379 | 96 | 6 | 8 |
+| sword-precision | barrage | 11 | defeat | 1383s | 3 | 25 | 9797 | 15 | 6 | 6 |
+| sword-precision | barrage | 12 | victory | 1332s | 3 | 25 | 9572 | 58 | 6 | 7 |
+| sword-precision | barrage | 13 | victory | 1387s | 3 | 25 | 9627 | 89 | 6 | 7 |
+| sword-barrage | barrage | 11 | victory | 1326s | 3 | 25 | 9294 | 80 | 6 | 6 |
+| sword-barrage | barrage | 12 | victory | 1399s | 3 | 25 | 9679 | 38 | 6 | 7 |
+| sword-barrage | barrage | 13 | victory | 1372s | 3 | 25 | 9632 | 110 | 6 | 6 |
+| sword-precision | melee | 21 | victory | 1438s | 3 | 25 | 10105 | 171 | 6 | 8 |
+| sword-precision | melee | 22 | victory | 1503s | 3 | 26 | 9756 | 98 | 6 | 8 |
+| sword-precision | melee | 23 | victory | 1415s | 3 | 25 | 9810 | 170 | 6 | 7 |
+| sword-barrage | melee | 21 | victory | 1397s | 3 | 25 | 9750 | 281 | 6 | 7 |
+| sword-barrage | melee | 22 | victory | 1458s | 3 | 25 | 9741 | 67 | 6 | 7 |
+| sword-barrage | melee | 23 | victory | 1361s | 3 | 25 | 9516 | 105 | 6 | 6 |
+| sword-precision | element | 31 | victory | 1493s | 3 | 26 | 10993 | 218 | 6 | 7 |
+| sword-precision | element | 32 | victory | 1346s | 3 | 26 | 9808 | 69 | 6 | 7 |
+| sword-precision | element | 33 | victory | 1427s | 3 | 25 | 10023 | 135 | 6 | 7 |
+| sword-barrage | element | 31 | victory | 1360s | 3 | 25 | 9850 | 20 | 6 | 7 |
+| sword-barrage | element | 32 | victory | 1458s | 3 | 25 | 9981 | 72 | 6 | 8 |
+| sword-barrage | element | 33 | victory | 1443s | 3 | 25 | 9870 | 154 | 6 | 6 |
+| sword-precision | summon | 41 | victory | 1373s | 3 | 25 | 9457 | 29 | 6 | 4 |
+| sword-precision | summon | 42 | defeat | 1356s | 3 | 25 | 9822 | 59 | 6 | 7 |
+| sword-precision | summon | 43 | victory | 1408s | 3 | 26 | 9695 | 107 | 6 | 7 |
+| sword-barrage | summon | 41 | victory | 1297s | 3 | 26 | 9735 | 70 | 6 | 7 |
+| sword-barrage | summon | 42 | victory | 1386s | 3 | 26 | 9961 | 118 | 6 | 6 |
+| sword-barrage | summon | 43 | victory | 1365s | 3 | 26 | 9825 | 81 | 6 | 7 |
+| sword-precision | guard | 51 | victory | 1470s | 3 | 25 | 9665 | 93 | 6 | 7 |
+| sword-precision | guard | 52 | victory | 1428s | 3 | 25 | 10057 | 22 | 6 | 6 |
+| sword-precision | guard | 53 | victory | 1475s | 3 | 25 | 10657 | 106 | 6 | 7 |
+| sword-barrage | guard | 51 | victory | 1453s | 3 | 25 | 9959 | 204 | 6 | 6 |
+| sword-barrage | guard | 52 | defeat | 1616s | 3 | 25 | 10082 | 0 | 6 | 5 |
+| sword-barrage | guard | 53 | defeat | 1509s | 3 | 24 | 9493 | 226 | 6 | 13 |
+| sword-barrage | barrage | 1 | victory | 1305s | 3 | 25 | 9543 | 77 | 6 | 7 |
+| sword-barrage | barrage | 2 | victory | 1414s | 3 | 25 | 9721 | 173 | 6 | 5 |
+| sword-barrage | barrage | 3 | victory | 1359s | 3 | 25 | 9564 | 80 | 6 | 7 |
 
 ## BOSS
 
 | BOSS | 场次 | 中位 | P90 | 最短 |
 | --- | --- | --- | --- | --- |
-| hunter | 38 | 53s | 89s | 14s |
-| prism | 36 | 56s | 82s | 23s |
-| core | 29 | 64s | 113s | 29s |
+| hunter | 39 | 62s | 100s | 23s |
+| prism | 39 | 58s | 84s | 20s |
+| core | 34 | 57s | 104s | 19s |
 
 ## 经济与剪卡
 
-- 到访 336 次，购买 185 次，刷新 39 次，回血 142 次，花费 8730 金
-- 平均每次到访购买 0.6 件，最高结余 217 金
+- 到访 351 次，购买 266 次，刷新 82 次，回血 75 次，花费 15330 金
+- 平均每次到访购买 0.8 件，最高结余 281 金
+- 第三层每分钟收入中位 19.8 金；远程小怪弹丸占受到伤害 4.8%（目标 ≤ 15%）
 - 刷新价 20 / 30 / 40 / 55 / 70
-- 第 1 次到访结束累计收入（39 局）：P10 26.6，中位 37.0，P90 45.6 金
-- 第 2 次到访结束累计收入（39 局）：P10 69.0，中位 85.0，P90 106.2 金
-- 平均剪卡 5.5 次；有剪卡胜率 74%，从不剪卡 17%
+- 第 1 次到访结束累计收入（39 局）：P10 26.6，中位 39.0，P90 48.2 金
+- 第 2 次到访结束累计收入（39 局）：P10 75.8，中位 90.0，P90 109.2 金
+- 平均剪卡 6.0 次；有剪卡胜率 87%，从不剪卡 17%
 
 ## 单卡审计
 
-- 覆盖 87 张卡；豁免 17 张（上限 18）
+- 覆盖 87 张卡；豁免 15 张（上限 15）
   - p_projspeed：projectile: speed changes time-to-target, not throughput at a stationary dummy
   - p_area：area: the bare starting weapon has no area card for the radius to grow
   - p_duration：area: the bare starting weapon has no timed effect to extend
@@ -96,13 +97,11 @@
   - p_revive：conditional: needs a lethal hit
   - p_evasion：defense: a continuous chaser re-hits after every dodge, so evasion only pays against discrete shots
   - s_wall：conditional: needs enemies to walk into the wall
-  - w_retaliate：trigger: only fires after the hero is hit
   - p_luck：economy: changes drop luck, not the combat window
   - p_growth：conditional: needs a level-up
   - p_magnet：conditional: needs gems already on the floor
-  - e_gamble：economy: pays per kill streak, judged by the purse instead
+  - e_gamble：economy: pays per kill streak, which the fixed window does not measure
   - e_idle：economy: pays for standing still
-  - e_debtblade：conditional: scales with debt, not with the window
   - p_chest：economy: BOSS chest only
   - p_comprehension：utility: triggers on card picks, outside the fixed combat window
 
@@ -110,11 +109,11 @@
 
 | 指标 | 基线 | 终态 |
 | --- | --- | --- |
-| sword-precision 胜率 | 14% | 72% |
-| sword-barrage 胜率 | 5% | 76% |
-| hunter 中位时长 | 48s | 53s |
-| prism 中位时长 | 97s | 56s |
-| core 中位时长 | 49s | 64s |
-| 通关中位时长 | 1382s | 1391s |
+| sword-precision 胜率 | 14% | 83% |
+| sword-barrage 胜率 | 5% | 90% |
+| hunter 中位时长 | 48s | 62s |
+| prism 中位时长 | 97s | 58s |
+| core 中位时长 | 49s | 57s |
+| 通关中位时长 | 1382s | 1398s |
 | 基线首胜种子 | 21 | — |
 

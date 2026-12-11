@@ -45,6 +45,8 @@ export interface Shot {
   mark?: { max: number; damage: number };
   /** Area shots only: each enemy hit drops a gold pickup of this value (e_banknote). */
   goldPerHit?: number;
+  /** Shared by a zone's pulses: the gold it may still drop. */
+  purse?: { left: number };
   /** Area shots only: bonus damage per hit = gold before the swing × this share; a whiff spends nothing (e_debtblade). */
   goldPct?: number;
   /** Area shots only: gold spent once when a goldPct swing lands, capped at the gold held (e_debtblade). */
@@ -75,6 +77,8 @@ export interface ZoneSpec {
   blockCount?: number;
   slow?: number; slowFor?: number;
   goldPerHit?: number;
+  /** Most gold one cast of the zone may drop, over all its pulses and enemies. */
+  goldCap?: number;
   shieldBreakThreshold?: number;
 }
 

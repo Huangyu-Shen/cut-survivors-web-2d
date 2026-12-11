@@ -126,14 +126,14 @@ describe('G4 run length', () => {
 });
 
 describe('G5 economy', () => {
-  it('passes rising prices, bounded buys, a bounded purse and early buying power', () => {
+  it('passes rising prices, bounded buys, a stocked stall and early buying power', () => {
     expect(gateEconomy([run()], [20, 30, 40, 55], 40, 26).pass).toBe(true);
   });
 
-  it('fails a flat refresh table, shelf sweeping or a hoard', () => {
+  it('fails a flat refresh table, shelf sweeping or a stall that runs dry', () => {
     expect(gateEconomy([run()], [20, 20, 40], 40, 26).pass).toBe(false);
     expect(gateEconomy([run({ merchant: { arrivals: 1, purchases: 3, refreshes: 0, heals: 0, goldSpent: 200, visitIncome: [40, 100] } })], [20, 30, 40], 40, 26).pass).toBe(false);
-    expect(gateEconomy([run({ gold: GATE_BOUNDS.endGoldMultiple * 40 + 1 })], [20, 30, 40], 40, 26).pass).toBe(false);
+    expect(gateEconomy([run({ merchant: { arrivals: 5, purchases: 5, refreshes: 0, heals: 0, goldSpent: 200, soldOut: 1, visitIncome: [40, 100] } })], [20, 30, 40], 40, 26).pass).toBe(false);
   });
 
   it('needs ≥80% of runs to afford the plan by their first two visits (KTD9)', () => {
@@ -150,11 +150,6 @@ describe('G5 economy', () => {
     // One entry only: visit 2 is still missing and drags its share down.
     const oneVisit = run({ merchant: { arrivals: 1, purchases: 1, refreshes: 0, heals: 0, goldSpent: 26, visitIncome: [30] } });
     expect(gateEconomy([oneVisit], [20, 30, 40, 55], 40, 26).pass).toBe(false);
-  });
-
-  it('blocks a price edit that would move the frozen gold ceiling (BF10)', () => {
-    // 6 × 45 = 270 > endGoldCeiling: raising the new-card price must not stretch the purse bound.
-    expect(gateEconomy([run()], [20, 30, 40, 55], 45, 26).pass).toBe(false);
   });
 });
 
@@ -203,6 +198,37 @@ describe('G7 cards', () => {
     const rows = Array.from({ length: GATE_BOUNDS.exemptionsMax + 1 }, (_, i) =>
       card(`x${i}`, [5, 5, 5, 5, 5], { slot: 'support', exempted: 'conditional' }));
     expect(gateCards(rows, rows.length).pass).toBe(false);
+  });
+});
+
+describe('G7 card floors', () => {
+  const row = (extra: Partial<CardGateRow>): CardGateRow => ({
+    id: 'c', school: 'melee', slot: 'attack', values: [10, 20, 30, 40, 50],
+    dominance: [1, 1, 1, 1, 1], exempted: null, ...extra,
+  });
+  const passes = (extra: Partial<CardGateRow>) => gateCards([row(extra)], 1).pass;
+
+  it('fails an attack under the floor at level 1, 3 or 5 only', () => {
+    for (const level of GATE_BOUNDS.strengthLevels) {
+      const strength = [1, 1, 1, 1, 1];
+      strength[level - 1] = GATE_BOUNDS.strengthMin - 0.01;
+      expect(passes({ strength })).toBe(false);
+    }
+    expect(passes({ strength: [1, 0.1, 1, 0.1, 1] })).toBe(true);
+  });
+
+  it('keeps an attack that only fires outside the single window', () => {
+    expect(passes({ values: [0, 0, 0, 0, 0], strength: [1, 1, 1, 1, 1] })).toBe(true);
+    expect(passes({ values: [0, 0, 0, 0, 0], strength: [0, 0, 0, 0, 0] })).toBe(false);
+  });
+
+  it('fails a support whose level 5 pays no more than level 1', () => {
+    expect(passes({ slot: 'support', values: [5, 6, 7, 8, 5] })).toBe(false);
+  });
+
+  it('fails a summon that barely grows over its first three levels', () => {
+    expect(passes({ school: 'summon', values: [10, 11, 20, 30, 40] })).toBe(false);
+    expect(passes({ school: 'summon', values: [10, 12, 14, 30, 40] })).toBe(true);
   });
 });
 

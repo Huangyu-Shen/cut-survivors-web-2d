@@ -63,6 +63,8 @@ export interface MerchantRecord {
   /** Cumulative income (purse + shop + reroll spending) at the end of each
    *  arrived visit (KTD9): G5's early-buying floor reads the first two. */
   visitIncome: number[];
+  /** Visits that ended with nothing left on the shelf worth owning. */
+  soldOut: number;
 }
 
 /** The v2 run report the gates and the report read (plan U1/U4). */
@@ -102,6 +104,10 @@ export interface BotReport {
   goldAtLayerEnd: number[];
   /** Effective damage per card id over the whole run. */
   damage: Record<string, number>;
+  /** Damage taken by source kind (enemy_shot, boss_hazard, ...). */
+  damageByKind: Record<string, number>;
+  /** Gold earned per minute on the third floor, or null when the run never got there. */
+  lateGoldPerMinute: number | null;
 }
 
 /** A point-in-time summary of one run, used by the probes. */
@@ -112,6 +118,9 @@ export interface RunSample {
   gold: number;
   damageTaken: number;
   hpEnd: number;
+  /** Survival probes only: healing minus damage over the window. */
+  hpNet?: number;
+  maxHp?: number;
 }
 
 /** The quickest way out of a hazard that already covers the hero, or null when safe.
@@ -458,6 +467,7 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
     buys = 0;
     shelf = buildShelf(run, run.merchant, shelfBook(run, CARDS), SLOT_CAPS);
   }
+  if (shelf.cards.every(card => maxed(run, card))) record.soldOut += 1;
 }
 
 /** The BOSS id of a floor, or null when the floor has no BOSS row. */
@@ -494,9 +504,10 @@ export function playRun(options: BotOptions): BotReport {
   const limit = options.limit ?? 30 * 60;
   const cutPolicy = options.cutPolicy ?? 'smart';
   const policy = options.shopPolicy === 'never' ? NEVER_SHOP : SMART_SHOP;
-  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [] };
+  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [], soldOut: 0 };
   const bossFights: BossFightRecord[] = [];
   const goldAtLayerEnd: number[] = [];
+  let lateFrom: { t: number; income: number } | null = null;
 
   let handled = run.level;
   let bossStart = -1, bossFloor = 0;
@@ -539,6 +550,7 @@ export function playRun(options: BotOptions): BotReport {
     if (run.layerIndex !== observedLayer) {
       goldAtLayerEnd.push(run.gold);
       observedLayer = run.layerIndex;
+      if (run.layerIndex === 2) lateFrom = { t: run.t, income: run.gold + merchant.goldSpent + rerollSpent };
     }
     if (run.merchant.phase === 'present' && run.merchant.visit !== lastMerchantVisit) {
       merchant.arrivals += 1;
@@ -610,6 +622,9 @@ export function playRun(options: BotOptions): BotReport {
     bossMaxStepLoss,
     goldAtLayerEnd,
     damage,
+    damageByKind: { ...run.telemetry.damageByKind },
+    lateGoldPerMinute: lateFrom && end > lateFrom.t
+      ? (run.gold + merchant.goldSpent + rerollSpent - lateFrom.income) / ((end - lateFrom.t) / 60) : null,
   };
 }
 

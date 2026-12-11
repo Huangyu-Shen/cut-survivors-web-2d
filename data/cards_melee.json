@@ -458,14 +458,14 @@
           "tick": 0.2
         },
         {
-          "damage": 26,
+          "damage": 29,
           "cooldown": 1.45,
           "radius": 120,
           "duration": 0.4,
           "tick": 0.2
         },
         {
-          "damage": 30,
+          "damage": 38,
           "cooldown": 1.4,
           "radius": 130,
           "duration": 0.45,

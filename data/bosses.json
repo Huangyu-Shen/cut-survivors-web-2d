@@ -5,7 +5,7 @@
       "id": "hunter",
       "name": "断律巡狩者",
       "level": 10,
-      "hp": 11300,
+      "hp": 13200,
       "speed": 85,
       "radius": 78,
       "contactDamage": 16,
@@ -194,7 +194,7 @@
       "id": "prism",
       "name": "裂隙中枢",
       "level": 15,
-      "hp": 16800,
+      "hp": 24600,
       "speed": 80,
       "radius": 84,
       "contactDamage": 18,
@@ -427,7 +427,7 @@
       "id": "core",
       "name": "终律核心",
       "level": 20,
-      "hp": 35000,
+      "hp": 46000,
       "speed": 75,
       "radius": 92,
       "contactDamage": 30,
@@ -447,7 +447,7 @@
           "warning": 1.0,
           "cooldown": 5,
           "action": "expandingRing",
-          "damage": 40,
+          "damage": 32,
           "params": {
             "band": 36,
             "expand": 2.0,
@@ -571,7 +571,7 @@
             "warning": 1.0,
             "cooldown": 5,
             "action": "sequence",
-            "damage": 40,
+            "damage": 32,
             "params": {
               "rewarn": 0.9,
               "currentOnly": 1
@@ -609,7 +609,7 @@
             "warning": 1.0,
             "cooldown": 5,
             "action": "expandingRing",
-            "damage": 40,
+            "damage": 32,
             "params": {
               "band": 36,
               "expand": 2.0,

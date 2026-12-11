@@ -80,6 +80,10 @@ export interface BalanceReport {
     heals: number;
     goldSpent: number;
     avgBuysPerVisit: number;
+    /** Median third-floor income per minute. */
+    lateGoldPerMinute: number;
+    /** Share of all damage taken that came from ordinary enemies' shots. */
+    rangedShare: number;
     maxGoldLeft: number;
     refreshPrices: readonly number[];
     /** Cumulative income at the end of the first two visits, by percentile (KTD9). */
@@ -189,11 +193,19 @@ export function buildReport(
     heals: runs.reduce((sum, r) => sum + r.merchant.heals, 0),
     goldSpent: runs.reduce((sum, r) => sum + r.merchant.goldSpent, 0),
     avgBuysPerVisit: 0,
+    lateGoldPerMinute: 0,
+    rangedShare: 0,
     maxGoldLeft: Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold])),
     refreshPrices: REFRESH_PRICES,
     visitIncome: [] as { visit: number; samples: number; p10: number; median: number; p90: number }[],
   };
   economy.avgBuysPerVisit = economy.arrivals > 0 ? economy.purchases / economy.arrivals : Infinity;
+  const bots = parts.schools;
+  const rates = bots.flatMap(r => (r.lateGoldPerMinute === null ? [] : [r.lateGoldPerMinute])).sort((a, b) => a - b);
+  economy.lateGoldPerMinute = rates[Math.floor(rates.length / 2)] ?? 0;
+  const taken = bots.reduce((sum, r) => sum + r.damageTaken, 0);
+  const shots = bots.reduce((sum, r) => sum + (r.damageByKind.enemy_shot ?? 0), 0);
+  economy.rangedShare = taken > 0 ? shots / taken : 0;
   economy.visitIncome = [0, 1].map(visit => {
     const incomes = runs.flatMap(r => {
       const income = r.merchant.visitIncome?.[visit];
@@ -278,6 +290,7 @@ export function summaryMarkdown(report: BalanceReport, baseline: BalanceReport |
   lines.push('', '## 经济与剪卡', '');
   lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);
   lines.push(`- 平均每次到访购买 ${num(report.economy.avgBuysPerVisit)} 件，最高结余 ${report.economy.maxGoldLeft} 金`);
+  lines.push(`- 第三层每分钟收入中位 ${num(report.economy.lateGoldPerMinute)} 金；远程小怪弹丸占受到伤害 ${(report.economy.rangedShare * 100).toFixed(1)}%（目标 ≤ 15%）`);
   lines.push(`- 刷新价 ${report.economy.refreshPrices.join(' / ')}`);
   for (const row of report.economy.visitIncome) {
     lines.push(`- 第 ${row.visit} 次到访结束累计收入（${row.samples} 局）：P10 ${num(row.p10)}，中位 ${num(row.median)}，P90 ${num(row.p90)} 金`);

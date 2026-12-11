@@ -20,6 +20,7 @@
     "shield": "护盾",
     "shieldCap": "护盾上限",
     "goldPerHit": "命中金币",
+    "goldCap": "每次最多掉金",
     "clearMax": "清弹上限",
     "blockCount": "阻挡数",
     "critChance": "暴击率",

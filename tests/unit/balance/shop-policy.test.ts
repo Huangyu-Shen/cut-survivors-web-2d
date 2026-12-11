@@ -15,7 +15,7 @@ function richRun() {
 }
 
 function record(): MerchantRecord {
-  return { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [] };
+  return { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [], soldOut: 0 };
 }
 
 describe('balance bot shop policy', () => {
@@ -41,6 +41,6 @@ describe('balance bot shop policy', () => {
     const run = richRun();
     const bought = record();
     shopVisit(run, 'precision', NEVER_SHOP, bought);
-    expect(bought).toEqual({ arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [] });
+    expect(bought).toEqual({ arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [], soldOut: 0 });
   });
 });

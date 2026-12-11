@@ -130,7 +130,7 @@ export function stepRunCards(
           arc: spec.arc, aimX: spec.aimX, aimY: spec.aimY,
           blockCount: spec.blockCount,
           slow: spec.slow, slowFor: spec.slowFor,
-          goldPerHit: spec.goldPerHit,
+          goldPerHit: spec.goldPerHit, goldCap: spec.goldCap,
           shieldBreakThreshold: spec.shieldBreakThreshold,
         });
       },

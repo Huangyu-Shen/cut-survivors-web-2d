@@ -149,7 +149,13 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
       }
       if (shot.goldPerHit) {
         // Attachments are BOSS property, never a gold pinata (RK2).
-        for (const e of hits) if (!isAttachment(e)) spawnPickup(run, 'gold', e.x, e.y, shot.goldPerHit);
+        for (const e of hits) {
+          if (isAttachment(e)) continue;
+          const gold = Math.min(shot.goldPerHit, shot.purse?.left ?? shot.goldPerHit);
+          if (gold <= 0) break;
+          if (shot.purse) shot.purse.left -= gold;
+          spawnPickup(run, 'gold', e.x, e.y, gold);
+        }
       }
       for (const e of hits) {
         if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }

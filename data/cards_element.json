@@ -522,7 +522,7 @@
           "pull": 140
         },
         {
-          "damage": 26,
+          "damage": 33,
           "cooldown": 4.4,
           "radius": 310,
           "duration": 0.3,
@@ -530,7 +530,7 @@
           "pull": 150
         },
         {
-          "damage": 31,
+          "damage": 44,
           "cooldown": 4.2,
           "radius": 320,
           "duration": 0.3,
@@ -557,7 +557,7 @@
       "text": "铸甲柱：在主角脚下升起铸柱，击退周围敌人并给主角补护盾",
       "levels": [
         {
-          "damage": 22,
+          "damage": 34,
           "cooldown": 6,
           "radius": 110,
           "duration": 0.3,
@@ -567,7 +567,7 @@
           "shieldCap": 40
         },
         {
-          "damage": 26,
+          "damage": 48,
           "cooldown": 5.8,
           "radius": 110,
           "duration": 0.3,
@@ -577,7 +577,7 @@
           "shieldCap": 50
         },
         {
-          "damage": 31,
+          "damage": 60,
           "cooldown": 5.6,
           "radius": 110,
           "duration": 0.3,
@@ -587,7 +587,7 @@
           "shieldCap": 60
         },
         {
-          "damage": 36,
+          "damage": 85,
           "cooldown": 5.4,
           "radius": 110,
           "duration": 0.3,
@@ -597,7 +597,7 @@
           "shieldCap": 75
         },
         {
-          "damage": 43,
+          "damage": 150,
           "cooldown": 5.2,
           "radius": 110,
           "duration": 0.3,
@@ -650,7 +650,7 @@
           "clearMax": 20
         },
         {
-          "damage": 28,
+          "damage": 33,
           "cooldown": 4.8,
           "radius": 260,
           "duration": 0.1,
@@ -658,7 +658,7 @@
           "clearMax": 28
         },
         {
-          "damage": 34,
+          "damage": 46,
           "cooldown": 4.4,
           "radius": 280,
           "duration": 0.1,

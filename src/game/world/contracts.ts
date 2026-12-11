@@ -91,6 +91,8 @@ export interface ActiveZone {
   slow?: number;
   slowFor?: number;
   goldPerHit?: number;
+  /** Gold this zone may still drop. */
+  purse?: { left: number };
   shieldBreakThreshold?: number;
   fromEnemy?: boolean;
   /** The BOSS/elite cast that owns this zone, so its death can purge all leftovers. */

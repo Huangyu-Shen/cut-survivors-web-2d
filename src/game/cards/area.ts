@@ -57,7 +57,7 @@ export const area = (): Behaviour => (state, row, world, dt) => {
       aimY: fan ? aimY : undefined,
       blockCount: row.blockCount,
       slow: row.slow, slowFor: row.slowDuration,
-      goldPerHit: row.goldPerHit,
+      goldPerHit: row.goldPerHit, goldCap: row.goldCap,
     });
     return;
   }

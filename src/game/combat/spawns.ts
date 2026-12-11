@@ -25,6 +25,7 @@ export interface ZoneSpawnRequest {
   blockCount?: number;
   slow?: number; slowFor?: number;
   goldPerHit?: number;
+  goldCap?: number;
   shieldBreakThreshold?: number;
   /** Cast that owns this zone (KTD10); absent for hero cards. */
   castId?: string;
@@ -203,6 +204,7 @@ export function materializeSpawns(run: Run): void {
         blockLeft: req.blockCount,
         slow: req.slow, slowFor: req.slowFor,
         goldPerHit: req.goldPerHit,
+        purse: req.goldCap === undefined ? undefined : { left: req.goldCap },
         shieldBreakThreshold: req.shieldBreakThreshold,
         arc: req.arc, aimX: req.aimX, aimY: req.aimY,
         fromEnemy: req.owner === 'hero' ? undefined : true,

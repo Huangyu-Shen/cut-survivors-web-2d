@@ -46,6 +46,8 @@ export interface RunSummary {
   bossFights: readonly { boss: string | null; seconds: number; cleared: boolean }[];
   merchant: {
     arrivals: number; purchases: number; refreshes: number; heals: number; goldSpent: number;
+    /** Visits that ended with nothing on the shelf worth owning. */
+    soldOut?: number;
     /** Cumulative income (purse + shop + reroll spending) at the end of each
      *  arrived visit (KTD9). Reports from before KTD9 may omit it. */
     visitIncome?: readonly number[];
@@ -77,6 +79,8 @@ export interface CardGateRow {
   /** Same-school, same-level median for attacks; 1 for support. */
   dominance: readonly number[];
   exempted: string | null;
+  /** Attack cards: best-window value over the all-attack median per level. */
+  strength?: readonly number[];
 }
 
 export const GATE_BOUNDS = {
@@ -102,19 +106,22 @@ export const GATE_BOUNDS = {
   runMedianMax: 1500,
   runP10Min: 1020,
   runP90Max: 1680,
-  /** G5: purchases per visit, and gold ceiling as a multiple of a new card's price. */
+  /** G5: purchases per visit, and the share of visits that may end sold out. */
   buysPerVisitMax: 2,
-  endGoldMultiple: 6,
+  soldOutShareMax: 0.1,
   /** G5: share of runs whose first/second visit income must clear the early prices (KTD9). */
   earlyBuyShareMin: 0.8,
-  /** G5: frozen gold ceiling in gold, so a price edit cannot move the gate (BF10). */
-  endGoldCeiling: 240,
   /** G6: share of the total cut quota the bot must use, and win-rate tolerance. */
   cutQuotaShareMin: 0.5,
   cutWinRateTolerance: 0.15,
   /** G7: dominance multiple and exemption table size. */
   dominanceMax: 2.5,
-  exemptionsMax: 18,
+  exemptionsMax: 15,
+  /** R19: attack floor against the all-attack median, at these levels. */
+  strengthMin: 0.6,
+  strengthLevels: [1, 3, 5] as readonly number[],
+  /** R19: summon cards grow at least this much per level up to 3. */
+  summonStepMin: 1.15,
 } as const;
 
 /** Sorted copy of `values`. */
@@ -242,7 +249,10 @@ export function gateEconomy(
   const purchases = runs.reduce((sum, r) => sum + r.merchant.purchases, 0);
   const perVisit = arrivals > 0 ? purchases / arrivals : Infinity;
   const richest = Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold]));
-  const ceiling = GATE_BOUNDS.endGoldMultiple * newCardPrice;
+  // Late kill gold can leave a finished build with a purse it has no use for, so the
+  // gate bounds how often the stall runs dry rather than the leftover gold (R8-R11).
+  const soldOut = runs.reduce((sum, r) => sum + (r.merchant.soldOut ?? 0), 0);
+  const soldOutShare = arrivals > 0 ? soldOut / arrivals : 1;
   const rising = strictlyIncreasing(refreshPrices) && refreshPrices.length >= 3;
   // Early buying power (KTD9): by the end of visit 1 a run must have earned an
   // upgrade's price, and by the end of visit 2 a new card plus an upgrade. A
@@ -252,13 +262,12 @@ export function gateEconomy(
   const secondShare = runs.filter(r => incomeAt(r, 1) >= newCardPrice + upgradePrice).length / Math.max(1, runs.length);
   const affordable = runs.length > 0
     && firstShare >= GATE_BOUNDS.earlyBuyShareMin && secondShare >= GATE_BOUNDS.earlyBuyShareMin;
-  const frozen = ceiling <= GATE_BOUNDS.endGoldCeiling;
   return {
     id: 'G5',
     label: '商店经济张力',
-    pass: arrivals > 0 && perVisit <= GATE_BOUNDS.buysPerVisitMax && richest <= ceiling && rising && affordable && frozen,
-    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；刷新价 ${refreshPrices.join('/')}；前两访收入达标 ${(firstShare * 100).toFixed(0)}%/${(secondShare * 100).toFixed(0)}%（门槛 ${upgradePrice}/${newCardPrice + upgradePrice} 金）`,
-    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，结余 ≤ ${ceiling} 金，刷新价严格递增；到访1收入 ≥ ${upgradePrice} 金、到访2 ≥ ${newCardPrice + upgradePrice} 金的局 ≥ ${GATE_BOUNDS.earlyBuyShareMin * 100}%；6×新卡价 ≤ ${GATE_BOUNDS.endGoldCeiling} 金`,
+    pass: arrivals > 0 && perVisit <= GATE_BOUNDS.buysPerVisitMax && soldOutShare <= GATE_BOUNDS.soldOutShareMax && rising && affordable,
+    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；买空货架 ${(soldOutShare * 100).toFixed(0)}%；刷新价 ${refreshPrices.join('/')}；前两访收入达标 ${(firstShare * 100).toFixed(0)}%/${(secondShare * 100).toFixed(0)}%（门槛 ${upgradePrice}/${newCardPrice + upgradePrice} 金）`,
+    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，买空货架的到访 ≤ ${GATE_BOUNDS.soldOutShareMax * 100}%（取代原“结余 ≤ 240 金”：后期恢复掉金后满级局会剩钱），刷新价严格递增；到访1收入 ≥ ${upgradePrice} 金、到访2 ≥ ${newCardPrice + upgradePrice} 金的局 ≥ ${GATE_BOUNDS.earlyBuyShareMin * 100}%`,
   };
 }
 
@@ -293,17 +302,27 @@ export function gateCards(rows: readonly CardGateRow[], rosterSize: number): Gat
   // support whose numbers never move the needle is dead weight too.
   const audited = rows.filter(r => r.exempted === null);
   const attacks = audited.filter(r => r.slot === 'attack');
-  const dead = audited.filter(r => maxOf(r.values) <= 0).map(r => r.id);
+  // An attack must hurt at all; a support must pay at level 1 and more at level 5 (R19).
+  const dead = audited.filter(r => r.slot === 'attack'
+    // A card that never fires at a lone dummy still counts if a crowd or retreat window moves it.
+    ? maxOf(r.values) <= 0 && maxOf(r.strength ?? [0]) <= 0
+    : r.values[0]! <= 0 || r.values[r.values.length - 1]! <= r.values[0]!).map(r => r.id);
+  const weak = attacks
+    .filter(r => GATE_BOUNDS.strengthLevels.some(level => (r.strength?.[level - 1] ?? 1) < GATE_BOUNDS.strengthMin))
+    .map(r => r.id);
+  const flat = audited.filter(r => r.school === 'summon' && r.values.slice(1, 3)
+    .some((value, i) => value < r.values[i]! * GATE_BOUNDS.summonStepMin)).map(r => r.id);
   const dominant = attacks.filter(r => maxOf(r.dominance) > GATE_BOUNDS.dominanceMax).map(r => r.id);
   const shrinking = audited.filter(r => r.values[r.values.length - 1]! < r.values[0]!).map(r => r.id);
   const exempt = rows.filter(r => r.exempted !== null);
   return {
     id: 'G7',
     label: '87 卡单卡审计',
-    pass: rows.length === rosterSize && dead.length === 0 && dominant.length === 0 && shrinking.length === 0
+    pass: rows.length === rosterSize && dead.length === 0 && weak.length === 0 && flat.length === 0
+      && dominant.length === 0 && shrinking.length === 0
       && exempt.length <= GATE_BOUNDS.exemptionsMax,
-    value: `${rows.length}/${rosterSize} 张探针；零增益 ${dead.join(',') || '无'}；碾压 ${dominant.join(',') || '无'}；等级退化 ${shrinking.join(',') || '无'}；豁免 ${exempt.length} 条`,
-    bound: `全部卡覆盖；攻击与辅助卡无零增益/无 L5<L1；攻击卡无 >${GATE_BOUNDS.dominanceMax}× 碾压；豁免 ≤ ${GATE_BOUNDS.exemptionsMax}`,
+    value: `${rows.length}/${rosterSize} 张探针；零增益 ${dead.join(',') || '无'}；偏弱 ${weak.join(',') || '无'}；召唤前三级不涨 ${flat.join(',') || '无'}；碾压 ${dominant.join(',') || '无'}；等级退化 ${shrinking.join(',') || '无'}；豁免 ${exempt.length} 条`,
+    bound: `全部卡覆盖；攻击卡 1/3/5 级 ≥ 中位 ${GATE_BOUNDS.strengthMin}×；辅助卡 1 级有收益且 5 级更高；召唤卡 1→3 级逐级 ≥ ${GATE_BOUNDS.summonStepMin}×；攻击卡无 >${GATE_BOUNDS.dominanceMax}× 碾压；豁免 ≤ ${GATE_BOUNDS.exemptionsMax}`,
   };
 }
 

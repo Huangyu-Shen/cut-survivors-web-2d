@@ -514,52 +514,57 @@
       "id": "e_banknote",
       "slot": "attack",
       "template": "area",
-      "text": "钞雨：在身周撒出一把金币，命中范围内的敌人并掉落小额金币",
+      "text": "钞雨：在身周撒出一把金币，命中范围内的敌人并每次撒币最多掉 1 金",
       "levels": [
         {
-          "damage": 14,
+          "damage": 24,
           "cooldown": 2,
-          "radius": 80,
+          "radius": 100,
           "duration": 0.6,
           "tick": 0.2,
           "count": 8,
-          "goldPerHit": 1
+          "goldPerHit": 1,
+          "goldCap": 1
         },
         {
-          "damage": 17,
+          "damage": 27,
           "cooldown": 1.9,
-          "radius": 90,
+          "radius": 105,
           "duration": 0.7,
           "tick": 0.2,
           "count": 9,
-          "goldPerHit": 1
+          "goldPerHit": 1,
+          "goldCap": 1
         },
         {
-          "damage": 20,
+          "damage": 30,
           "cooldown": 1.8,
-          "radius": 100,
-          "duration": 0.8,
-          "tick": 0.2,
-          "count": 10,
-          "goldPerHit": 2
-        },
-        {
-          "damage": 24,
-          "cooldown": 1.7,
           "radius": 110,
           "duration": 0.8,
           "tick": 0.2,
-          "count": 12,
-          "goldPerHit": 2
+          "count": 10,
+          "goldPerHit": 1,
+          "goldCap": 1
         },
         {
-          "damage": 28,
+          "damage": 36,
+          "cooldown": 1.7,
+          "radius": 115,
+          "duration": 0.8,
+          "tick": 0.2,
+          "count": 12,
+          "goldPerHit": 1,
+          "goldCap": 1
+        },
+        {
+          "damage": 46,
           "cooldown": 1.6,
           "radius": 120,
           "duration": 0.9,
           "tick": 0.2,
           "count": 14,
-          "goldPerHit": 3
+          "goldPerHit": 1,
+          "goldCap": 1
         }
       ],
       "boss": {

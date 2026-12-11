@@ -2,7 +2,7 @@
 // prototype names live here because they are presentation; metric labels come
 // from data/ui_text.json so the offer list and the HUD share one word table.
 import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Card, type Row } from '../content';
-import { buildCutActions, cutScale, essencePreview, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type EssencePreview, type OfferChoice, type Run } from '../game';
+import { buildCutActions, cutScale, essencePreview, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type EssencePreview, type OfferChoice, type Run } from '../game';
 import type { OfferView } from '../ui';
 
 export const SCHOOL: Readonly<Record<string, string>> = {
@@ -16,7 +16,11 @@ const STAT = UI_TEXT.metrics;
 
 /** "伤害 14→17、冷却 1.1→1" for the numbers that change between two rows. */
 function changes(from: Row, to: Row): string {
-  const parts = Object.keys(to).filter(key => from[key] !== to[key]).slice(0, 3).map(key => `${STAT[key] ?? key} ${from[key]}→${to[key]}`);
+  // Share fields (0.06) read as percentages, the same way the codex shows them.
+  const shown = (key: string, value: number | undefined) => READOUT_METRIC_UNITS[key] === 'percent' && value !== undefined
+    ? `${Math.round(value * 10000) / 100}%` : `${value}`;
+  const parts = Object.keys(to).filter(key => from[key] !== to[key]).slice(0, 3)
+    .map(key => `${STAT[key] ?? key} ${shown(key, from[key])}→${shown(key, to[key])}`);
   return parts.length > 0 ? parts.join('、') : '数值不变';
 }
 

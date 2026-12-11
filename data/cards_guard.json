@@ -7,32 +7,32 @@
       "text": "怒拳：近战重击，造成高额伤害",
       "levels": [
         {
-          "damage": 193,
-          "cooldown": 1.2,
+          "damage": 70,
+          "cooldown": 2.0,
           "radius": 150,
           "knockback": 60
         },
         {
-          "damage": 221,
-          "cooldown": 1.15,
+          "damage": 95,
+          "cooldown": 2.0,
           "radius": 150,
           "knockback": 65
         },
         {
-          "damage": 265,
-          "cooldown": 1.1,
+          "damage": 130,
+          "cooldown": 1.9,
           "radius": 150,
           "knockback": 70
         },
         {
-          "damage": 302,
-          "cooldown": 1.05,
+          "damage": 185,
+          "cooldown": 1.85,
           "radius": 150,
           "knockback": 75
         },
         {
-          "damage": 361,
-          "cooldown": 1,
+          "damage": 280,
+          "cooldown": 1.8,
           "radius": 150,
           "knockback": 80
         }
@@ -87,22 +87,22 @@
       "id": "p_regen",
       "slot": "support",
       "template": "passive",
-      "text": "再生：每秒恢复最大生命的 1.5% / 2% / 2.5% / 3% / 3.5%",
+      "text": "再生：每秒恢复最大生命的 1% / 1.25% / 1.5% / 1.75% / 2%",
       "levels": [
+        {
+          "regenPerSec": 0.01
+        },
+        {
+          "regenPerSec": 0.0125
+        },
         {
           "regenPerSec": 0.015
         },
         {
+          "regenPerSec": 0.0175
+        },
+        {
           "regenPerSec": 0.02
-        },
-        {
-          "regenPerSec": 0.025
-        },
-        {
-          "regenPerSec": 0.03
-        },
-        {
-          "regenPerSec": 0.035
         }
       ],
       "boss": {
@@ -462,27 +462,27 @@
       "levels": [
         {
           "cooldown": 2.5,
-          "damage": 94,
+          "damage": 165,
           "radius": 150
         },
         {
           "cooldown": 2.3,
-          "damage": 113,
+          "damage": 300,
           "radius": 160
         },
         {
           "cooldown": 2.1,
-          "damage": 129,
+          "damage": 450,
           "radius": 170
         },
         {
           "cooldown": 1.9,
-          "damage": 154,
+          "damage": 700,
           "radius": 180
         },
         {
           "cooldown": 1.7,
-          "damage": 185,
+          "damage": 850,
           "radius": 200
         }
       ],

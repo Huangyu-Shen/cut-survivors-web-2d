@@ -27,7 +27,7 @@ const DUMMY: EnemyDef = {
 /** A chaser that keeps the hero under pressure, so defence and kiting cards
  *  have a threat to answer. It cannot die, so the window stays comparable. */
 const STRIKER: EnemyDef = {
-  id: 'probe-striker', name: 'probe-striker', hp: 1e9, speed: 0, damage: 2, radius: 20, ai: 'chase', tint: 0,
+  id: 'probe-striker', name: 'probe-striker', hp: 1e9, speed: 0, damage: 20, radius: 20, ai: 'chase', tint: 0,
 };
 /** Dummies around the hero this far out; one is enough to measure throughput.
  *  Kept inside the shortest melee reach (80) so an arc card is not measured at
@@ -35,15 +35,29 @@ const STRIKER: EnemyDef = {
 const RING_RADIUS = 80;
 const RING_COUNT = 1;
 
+/** The extra windows an attack is also measured in (v0.1.5 R20): a packed ring, and a
+ *  retreat with the chasers behind. */
+export type AttackScene = 'single' | 'crowd' | 'kite';
+export const ATTACK_SCENES: readonly AttackScene[] = ['single', 'crowd', 'kite'];
+/** Crowd dummies sit on two circles so area and pierce have bodies to reach. */
+const CROWD_RINGS: readonly (readonly [number, number])[] = [[6, 80], [10, 160]];
+/** Chaser offsets behind a hero that keeps walking toward +x. */
+const KITE_OFFSETS: readonly (readonly [number, number])[] = [[-70, 0], [-120, 30], [-120, -30], [-180, 0]];
+/** A survival window refills to this share of max HP after every step, so healing and
+ *  damage both add up without hitting either end of the bar. */
+const SURVIVAL_ANCHOR = 0.5;
+
 const CARDS = allCards();
 
 /**
  * Cards whose value is conditional on something a 45-second field window does
  * not reliably produce. Each entry must say why; the table has a hard cap (G7).
  */
+/** Cards whose single-target ceiling is the all-attack median, never their school's (R24). */
+const ALL_ATTACK_CEILING: ReadonlySet<string> = new Set(['w_fist']);
+
 export const EXEMPTIONS: Readonly<Record<string, string>> = {
-  w_retaliate: 'trigger: only fires after the hero is hit',
-  e_gamble: 'economy: pays per kill streak, judged by the purse instead',
+  e_gamble: 'economy: pays per kill streak, which the fixed window does not measure',
   e_idle: 'economy: pays for standing still',
   p_chest: 'economy: BOSS chest only',
   p_luck: 'economy: changes drop luck, not the combat window',
@@ -53,7 +67,6 @@ export const EXEMPTIONS: Readonly<Record<string, string>> = {
   p_magnet: 'conditional: needs gems already on the floor',
   p_shieldbreak: 'conditional: only pays off against shielded enemies',
   s_wall: 'conditional: needs enemies to walk into the wall',
-  e_debtblade: 'conditional: scales with debt, not with the window',
   p_projspeed: 'projectile: speed changes time-to-target, not throughput at a stationary dummy',
   p_area: 'area: the bare starting weapon has no area card for the radius to grow',
   p_duration: 'area: the bare starting weapon has no timed effect to extend',
@@ -78,6 +91,9 @@ export interface ProbeRow {
   value: number;
   control: number;
   delta: number;
+  /** Attack cards only: the same figure in the crowd and retreat windows. */
+  crowd?: number;
+  kite?: number;
 }
 
 /** The audited version of one card, which G7 reads. */
@@ -88,8 +104,10 @@ export interface CardAuditRow {
   template: string;
   /** Level 1..5 metric, padded with the last level when the card is shorter. */
   values: number[];
-  /** For attacks, each level's value over its same-school, same-level median. */
+  /** For attacks, each level's single-target value over its same-school, same-level median. */
   dominance: number[];
+  /** For attacks, each level's best-window value over the all-attack median. */
+  strength: number[];
   exempted: string | null;
 }
 
@@ -132,7 +150,7 @@ export function scenarioFor(card: Card): ProbeScenario {
     // A 230 chaser is outrun by a speed build but not by the bare hero; a 400
     // chaser stays on top, so armour/shield/regen actually take hits.
     const kiting = hasAny(card, MANEUVER_KEYS);
-    return { withRing: true, striker: kiting ? 230 : 400, dummyArmor: 0, baseline: [], metric: 'survival' };
+    return { withRing: true, striker: kiting ? (hasAny(card, ['slowAmount']) ? 250 : 230) : 400, dummyArmor: 0, baseline: [], metric: 'survival' };
   }
   if (hasAny(card, ['armorPenBonus'])) {
     return { withRing: true, striker: null, dummyArmor: 6, baseline: [], metric: 'damage' };
@@ -156,7 +174,8 @@ export function metricOf(
 ): { metric: ProbeMetric; value: number } {
   if (card.slot === 'attack') return { metric: 'damage', value: sample.cardDamage };
   switch (scenario.metric) {
-    case 'survival': return { metric: 'survival', value: sample.hpEnd };
+    // The health pool counts too, so max-HP cards read beside healing and mitigation.
+    case 'survival': return { metric: 'survival', value: (sample.hpNet ?? 0) + (sample.maxHp ?? 0) };
     case 'gold': return { metric: 'gold', value: sample.gold };
     case 'kills': return { metric: 'kills', value: sample.kills };
     default: return { metric: 'damage', value: sample.totalDamage };
@@ -223,30 +242,46 @@ export function probeRun(card: Card, level: number, scenario: ProbeScenario = sc
   return run;
 }
 
-/** Keeps the training ring centred on the hero as it kites. */
-function keepRing(run: Run): void {
+/** Keeps the training dummies where the window wants them around the hero. */
+function keepRing(run: Run, scene: AttackScene): void {
   const ring = run.enemies.enemies.filter(e => e.kind === DUMMY.id);
+  const spots: (readonly [number, number])[] = scene === 'kite' ? [...KITE_OFFSETS]
+    : scene === 'crowd'
+      ? CROWD_RINGS.flatMap(([count, radius]) => Array.from({ length: count }, (_, i) => {
+        const angle = (i / count) * Math.PI * 2;
+        return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const;
+      }))
+      : ring.map((_, i) => {
+        const angle = (i / ring.length) * Math.PI * 2;
+        return [Math.cos(angle) * RING_RADIUS, Math.sin(angle) * RING_RADIUS] as const;
+      });
   for (let i = 0; i < ring.length; i++) {
-    const angle = (i / ring.length) * Math.PI * 2;
-    ring[i]!.x = run.player.x + Math.cos(angle) * RING_RADIUS;
-    ring[i]!.y = run.player.y + Math.sin(angle) * RING_RADIUS;
+    ring[i]!.x = run.player.x + spots[i % spots.length]![0];
+    ring[i]!.y = run.player.y + spots[i % spots.length]![1];
   }
 }
 
 /** Plays the fixed probe window, optionally dragging the training ring along. */
-function probeWindow(run: Run, seconds: number, cardId: string, withRing: boolean): RunSample {
+function probeWindow(
+  run: Run, seconds: number, cardId: string, withRing: boolean,
+  scene: AttackScene = 'single', survival = false,
+): RunSample {
   const limit = run.t + seconds;
-  let lastDir = { x: 0, y: 0 }, tick = 0;
+  let lastDir = { x: 0, y: 0 }, tick = 0, hpNet = 0;
   while (!run.result && run.t < limit) {
     if (tick++ % 6 === 0) {
       const v = steer(run), n = Math.hypot(v.x, v.y);
       lastDir = n > 1e-6 ? { x: v.x / n, y: v.y / n } : { x: 0, y: 0 };
     }
-    stepRun(run, lastDir, 1 / 60);
-    if (withRing) keepRing(run);
+    if (withRing) keepRing(run, scene);
+    const before = run.player.maxHp * SURVIVAL_ANCHOR;
+    if (survival) run.player.hp = before;
+    stepRun(run, scene === 'kite' ? { x: 1, y: 0 } : lastDir, 1 / 60);
+    if (survival) hpNet += run.player.hp - before;
+    if (withRing) keepRing(run, scene);
     run.events.clear();
   }
-  return sampleRun(run, cardId);
+  return { ...sampleRun(run, cardId), hpNet, maxHp: run.player.maxHp };
 }
 
 /** A bare run on the same stance, carrying the same scenario extras. */
@@ -269,7 +304,7 @@ function controlSample(card: Card, scenario: ProbeScenario): RunSample {
   ].join(':');
   const cached = CONTROLS.get(key);
   if (cached) return cached;
-  const sample = probeWindow(controlRun(card, scenario), PROBE_WINDOW, '', scenario.withRing);
+  const sample = probeWindow(controlRun(card, scenario), PROBE_WINDOW, '', scenario.withRing, 'single', scenario.metric === 'survival');
   CONTROLS.set(key, sample);
   return sample;
 }
@@ -282,10 +317,19 @@ function metricFamily(family: Card['family']): ProbeMetric {
   return 'damage';
 }
 
+/** One attack card's own damage in the crowd or retreat window. */
+function sceneDamage(card: Card, level: number, scene: AttackScene): number {
+  const scenario = scenarioFor(card);
+  const run = probeRun(card, level, { ...scenario, withRing: false });
+  const bodies = scene === 'crowd' ? CROWD_RINGS.reduce((sum, [count]) => sum + count, 0) : KITE_OFFSETS.length;
+  for (let i = 0; i < bodies; i++) placeEnemy(run.enemies, DUMMY, run.player.x + RING_RADIUS, run.player.y, 1);
+  return probeWindow(run, PROBE_WINDOW, card.id, true, scene).cardDamage;
+}
+
 /** Probes one card at one level. */
 export function probeCard(card: Card, level: number): ProbeRow {
   const scenario = scenarioFor(card);
-  const sample = probeWindow(probeRun(card, level, scenario), PROBE_WINDOW, card.id, scenario.withRing);
+  const sample = probeWindow(probeRun(card, level, scenario), PROBE_WINDOW, card.id, scenario.withRing, 'single', scenario.metric === 'survival');
   const metric = metricOf(card, sample, scenario);
   const controlSampleValue = card.slot === 'attack'
     // For an attack the meaningful control is zero: the probe only measures
@@ -297,6 +341,7 @@ export function probeCard(card: Card, level: number): ProbeRow {
     id: card.id, school: card.school, slot: card.slot, family: card.family, template: card.template,
     level, maxLevel: card.levels.length, metric: metric.metric, value: metric.value,
     control: controlSampleValue, delta,
+    ...(card.slot === 'attack' ? { crowd: sceneDamage(card, level, 'crowd'), kite: sceneDamage(card, level, 'kite') } : {}),
   };
 }
 
@@ -320,36 +365,45 @@ export function auditProbes(rows: readonly ProbeRow[], cards: readonly Card[] = 
     list.push(row);
     byCard.set(row.id, list);
   }
-  const medians = new Map<string, number>();
-  for (const card of cards) {
-    if (card.slot !== 'attack') continue;
-    for (let level = 1; level <= card.levels.length; level++) {
-      const key = `${card.school}:${level}`;
-      if (medians.has(key)) continue;
-      const peers = rows.filter(r => r.school === card.school && r.slot === 'attack' && r.level === level);
-      if (peers.length > 0) medians.set(key, median(peers.map(r => r.value)));
-    }
-  }
+  const sceneValue = (row: ProbeRow, scene: AttackScene): number =>
+    scene === 'single' ? row.value : (scene === 'crowd' ? row.crowd : row.kite) ?? 0;
+  // Medians count damaging cards only, so a wall or a shield never drags the bar to zero.
+  const medianOf = (level: number, scene: AttackScene, school?: School): number => median(rows
+    .filter(r => r.slot === 'attack' && r.level === level && (school === undefined || r.school === school))
+    .map(r => sceneValue(r, scene))
+    .filter(v => v > 0));
   return cards.map(card => {
     const own = byCard.get(card.id) ?? [];
     const values: number[] = [];
     const dominance: number[] = [];
+    const strength: number[] = [];
     for (let level = 1; level <= 5; level++) {
       const real = Math.min(level, card.levels.length);
       // Attacks are measured alone (delta === value); supports are measured as
       // the net gain over the same bare run, so the starting weapon cancels out.
-      const value = own.find(r => r.level === real)?.delta ?? values[values.length - 1] ?? 0;
-      values.push(value);
-      if (card.slot === 'attack') {
-        const med = medians.get(`${card.school}:${real}`) ?? 0;
-        dominance.push(med > 0 ? value / med : 1);
-      } else {
+      const row = own.find(r => r.level === real);
+      values.push(row?.delta ?? values[values.length - 1] ?? 0);
+      if (card.slot !== 'attack' || !row) {
         dominance.push(1);
+        strength.push(1);
+        continue;
       }
+      const peers = rows.filter(r => r.slot === 'attack' && r.school === card.school && r.level === real && r.value > 0);
+      let best = 0, top = 0;
+      for (const scene of ATTACK_SCENES) {
+        const all = medianOf(real, scene);
+        if (all > 0) best = Math.max(best, sceneValue(row, scene) / all);
+        // The ceiling stays a single-target rule: area cards are meant to multiply in a crowd.
+        // A school with one damaging card is compared with every attack instead (KTD10).
+        const school = peers.length > 1 && !ALL_ATTACK_CEILING.has(card.id) ? medianOf(real, scene, card.school) : all;
+        if (scene === 'single' && school > 0) top = sceneValue(row, scene) / school;
+      }
+      strength.push(best);
+      dominance.push(top);
     }
     return {
       id: card.id, school: card.school, slot: card.slot, template: card.template,
-      values, dominance, exempted: EXEMPTIONS[card.id] ?? null,
+      values, dominance, strength, exempted: EXEMPTIONS[card.id] ?? null,
     };
   });
 }

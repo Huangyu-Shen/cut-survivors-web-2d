@@ -35,7 +35,7 @@ export function stepZones(run: Run, dt: number): void {
       dx: z.aimX ?? 0, dy: z.aimY ?? 0,
       speed: 0, range: z.radius, damage: z.damage,
       pierce: 0, homing: false, source: z.source,
-      slow: z.slow, slowFor: z.slowFor, goldPerHit: z.goldPerHit,
+      slow: z.slow, slowFor: z.slowFor, goldPerHit: z.goldPerHit, purse: z.purse,
     };
     if (z.arc !== undefined) {
       shot.arc = z.arc;

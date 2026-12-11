@@ -52,6 +52,7 @@ export const READOUT_METRIC_UNITS: Readonly<Record<string, ReadoutUnit>> = {
   shield: 'count',
   shieldCap: 'count',
   goldPerHit: 'gold',
+  goldCap: 'gold',
   clearMax: 'count',
   blockCount: 'count',
   critChance: 'percent',
@@ -151,7 +152,7 @@ export const READOUT_INTERNAL_FIELDS: Readonly<Record<Template, readonly string[
 /** Row fields each template reads into a metric (guard halves). */
 export const READOUT_FIELD_COVERAGE: Readonly<Record<Template, readonly string[]>> = {
   projectile: ['damage', 'cooldown', 'count', 'speed', 'range', 'pierce', 'width', 'armorPen', 'critChance', 'critFactor'],
-  area: ['damage', 'cooldown', 'radius', 'range', 'duration', 'tick', 'count', 'arc', 'knockback', 'pull', 'slow', 'slowDuration', 'shield', 'shieldCap', 'goldPerHit', 'clearMax', 'blockCount'],
+  area: ['damage', 'cooldown', 'radius', 'range', 'duration', 'tick', 'count', 'arc', 'knockback', 'pull', 'slow', 'slowDuration', 'shield', 'shieldCap', 'goldPerHit', 'goldCap', 'clearMax', 'blockCount'],
   melee: ['damage', 'cooldown', 'radius', 'arc', 'knockback', 'stackDamage', 'stackMax', 'goldPercentDamage', 'goldCost', 'hitsPerCooldown'],
   orbit: ['damage', 'count', 'radius', 'distance', 'hit_interval', 'period', 'inner', 'burstFactor'],
   summon: ['damage', 'count', 'duration', 'cooldown', 'attackInterval', 'fireRate', 'chargeInterval', 'chargeSpeed', 'bulletSpeed', 'bulletCount', 'headCount', 'explosionRadius', 'hopHeight', 'hopInterval', 'inheritPercent', 'moveSpeed', 'range', 'slowDuration', 'slowPercent', 'speed', 'splitCount'],
@@ -231,6 +232,7 @@ export function cardReadout(run: Run, state: CardState): CardReadout {
         push(metrics, row, 'shield');
         push(metrics, row, 'shieldCap');
         push(metrics, row, 'goldPerHit');
+        push(metrics, row, 'goldCap');
         push(metrics, row, 'clearMax');
         push(metrics, row, 'blockCount');
       }
