@@ -8,10 +8,11 @@ import {
   allCards, characterById, type Card,
 } from '../../src/content';
 import {
-  EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun,
-  damageBreakdown, enterPortal, healPrice, isInside, priceScale, refreshPrice, refreshShelf, rerollCost, remainingCuts,
+  EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyDelete, buyHeal, cardPrice, createRun,
+  damageBreakdown, deletePrice, enterPortal, healPrice, isInside, priceScale, refreshPrice, refreshShelf, rerollCost, remainingCuts,
   sealUnownedCard, shelfBook, stepRun, restockShelf, type HazardShapeData, type OfferChoice, type Run,
 } from '../../src/game';
+import { slotFull } from '../../src/game/cards/pool';
 import { buildRunConfig } from '../../src/app/run-config';
 import { MAX_LEVEL_REROLLS, NEVER_SHOP, OFFER_HEAL_BELOW, SMART_SHOP, type ShopPolicy } from './policy';
 
@@ -65,6 +66,8 @@ export interface MerchantRecord {
   visitIncome: number[];
   /** Visits that ended with nothing left on the shelf worth owning. */
   soldOut: number;
+  /** Paid card removals this run (never counted as purchases). */
+  deletes: number;
 }
 
 /** The v2 run report the gates and the report read (plan U1/U4). */
@@ -86,6 +89,8 @@ export interface BotReport {
   level: number;
   kills: number;
   gold: number;
+  /** Total gold earned this run: the purse plus everything spent (KTD5 leftover observation). */
+  earned: number;
   damageTaken: number;
   /** Any floor entered its rage phase. */
   frenzied: boolean;
@@ -336,6 +341,22 @@ function maxed(run: Run, card: Card): boolean {
   return state !== undefined && state.level >= card.levels.length - 1;
 }
 
+/**
+ * 牌组里贡献最低的一张（起手武器除外）。probe 的 strength/dominance 要整轮审计才
+ * 拿得到，商店循环里跑不了，所以用本局伤害记录当同一信号的即时版；这里不写死任何卡 ID。
+ */
+function weakestCard(run: Run): string | null {
+  let worst: { id: string; damage: number; level: number } | null = null;
+  for (const state of run.cardStates) {
+    if (state.card.id === run.startingWeapon) continue;
+    const damage = run.damageRecord.effective[state.source] ?? 0;
+    if (!worst || damage < worst.damage || (damage === worst.damage && state.level < worst.level)) {
+      worst = { id: state.card.id, damage, level: state.level };
+    }
+  }
+  return worst?.id ?? null;
+}
+
 /** What one offer is worth to the bot under the chosen main school. */
 function offerWorth(run: Run, choice: OfferChoice, mainSchool: string): number {
   if (choice.kind !== 'card') {
@@ -432,13 +453,24 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
   if (policy === NEVER_SHOP) return;
   let shelf = buildShelf(run, run.merchant, shelfBook(run, CARDS), SLOT_CAPS);
   const bought = new Set<string>();
-  let buys = 0, heals = 0, refreshes = 0;
+  let buys = 0, heals = 0, refreshes = 0, deletes = 0;
   for (let guard = 0; guard < 30; guard++) {
     const heal = healPrice(run.merchant, MERCHANT_PRICES, priceScale(run, MERCHANT_PRICES));
     if (heals < policy.maxHeals && run.player.hp < run.player.maxHp
       && run.player.hp / run.player.maxHp < policy.healBelow && run.gold >= heal) {
       if (buyHeal(run, run.merchant, heal, MERCHANT_PRICES.healAmount)) {
         record.heals += 1; record.goldSpent += heal; heals += 1;
+        continue;
+      }
+    }
+    // 牌组满了才有必要删卡，删最弱的一张给货架腾位置（KTD5）。
+    if (deletes < policy.maxDeletes) {
+      const price = deletePrice(run, run.merchant, MERCHANT_PRICES);
+      const full = slotFull(run, SLOT_CAPS, CARDS);
+      const victim = full.attackFull && full.supportFull ? weakestCard(run) : null;
+      if (victim && run.gold - price >= policy.refreshReserve && buyDelete(run, run.merchant, victim, price)) {
+        record.deletes += 1; record.goldSpent += price; deletes += 1;
+        shelf.cards = restockShelf(run, shelf.cards, undefined, CARDS, SLOT_CAPS);
         continue;
       }
     }
@@ -507,7 +539,7 @@ export function playRun(options: BotOptions): BotReport {
   const limit = options.limit ?? 30 * 60;
   const cutPolicy = options.cutPolicy ?? 'smart';
   const policy = options.shopPolicy === 'never' ? NEVER_SHOP : SMART_SHOP;
-  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, goldSpent: 0, visitIncome: [], soldOut: 0 };
+  const merchant: MerchantRecord = { arrivals: 0, purchases: 0, refreshes: 0, heals: 0, deletes: 0, goldSpent: 0, visitIncome: [], soldOut: 0 };
   const bossFights: BossFightRecord[] = [];
   const goldAtLayerEnd: number[] = [];
   let lateFrom: { t: number; income: number } | null = null;
@@ -614,6 +646,7 @@ export function playRun(options: BotOptions): BotReport {
     level: run.level,
     kills: run.kills,
     gold: run.gold,
+    earned: run.gold + merchant.goldSpent + rerollSpent,
     damageTaken: run.telemetry.damageTaken,
     cards: run.cardStates.map(state => `${state.card.id}:${state.level + 1}`),
     bossFights,

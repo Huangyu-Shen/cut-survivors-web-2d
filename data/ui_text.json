@@ -147,6 +147,26 @@
   "titles": {
     "eliteReward": "精英奖励"
   },
+  "settlement": {
+    "gold": "结余金币",
+    "score": "结算分数（1 金 = {ratio} 分）"
+  },
+  "shop": {
+    "deleteButton": "删卡 {price} 金",
+    "deleteTitle": "删卡",
+    "deleteSubtitle": "付金币，把一张卡从这一局永久移除　·　金币 {gold}",
+    "candidateLevel": "Lv{level}",
+    "candidatePrice": "{price} 金",
+    "prev": "上一页",
+    "next": "下一页",
+    "back": "返回",
+    "confirmTitle": "确认删卡？",
+    "confirmPrice": "价格",
+    "confirmEffect": "后果",
+    "confirmConsequence": "本局永久移除：货架、悟道、升级页都不会再出现",
+    "confirm": "确认删卡",
+    "cancel": "取消"
+  },
   "credits": {
     "icons": "图标：GameIcons.net（Lorc, Delapouite & contributors；github.com/game-icons/icons），CC BY 3.0"
   },

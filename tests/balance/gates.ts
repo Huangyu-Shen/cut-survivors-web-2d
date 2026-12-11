@@ -48,12 +48,16 @@ export interface RunSummary {
     arrivals: number; purchases: number; refreshes: number; heals: number; goldSpent: number;
     /** Visits that ended with nothing on the shelf worth owning. */
     soldOut?: number;
+    /** Paid card removals; never counted as purchases (KTD5). */
+    deletes?: number;
     /** Cumulative income (purse + shop + reroll spending) at the end of each
      *  arrived visit (KTD9). Reports from before KTD9 may omit it. */
     visitIncome?: readonly number[];
   };
   goldAtLayerEnd: readonly number[];
   gold: number;
+  /** Total gold earned this run; reports from before KTD5 may omit it. */
+  earned?: number;
   cuts: number;
   cutEvents: number;
   /** The largest share of max HP lost in one step during a BOSS fight. */
@@ -264,12 +268,14 @@ export function gateEconomy(
   const secondShare = runs.filter(r => incomeAt(r, 1) >= (newCardPrice + upgradePrice) * visitScales[1]).length / Math.max(1, runs.length);
   const affordable = runs.length > 0
     && firstShare >= GATE_BOUNDS.earlyBuyShareMin && secondShare >= GATE_BOUNDS.earlyBuyShareMin;
+  const firstNeed = Math.round(upgradePrice * visitScales[0]);
+  const secondNeed = Math.round((newCardPrice + upgradePrice) * visitScales[1]);
   return {
     id: 'G5',
     label: '商店经济张力',
     pass: arrivals > 0 && perVisit <= GATE_BOUNDS.buysPerVisitMax && soldOutShare <= GATE_BOUNDS.soldOutShareMax && rising && affordable,
-    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；买空货架 ${(soldOutShare * 100).toFixed(0)}%；刷新价 ${refreshPrices.join('/')}；前两访收入达标 ${(firstShare * 100).toFixed(0)}%/${(secondShare * 100).toFixed(0)}%（门槛 ${upgradePrice}/${newCardPrice + upgradePrice} 金）`,
-    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，买空货架的到访 ≤ ${GATE_BOUNDS.soldOutShareMax * 100}%（取代原“结余 ≤ 240 金”：后期恢复掉金后满级局会剩钱），刷新价严格递增；到访1收入 ≥ ${upgradePrice} 金、到访2 ≥ ${newCardPrice + upgradePrice} 金的局 ≥ ${GATE_BOUNDS.earlyBuyShareMin * 100}%`,
+    value: `${arrivals} 次到访，平均购买 ${Number.isFinite(perVisit) ? perVisit.toFixed(1) : '∞'} 件；最高结余 ${richest} 金；买空货架 ${(soldOutShare * 100).toFixed(0)}%；刷新价 ${refreshPrices.join('/')}；前两访收入达标 ${(firstShare * 100).toFixed(0)}%/${(secondShare * 100).toFixed(0)}%（门槛 ${firstNeed}/${secondNeed} 金）`,
+    bound: `每访 ≤ ${GATE_BOUNDS.buysPerVisitMax} 件，买空货架的到访 ≤ ${GATE_BOUNDS.soldOutShareMax * 100}%（取代原“结余 ≤ 240 金”：后期恢复掉金后满级局会剩钱），刷新价严格递增；到访1收入 ≥ ${firstNeed} 金、到访2 ≥ ${secondNeed} 金的局 ≥ ${GATE_BOUNDS.earlyBuyShareMin * 100}%`,
   };
 }
 

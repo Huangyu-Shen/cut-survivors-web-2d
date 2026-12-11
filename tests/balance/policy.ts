@@ -13,6 +13,8 @@ export interface ShopPolicy {
   maxBuys: number;
   /** The most shelf refreshes one visit may pay for. */
   maxRefreshes: number;
+  /** The most paid card removals one visit may make (only when the deck is full). */
+  maxDeletes: number;
   /** Gold kept back so a refresh never empties the purse. */
   refreshReserve: number;
 }
@@ -23,6 +25,7 @@ export const SMART_SHOP: ShopPolicy = {
   maxHeals: 3,
   maxBuys: 2,
   maxRefreshes: 3,
+  maxDeletes: 1,
   refreshReserve: 100,
 };
 
@@ -32,6 +35,7 @@ export const NEVER_SHOP: ShopPolicy = {
   maxHeals: 0,
   maxBuys: 0,
   maxRefreshes: 0,
+  maxDeletes: 0,
   refreshReserve: 0,
 };
 

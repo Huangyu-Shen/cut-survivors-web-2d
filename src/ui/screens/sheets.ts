@@ -18,6 +18,8 @@ export interface SheetView {
   rows?: readonly (readonly [string, string])[];
   /** The first is the main one. */
   buttons?: readonly string[];
+  /** Per-button grey-out flags, aligned with `buttons` (e.g. a page that cannot turn). */
+  disabledButtons?: readonly boolean[];
 }
 export type SheetPick = { card: number } | { button: number };
 
@@ -88,6 +90,7 @@ export async function showSheet(stage: HTMLElement, view: SheetView): Promise<Sh
     const buttons = view.buttons ?? [], bw = 260, bx = 800 - (buttons.length * (bw + 40) - 40) / 2;
     buttons.forEach((text, i) => {
       const node = button(layer, bx + i * (bw + 40), 780, bw, 64);
+      node.disabled = view.disabledButtons?.[i] ?? false;
       label(paper(node, 0, 0, bw, 64, { color: i === 0 ? RED : '#FBF7EC' }).face, text, bw / 2, 18, `serif s21 ${i === 0 ? 'light' : ''}`, 'center');
       node.onclick = () => void done({ button: i }, node);
       void lay(node, 480 + i * 70);

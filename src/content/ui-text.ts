@@ -19,6 +19,35 @@ export interface GuideText {
   readonly nodes: Readonly<Record<GuideId, string>>;
 }
 
+/** The merchant's stall words, including the paid card removal flow (KTD2). */
+export interface ShopText {
+  /** Third stall button, filled with the current removal price. */
+  readonly deleteButton: string;
+  readonly deleteTitle: string;
+  /** Filled with the purse; keeps the price list honest while the page is open. */
+  readonly deleteSubtitle: string;
+  /** One candidate card's level line. */
+  readonly candidateLevel: string;
+  /** One candidate card's price tag. */
+  readonly candidatePrice: string;
+  readonly prev: string;
+  readonly next: string;
+  readonly back: string;
+  readonly confirmTitle: string;
+  readonly confirmPrice: string;
+  readonly confirmEffect: string;
+  readonly confirmConsequence: string;
+  readonly confirm: string;
+  readonly cancel: string;
+}
+
+/** The settlement page words for the carried gold and its score (KTD4). */
+export interface SettlementText {
+  readonly gold: string;
+  /** Filled with the score-per-gold ratio, so a score never appears without its source. */
+  readonly score: string;
+}
+
 /** The typed shape of the interface word table. */
 export interface UiText {
   /** Metric label by readout key (e.g. `damage` → 伤害). */
@@ -39,6 +68,10 @@ export interface UiText {
   readonly credits: { readonly icons: string };
   /** Headlines the app swaps in for special sheets. */
   readonly titles: { readonly eliteReward: string };
+  /** The stall's words, including the paid card removal flow. */
+  readonly shop: ShopText;
+  /** The settlement page's carried-gold words. */
+  readonly settlement: SettlementText;
   /** The low-interruption guide lines and their timings. */
   readonly guides: GuideText;
 }
@@ -101,6 +134,29 @@ function readTitles(value: unknown): UiText['titles'] {
   return { eliteReward: titles.eliteReward };
 }
 
+/** Every word the paid card removal flow needs (KTD2). */
+const REQUIRED_SHOP = [
+  'deleteButton', 'deleteTitle', 'deleteSubtitle', 'candidateLevel', 'candidatePrice',
+  'prev', 'next', 'back', 'confirmTitle', 'confirmPrice', 'confirmEffect',
+  'confirmConsequence', 'confirm', 'cancel',
+] as const;
+
+function readShop(value: unknown): ShopText {
+  const shop = words(value, 'shop');
+  for (const key of REQUIRED_SHOP) {
+    if (!shop[key]) throw new Error(`ui_text: shop.${key} is missing`);
+  }
+  return shop as unknown as ShopText;
+}
+
+function readSettlement(value: unknown): SettlementText {
+  const settlement = words(value, 'settlement');
+  for (const key of ['gold', 'score'] as const) {
+    if (!settlement[key]) throw new Error(`ui_text: settlement.${key} is missing`);
+  }
+  return { gold: settlement.gold!, score: settlement.score! };
+}
+
 /**
  * Validates one raw word table. Exported so tests can prove that a missing key
  * or a wrong value type throws; the app itself uses the module-level `UI_TEXT`.
@@ -133,6 +189,8 @@ export function readUiText(value: unknown): UiText {
     credits: { icons: credits.icons },
     guides: readGuides(root.guides),
     titles: readTitles(root.titles),
+    shop: readShop(root.shop),
+    settlement: readSettlement(root.settlement),
   };
 }
 

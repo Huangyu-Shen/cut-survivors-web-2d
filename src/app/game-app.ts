@@ -5,14 +5,14 @@ import { createSfx, createSound, playEventsFrom } from '../audio';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP,
-  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, RUN_LOG, SCHOOLS, SEED, SLOT_CAPS, STATS_VIEW,
+  MERCHANT, MERCHANT_PRICES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, RUN_LOG, SCHOOLS, SEED, SETTLEMENT_TUNING, SLOT_CAPS, STATS_VIEW,
   SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, VOLUME, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards, cutMark,
   type CutMark, type GuideId,
 } from '../content';
 import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
-  EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer, priceScale, rerollCost,
+  EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyDelete, buyHeal,
+  cardPrice, cardReadout, createRun, damageBreakdown, deleteCandidates, deletePrice, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer, priceScale, rerollCost,
   remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, restockShelf, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
@@ -43,6 +43,9 @@ const PANEL_OPTIONS = [['icons', '图标条'], ['names', '名称榜'], ['values'
 const MERCHANT_REACH = FIELD_TUNING.merchantReach;
 /** Thousands separators for the damage numbers (plan U8). */
 const NUMBER = new Intl.NumberFormat('en-US');
+/** Fills `{name}` slots in a word from `data/ui_text.json`, leaving unknown slots alone. */
+const fillText = (template: string, values: Readonly<Record<string, string | number>>): string =>
+  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 /** Card lookup by id for the damage panel and the report (plan U8/U9). */
 const CARDS_BY_ID = new Map(CARDS_TABLE.map(card => [card.id, card]));
 /** What the charts and the data file call a damage source or a hit kind. */
@@ -486,6 +489,16 @@ export async function startGame(): Promise<void> {
       { name: '总有效伤害', value: NUMBER.format(Math.round(report.totalEffective)) },
       { name: '总承伤', value: NUMBER.format(Math.round(report.damageTaken)) },
     ];
+    // 结余与分数相邻两行，标签写出换算出处；结余为 0 时两行都不出现（KTD4）。
+    if (report.gold > 0) {
+      stats.push({ name: UI_TEXT.settlement.gold, value: `${NUMBER.format(report.gold)} 金` });
+      if (SETTLEMENT_TUNING.scorePerGold > 0) {
+        stats.push({
+          name: fillText(UI_TEXT.settlement.score, { ratio: SETTLEMENT_TUNING.scorePerGold }),
+          value: NUMBER.format(report.score),
+        });
+      }
+    }
     if (report.deathSource) stats.push({ name: '死亡来源', value: report.deathSource });
     const lists: SettlementRow[] = report.layers.map(layer => ({
       name: layer.name,
@@ -674,6 +687,65 @@ export async function startGame(): Promise<void> {
     // 悟道结果提示（KTD5）：买卡触发时显示在货架副标题上。
     let notice: string | undefined;
     const mmss = (n: number): string => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+    /** 删卡：候选分页（一屏五张）→ 确认页；成交后刷新货架，取消回到候选页。 */
+    async function deleteFlow(shelf: { cards: ReturnType<typeof buildShelf>['cards'] }): Promise<void> {
+      const perPage = 5;
+      let page = 0;
+      for (;;) {
+        const candidates = deleteCandidates(run);
+        if (candidates.length === 0) return;
+        const price = deletePrice(run, merchant, MERCHANT_PRICES);
+        const pages = Math.max(1, Math.ceil(candidates.length / perPage));
+        const shown = candidates.slice(page * perPage, (page + 1) * perPage);
+        const cards: SheetCard[] = shown.map(card => {
+          const state = run.cardStates.find(s => s.card.id === card.id);
+          return {
+            title: card.name,
+            lines: [
+              card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text,
+              fillText(UI_TEXT.shop.candidateLevel, { level: (state?.level ?? 0) + 1 }),
+            ],
+            tag: fillText(UI_TEXT.shop.candidatePrice, { price }),
+            face: ({ kind: 'card', mark: cutMark(card.id) } as const),
+            disabled: run.gold < price,
+          };
+        });
+        const pick = await showSheet(ui.root, {
+          title: UI_TEXT.shop.deleteTitle,
+          subtitle: fillText(UI_TEXT.shop.deleteSubtitle, { gold: run.gold }),
+          cards,
+          buttons: [UI_TEXT.shop.prev, UI_TEXT.shop.next, UI_TEXT.shop.back],
+          disabledButtons: [page === 0, page >= pages - 1, false],
+        });
+        if (ticket !== generation) return;
+        if ('button' in pick) {
+          if (pick.button === 0 && page > 0) page -= 1;
+          else if (pick.button === 1 && page < pages - 1) page += 1;
+          else if (pick.button === 2) return;
+          continue;
+        }
+        const card = shown[pick.card]!;
+        const confirmed = await showSheet(ui.root, {
+          title: UI_TEXT.shop.confirmTitle,
+          subtitle: card.name,
+          rows: [
+            [UI_TEXT.shop.confirmPrice, fillText(UI_TEXT.shop.candidatePrice, { price })],
+            [UI_TEXT.shop.confirmEffect, UI_TEXT.shop.confirmConsequence],
+          ],
+          buttons: [UI_TEXT.shop.cancel, UI_TEXT.shop.confirm],
+        });
+        if (ticket !== generation) return;
+        if (!('button' in confirmed) || confirmed.button !== 1) continue;
+        if (buyDelete(run, merchant, card.id, price)) {
+          recorder?.note(run, '删卡', `${card.name} ${price} 金`);
+          // 牌组变了：被删的卡位与已不能卖的槽位重新上货（KTD2）。
+          shelf.cards = restockShelf(run, shelf.cards, undefined, CARDS_TABLE, SLOT_CAPS);
+          syncCodex(run);
+        }
+        // 成交或失败都回到候选页，继续删下一张。
+        page = 0;
+      }
+    }
     for (;;) {
       // The shelf stays on the stall for the whole visit: reopening shows the same goods.
       const shelf = (merchant.shelf ??= buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS));
@@ -687,11 +759,21 @@ export async function startGame(): Promise<void> {
         return { title: card.name, lines: [card.text.length > 22 ? `${card.text.slice(0, 21)}…` : card.text, state ? `买后 Lv${state.level + 2}` : '新卡 Lv1'], tag: `${price} 金`, face: ({ kind: 'card', mark: cutMark(card.id) } as const), disabled: run.gold < price };
       });
       cards.push({ title: '回血', lines: [`回复 ${MERCHANT_PRICES.healAmount} 点生命`], tag: `${heal} 金`, face: ({ kind: 'shape', shape: 'plus' } as const), disabled: run.gold < heal || run.player.hp >= run.player.maxHp });
-      const pick = await showSheet(ui.root, { title: '行脚商人', subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}${notice ? `　·　${notice}` : ''}`, cards, buttons: ['离开', `刷新 ${refresh} 金`] });
+      const deleteCost = deletePrice(run, merchant, MERCHANT_PRICES);
+      const deleteReady = deleteCandidates(run).length > 0 && run.gold >= deleteCost;
+      const pick = await showSheet(ui.root, {
+        title: '行脚商人',
+        subtitle: `还停留 ${mmss(merchant.countdown)}　·　金币 ${run.gold}${notice ? `　·　${notice}` : ''}`,
+        cards,
+        buttons: ['离开', `刷新 ${refresh} 金`, fillText(UI_TEXT.shop.deleteButton, { price: deleteCost })],
+        disabledButtons: [false, false, !deleteReady],
+      });
       if (ticket !== generation) return;
       if ('button' in pick) {
         if (pick.button === 0) break;
-        if (refreshShelf(run, merchant, refresh)) { recorder?.note(run, '刷新货架', `${refresh} 金`); }
+        if (pick.button === 1) {
+          if (refreshShelf(run, merchant, refresh)) { recorder?.note(run, '刷新货架', `${refresh} 金`); }
+        } else await deleteFlow(shelf);
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES);

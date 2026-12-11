@@ -5,6 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fingerprintData } from '../../tools/balance-fingerprint.mjs';
 import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, allCards } from '../../src/content';
+import { priceScaleAt, tierPrice } from '../../src/game/loot/merchant';
+import { curveValue } from '../../src/game/loot/pickups';
 import type { BotReport } from './bot';
 import {
   GATE_BOUNDS, gateBosses, gateCards, gateCuts, gateDeterminism, gateEconomy, gateRunLength,
@@ -17,6 +19,9 @@ export const PART_DIR = `${EVIDENCE_DIR}/parts`;
 export const REPORT_PATH = `${EVIDENCE_DIR}/report.json`;
 export const SUMMARY_PATH = `${EVIDENCE_DIR}/summary.md`;
 export const BASELINE_PATH = `${EVIDENCE_DIR}/baseline-pre-tune.json`;
+
+/** 购买力观测的三个时点：开局、中段、第 25 分钟（KTD5）。 */
+const POWER_TIMES = [0, 600, 1500] as const;
 
 /** The parts the sweep tests leave behind for the report step. */
 export interface BalanceParts {
@@ -86,6 +91,12 @@ export interface BalanceReport {
     rangedShare: number;
     maxGoldLeft: number;
     refreshPrices: readonly number[];
+    /** Paid card removals across the matrix (KTD5). */
+    deletes: number;
+    /** Card price at the opening, mid-run and 25 minutes, in minutes of income (KTD5 observation, no gate). */
+    powerMinutes: readonly number[];
+    /** Gold left at the end over all gold earned (KTD5 observation, no gate). */
+    leftoverShare: number;
     /** Cumulative income at the end of the first two visits, by percentile (KTD9). */
     visitIncome: { visit: number; samples: number; p10: number; median: number; p90: number }[];
   };
@@ -197,8 +208,22 @@ export function buildReport(
     rangedShare: 0,
     maxGoldLeft: Math.max(0, ...runs.flatMap(r => [...r.goldAtLayerEnd, r.gold])),
     refreshPrices: REFRESH_PRICES,
+    deletes: runs.reduce((sum, r) => sum + (r.merchant.deletes ?? 0), 0),
+    powerMinutes: [] as number[],
+    leftoverShare: 0,
     visitIncome: [] as { visit: number; samples: number; p10: number; median: number; p90: number }[],
   };
+  // 购买力与结余观测（KTD5）：只给下轮试玩对表，不参与门禁。
+  economy.powerMinutes = POWER_TIMES.map(t => {
+    const price = tierPrice(
+      MERCHANT_PRICES.cardBasePriceNew * priceScaleAt(t, MERCHANT_PRICES),
+      MERCHANT_PRICES.premiumCapCount, MERCHANT_PRICES.purchasePremium, MERCHANT_PRICES.premiumCapCount,
+    );
+    const income = curveValue(MERCHANT_PRICES.incomeReference, t);
+    return income > 0 ? price / income : 0;
+  });
+  const earnedTotal = runs.reduce((sum, r) => sum + (r.earned ?? 0), 0);
+  economy.leftoverShare = earnedTotal > 0 ? runs.reduce((sum, r) => sum + r.gold, 0) / earnedTotal : 0;
   economy.avgBuysPerVisit = economy.arrivals > 0 ? economy.purchases / economy.arrivals : Infinity;
   const bots = parts.schools;
   const rates = bots.flatMap(r => (r.lateGoldPerMinute === null ? [] : [r.lateGoldPerMinute])).sort((a, b) => a - b);
@@ -228,8 +253,8 @@ export function buildReport(
     gateBosses(runs),
     gateRunLength(runs),
     gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew, MERCHANT_PRICES.cardBasePriceUpgrade, [
-      1 + MERCHANT_PRICES.pricePerMinute * (MERCHANT.visits[0]! / 60),
-      1 + MERCHANT_PRICES.pricePerMinute * (MERCHANT.visits[1]! / 60),
+      priceScaleAt(MERCHANT.visits[0]!, MERCHANT_PRICES),
+      priceScaleAt(MERCHANT.visits[1]!, MERCHANT_PRICES),
     ]),
     gateCuts(runs, parts.noCut, 6),
     gateCards(gateRows, allCards().length),
@@ -291,10 +316,13 @@ export function summaryMarkdown(report: BalanceReport, baseline: BalanceReport |
     lines.push(`| ${row.boss} | ${row.fights} | ${row.median.toFixed(0)}s | ${row.p90.toFixed(0)}s | ${row.min.toFixed(0)}s |`);
   }
   lines.push('', '## 经济与剪卡', '');
-  lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);
+  lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，删卡 ${report.economy.deletes} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);
   lines.push(`- 平均每次到访购买 ${num(report.economy.avgBuysPerVisit)} 件，最高结余 ${report.economy.maxGoldLeft} 金`);
   lines.push(`- 第三层每分钟收入中位 ${num(report.economy.lateGoldPerMinute)} 金；远程小怪弹丸占受到伤害 ${(report.economy.rangedShare * 100).toFixed(1)}%（目标 ≤ 15%）`);
   lines.push(`- 刷新价 ${report.economy.refreshPrices.join(' / ')}`);
+  // 两行观测（KTD5）：这几个数不做门禁，只用于下一轮试玩对表。
+  lines.push(`- 卡价折合分钟收入（开局 ${POWER_TIMES[0]}s / 中段 ${POWER_TIMES[1]}s / 第 25 分钟 ${POWER_TIMES[2]}s，含封顶最坏档）：${report.economy.powerMinutes.map(value => `${num(value)} 分钟`).join(' / ')}`);
+  lines.push(`- 局末结余占比：${pct(report.economy.leftoverShare)}（赚到的金里没花掉的部分，观测项）`);
   for (const row of report.economy.visitIncome) {
     lines.push(`- 第 ${row.visit} 次到访结束累计收入（${row.samples} 局）：P10 ${num(row.p10)}，中位 ${num(row.median)}，P90 ${num(row.p90)} 金`);
   }

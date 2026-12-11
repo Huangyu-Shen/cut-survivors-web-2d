@@ -16,6 +16,17 @@ const GUIDES = {
   nodes: Object.fromEntries(GUIDE_IDS.map(id => [id, `提示 ${id}`])),
 };
 
+const SHOP = {
+  deleteButton: '删卡 {price} 金',
+  deleteTitle: '删卡',
+  deleteSubtitle: '付金币，把一张卡从这一局永久移除',
+  candidateLevel: 'Lv{level}',
+  candidatePrice: '{price} 金',
+  prev: '上一页', next: '下一页', back: '返回',
+  confirmTitle: '确认删卡？', confirmPrice: '价格', confirmEffect: '后果',
+  confirmConsequence: '本局永久移除', confirm: '确认删卡', cancel: '取消',
+};
+
 const raw = () => ({
   metrics: { damage: '伤害' },
   units: { damage: '', seconds: ' 秒' },
@@ -27,6 +38,8 @@ const raw = () => ({
   credits: { icons: '图标：GameIcons.net，CC BY 3.0' },
   guides: structuredClone(GUIDES),
   titles: { eliteReward: '精英奖励' },
+  shop: { ...SHOP },
+  settlement: { gold: '结余金币', score: '结算分数（1 金 = {ratio} 分）' },
 });
 
 describe('ui text data (U1)', () => {
@@ -94,6 +107,17 @@ describe('ui text data (U1)', () => {
   it('allows an empty unit suffix, which is a legal unit word', () => {
     const table = raw();
     expect(readUiText(table).units.damage).toBe('');
+  });
+
+  it('requires the stall and settlement words with their templates', () => {
+    expect(readUiText(raw()).shop.deleteButton).toContain('{price}');
+    expect(readUiText(raw()).settlement.score).toContain('{ratio}');
+    const noDelete = raw();
+    delete (noDelete.shop as Record<string, string>).deleteButton;
+    expect(() => readUiText(noDelete)).toThrow(/shop\.deleteButton/);
+    const noScore = raw();
+    delete (noScore.settlement as Record<string, string>).score;
+    expect(() => readUiText(noScore)).toThrow(/settlement\.score/);
   });
 
   it('Covers C-AE7. validates the guide timings, the portal factor and all eight node lines', () => {
