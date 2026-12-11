@@ -7,7 +7,8 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; margin: 0 auto; }
-  #panel { position: fixed; left: 12px; top: 12px; margin: 0; padding: 10px 14px; background: #FBF7EC; color: #201B17;
+  /* Below the HUD frame readout at the top-left corner, which must stay readable. */
+  #panel { position: fixed; left: 12px; top: 120px; margin: 0; padding: 10px 14px; background: #FBF7EC; color: #201B17;
     border: 2px solid #201B17; font: 14px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre; pointer-events: none; }
   #panel:empty { display: none; }
 </style>

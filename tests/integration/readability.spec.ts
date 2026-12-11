@@ -1045,6 +1045,44 @@ test.describe('Area C readability (M1)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Covers C-AE5. a monitored run copies the report with its performance paragraph', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    await page.addInitScript(() => {
+      (window as any).__copied = [];
+      // The monitor is on before the run, so the report carries its paragraph (R11).
+      localStorage.setItem('cut-survivors.prefs.v1', JSON.stringify({ perfMonitor: true }));
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (text: string) => { (window as any).__copied.push(text); return Promise.resolve(); } },
+      });
+    });
+    await open(page, 'seed=7&scene=play', errors);
+    // The real frame loop must count some frames before the hero falls.
+    await page.evaluate(() => { (window.game!.state as any).player.safeFor = 1_000_000; });
+    await page.waitForTimeout(1200);
+    await expect(page.getByText(/^\d+ 帧$/)).toBeVisible();
+    await shot(page, 'perf-monitor-fps.png');
+    await page.evaluate(() => {
+      const g = window.game!, r = g.state as any;
+      r.player.hp = 0;
+      r.player.safeFor = 0;
+      g.step(1, true);
+    });
+    await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+    await page.waitForTimeout(600);
+
+    await page.getByRole('button', { name: '一键复制战报' }).click();
+    await expect.poll(() => page.evaluate(() => (window as any).__copied.length)).toBe(1);
+    const copied = await page.evaluate(() => (window as any).__copied[0] as string);
+    expect(copied).toContain('性能（游戏内监测）：');
+    expect(copied).toContain('平均帧数：');
+    expect(copied).toContain('最长一次停顿：');
+    expect(copied).toContain('估计刷新率');
+    expect(copied).not.toContain('{');
+    expect(errors).toEqual([]);
+  });
+
   test('Covers C-AE2. the two feedback switches gate live effects, persist across a reload and restore', async ({ page }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];

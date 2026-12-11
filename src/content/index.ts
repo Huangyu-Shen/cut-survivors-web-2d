@@ -39,4 +39,4 @@ export {
   type CutTuning, type EssenceTuning, type FieldTuning, type LootTuning, type MerchantPriceTuning,
   type OfferPoolWeights, type OfferTuning, type PickupTuning, type SummonTuning, type ZoneTuning,
 } from './constants';
-export { STATS_VIEW, readStatsView, type DamagePanelLooks, type StatsView } from './stats-view';
+export { STATS_VIEW, readStatsView, type DamagePanelLooks, type PerfLooks, type StatsView } from './stats-view';

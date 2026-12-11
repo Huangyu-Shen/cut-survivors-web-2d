@@ -26,6 +26,7 @@ import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
 import { battleHudView, createDamageHud, cutMarks, damageSourceFace, damageSourceName } from './battle-hud';
 import { pauseSummary } from './hud-view';
+import { createPerfMonitor } from './perf';
 import { SCHOOL, offerViews } from './offers';
 import { buildReport, mmss, reportText, type Report } from './report';
 import { buildRunConfig } from './run-config';
@@ -62,6 +63,8 @@ export async function startGame(): Promise<void> {
   const ui = makeStage(document.body);
   const hud = makeHud(ui.root);
   const damageHud = createDamageHud(hud.root);
+  const perf = createPerfMonitor(STATS_VIEW.perf);
+  perf.setEnabled(prefs.perfMonitor, 0);
   hud.root.style.display = 'none';
   const guideStrip = createGuideStrip(hud.root);
   // Between the battle and the sheets, so sheet-to-sheet swaps never flash the
@@ -97,6 +100,8 @@ export async function startGame(): Promise<void> {
   function newRun(character = CHARACTERS[0]!): Run {
     run = createRun({ character, ...runConfig });
     damageHud.reset();
+    perf.reset();
+    perf.setEnabled(loadPrefs().perfMonitor, 0);
     // The E2E address may ask for a specific build (see DEBUG_BUILD above).
     for (const id of DEBUG_BUILD) {
       const card = CARDS_BY_ID.get(id);
@@ -121,7 +126,12 @@ export async function startGame(): Promise<void> {
 
   /** The HUD plus the damage ranking's reach, so left arrows stay clear of it. */
   function hudView(): HudView {
-    return { ...battleHudView(run), leftInset: damageHud.reach(ranking.damagePanel) };
+    const fps = perf.displayFps();
+    return {
+      ...battleHudView(run),
+      leftInset: damageHud.reach(ranking.damagePanel),
+      ...(fps === null ? {} : { fps }),
+    };
   }
 
   function showDamageHud(): void {
@@ -317,6 +327,7 @@ export async function startGame(): Promise<void> {
       { key: 'damageNumbers', name: '伤害数字', note: '命中时飘出的数字', kind: 'switch', value: now.damageNumbers },
       { key: 'damagePanel', name: '伤害榜样式', note: '战斗中按 Tab 切换', kind: 'choice', value: now.damagePanel, options: PANEL_OPTIONS },
       { key: 'panelOpacity', name: '榜单底板', note: '越少越透明', kind: 'level', value: Math.round(now.panelOpacity * 10), min: Math.round(STATS_VIEW.panel.opacity_min * 10) },
+      { key: 'perfMonitor', name: '性能监测', note: '左上角帧数，战报附性能段落', kind: 'switch', value: now.perfMonitor },
       { key: 'guides', name: '重置指引', note: '重新显示新手指引', kind: 'action', action: '重置' },
     ];
   }
@@ -330,6 +341,12 @@ export async function startGame(): Promise<void> {
     else if (key === 'damageNumbers') { savePrefs({ damageNumbers: value === true }); stage.configure({ screenShake: loadPrefs().screenShake, damageNumbers: value === true }); }
     else if (key === 'damagePanel') ranking = savePrefs({ damagePanel: DAMAGE_PANEL_MODES.find(mode => mode === value) ?? 'icons' });
     else if (key === 'panelOpacity' && typeof value === 'number') ranking = savePrefs({ panelOpacity: Math.max(STATS_VIEW.panel.opacity_min, value / 10) });
+    else if (key === 'perfMonitor') {
+      const on = value === true;
+      savePrefs({ perfMonitor: on });
+      // Turning it on mid-run keeps the game time it began at, so the report can say so (R12).
+      perf.setEnabled(on, run.t);
+    }
     else if (key === 'guides') { resetSeenGuides(); guides.clear(); firedGuides.clear(); }
   }
 
@@ -418,7 +435,12 @@ export async function startGame(): Promise<void> {
     run.clock.paused = true;
     pointer.release();
     draw();
-    const report = buildReport(run, BUILD, UI_TEXT);
+    const measured = perf.summary();
+    const report = buildReport(run, BUILD, UI_TEXT, measured === null ? null : {
+      ...measured,
+      gpu: stage.gpu(),
+      canvas: { width: canvas.width, height: canvas.height },
+    });
     void showSettlement(ui.root, settlementView(report), {
       damage: () => openDamage('settlement'),
       copy: () => copyReport(report),
@@ -660,11 +682,18 @@ export async function startGame(): Promise<void> {
     const now = clock.now();
     const seconds = Math.max(0, now - lastFrame);
     lastFrame = now;
+    // The monitor counts the frame before any return below: a frozen screen is a
+    // gap in the record, never a still frame (R10).
+    const live = !modal && scene === 'play';
+    perf.sample({
+      now, gameSeconds: run.t, playing: live,
+      enemies: run.enemies.enemies.length, layer: currentLayer(run).name, boss: run.phase === 'boss',
+    });
     if (manual) return;
     const alpha = advance(seconds);
     // A modal screen is up: keep stepping (so P/Esc still closes it) but stop
     // repainting the battlefield behind it (Area F U2/KTD3).
-    const frozen = modal || scene !== 'play';
+    const frozen = !live;
     stage.setIdle(frozen);
     if (frozen) return;
     stage.animate(seconds, run);
@@ -684,8 +713,15 @@ export async function startGame(): Promise<void> {
     stats: () => stage.stats(),
   });
 
-  // Losing focus is an automatic pause, never a silent death while away.
-  window.addEventListener('blur', () => { if (scene === 'play' && !modal) void pauseGame(); });
+  // Losing focus is an automatic pause, never a silent death while away. The
+  // frame monitor forgets its last frame too, so the time away is not one gap (R10).
+  window.addEventListener('blur', () => {
+    perf.invalidate();
+    if (scene === 'play' && !modal) void pauseGame();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') perf.invalidate();
+  });
 
   // Tab belongs to the damage panel in battle; every other screen keeps native
   // keyboard focus order (plan U8/KTD9).
