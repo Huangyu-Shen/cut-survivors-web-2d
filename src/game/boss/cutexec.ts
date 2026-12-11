@@ -13,7 +13,7 @@ import { queueHeroHit } from '../combat/hero';
 import { startDash } from './dash';
 import { openTriggerWindow } from './windows';
 import { settledDamage, settledDashWidth, settledSummonHp } from './cut-math';
-import type { CutCast } from './cutmoves';
+import { fanOffset, type CutCast } from './cutmoves';
 
 /** Everything a cast froze when its warning began. */
 export interface CutContext {
@@ -51,7 +51,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
     case 'projectile': {
       const base = Math.atan2(ctx.target.y - ctx.origin.y, ctx.target.x - ctx.origin.x);
       for (let i = 0; i < a.count; i++) {
-        const angle = base + (i - (a.count - 1) / 2) * a.fanStep;
+        const angle = base + fanOffset(i, a.count) * a.fanStep;
         enqueueEnemyShot(run, {
           x: ctx.origin.x, y: ctx.origin.y,
           dx: Math.cos(angle), dy: Math.sin(angle),
@@ -109,6 +109,12 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
       return;
     }
     case 'trigger': {
+      const strike = ctx.hazards[1];
+      if (strike && a.strike > 0 && isInside(strike, run.player.x, run.player.y)) {
+        const dmg = settledDamage(a.strike, layerDamage(run));
+        queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
+        run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
+      }
       openTriggerWindow(run, cast, ctx.castId, ctx.casterId, ctx.caster, ctx.origin, settledDamage(a.damage, layerDamage(run)));
       return;
     }

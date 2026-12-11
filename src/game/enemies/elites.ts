@@ -1,11 +1,15 @@
-// Elite state machines (3:00 Hunter & 5:00 Warden), rage mini-elites, and 0.3x inherited cut-card scheduling (U3).
+// Elite state machines (3:00 Hunter & 5:00 Warden), rage mini-elites, and their warned attacks:
+// the floor's weakened BOSS move plus 0.3x previews of the latest cut cards.
 import type { EnemyDef } from '../../content';
 import { levelCorrection } from '../boss/boss1';
-import { buildCutActions, cutHazards, warningDamage, type CastProfile, type CutMove } from '../boss/cutmoves';
+import type { BossMove } from '../boss/boss1';
+import { buildCutActions, cutHazards, retargetCut, warningDamage, type CastProfile, type CutCast } from '../boss/cutmoves';
+import { ownMoves } from '../boss/moves';
 import { casterDashBusy } from '../boss/dash';
 import { resolveCutAction } from '../boss/cutexec';
-import { canPlaceCut, isLethalCut } from '../boss/safety';
-import { EVT_BOSS_WARN } from '../combat/events';
+import { canPlaceCut, hazardContainsCircle, isLethalCut } from '../boss/safety';
+import { queueHeroHit } from '../combat/hero';
+import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT } from '../combat/events';
 import { eliteCutMoves } from '../cut/cut';
 import { rageMultipliers } from '../layers/spawner';
 import { effectiveLevel } from '../loot/pickups';
@@ -31,7 +35,14 @@ function eliteProfile(run: Run): CastProfile | null {
   };
 }
 
-function buildEliteMoves(run: Run): CutMove[] {
+/** The floor's weakened attack first, then the latest cut cards. */
+function buildEliteMoves(run: Run): (BossMove & { cast?: CutCast })[] {
+  const floor = run.boss.defs.find(def => def.layer === currentLayer(run).id);
+  const own = floor?.eliteMove ? ownMoves([floor.eliteMove]).map(move => ({ ...move, id: `elite:${move.id}` })) : [];
+  return [...own, ...buildEliteCuts(run)];
+}
+
+function buildEliteCuts(run: Run): (BossMove & { cast: CutCast })[] {
   const profile = eliteProfile(run);
   if (!profile || !run.boss.tuning || run.boss.cards.length === 0) return [];
   const recent = eliteCutMoves(run);
@@ -87,6 +98,7 @@ export function spawnElite(
     wardTimer: kind === 'warden' ? (def.wardCooldown ?? 0) : 0,
     huntCooldown: kind === 'hunter' ? (def.huntCooldown ?? 0) : 0,
     eliteMoves: buildEliteMoves(run),
+    cutCount: run.cards.sealed.length,
     cutWait: def.cutFirstDelay ?? 0,
     cutNext: 0,
     cutSpawnTime: layerTime(run),
@@ -227,9 +239,13 @@ export function stepElitesProduce(run: Run, dt: number): void {
   if (!tune) return;
   const t = layerTime(run);
   for (const e of rt.enemies) {
-    if (e.hp <= 0 || !e.elite || !e.eliteMoves || e.eliteMoves.length === 0) continue;
-    // The Warden must deploy its ward before it starts cutting.
-    if (e.elite === 'warden' && !e.wardActive) continue;
+    if (e.hp <= 0 || !e.elite) continue;
+    // A card cut while this elite is alive joins its attacks.
+    if (e.cutCount !== run.cards.sealed.length) {
+      e.cutCount = run.cards.sealed.length;
+      e.eliteMoves = buildEliteMoves(run);
+    }
+    if (!e.eliteMoves || e.eliteMoves.length === 0) continue;
     // Leave clean escape space while hunter is mid-windup or mid-dash, including its cut charge.
     if (e.elite === 'hunter' && (e.phase === 'windup' || e.phase === 'dash')) continue;
     if (e.casterId !== undefined && casterDashBusy(run, e.casterId)) continue;
@@ -244,7 +260,7 @@ export function stepElitesProduce(run: Run, dt: number): void {
     // The drawn corridor includes the caster's body edge, exactly like the shared dash
     // hit test (KTD11); without it a hero 1px outside the line still takes the hit.
     const hazards = move.hazards(e.x, e.y, run.rng, run.player, e.radius);
-    const lethal = isLethalCut(move.cast.action);
+    const lethal = move.cast ? isLethalCut(move.cast.action) : true;
     if (!canPlaceCut(run, hazards, move.warning, tune.caps, lethal)) {
       // A temporarily unplaceable card rotates to the next one instead of blocking every
       // card queued behind it (M3 review B3).
@@ -263,7 +279,7 @@ export function stepElitesProduce(run: Run, dt: number): void {
       t: 0,
       // Two elites may preview the same card; the caster id keeps their casts (and the
       // purge/cleanup that keys off castId) apart (M3 review P2).
-      castId: `elite:${casterId}:${move.cast.id}`,
+      castId: `elite:${casterId}:${move.cast?.id ?? move.id}`,
       casterId,
       originX: e.x,
       originY: e.y,
@@ -286,9 +302,25 @@ export function stepElitesConsume(run: Run, dt: number): void {
       warnings.splice(i, 1);
       continue;
     }
+    const cast = w.move.cast;
+    if (cast && run.boss.tuning) {
+      const to = { x: run.player.x, y: run.player.y };
+      if (retargetCut(cast, run.boss.tuning, w.hazards, { x: w.originX, y: w.originY }, { x: w.targetX, y: w.targetY }, to, w.move.warning - w.t, { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 }, w.owner.radius)) {
+        w.targetX = to.x;
+        w.targetY = to.y;
+      }
+    }
     if (w.t < w.move.warning) continue;
     warnings.splice(i, 1);
-    resolveCutAction(run, w.move.cast, {
+    if (!cast) {
+      if (w.hazards.some(h => hazardContainsCircle(h, run.player.x, run.player.y, run.combat?.heroRadius ?? 0))) {
+        const dmg = (w.move.damage ?? 0) * currentLayer(run).damageMultiplier;
+        queueHeroHit(run, dmg, 'boss_hazard', 0, w.castId);
+        run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
+      }
+      continue;
+    }
+    resolveCutAction(run, cast, {
       castId: w.castId,
       casterId: w.casterId,
       caster: w.owner,

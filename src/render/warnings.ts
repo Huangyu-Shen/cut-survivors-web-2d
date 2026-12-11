@@ -68,7 +68,7 @@ export function enemyWarnings(run: Run): Warning[] {
   }
   // Elite cut previews run through the same executor, so they draw the same shapes.
   for (const w of run.enemies.eliteWarnings) {
-    const dash = w.move.cast.action.kind === 'dash';
+    const dash = w.move.cast?.action.kind === 'dash';
     for (const h of w.hazards) out.push({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning), dash });
   }
   return out;

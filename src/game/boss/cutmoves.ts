@@ -18,11 +18,13 @@ export type CutAction =
   | { kind: 'dash'; count: number; distance: number; speed: number; halfWidth: number; damage: number }
   | { kind: 'burst'; count: number; radius: number; damage: number }
   | { kind: 'zone'; count: number; radius: number; damage: number; duration: number; tickInterval: number }
-  | { kind: 'debuff'; field: DebuffField; amount: number; duration: number; radius: number; damage: number }
+  | { kind: 'debuff'; field: DebuffField; amount: number; duration: number; radius: number; damage: number; chip?: boolean }
   | {
     kind: 'trigger'; condition: TriggerField; duration: number; radius: number;
     threshold: number; damage: number; bountyMin: number; bountyMax: number;
     chestOffset: number; chestRadius: number; bountyGold: number; cutBounty: number;
+    /** A small warned hit on the hero's spot, so a window card is never only a rule change. */
+    strike: number;
   }
   | {
     kind: 'summon'; archetype: 'melee' | 'ranged' | 'turret'; count: number;
@@ -67,7 +69,7 @@ export function bossProfile(tune: CutMoveTuning): CastProfile {
   return { scale: 1, maxShots: tune.caps.shotsPerCast, maxZones: tune.caps.zonesPerCast, maxSummons: tune.caps.summonsPerCast, payouts: true };
 }
 
-function compileDebuff(card: Card, weaken: number, scale: number): CutAction {
+function compileDebuff(card: Card, tune: CutMoveTuning, weaken: number, scale: number): CutAction {
   const p = card.boss.params;
   const field = DEBUFF_KEYS.find(key => key in p)!;
   return {
@@ -76,16 +78,21 @@ function compileDebuff(card: Card, weaken: number, scale: number): CutAction {
     duration: num(p.duration, 0),
     radius: num(p.radius, 0) * scale,
     // Some debuff cuts also hit on landing (KTD7); the same prototype decay applies.
-    damage: num(p.damage, 0) * weaken * scale,
+    damage: num(p.damage, tune.debuffDamage) * weaken * scale,
+    // Damage the card never had is only a scratch: it must not veto the cast for want of a safe spot.
+    chip: p.damage === undefined,
   };
 }
 
-function compileTrigger(card: Card, weaken: number, scale: number, payouts: boolean): CutAction {
+function compileTrigger(card: Card, tune: CutMoveTuning, weaken: number, scale: number, payouts: boolean): CutAction {
   const p = card.boss.params;
   const condition = TRIGGER_KEYS.find(key => key in p)!;
   const pay = payouts ? 1 : 0;
   return {
     kind: 'trigger', condition,
+    // A counter card already hurts whoever attacks, and a strike would only eat that counter
+    // inside the hero's hit grace.
+    strike: condition === 'counterOnDamage' ? 0 : tune.debuffDamage * weaken * scale,
     duration: num(p.duration, 0),
     radius: num(p.radius, 0) * scale,
     threshold: condition === 'counterOnDamage' ? 1 : condition === 'chestOffset' ? 1 : num(p[condition], 1),
@@ -112,7 +119,7 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
     case 'projectile': {
       const n = scaledCount(count, scale, profile.maxShots);
       const speed = num(p.speed, tune.defaultRange);
-      const range = Math.min(tune.lineMax, num(speed * num(p.life, 1), tune.defaultRange));
+      const range = Math.min(tune.lineMax, Math.max(tune.minShotRange, num(speed * num(p.life, 1), tune.defaultRange)));
       const spread = p.spread !== undefined ? p.spread : tune.fanStep * Math.max(0, n - 1);
       return {
         kind: 'projectile', count: n,
@@ -155,8 +162,8 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
         tickInterval: tune.zoneTick,
       };
     }
-    case 'debuff': return compileDebuff(card, weaken, scale);
-    case 'trigger': return compileTrigger(card, weaken, scale, profile.payouts);
+    case 'debuff': return compileDebuff(card, tune, weaken, scale);
+    case 'trigger': return compileTrigger(card, tune, weaken, scale, profile.payouts);
     case 'summon': {
       const hasShot = p.fireRate !== undefined;
       const hasSpeed = p.speed !== undefined;
@@ -205,6 +212,42 @@ export function buildCutActions(
   return out;
 }
 
+/**
+ * Offset of shot `i` in a fan, in fan steps. One shot always sits on the aim line: an even
+ * fan leans to one side instead of leaving a hole where the hero stands.
+ */
+export const fanOffset = (i: number, count: number): number => i - Math.floor((count - 1) / 2);
+
+/** The hero as the aim sees him: how fast he walks and how big he is. */
+export interface Dodger { speed: number; radius: number }
+
+/**
+ * Follows the hero until the cast locks: aimed lines turn with him, placed circles slide with
+ * him, and shapes anchored on the caster stay put. It locks while walking out of the shape is
+ * still possible, so following never makes a hit certain. Draws nothing from the rng.
+ */
+export function retargetCut(
+  cast: CutCast, tune: CutMoveTuning, hazards: HazardShapeData[], origin: Point,
+  from: Point, to: Point, rest: number, dodger: Dodger, bodyRadius = 0,
+): boolean {
+  const a = cast.action;
+  if (a.kind === 'summon') return false;
+  // A trigger's first shape stays on the caster; only its strike follows.
+  const moving = a.kind === 'trigger' ? hazards.slice(1) : hazards;
+  const half = Math.max(0, ...moving.map(h => (h.shape === 'line' ? h.halfWidth : h.shape === 'circle' ? h.radius : 0)));
+  if (rest <= (half + dodger.radius) / Math.max(1, dodger.speed) + tune.aimLockMargin) return false;
+  if (a.kind === 'projectile' || a.kind === 'dash') {
+    hazards.splice(0, hazards.length, ...cutHazards(cast, tune, origin, to, () => 0, bodyRadius));
+    return true;
+  }
+  for (const h of moving) {
+    if (h.shape !== 'circle') continue;
+    h.cx += to.x - from.x;
+    h.cy += to.y - from.y;
+  }
+  return true;
+}
+
 /** The warning geometry of a compiled cut at cast time. Never a generic fallback circle.
  *  `bodyRadius` widens a dash corridor to the caster's real body, matching the hit test (KTD11). */
 export function cutHazards(cast: CutCast, tune: CutMoveTuning, origin: Point, target: Point, rng: () => number, bodyRadius = 0): HazardShapeData[] {
@@ -218,12 +261,16 @@ export function cutHazards(cast: CutCast, tune: CutMoveTuning, origin: Point, ta
     shape: 'line', x1: origin.x, y1: origin.y, x2: origin.x + Math.cos(angle) * length, y2: origin.y + Math.sin(angle) * length, halfWidth,
   });
   switch (a.kind) {
-    case 'projectile': return Array.from({ length: a.count }, (_, i) => line(toward + (i - (a.count - 1) / 2) * a.fanStep, a.range, tune.lineHalfWidth));
+    case 'projectile': return Array.from({ length: a.count }, (_, i) => line(toward + fanOffset(i, a.count) * a.fanStep, a.range, tune.lineHalfWidth));
     case 'dash': return [line(toward, a.distance, Math.max(a.halfWidth, bodyRadius))];
     case 'burst':
     case 'zone': return scattered(target, a.count, a.radius);
     case 'debuff': return [{ shape: 'circle', cx: target.x, cy: target.y, radius: a.radius }];
-    case 'trigger': return [{ shape: 'circle', cx: origin.x, cy: origin.y, radius: a.radius }];
+    // The window around the caster, then the strike on the hero's spot.
+    case 'trigger': return [
+      { shape: 'circle', cx: origin.x, cy: origin.y, radius: a.radius },
+      { shape: 'circle', cx: target.x, cy: target.y, radius: tune.defaultRadius },
+    ];
     case 'summon': return scattered(origin, a.count, tune.defaultRadius);
   }
 }

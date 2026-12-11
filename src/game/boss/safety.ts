@@ -190,11 +190,11 @@ export function hasSafeSpot(run: Run, existing: readonly HazardShapeData[], plan
 }
 
 /** True when a cut's warning itself is lethal, so it must always leave a reachable safe spot. */
-export function isLethalCut(action: { kind: string; damage?: number }): boolean {
+export function isLethalCut(action: { kind: string; damage?: number; chip?: boolean }): boolean {
   if (action.kind === 'projectile' || action.kind === 'dash' || action.kind === 'burst' || action.kind === 'zone') return true;
   // A damaging debuff circle hurts on landing too (s_boar-style), so it is lethal; pure
   // debuff/trigger/summon warnings only reshape play and never block (KTD6).
-  return action.kind === 'debuff' && (action.damage ?? 0) > 0;
+  return action.kind === 'debuff' && !action.chip && (action.damage ?? 0) > 0;
 }
 
 /** True when a cut cast fits the area budget and — for lethal casts — leaves a reachable safe spot. */

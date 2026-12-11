@@ -175,6 +175,7 @@
           }
         ]
       },
+      "eliteMove": {"id":"elite-fan","name":"精英·剑扇","warning":1,"cooldown":4,"damage":16,"shapes":[{"kind":"fan","aim":"hero","count":3,"step":0.26,"length":560,"halfWidth":20}]},
       "codex": {
         "summary": "以十字锋线与三缺口剑环封锁走位，逼你在缝隙里穿梭。",
         "moves": {
@@ -408,6 +409,7 @@
           }
         ]
       },
+      "eliteMove": {"id":"elite-cross","name":"精英·裂锋","warning":1,"cooldown":4,"damage":18,"shapes":[{"kind":"cross","length":700,"halfWidth":22}]},
       "codex": {
         "summary": "折射棱线与冲锋轮流逼位，再用棱镜弹幕封路。",
         "moves": {
@@ -696,6 +698,7 @@
           }
         ]
       },
+      "eliteMove": {"id":"elite-rings","name":"精英·判圈","warning":1,"cooldown":4,"damage":22,"shapes":[{"kind":"circles","around":"hero","count":3,"distance":150,"radius":90}]},
       "codex": {
         "summary": "裁决网格、双螺旋判刃与引律塌缩轮番统治全场。",
         "moves": {
@@ -728,6 +731,10 @@
     "dashSpeed": 640,
     "dashHalfWidth": 28,
     "shotRadius": 9,
+    "minShotRange": 420,
+    "aimLockMargin": 0.15,
+    "debuffDamage": 12,
+    "bossHpPerCut": 0.06,
     "caps": {
       "shotsPerCast": 8,
       "shotsOnScreen": 40,

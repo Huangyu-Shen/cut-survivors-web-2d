@@ -324,40 +324,35 @@ describe('B5 attachment gold is impossible', () => {
 // --- B6: s_boar damage + slow -----------------------------------------------------
 
 describe('B6 s_boar lands damage and slow together', () => {
-  function waitForDamage(run: Run, before: number): void {
+  /** Runs until the boar (the card that slows) lands, and returns what that step took. */
+  function boarDamage(run: Run): number {
     for (let i = 0; i < Math.round(12 / STEP); i++) {
-      if (run.player.hp < before) return;
+      const before = run.player.hp;
       run.enemies.enemies = run.enemies.enemies.filter(e => e.boss);
       stepRun(run, ZERO, STEP);
+      if (run.player.hp < before && run.debuffs.some(d => d.kind === 'slow')) return before - run.player.hp;
     }
+    return 0;
   }
 
   it('deals 8 real HP damage and applies the slow', () => {
     const run = makeRun(['s_boar']);
     startFight(run);
     pinBoss(run, -400);
-    const hp = run.player.hp;
-    waitForDamage(run, hp);
+    expect(boarDamage(run)).toBe(8);
     expect(run.debuffs.some(d => d.kind === 'slow')).toBe(true);
-    expect(hp - run.player.hp).toBe(8);
   });
 
   it('decays after a same-class cut and scales with the layer damage multiplier', () => {
     const decayed = makeRun(['p_vitality', 's_boar']);
     startFight(decayed);
     pinBoss(decayed, -400);
-    const hp0 = decayed.player.hp;
-    waitForDamage(decayed, hp0);
-    expect(decayed.debuffs.some(d => d.kind === 'slow')).toBe(true);
-    expect(hp0 - decayed.player.hp).toBeCloseTo(8 * CUT_MOVES.decay, 6);
+    expect(boarDamage(decayed)).toBeCloseTo(8 * CUT_MOVES.decay, 6);
 
     const layered = makeRun(['s_boar']);
     startFight(layered, 1);
     pinBoss(layered, -400);
-    const hp1 = layered.player.hp;
-    waitForDamage(layered, hp1);
-    expect(layered.debuffs.some(d => d.kind === 'slow')).toBe(true);
-    expect(hp1 - layered.player.hp).toBeCloseTo(8 * 1.15, 6);
+    expect(boarDamage(layered)).toBeCloseTo(8 * 1.15, 6);
   });
 });
 

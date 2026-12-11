@@ -90,6 +90,8 @@ export interface BossDef {
   moves: BossMoveDef[];
   /** The permanent below-50% phase. */
   critical: BossCriticalDef;
+  /** The weakened version of this floor's attack that its elites carry; instant shapes only. */
+  eliteMove: BossMoveDef;
   /** What the codex says about it; every move id must be explained. */
   codex: BossCodexDef;
 }
@@ -141,6 +143,14 @@ export interface CutMoveTuning {
   dashHalfWidth: number;
   /** Radius of a cut-card projectile body, in px. */
   shotRadius: number;
+  /** A cut-card shot always reaches at least this far, so it can hit a hero standing off. */
+  minShotRange: number;
+  /** A cut warning stops following the hero while walking out still leaves this many seconds spare. */
+  aimLockMargin: number;
+  /** Landing damage of a cut card that otherwise only weakens the hero. */
+  debuffDamage: number;
+  /** Extra BOSS health per cut card it carries, as a share of its health. */
+  bossHpPerCut: number;
   caps: CutCaps;
 }
 
@@ -308,6 +318,8 @@ export function readBosses(raw: unknown): BossDef[] {
     const criticalMoves = criticalRaw.moves === undefined
       ? moves
       : readMoveList(criticalRaw.moves, id, 'critical.moves', false);
+    const eliteMove = readMoveList([row.eliteMove], id, 'eliteMove', false)[0]!;
+    if (eliteMove.action !== undefined && eliteMove.action !== 'shapes') throw new Error(`boss ${id}: eliteMove must be instant shapes`);
     const codex = readCodex(row.codex, id, [
       ...moves.map(move => move.id),
       ...entry.map(move => move.id),
@@ -326,6 +338,7 @@ export function readBosses(raw: unknown): BossDef[] {
         entry,
         moves: criticalMoves,
       },
+      eliteMove,
       codex,
     };
   });
@@ -334,6 +347,7 @@ export function readBosses(raw: unknown): BossDef[] {
 const CUT_KEYS = [
   'maxCuts', 'scatter', 'lineHalfWidth', 'coneHalfAngle', 'fanStep', 'defaultRadius', 'defaultRange', 'lineMax',
   'decay', 'decayFloor', 'persistThreshold', 'zoneTick', 'dashSpeed', 'dashHalfWidth', 'shotRadius',
+  'minShotRange', 'aimLockMargin', 'debuffDamage', 'bossHpPerCut',
 ] as const;
 const CAP_KEYS = [
   'shotsPerCast', 'shotsOnScreen', 'zonesPerCast', 'maxZoneSeconds', 'summonsPerCast', 'summonsOnScreen',

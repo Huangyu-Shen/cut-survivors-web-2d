@@ -80,7 +80,7 @@ export function casterDashBusy(run: Run, casterId: number): boolean {
   if (run.boss.actives?.some(a => a.kind === 'beam' && a.casterId === casterId)) return true;
   // An elite's cut dash owns its body from the warning on: the corridor was drawn from
   // the frozen origin, so any chase would move the real hitbox off the line (KTD11).
-  if (run.enemies.eliteWarnings.some(w => w.casterId === casterId && w.move.cast.action.kind === 'dash')) return true;
+  if (run.enemies.eliteWarnings.some(w => w.casterId === casterId && w.move.cast?.action.kind === 'dash')) return true;
   return run.boss.warnings.some(w => w.casterId === casterId && w.lockCaster === true);
 }
 

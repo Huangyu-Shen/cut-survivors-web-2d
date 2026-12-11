@@ -215,7 +215,12 @@ describe('U5 pull', () => {
   function pulled(): Run {
     const run = makeRun(['w_singularity']);
     startFight(run); pinBoss(run, -400);
-    advance(run, 0.1); // the warning locks the origin at the hero's old spot
+    // Step aside only after the warning has stopped following the hero.
+    for (let i = 0; i < Math.round(6 / STEP); i++) {
+      const w = run.boss.warnings.find(x => x.track === 'cut');
+      if (w && w.move.warning - w.t < 0.3) break;
+      advance(run, STEP);
+    }
     run.player.x += 100;
     advance(run, 1.2);
     expect(run.debuffs.some(d => d.kind === 'pull')).toBe(true);

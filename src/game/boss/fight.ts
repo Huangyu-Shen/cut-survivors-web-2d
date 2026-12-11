@@ -7,7 +7,7 @@ import type { HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
-import { cutHazards, cutMoves, type CutCast, type CutMove } from './cutmoves';
+import { cutHazards, cutMoves, retargetCut, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
 import { resolveCutAction, type CutContext } from './cutexec';
 import { canPlaceCut, existingHazards, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
@@ -241,15 +241,16 @@ function startFight(run: Run, def: BossDef): void {
   const effLv = effectiveLevel(run);
   collectGroundXpForBoss(run);
   const mult = run.bossScaling ? levelCorrection(effLv, def.level, run.bossScaling) : 1;
-  const hp = Math.round(def.hp * mult);
+  const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
+  const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
+  // Cutting is free of lost picks, so every card the BOSS carries makes it tougher.
+  const hp = Math.round(def.hp * mult * (1 + (boss.tuning?.bossHpPerCut ?? 0) * sealedForBoss.length));
   boss.maxHp = hp;
   boss.warnings = [];
   boss.castSeq = 0;
   boss.gapLeft = 0;
   boss.critical = false;
   boss.noticeLeft = 0;
-  const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
-  const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
   const cutTrackMoves = boss.tuning ? cutMoves(sealedForBoss, boss.cards, boss.tuning) : [];
   boss.casterId = (run.nextCasterId ?? 0) + 1;
   run.nextCasterId = boss.casterId;
@@ -433,6 +434,17 @@ export function stepBossProduce(run: Run, dt: number): void {
   }
 }
 
+/** A cut-card warning keeps its aim on the hero until it locks. */
+function followHero(run: Run, warning: ActiveWarning, bodyRadius: number): void {
+  const cast = warning.move.cast, tune = run.boss.tuning;
+  const x = warning.originX, y = warning.originY, tx = warning.targetX, ty = warning.targetY;
+  if (!cast || !tune || x === undefined || y === undefined || tx === undefined || ty === undefined) return;
+  const to = { x: run.player.x, y: run.player.y };
+  if (!retargetCut(cast, tune, warning.hazards, { x, y }, { x: tx, y: ty }, to, warning.move.warning - warning.t, { speed: run.player.speed, radius: run.combat?.heroRadius ?? 0 }, bodyRadius)) return;
+  warning.targetX = to.x;
+  warning.targetY = to.y;
+}
+
 /** Consume phase: ticks active warnings and settles their action without direct damage. */
 export function stepBossConsume(run: Run, dt: number): void {
   const def = bossDef(run), boss = run.boss;
@@ -443,7 +455,10 @@ export function stepBossConsume(run: Run, dt: number): void {
   const layer = currentLayer(run);
   boss.noticeLeft = Math.max(0, boss.noticeLeft - dt);
   stepOwnActionsConsume(run, dt);
-  for (const warning of boss.warnings) warning.t += dt;
+  for (const warning of boss.warnings) {
+    warning.t += dt;
+    followHero(run, warning, enemy.radius);
+  }
   for (let i = boss.warnings.length - 1; i >= 0; i--) {
     const warning = boss.warnings[i]!;
     if (warning.t < warning.move.warning) continue;

@@ -7,7 +7,8 @@
 // content. The caller (app) passes defs at createRun time so we never import
 // content values directly — architecture boundary.
 import type { EnemyDef } from '../../content';
-import type { CutMove } from '../boss/cutmoves';
+import type { CutCast } from '../boss/cutmoves';
+import type { BossMove } from '../boss/boss1';
 import type { AimSector, TargetPreference } from '../cards/behaviour';
 import type { HazardShapeData } from '../combat/hazard';
 import { currentLayer, layerTime, type Run } from '../world/run';
@@ -66,9 +67,11 @@ export interface EnemyInstance {
   /** Mark stacks per source card slot; a full stack bursts and resets (w_verdict, plan U3/KTD4). */
   marks?: Record<number, number>;
   /** Inherited 0.3x cut moves and schedule state for elites. */
-  eliteMoves?: CutMove[];
+  eliteMoves?: (BossMove & { cast?: CutCast })[];
   cutWait?: number;
   cutNext?: number;
+  /** Cut cards sealed when the move list was last built; a new cut rebuilds it. */
+  cutCount?: number;
   cutSpawnTime?: number;
   cutHasCast?: boolean;
 }
@@ -90,7 +93,8 @@ export interface PendingSplit {
 
 export interface EliteWarning {
   owner: EnemyInstance;
-  move: CutMove;
+  /** The elite's own attack, or a cut card's (which carries its compiled cast). */
+  move: BossMove & { cast?: CutCast };
   hazards: HazardShapeData[];
   t: number;
   /** The cast frozen at warning time, settled by the shared executor on expiry. */

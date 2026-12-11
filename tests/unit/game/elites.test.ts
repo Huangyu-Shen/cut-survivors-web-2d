@@ -26,7 +26,8 @@ function makeRun(sealed: string[] = []): Run {
     loot: LOOT,
     combat: COMBAT_TUNING,
     ai: AI_TUNING,
-    bossDefs: BOSSES,
+    // This suite is about the cut previews; the elites' own attack has its own test file.
+    bossDefs: BOSSES.map(def => ({ ...def, eliteMove: undefined as never })),
     bossScaling: BOSS_SCALING,
     cutMoves: CUT_MOVES,
     cutTuning: CUT_TUNING,
@@ -172,22 +173,12 @@ describe('U3 elites, time gates, caps & target classification', () => {
 });
 
 describe('U11 elite 0.3x shared preview, guards and cleanup', () => {
-  it('warden never starts a cut before its ward is deployed', () => {
+  it('warden casts without waiting for its ward', () => {
     const run = makeRun(['w_nway']);
     const warden = spawnElite(run, 'warden', 200, 0)!;
     warden.cutWait = 0;
-
-    for (let i = 0; i < 120; i++) {
-      stepRun(run, { x: 0, y: 0 }, STEP);
-      expect(run.enemies.eliteWarnings.length).toBe(0);
-    }
+    expect(stepUntil(run, () => run.enemies.eliteWarnings.length > 0, 1)).toBe(true);
     expect(warden.wardActive).toBe(false);
-
-    warden.wardActive = true;
-    warden.wardTimer = 10;
-    const warned = stepUntil(run, () => run.enemies.eliteWarnings.length > 0, 3);
-    expect(warned).toBe(true);
-    expect(run.enemies.eliteWarnings[0]!.move.id).toBe('elite:cut:w_nway');
   });
 
   it('summons exactly one attachment at 0.3x the BOSS HP and damage', () => {
@@ -423,6 +414,8 @@ describe('U11 review round 1: frozen dash, exclusivity, guard fairness, caps and
       }
       expect(warned).toBe(true);
       const warning = run.enemies.eliteWarnings[0]!;
+      // Judge the corridor after it has stopped following the hero.
+      while (warning.move.warning - warning.t > 0.3) stepElite(run);
       const line = warning.hazards[0]!;
       if (line.shape !== 'line') throw new Error('elite dash must warn a corridor');
       const halfWidth = Math.max(CUT_MOVES.dashHalfWidth * CUT_TUNING.eliteMoveScale, elite.radius);
