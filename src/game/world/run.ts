@@ -130,6 +130,10 @@ export interface Run {
   gold: number;
   /** Sub-1 gold carried from the gold bonus, so +15% / +35% bonuses are not rounded away (KTD9). */
   goldFrac?: number;
+  /** Late-run gold-drop budget accrued since `loot.lateGoldStart` (KTD1). */
+  lateGoldBudget?: number;
+  /** Run time the budget was last accrued up to (KTD1). */
+  lateGoldBudgetAt?: number;
   cuts: number;
   kills: number;
   /** Kills of the latest step only, for drawing; replaced every step. */
@@ -462,6 +466,21 @@ export function addXp(run: Run, amount: number): number {
 }
 
 /**
+ * The single gold income path for ground pickups and economy cards (KTD2):
+ * applies the greed bonus once and carries the sub-1 remainder in `run.goldFrac`,
+ * so small bonuses accumulate instead of rounding every 1-gold grant away.
+ * Cut rewards and BOSS bounties deliberately stay out (the greed card does not
+ * affect them).
+ */
+export function grantGold(run: Run, amount: number): void {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  const total = (run.goldFrac ?? 0) + amount * (1 + run.bonuses.goldBonus);
+  const whole = Math.floor(total + 1e-9);
+  run.gold += whole;
+  run.goldFrac = Math.max(0, total - whole);
+}
+
+/**
  * Advances one fixed simulation step in strict 5-phase order (KTD2):
  *   1. Spawn    (clock/regen, merchant, portal, enemy spawner)
  *   2. Move     (hero, enemies + enemy shots without mid-move damage)
@@ -519,8 +538,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
       faceX: Math.cos(run.player.facing),
       faceY: Math.sin(run.player.facing),
     },
-    nearest: (from: Point, range: number, pref) => {
-      const nearest = nearestEnemy(run.enemies, from, range, pref);
+    nearest: (from: Point, range: number, pref, sector) => {
+      const nearest = nearestEnemy(run.enemies, from, range, pref, sector);
       if (!nearest) return null;
       return { x: nearest.x, y: nearest.y, kind: enemyTargetKind(nearest) };
     },
@@ -531,15 +550,9 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     summonRoom: () => 0,
     summonSeek: 0,
     hasTakenDamage: () => run.tookDamageThisStep,
-    // Economy cards pay into the run; goldBonus is applied once, here, like a collected pickup (plan U16).
-    // Keep the sub-1 remainder so small bonuses accumulate instead of rounding every 1-gold grant (KTD9).
-    grantGold: amount => {
-      if (!Number.isFinite(amount) || amount <= 0) return;
-      const total = (run.goldFrac ?? 0) + amount * (1 + run.bonuses.goldBonus);
-      const whole = Math.floor(total + 1e-9);
-      run.gold += whole;
-      run.goldFrac = Math.max(0, total - whole);
-    },
+    // Economy cards pay into the run through the shared income path (KTD2),
+    // the same one a collected gold pickup takes.
+    grantGold: amount => grantGold(run, amount),
     lastKills: () => run.killEvents.length,
     heroSpeed: () => Math.hypot(run.player.vx, run.player.vy),
     rng: run.rng,

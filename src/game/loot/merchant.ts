@@ -3,7 +3,7 @@
 // 价格按购买次数递增，跨商人不归零，全部数值从数据表注入。
 
 import { layerTime, type Run } from '../world/run';
-import type { Card, MerchantPriceTuning, School } from '../../content';
+import type { Card, MerchantPriceTuning } from '../../content';
 import type { SlotCapConfig } from '../cards/pool';
 
 /** 商人状态：在哪一阶段、还剩多少秒。 */
@@ -11,8 +11,10 @@ export interface MerchantState {
   phase: 'absent' | 'announcing' | 'arriving' | 'present' | 'leaving';
   /** 倒计时（秒）。announcing = 提前提示剩余；present = 到场停留剩余；leaving = 强制离开。 */
   countdown: number;
-  /** 跨商人累计：每档卡（按 slot + school 分组）被买过几次 → 决定基础价。 */
-  tierPurchases: Record<string, number>;
+  /** 整局共享的卡牌购买次数：每买一张，所有卡价 ×purchasePremium（R10/KTD3）。 */
+  cardPurchases: number;
+  /** 回血购买次数，按 healPremium 单独涨价（KTD3）。 */
+  healPurchases: number;
   /** 本局刷新次数 → 决定刷新价格。 */
   refreshCount: number;
   /** Where he stands while walking in, present or announcing, in world coordinates. */
@@ -27,7 +29,17 @@ export interface MerchantState {
 
 /** 初始化（在 Run 创建后首次商人生成前调用）。 */
 export function createMerchantState(): MerchantState {
-  return { phase: 'absent', countdown: 0, tierPurchases: {}, refreshCount: 0, x: 0, y: 0, stopX: 0, stopY: 0, visit: 0 };
+  return { phase: 'absent', countdown: 0, cardPurchases: 0, healPurchases: 0, refreshCount: 0, x: 0, y: 0, stopX: 0, stopY: 0, visit: 0 };
+}
+
+/** 换层时只重置到访状态；购买、回血、刷新次数整局保留（R9/KTD3）。 */
+export function carryMerchantToNextLayer(state: MerchantState): MerchantState {
+  return {
+    ...createMerchantState(),
+    cardPurchases: state.cardPurchases,
+    healPurchases: state.healPurchases,
+    refreshCount: state.refreshCount,
+  };
 }
 
 /** 根据购买次数算当前档价格：base × premium^count，四舍五入。 */
@@ -35,12 +47,7 @@ export function tierPrice(base: number, timesPurchased: number, premium: number)
   return Math.round(base * Math.pow(premium, timesPurchased));
 }
 
-/** tier key = slot + school 组合，用于累计购买次数（同流派越买越贵）。 */
-export function tierKey(slot: Card['slot'], school: School): string {
-  return `${slot}:${school}`;
-}
-
-/** 计算买一张卡的价格（自动算 tier 累计）。 */
+/** 计算买一张卡的价格（全部卡共用购买次数，R10/KTD3）。 */
 export function cardPrice(
   run: Run,
   card: Card,
@@ -50,9 +57,7 @@ export function cardPrice(
   if (!prices) throw new Error('cardPrice requires MerchantPriceTuning');
   const owned = run.cards.owned.includes(card.id) || run.startingWeapon === card.id;
   const base = owned ? prices.cardBasePriceUpgrade : prices.cardBasePriceNew;
-  const key = tierKey(card.slot, card.school);
-  const times = state.tierPurchases[key] ?? 0;
-  return tierPrice(base, times, prices.purchasePremium);
+  return tierPrice(base, state.cardPurchases, prices.purchasePremium);
 }
 
 /** 刷新价格：由 REFRESH_PRICES 数组按次数查。 */
@@ -60,18 +65,16 @@ export function refreshPrice(state: MerchantState, refreshPrices: readonly numbe
   return refreshPrices[Math.min(state.refreshCount, refreshPrices.length - 1)] ?? refreshPrices[refreshPrices.length - 1]!;
 }
 
-/** 回血价格（按次数递增）。 */
+/** 回血价格（按回血次数单独递增，KTD3）。 */
 export function healPrice(state: MerchantState, prices: MerchantPriceTuning): number {
-  const times = state.tierPurchases['heal'] ?? 0;
-  return tierPrice(prices.healBasePrice, times, prices.purchasePremium);
+  return tierPrice(prices.healBasePrice, state.healPurchases, prices.healPremium);
 }
 
-/** 购买卡：扣金 + 加 tier 计数。返回 true 表示成功。 */
+/** 购买卡：扣金 + 全卡共用计数 +1。返回 true 表示成功。 */
 export function buyCard(run: Run, card: Card, state: MerchantState, price: number): boolean {
   if (run.gold < price) return false;
   run.gold -= price;
-  const key = tierKey(card.slot, card.school);
-  state.tierPurchases[key] = (state.tierPurchases[key] ?? 0) + 1;
+  state.cardPurchases += 1;
   return true;
 }
 
@@ -94,7 +97,7 @@ export function buyHeal(
   if (run.gold < price) return false;
   run.gold -= price;
   run.player.hp = Math.min(run.player.maxHp, run.player.hp + healAmount);
-  state.tierPurchases['heal'] = (state.tierPurchases['heal'] ?? 0) + 1;
+  state.healPurchases += 1;
   return true;
 }
 
@@ -106,7 +109,13 @@ export function bossKickMerchant(run: Run, state: MerchantState): void {
   }
 }
 
-/** 构建货架：考虑槽位满 → 只出已持有升级卡；否则混合新卡 + 升级卡。 */
+/** True when the owned card has no higher level row left to buy (R12). */
+export function isCardMaxed(run: Run, card: Card): boolean {
+  const state = run.cardStates.find(s => s.card.id === card.id);
+  return state !== undefined && state.level >= state.card.levels.length - 1;
+}
+
+/** 构建货架：考虑槽位满 → 只出已持有升级卡；否则混合新卡 + 升级卡。满级卡不上货架（R12）。 */
 export function buildShelf(
   run: Run,
   _state: MerchantState,
@@ -128,7 +137,7 @@ export function buildShelf(
     return true;
   });
 
-  const upgrades = book.filter(c => ownedIds.has(c.id));
+  const upgrades = book.filter(c => ownedIds.has(c.id) && !isCardMaxed(run, c));
 
   const shelf: Card[] = [];
   const pick = (arr: Card[], n: number) => { for (let i = 0; i < n && i < arr.length; i++) shelf.push(arr[i]!); };

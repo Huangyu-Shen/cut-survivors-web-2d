@@ -1,7 +1,7 @@
 // Ground pickups pool (xp/gold/heal/magnet/bomb) and BOSS effective-level calculation (U2, KTD6).
 import { EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP } from '../combat/events';
 import type { PickupInstance, PickupKind } from '../world/contracts';
-import { addXp, layerTime, xpFor, type Run } from '../world/run';
+import { addXp, grantGold, layerTime, xpFor, type Run } from '../world/run';
 import { isAttachment } from '../enemies/runtime';
 
 /** Piecewise-linear lookup over `[[t, v]]` key points with end clamping: the XP
@@ -104,20 +104,50 @@ export function pickupRadius(run: Run): number {
   return base * (1 + run.bonuses.rangeBonus);
 }
 
+/** Accrues the late-run gold budget at `loot.lateGoldPerMinute` from `loot.lateGoldStart`,
+ *  capped at `loot.lateGoldBudgetCap` (KTD1). */
+function accrueLateGold(run: Run): void {
+  const loot = run.loot;
+  if (!loot) return;
+  const from = Math.max(run.lateGoldBudgetAt ?? 0, loot.lateGoldStart);
+  run.lateGoldBudgetAt = run.t;
+  if (run.t <= from) return;
+  const gained = ((run.t - from) * loot.lateGoldPerMinute) / 60;
+  run.lateGoldBudget = Math.min(loot.lateGoldBudgetCap, (run.lateGoldBudget ?? 0) + gained);
+}
+
+/** Drops one face-value gold from the late-run budget when it holds enough (KTD1). */
+function realizeLateGold(run: Run, x: number, y: number): void {
+  const loot = run.loot;
+  if (!loot) return;
+  const face = loot.goldAmount;
+  if ((run.lateGoldBudget ?? 0) + 1e-9 < face) return;
+  run.lateGoldBudget = (run.lateGoldBudget ?? 0) - face;
+  spawnPickup(run, 'gold', x, y, face);
+}
+
 /** Spawns ground pickups for all kills recorded this step and advances `p_leftover` credits. */
 export function spawnKillPickups(run: Run): void {
   const loot = run.loot;
-  if (!loot || run.enemies.killsThisStep.length === 0) return;
+  if (!loot) return;
+  accrueLateGold(run);
+  if (run.enemies.killsThisStep.length === 0) return;
   const face = curveValue(loot.xpTime, layerTime(run));
   const bonus = run.bonuses;
   const pt = run.pickupTuning;
+  const late = run.t >= loot.lateGoldStart;
   for (const kill of run.enemies.killsThisStep) {
     const def = run.enemyDefs.find(d => d.id === kill.kind);
     const xpValue = Math.round(face * (def?.xpFactor ?? 1) * 100) / 100;
     if (xpValue > 0) spawnPickup(run, 'xp', kill.x, kill.y, xpValue);
 
     if (def?.goldAlways) {
-      spawnPickup(run, 'gold', kill.x, kill.y, loot.goldGuaranteed);
+      // 护卫的保底金在 300 秒后也从额度出；精英的原有掉落保持不变（KTD1/R22）。
+      if (late && !kill.isElite) realizeLateGold(run, kill.x, kill.y);
+      else spawnPickup(run, 'gold', kill.x, kill.y, loot.goldGuaranteed);
+    } else if (late && !kill.isElite) {
+      // 300 秒后小怪稳定掉金：非精英击杀时额度够 1 就掉 1 金（KTD1）。
+      realizeLateGold(run, kill.x, kill.y);
     } else if (run.rng() < loot.goldChance * curveValue(loot.goldChanceByTime, run.t)) {
       spawnPickup(run, 'gold', kill.x, kill.y, loot.goldAmount);
     }
@@ -179,7 +209,8 @@ function collectPickup(run: Run, p: PickupInstance): void {
   if (p.kind === 'xp') {
     grantXpValue(run, p.value);
   } else if (p.kind === 'gold') {
-    run.gold += Math.round(p.value * (1 + run.bonuses.goldBonus));
+    // 地面拾取走统一入账函数：贪婪加成 + 小数结转（KTD2/R13）。
+    grantGold(run, p.value);
   } else if (p.kind === 'heal') {
     const heal = Math.round(run.player.maxHp * p.value);
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + heal);

@@ -206,13 +206,14 @@ describe('U7 kill-gold time faucet (KTD8)', () => {
     expect(curveValue(curve, 270)).toBe(7.5);
     expect(curveValue(curve, 999)).toBe(1);
     expect(curveValue([], 10)).toBe(0);
-    // The shipped faucet is generous early and back to the base rate (or
-    // below) after it — the exact multipliers are tuning data.
+    // 断言按 KTD1 新曲线改写：240 秒前不动，240–300 秒末点降为 0，300 秒后掉金由额度接管。
+    expect(curveValue(LOOT.goldChanceByTime, 240)).toBe(14);
     expect(curveValue(LOOT.goldChanceByTime, 0)).toBeGreaterThan(curveValue(LOOT.goldChanceByTime, 300));
-    expect(curveValue(LOOT.goldChanceByTime, 300)).toBeLessThanOrEqual(1);
+    expect(curveValue(LOOT.goldChanceByTime, 300)).toBe(0);
+    expect(curveValue(LOOT.goldChanceByTime, 999)).toBe(0);
   });
 
-  it('pays the time-faucet expectation for a fixed kill count at an unchanged rng draw count', () => {
+  it('pays the time-faucet expectation early at an unchanged rng draw count', () => {
     // One normal kill costs exactly four rng draws (gold, heal, magnet, bomb):
     // the faucet may multiply the chance, never the draws (plan KTD8).
     const probe = makePickupRun();
@@ -222,7 +223,7 @@ describe('U7 kill-gold time faucet (KTD8)', () => {
     grantKillRewards(probe);
     expect(draws).toBe(4);
 
-    // Fixed 300-kill counts at both ends of the faucet, with the gold draw
+    // Fixed 300-kill counts before the faucet fades, with the gold draw
     // sweeping evenly so realized drops sit on the expectation N × chance × mult.
     const dropsAfter = (elapsed: number): number => {
       const run = makePickupRun();
@@ -234,10 +235,92 @@ describe('U7 kill-gold time faucet (KTD8)', () => {
       return run.pickups.filter(p => p.kind === 'gold').reduce((sum, p) => sum + p.value, 0);
     };
     const early = dropsAfter(0);
-    const late = dropsAfter(300);
     const expectedAt = (t: number) => 300 * LOOT.goldChance * curveValue(LOOT.goldChanceByTime, t);
     expect(Math.abs(early - expectedAt(0))).toBeLessThanOrEqual(1);
-    expect(Math.abs(late - expectedAt(300))).toBeLessThanOrEqual(1);
-    expect(early).toBeGreaterThan(late);
+  });
+});
+
+describe('U1 late gold budget (KTD1/R8)', () => {
+  /** Simulates `minutes` of steady killing from t=lateGoldStart and returns the gold dropped per minute. */
+  function goldPerMinute(killsPerMinute: number, minutes: number): number {
+    const run = makePickupRun();
+    let total = 0;
+    for (let s = 1; s <= minutes * 60; s++) {
+      run.clock.elapsed = LOOT.lateGoldStart + s;
+      const kills = Math.floor((killsPerMinute * s) / 60) - Math.floor((killsPerMinute * (s - 1)) / 60);
+      for (let k = 0; k < kills; k++) run.enemies.killsThisStep.push({ kind: chaser.id, x: k, y: 0 });
+      grantKillRewards(run);
+      for (const p of run.pickups) if (p.kind === 'gold') total += p.value;
+      run.pickups.length = 0;
+      run.enemies.killsThisStep.length = 0;
+    }
+    return total / minutes;
+  }
+
+  it('第 5 分钟后每分钟掉金都在 12–18（击杀快、慢两种情况）', () => {
+    for (const killsPerMinute of [24, 300]) {
+      const perMinute = goldPerMinute(killsPerMinute, 3);
+      expect(perMinute, `${killsPerMinute} kills/min`).toBeGreaterThanOrEqual(12);
+      expect(perMinute, `${killsPerMinute} kills/min`).toBeLessThanOrEqual(18);
+    }
+  });
+
+  it('额度按每分钟约 15 金累积且不超过上限 3，不因杀得慢而超发', () => {
+    const run = makePickupRun();
+    // 一口气跳 10 分钟不杀怪：额度只攒到上限。
+    run.clock.elapsed = LOOT.lateGoldStart + 600;
+    grantKillRewards(run);
+    expect(run.lateGoldBudget ?? 0).toBeLessThanOrEqual(LOOT.lateGoldBudgetCap);
+    // 额度全满也只有 3 金可掉。
+    for (let k = 0; k < 10; k++) run.enemies.killsThisStep.push({ kind: chaser.id, x: k, y: 0 });
+    grantKillRewards(run);
+    const dropped = run.pickups.filter(p => p.kind === 'gold').reduce((sum, p) => sum + p.value, 0);
+    expect(dropped).toBe(3);
+    expect(run.lateGoldBudget ?? 0).toBeCloseTo(0, 6);
+  });
+
+  it('护卫的保底金 300 秒前照旧，300 秒后从额度出（KTD1）', () => {
+    const run = makePickupRun();
+    const goldOnGround = (): number => run.pickups.filter(p => p.kind === 'gold').reduce((sum, p) => sum + p.value, 0);
+
+    // 300 秒前：必掉保底金。
+    run.clock.elapsed = 200;
+    run.enemies.killsThisStep.push({ kind: 'warden', x: 0, y: 0 });
+    grantKillRewards(run);
+    expect(goldOnGround()).toBe(LOOT.goldGuaranteed);
+    run.pickups.length = 0;
+    run.enemies.killsThisStep.length = 0;
+
+    // 300 秒后：从额度出，额度够一次掉一次，空了就不掉。
+    run.clock.elapsed = LOOT.lateGoldStart + 10; // 额度攒 2.5
+    for (let k = 0; k < 3; k++) run.enemies.killsThisStep.push({ kind: 'warden', x: k, y: 0 });
+    grantKillRewards(run);
+    expect(goldOnGround()).toBe(2);
+  });
+
+  it('Covers AE3. 贪婪 1 级连续捡 20 个 1 金，入账 23', () => {
+    const run = makePickupRun(['p_greed']);
+    for (let i = 0; i < 20; i++) spawnPickup(run, 'gold', 0, 0, 1);
+    for (let i = 0; i < 10 && run.pickups.length > 0; i++) stepPickups(run, 1 / 60);
+    expect(run.gold).toBe(23);
+  });
+
+  it('R13. 贪婪每一级都让实际入账增加，1 金掉落不再被四舍五入吞掉', () => {
+    const incomeAt = (level: number): number => {
+      const run = makePickupRun(level < 0 ? [] : ['p_greed']);
+      if (level >= 0) {
+        const state = run.cardStates.find(s => s.card.id === 'p_greed')!;
+        state.level = level;
+        refreshRunStats(run);
+      }
+      for (let i = 0; i < 20; i++) spawnPickup(run, 'gold', 0, 0, 1);
+      for (let i = 0; i < 10 && run.pickups.length > 0; i++) stepPickups(run, 1 / 60);
+      return run.gold + (run.goldFrac ?? 0);
+    };
+    const incomes = [-1, 0, 1, 2, 3, 4].map(incomeAt);
+    expect(incomes[0]).toBeCloseTo(20, 6); // 无贪婪：20 × 1 = 20
+    for (let i = 1; i < incomes.length; i++) {
+      expect(incomes[i]!, `Lv${i} vs Lv${i - 1}`).toBeGreaterThan(incomes[i - 1]!);
+    }
   });
 });

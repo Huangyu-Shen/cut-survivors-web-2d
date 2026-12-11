@@ -424,6 +424,8 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
       }
     }
     const refresh = refreshPrice(run.merchant, REFRESH_PRICES);
+    // 货架空了（只剩回血）时刷新永远拿不到卡，不空刷（U1）。
+    if (shelf.cards.length === 0) break;
     if (refreshes >= policy.maxRefreshes || run.gold < refresh + policy.refreshReserve) break;
     // Only skip a refresh while the buy budget is unspent AND the shelf still
     // holds something worth buying; once both buys are gone the shelf is stale.

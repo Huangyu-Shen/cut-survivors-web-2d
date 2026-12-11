@@ -117,7 +117,8 @@ function describe(choice: OfferChoice, run: Run): OfferView {
   return {
     name: card.name,
     kind: `${card.slot === 'attack' ? '攻击' : '辅助'}·${SCHOOL[card.school] ?? card.school}`,
-    levelText: state ? `Lv${level + 1} → Lv${level + 2}（满级 Lv${MAX_LEVEL}）` : '新卡 Lv1',
+    // 满级卡不再显示“→ Lv6”之类的下一级文字（R12）。
+    levelText: state ? (next ? `Lv${level + 1} → Lv${level + 2}（满级 Lv${MAX_LEVEL}）` : `Lv${level + 1}（已满级）`) : '新卡 Lv1',
     core: card.text,
     next: state ? (next ? changes(card.levels[level]!, next) : '已满级') : (card.levels[1] ? `Lv2：${changes(card.levels[0]!, card.levels[1])}` : '只有一级'),
     face: { kind: 'card', mark: cutMark(card.id) },

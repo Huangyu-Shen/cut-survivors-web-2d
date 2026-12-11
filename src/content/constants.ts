@@ -85,11 +85,20 @@ export interface LootTuning {
   goldAmount: number;
   /** Gold from the kinds that always drop some. */
   goldGuaranteed: number;
+  /** Seconds of run time after which drops switch to the accrued late-gold budget (KTD1). */
+  lateGoldStart: number;
+  /** Gold accrued per minute into the late-gold budget after `lateGoldStart` (KTD1). */
+  lateGoldPerMinute: number;
+  /** The late-gold budget never accrues beyond this many gold (KTD1). */
+  lateGoldBudgetCap: number;
 }
 export const LOOT: LootTuning = {
   xpTime: constants.xp_time as unknown as LootTuning['xpTime'],
   ...constants.loot,
   goldChanceByTime: constants.loot.goldChanceByTime as unknown as LootTuning['goldChanceByTime'],
+  lateGoldStart: constants.loot.late_gold_start,
+  lateGoldPerMinute: constants.loot.late_gold_per_minute,
+  lateGoldBudgetCap: constants.loot.late_gold_budget_cap,
 };
 
 export interface OfferPoolWeights {
@@ -164,7 +173,10 @@ export const CUT_TUNING: CutTuning = {
 };
 
 export interface MerchantPriceTuning {
+  /** Price multiplier per card purchase, shared by every card (R10/KTD3). */
   purchasePremium: number;
+  /** Separate escalation multiplier for heals, counted on its own (KTD3). */
+  healPremium: number;
   cardBasePriceNew: number;
   cardBasePriceUpgrade: number;
   healBasePrice: number;
@@ -173,6 +185,7 @@ export interface MerchantPriceTuning {
 
 export const MERCHANT_PRICES: MerchantPriceTuning = {
   purchasePremium: constants.merchant.purchase_premium,
+  healPremium: constants.merchant.heal_premium,
   cardBasePriceNew: constants.merchant.card_base_price_new,
   cardBasePriceUpgrade: constants.merchant.card_base_price_upgrade,
   healBasePrice: constants.merchant.heal_base_price,

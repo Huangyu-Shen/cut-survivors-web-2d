@@ -3,8 +3,11 @@
 // merchant shelves for the same seed.
 import { describe, expect, it } from 'vitest';
 import { buildRunConfig } from '../../../src/app/run-config';
+import { offerViews } from '../../../src/app/offers';
 import { CHARACTERS, SLOT_CAPS, allCards } from '../../../src/content';
-import { buildShelf, createMerchantState, createRun, shelfBook, type Run } from '../../../src/game';
+import {
+  applyOffer, buildShelf, createMerchantState, createRun, shelfBook, type Run,
+} from '../../../src/game';
 
 const BOOK = allCards();
 
@@ -50,6 +53,44 @@ describe('merchant shelf book', () => {
       const fromShared = buildShelf(shared, state, shelfBook(shared, BOOK), SLOT_CAPS);
       const fromLegacy = buildShelf(legacy, createMerchantState(), legacyBook(legacy), SLOT_CAPS);
       expect(fromShared.cards.map(card => card.id), `fill=${fill}`).toEqual(fromLegacy.cards.map(card => card.id));
+    }
+  });
+});
+
+describe('R12: maxed cards never reach the shelf', () => {
+  it('把 Lv4 卡买到 Lv5 后，货架里没有它，任何文字不含 Lv6', () => {
+    const run = makeRun(3);
+    const card = BOOK.find(c => c.id === run.startingWeapon)!;
+    const state = run.cardStates.find(s => s.card.id === card.id)!;
+    state.level = card.levels.length - 2; // Lv4
+
+    // Lv4 还在货架上，界面显示“买后 Lv5”。
+    let shelf = buildShelf(run, createMerchantState(), shelfBook(run, BOOK), SLOT_CAPS);
+    expect(shelf.cards.map(c => c.id)).toContain(card.id);
+    const before = offerViews([{ kind: 'card', card, isUpgrade: true }], run);
+    expect(before[0]!.levelText).toContain('Lv5');
+
+    // 买到 Lv5（满级）。
+    applyOffer(run, { kind: 'card', card, isUpgrade: true }, BOOK);
+    expect(state.level).toBe(card.levels.length - 1);
+
+    // 货架里没有它了，界面文字不含 Lv6。
+    shelf = buildShelf(run, createMerchantState(), shelfBook(run, BOOK), SLOT_CAPS);
+    expect(shelf.cards.map(c => c.id)).not.toContain(card.id);
+    const after = offerViews([{ kind: 'card', card, isUpgrade: true }], run);
+    for (const view of after) {
+      expect(`${view.levelText} ${view.next}`).not.toContain('Lv6');
+    }
+    expect(`${after[0]!.levelText}`).toContain('已满级');
+  });
+
+  it('满级升级卡不占货架名额，只剩新卡与未满级升级卡', () => {
+    const run = makeRun(5);
+    const owned = run.cardStates.map(s => s.card);
+    for (const s of run.cardStates) s.level = s.card.levels.length - 1; // 全部满级
+    const shelf = buildShelf(run, createMerchantState(), shelfBook(run, BOOK), SLOT_CAPS);
+    for (const c of shelf.cards) {
+      expect(owned.some(o => o.id === c.id), `${c.id} 满级仍在货架`).toBe(false);
     }
   });
 });

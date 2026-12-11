@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createRun, type Run } from '../../../src/game/world/run';
 import {
   createMerchantState, cardPrice, refreshPrice, healPrice,
-  buyCard, refreshShelf, buyHeal, bossKickMerchant, tierPrice, tierKey,
+  buyCard, refreshShelf, buyHeal, bossKickMerchant, tierPrice,
   buildShelf, stepMerchant,
 } from '../../../src/game/loot/merchant';
 import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
-import { allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { BOSSES, allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { advanceLayer } from '../../../src/game/layers/transition';
 
 function makeRun(): Run {
   return createRun({
@@ -27,6 +28,7 @@ describe('U8: merchant presence windows', () => {
 });
 
 describe('U8 AE1: card price escalation', () => {
+  // 断言按 R10/KTD3 改写：全部卡共用一个购买次数，每买一张所有卡价 ×1.15（旧断言按流派分别涨价）。
   it('first buy of new B-tier card = 40', () => {
     const state = createMerchantState();
     const run = makeRun();
@@ -34,20 +36,28 @@ describe('U8 AE1: card price escalation', () => {
     expect(cardPrice(run, card, state)).toBe(40);
   });
 
-  it('buy same tier once, next card in that tier = 54 (40 × 1.35)', () => {
+  it('buy one card, every other card is up 15% — same school or not (R10)', () => {
     const state = createMerchantState();
     const run = makeRun();
+    run.gold = 100;
     const card = BOOK.find(c => c.id === 'w_volley')!;
-    const price = cardPrice(run, card, state);
-    buyCard(run, card, state, price);
-    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(54);
+    buyCard(run, card, state, cardPrice(run, card, state));
+    expect(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 1, MERCHANT_PRICES.purchasePremium)).toBe(46);
+    // 另一个流派的新卡同样 ×1.15。
+    const other = BOOK.find(c => c.school === 'summon' && !run.cards.owned.includes(c.id) && c.id !== run.startingWeapon)!;
+    expect(cardPrice(run, other, state)).toBe(46);
+    // 升级卡（主角初始武器）共用同一计数：26 × 1.15 = 30。
+    const upgrade = BOOK.find(c => c.id === run.startingWeapon)!;
+    expect(cardPrice(run, upgrade, state)).toBe(Math.round(MERCHANT_PRICES.cardBasePriceUpgrade * MERCHANT_PRICES.purchasePremium));
   });
 
-  it('upgrade card price = 26 base, escalates separately', () => {
+  it('upgrade card price = 26 base, escalates with the same shared counter', () => {
     const state = createMerchantState();
     const run = makeRun();
     const card = BOOK.find(c => c.id === 'w_homing')!;
     expect(cardPrice(run, card, state)).toBe(26);
+    state.cardPurchases = 2;
+    expect(cardPrice(run, card, state)).toBe(tierPrice(26, 2, 1.15));
   });
 });
 
@@ -117,11 +127,15 @@ describe('U8 AE4: boss kick merchant', () => {
 });
 
 describe('U8 heal', () => {
-  it('heal price starts at the data base and rises ×1.25 per purchase', () => {
+  // 断言按 KTD3 改写：回血单独计数、按 healPremium 单独涨价（旧断言共用 purchasePremium）。
+  it('heal price starts at the data base and rises on its own counter', () => {
     const s = createMerchantState();
     expect(healPrice(s, MERCHANT_PRICES)).toBe(MERCHANT_PRICES.healBasePrice);
-    s.tierPurchases['heal'] = 1;
-    expect(healPrice(s, MERCHANT_PRICES)).toBe(Math.round(MERCHANT_PRICES.healBasePrice * MERCHANT_PRICES.purchasePremium));
+    s.healPurchases = 1;
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(Math.round(MERCHANT_PRICES.healBasePrice * MERCHANT_PRICES.healPremium));
+    // 买卡不影响回血价（两条计数分开）。
+    s.cardPurchases = 3;
+    expect(healPrice(s, MERCHANT_PRICES)).toBe(Math.round(MERCHANT_PRICES.healBasePrice * MERCHANT_PRICES.healPremium));
   });
 });
 
@@ -134,14 +148,17 @@ describe('purchase success / fail on gold', () => {
     expect(buyCard(run, card, s, 60)).toBe(false);
   });
 
-  it('buyCard deducts gold and increments tier', () => {
+  it('buyCard deducts gold and increments the shared card counter (R10)', () => {
     const run = makeRun();
     run.gold = 100;
     const s = createMerchantState();
     const card = BOOK.find(c => c.id === 'w_volley')!;
     expect(buyCard(run, card, s, 50)).toBe(true);
     expect(run.gold).toBe(50);
-    expect(s.tierPurchases[tierKey(card.slot, card.school)]).toBe(1);
+    expect(s.cardPurchases).toBe(1);
+    // 买一张后，别的流派卡价跟着涨（共用计数）。
+    const other = BOOK.find(c => c.school === 'summon' && c.id !== run.startingWeapon)!;
+    expect(cardPrice(run, other, s)).toBe(Math.round(MERCHANT_PRICES.cardBasePriceNew * MERCHANT_PRICES.purchasePremium));
   });
 
   it('refreshShelf increments refreshCount', () => {
@@ -151,6 +168,38 @@ describe('purchase success / fail on gold', () => {
     expect(refreshShelf(run, s, 20)).toBe(true);
     expect(run.gold).toBe(80);
     expect(s.refreshCount).toBe(1);
+  });
+});
+
+describe('Covers AE2 (R9/R10): price escalation survives a floor change', () => {
+  it('买两张卡后进第 2 层，任意流派的新卡价仍按两次涨价', () => {
+    const run = makeRun();
+    run.gold = 1000;
+    const a = BOOK.find(c => c.id === 'w_volley')!;
+    const b = BOOK.find(c => c.school === 'summon' && c.id !== run.startingWeapon && c.id !== a.id)!;
+    buyCard(run, a, run.merchant, cardPrice(run, a, run.merchant));
+    buyCard(run, b, run.merchant, cardPrice(run, b, run.merchant));
+    advanceLayer(run, BOSSES[0]!);
+    expect(run.merchant.cardPurchases).toBe(2);
+    // 换层后任意流派的新卡 = 40 × 1.15²，购买记录没有清零。
+    const other = BOOK.find(c => c.school === 'element' && c.id !== run.startingWeapon && c.id !== a.id && c.id !== b.id && !run.cards.owned.includes(c.id))!;
+    expect(cardPrice(run, other, run.merchant)).toBe(tierPrice(MERCHANT_PRICES.cardBasePriceNew, 2, MERCHANT_PRICES.purchasePremium));
+  });
+
+  it('换层只重置到访状态：位置与到访序号归零，购买/回血/刷新计数保留', () => {
+    const run = makeRun();
+    run.gold = 1000;
+    run.merchant.cardPurchases = 2;
+    run.merchant.healPurchases = 1;
+    run.merchant.refreshCount = 4;
+    run.merchant.phase = 'present';
+    run.merchant.visit = 2;
+    advanceLayer(run, BOSSES[0]!);
+    expect(run.merchant.phase).toBe('absent');
+    expect(run.merchant.visit).toBe(0);
+    expect(run.merchant.cardPurchases).toBe(2);
+    expect(run.merchant.healPurchases).toBe(1);
+    expect(run.merchant.refreshCount).toBe(4);
   });
 });
 

@@ -2,7 +2,7 @@
 // health comes back, and the clock, cards and gold carry on. The last floor ends the run.
 import type { BossDef } from '../../content';
 import { createBossState } from '../boss/fight';
-import { createMerchantState } from '../loot/merchant';
+import { carryMerchantToNextLayer } from '../loot/merchant';
 import { clearHostileArtifacts } from '../summons/hostile';
 import type { Run } from '../world/run';
 
@@ -31,7 +31,8 @@ export function advanceLayer(run: Run, beaten: BossDef): void {
   run.summons.length = 0;
   (run.summonHits ??= []).length = 0;
   run.boss = createBossState(run.boss.defs, run.boss.cards, run.boss.tuning);
-  run.merchant = createMerchantState();
+  // 换层只重置到访状态；购买/回血/刷新计数整局保留（R9/KTD3）。
+  run.merchant = carryMerchantToNextLayer(run.merchant);
   run.telemetry.layerStats.push({ layerIndex: run.layerIndex, enteredAt: run.t });
   const lost = run.player.maxHp - run.player.hp;
   run.player.hp += Math.max(0, lost) * beaten.healShare;

@@ -75,7 +75,8 @@
     "enter_speed": 420,
     "enter_margin": 80,
     "enter_span": [1600, 900],
-    "purchase_premium": 1.35,
+    "purchase_premium": 1.15,
+    "heal_premium": 1.15,
     "card_base_price_new": 40,
     "card_base_price_upgrade": 26,
     "heal_base_price": 13,
@@ -112,11 +113,14 @@
       [110, 27],
       [150, 14],
       [240, 14],
-      [300, 0.1]
+      [300, 0]
     ],
     "goldAmount": 1,
     "goldGuaranteed": 1,
-    "healDropChance": 0.003
+    "healDropChance": 0.003,
+    "late_gold_start": 300,
+    "late_gold_per_minute": 15,
+    "late_gold_budget_cap": 3
   },
   "bullets": {
     "radius": 8,
