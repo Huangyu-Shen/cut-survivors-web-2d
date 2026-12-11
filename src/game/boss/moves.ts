@@ -21,13 +21,13 @@ function build(shape: ShapeDef, c: Context): HazardShapeData[] {
       // `around` the BOSS they sit on a ring; around the hero they land on and near them.
       const centre = shape.around === 'hero' ? hero : boss, start = c.rng() * TAU;
       return Array.from({ length: shape.count }, (_, i): HazardShapeData => {
-        const a = start + (TAU * i) / shape.count, d = shape.around === 'hero' && i === 0 ? 0 : shape.distance;
+        const a = start + (TAU * i) / shape.count, d = shape.around === 'hero' && i === 0 && !shape.spread ? 0 : shape.distance;
         return { shape: 'circle', cx: centre.x + Math.cos(a) * d, cy: centre.y + Math.sin(a) * d, radius: shape.radius };
       });
     }
     case 'line': {
       // `through` runs it across the BOSS both ways; otherwise it starts at the BOSS.
-      const a = heading(shape.aim, c), cs = Math.cos(a), sn = Math.sin(a), from = shape.through ? -shape.length : 0;
+      const a = heading(shape.aim, c) + (shape.offset ?? 0), cs = Math.cos(a), sn = Math.sin(a), from = shape.through ? -shape.length : 0;
       return [{ shape: 'line', x1: boss.x + cs * from, y1: boss.y + sn * from, x2: boss.x + cs * shape.length, y2: boss.y + sn * shape.length, halfWidth: shape.halfWidth }];
     }
     case 'fan': {
@@ -56,12 +56,14 @@ function build(shape: ShapeDef, c: Context): HazardShapeData[] {
     }
     case 'ring': {
       const totalGap = shape.gapShare * TAU;
-      return [{ shape: 'swordRing', cx: boss.x, cy: boss.y, innerRadius: shape.inner, outerRadius: shape.outer, gaps: shape.gaps, gapWidth: totalGap / shape.gaps, gapOffset: 0 }];
+      const centre = shape.around === 'hero' ? hero : boss;
+      return [{ shape: 'swordRing', cx: centre.x, cy: centre.y, innerRadius: shape.inner, outerRadius: shape.outer, gaps: shape.gaps, gapWidth: totalGap / shape.gaps, gapOffset: shape.spin ? c.rng() * TAU : 0 }];
     }
     case 'cones': {
-      const start = shape.aim === undefined ? 0 : heading(shape.aim, c);
+      const start = (shape.aim === undefined ? 0 : heading(shape.aim, c)) + (shape.rotate ?? 0);
+      const centre = shape.around === 'hero' ? hero : boss;
       return Array.from({ length: shape.count }, (_, i): HazardShapeData => ({
-        shape: 'cone', cx: boss.x, cy: boss.y, angle: start + (TAU * i) / shape.count, halfAngle: shape.halfAngle, radius: shape.radius,
+        shape: 'cone', cx: centre.x, cy: centre.y, angle: start + (TAU * i) / shape.count, halfAngle: shape.halfAngle, radius: shape.radius,
       }));
     }
     case 'cross': {
@@ -99,6 +101,7 @@ function groupsFor(def: BossMoveDef, cx: number, cy: number, rng: () => number, 
 export function ownMoves(defs: readonly BossMoveDef[]): BossMove[] {
   return defs.map(def => ({
     id: def.id,
+    damage: def.damage,
     warning: def.warning,
     cooldown: def.cooldown,
     action: def.action,

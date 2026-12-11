@@ -9,7 +9,7 @@
       "speed": 85,
       "radius": 78,
       "contactDamage": 16,
-      "hazardDamage": 18,
+      "hazardDamage": 36,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "portal": {
@@ -20,7 +20,31 @@
       "enemyCapMax": 16,
       "moves": [
         {
+          "id": "triple-charge",
+          "name": "三段突进",
+          "warning": 0.9,
+          "cooldown": 4,
+          "action": "charge",
+          "params": {
+            "distance": 380,
+            "speed": 760,
+            "halfWidth": 30,
+            "stop": 0.2,
+            "returnSpeed": 0,
+            "segments": 3
+          },
+          "shapes": [
+            {
+              "kind": "line",
+              "aim": "hero",
+              "length": 380,
+              "halfWidth": 30
+            }
+          ]
+        },
+        {
           "id": "cross-lines",
+          "name": "十字锋线",
           "warning": 1,
           "cooldown": 3,
           "action": "shapes",
@@ -34,6 +58,7 @@
         },
         {
           "id": "sword-ring",
+          "name": "剑环",
           "warning": 1,
           "cooldown": 4,
           "action": "expandingRing",
@@ -59,7 +84,54 @@
         "entry": [],
         "moves": [
           {
+            "id": "encircle",
+            "name": "合围圈",
+            "warning": 1.0,
+            "cooldown": 4,
+            "action": "expandingRing",
+            "params": {
+              "band": 36,
+              "expand": 1.8,
+              "shrink": 1
+            },
+            "shapes": [
+              {
+                "kind": "ring",
+                "inner": 0,
+                "outer": 360,
+                "gaps": 1,
+                "gapShare": 0.2,
+                "around": "hero",
+                "spin": true
+              }
+            ]
+          },
+          {
+            "id": "triple-charge",
+            "name": "三段突进",
+            "warning": 0.9,
+            "cooldown": 4,
+            "action": "charge",
+            "params": {
+              "distance": 380,
+              "speed": 760,
+              "halfWidth": 30,
+              "stop": 0.2,
+              "returnSpeed": 0,
+              "segments": 3
+            },
+            "shapes": [
+              {
+                "kind": "line",
+                "aim": "hero",
+                "length": 380,
+                "halfWidth": 30
+              }
+            ]
+          },
+          {
             "id": "cross-lines-twin",
+            "name": "双重十字",
             "warning": 1,
             "cooldown": 3,
             "action": "sequence",
@@ -82,6 +154,7 @@
           },
           {
             "id": "sword-ring",
+            "name": "剑环",
             "warning": 1,
             "cooldown": 4,
             "action": "expandingRing",
@@ -107,9 +180,11 @@
         "moves": {
           "cross-lines": "十字锋线预警后落下，站在线外即可。",
           "sword-ring": "剑环向外扩张，从三道缺口穿过去。",
-          "cross-lines-twin": "两道十字依次落下，第二道斜转 45°。"
+          "cross-lines-twin": "两道十字依次落下，第二道斜转 45°。",
+          "triple-charge": "突进三次，每次重新画出路线，看清再横向让开。",
+          "encircle": "圆环从外向内收紧，只留一个缺口，朝缺口走。"
         },
-        "critical": "临界后十字成双，剑环缺口逐次转动。"
+        "critical": "临界后十字成双，剑环缺口逐次转动，追加合围圈。"
       },
       "healShare": 0.5,
       "armor": 1
@@ -123,7 +198,7 @@
       "speed": 80,
       "radius": 84,
       "contactDamage": 18,
-      "hazardDamage": 20,
+      "hazardDamage": 40,
       "spawnDistance": 420,
       "enemyCapFactor": 0.5,
       "enemyCapMax": 18,
@@ -134,7 +209,28 @@
       },
       "moves": [
         {
+          "id": "sweep-beam",
+          "name": "旋转光束",
+          "warning": 1.0,
+          "cooldown": 4,
+          "action": "beam",
+          "params": {
+            "speed": 0.7,
+            "duration": 3.5
+          },
+          "shapes": [
+            {
+              "kind": "line",
+              "aim": "hero",
+              "offset": -0.9,
+              "length": 560,
+              "halfWidth": 18
+            }
+          ]
+        },
+        {
           "id": "prism-cross",
+          "name": "折射棱线",
           "warning": 0.8,
           "cooldown": 3,
           "action": "sequence",
@@ -154,6 +250,7 @@
         },
         {
           "id": "rebound-charge",
+          "name": "折返冲撞",
           "warning": 0.8,
           "cooldown": 5,
           "action": "charge",
@@ -175,6 +272,7 @@
         },
         {
           "id": "prism-barrage",
+          "name": "棱镜弹幕",
           "warning": 0.9,
           "cooldown": 3,
           "action": "volley",
@@ -201,7 +299,52 @@
         "entry": [],
         "moves": [
           {
+            "id": "crossfire",
+            "name": "交叉射击",
+            "warning": 0.9,
+            "cooldown": 6,
+            "action": "turrets",
+            "damage": 18,
+            "params": {
+              "hp": 320,
+              "duration": 7,
+              "fireGap": 1.2,
+              "range": 620
+            },
+            "shapes": [
+              {
+                "kind": "circles",
+                "around": "hero",
+                "count": 2,
+                "distance": 280,
+                "radius": 40,
+                "spread": true
+              }
+            ]
+          },
+          {
+            "id": "sweep-beam",
+            "name": "旋转光束",
+            "warning": 1.0,
+            "cooldown": 4,
+            "action": "beam",
+            "params": {
+              "speed": 0.7,
+              "duration": 3.5
+            },
+            "shapes": [
+              {
+                "kind": "line",
+                "aim": "hero",
+                "offset": -0.9,
+                "length": 560,
+                "halfWidth": 18
+              }
+            ]
+          },
+          {
             "id": "prism-cross",
+            "name": "折射棱线",
             "warning": 0.8,
             "cooldown": 3,
             "action": "sequence",
@@ -221,6 +364,7 @@
           },
           {
             "id": "rebound-charge",
+            "name": "折返冲撞",
             "warning": 0.8,
             "cooldown": 5,
             "action": "charge",
@@ -242,6 +386,7 @@
           },
           {
             "id": "prism-barrage",
+            "name": "棱镜弹幕",
             "warning": 0.9,
             "cooldown": 3,
             "action": "volley",
@@ -268,9 +413,11 @@
         "moves": {
           "prism-cross": "折射棱线的全部折腿在预警里一次画出，随后逐段判定，按预警路线躲。",
           "rebound-charge": "锁定后冲锋，撞角停顿再缓慢折返。",
-          "prism-barrage": "棱镜扇射弹幕，从扇缝之间穿过。"
+          "prism-barrage": "棱镜扇射弹幕，从扇缝之间穿过。",
+          "sweep-beam": "一道光束绕首领转动，顺着转向躲开。",
+          "crossfire": "两座射台交叉开火，打掉就停。"
         },
-        "critical": "临界后折射腿数增加，冲锋停顿更久。"
+        "critical": "临界后折射腿数增加，冲锋停顿更久，追加交叉射击。"
       },
       "healShare": 0.5,
       "armor": 2
@@ -295,7 +442,35 @@
       },
       "moves": [
         {
+          "id": "twin-collapse",
+          "name": "收缩双环",
+          "warning": 1.0,
+          "cooldown": 5,
+          "action": "expandingRing",
+          "damage": 40,
+          "params": {
+            "band": 36,
+            "expand": 2.0,
+            "shrink": 1,
+            "count": 2,
+            "delay": 0.8,
+            "twin": 3.1416
+          },
+          "shapes": [
+            {
+              "kind": "ring",
+              "inner": 0,
+              "outer": 360,
+              "gaps": 1,
+              "gapShare": 0.22,
+              "around": "hero",
+              "spin": true
+            }
+          ]
+        },
+        {
           "id": "grid-judgement",
+          "name": "裁决网格",
           "warning": 0.9,
           "cooldown": 4,
           "action": "zones",
@@ -315,6 +490,7 @@
         },
         {
           "id": "double-helix",
+          "name": "双螺旋判刃",
           "warning": 0.85,
           "cooldown": 3,
           "action": "helix",
@@ -337,6 +513,7 @@
         },
         {
           "id": "collapse",
+          "name": "引律塌缩",
           "warning": 1,
           "cooldown": 7,
           "action": "collapse",
@@ -362,6 +539,7 @@
         "entry": [
           {
             "id": "entry",
+            "name": "临界重排",
             "warning": 1,
             "cooldown": 4,
             "action": "rearrange",
@@ -388,7 +566,73 @@
         ],
         "moves": [
           {
+            "id": "sector-fall",
+            "name": "分区轮落",
+            "warning": 1.0,
+            "cooldown": 5,
+            "action": "sequence",
+            "damage": 40,
+            "params": {
+              "rewarn": 0.9,
+              "currentOnly": 1
+            },
+            "shapes": [
+              {
+                "kind": "cones",
+                "around": "hero",
+                "count": 2,
+                "halfAngle": 0.5236,
+                "radius": 420,
+                "rotate": 0
+              },
+              {
+                "kind": "cones",
+                "around": "hero",
+                "count": 2,
+                "halfAngle": 0.5236,
+                "radius": 420,
+                "rotate": 1.0472
+              },
+              {
+                "kind": "cones",
+                "around": "hero",
+                "count": 2,
+                "halfAngle": 0.5236,
+                "radius": 420,
+                "rotate": 2.0944
+              }
+            ]
+          },
+          {
+            "id": "twin-collapse",
+            "name": "收缩双环",
+            "warning": 1.0,
+            "cooldown": 5,
+            "action": "expandingRing",
+            "damage": 40,
+            "params": {
+              "band": 36,
+              "expand": 2.0,
+              "shrink": 1,
+              "count": 2,
+              "delay": 0.8,
+              "twin": 3.1416
+            },
+            "shapes": [
+              {
+                "kind": "ring",
+                "inner": 0,
+                "outer": 360,
+                "gaps": 1,
+                "gapShare": 0.22,
+                "around": "hero",
+                "spin": true
+              }
+            ]
+          },
+          {
             "id": "grid-judgement",
+            "name": "裁决网格",
             "warning": 0.9,
             "cooldown": 4,
             "action": "zones",
@@ -408,6 +652,7 @@
           },
           {
             "id": "double-helix",
+            "name": "双螺旋判刃",
             "warning": 0.85,
             "cooldown": 3,
             "action": "helix",
@@ -430,6 +675,7 @@
           },
           {
             "id": "collapse",
+            "name": "引律塌缩",
             "warning": 1,
             "cooldown": 7,
             "action": "collapse",
@@ -456,9 +702,11 @@
           "grid-judgement": "三处红圈围住你并持续跳伤，别停在圈里。",
           "double-helix": "双螺旋判刃旋转扫射，绕圈躲避。",
           "collapse": "先被牵引，再在中心爆发，及时拉开。",
-          "entry": "临界开场重排安全区，随后终段齐射。"
+          "entry": "临界开场重排安全区，随后终段齐射。",
+          "twin-collapse": "两道圆环先后向内收紧，两个缺口方向相反。",
+          "sector-fall": "扇区分三批落下，走到还没落或刚落过的区域。"
         },
-        "critical": "临界开场重排安全区，之后循环其余招式。"
+        "critical": "临界开场重排安全区，之后循环其余招式，追加分区轮落。"
       },
       "healShare": 0.5,
       "armor": 1
@@ -490,7 +738,8 @@
       "summonSpeed": 150,
       "hazardArea": 500000,
       "safeSamples": 16,
-      "retryDelay": 0.25
+      "retryDelay": 0.25,
+      "ownMaxDefers": 4
     }
   },
   "debuffs": {

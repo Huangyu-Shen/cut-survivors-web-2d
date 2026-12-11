@@ -1332,7 +1332,7 @@ test.describe('Area C readability (M1)', () => {
     await page.getByRole('button', { name: hunter.name, exact: true }).hover();
     await expect(page.getByText('临界变化')).toBeVisible();
     await expect(page.getByText('十字锋线预警后落下，站在线外即可。')).toBeVisible();
-    await expect(page.getByText('50%：临界后十字成双，剑环缺口逐次转动。')).toBeVisible();
+    await expect(page.getByText('50%：临界后十字成双，剑环缺口逐次转动，追加合围圈。')).toBeVisible();
     const bossGrid = await page.locator('.codex-grid').innerText();
     expect(bossGrid).toContain(hunter.name);
     expect(bossGrid).not.toContain(lockedBoss.name);

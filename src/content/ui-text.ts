@@ -37,6 +37,8 @@ export interface UiText {
   readonly sources: Readonly<Record<string, string>>;
   /** Credits lines for the title sheet, starting with the CC BY 3.0 icon credit (plan U9). */
   readonly credits: { readonly icons: string };
+  /** Headlines the app swaps in for special sheets. */
+  readonly titles: { readonly eliteReward: string };
   /** The low-interruption guide lines and their timings. */
   readonly guides: GuideText;
 }
@@ -93,6 +95,12 @@ function readGuides(value: unknown): GuideText {
   };
 }
 
+function readTitles(value: unknown): UiText['titles'] {
+  const titles = words(value, 'titles');
+  if (!titles.eliteReward) throw new Error('ui_text: titles.eliteReward is missing');
+  return { eliteReward: titles.eliteReward };
+}
+
 /**
  * Validates one raw word table. Exported so tests can prove that a missing key
  * or a wrong value type throws; the app itself uses the module-level `UI_TEXT`.
@@ -124,6 +132,7 @@ export function readUiText(value: unknown): UiText {
     sources,
     credits: { icons: credits.icons },
     guides: readGuides(root.guides),
+    titles: readTitles(root.titles),
   };
 }
 

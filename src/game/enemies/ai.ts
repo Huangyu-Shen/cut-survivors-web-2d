@@ -8,6 +8,7 @@ import { queueHeroHit, resolveHeroStepHit } from '../combat/hero';
 import { fillField } from '../combat/bullets';
 import { blockEnemyShot } from '../combat/zones';
 import { queueSummonHit } from '../summons/damage';
+import { casterDashBusy } from '../boss/dash';
 import { focusOf } from '../summons/focus';
 import { isAttachment, type EnemyInstance } from './runtime';
 
@@ -190,7 +191,7 @@ export function stepEnemiesMoveOnly(run: Run, dt: number): void {
     // so the highlight never sticks through a charge warning.
     e.flash = Math.max(0, e.flash - dt);
     // A warned dash locks the caster in place, so the corridor's origin is the real start (KTD11).
-    if (e.boss && run.boss.warnings.some(w => w.lockCaster === true && w.casterId === run.boss.casterId)) continue;
+    if (e.boss && casterDashBusy(run, run.boss.casterId)) continue;
     if (isAttachment(e) || e.dashing) continue; // hostile hands own their body / attack path
     if (e.hp <= 0) continue; // wait for cleanupDead
     if (aura.slowAmount > 0) {
@@ -267,7 +268,8 @@ function stepShots(run: Run, dt: number): void {
       if (eaten) { shots[i] = shots[shots.length - 1]!; shots.pop(); continue; }
     }
     const hit = (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= (s.radius + heroRadius) ** 2;
-    if (hit) queueHeroHit(run, s.damage, 'enemy_shot');
+    // A cast's bullets belong to the BOSS or elite that fired them, not to the ranged crowd (KTD12).
+    if (hit) queueHeroHit(run, s.damage, s.castId === undefined ? 'enemy_shot' : s.fromCut ? 'boss_cut' : 'boss_hazard', 0, s.castId);
     if (hit || s.left <= 0) { shots[i] = shots[shots.length - 1]!; shots.pop(); }
   }
 }

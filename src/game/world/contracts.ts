@@ -24,6 +24,8 @@ export interface SummonInstance {
   castId?: string;
   /** The caster entity that owns this attachment. */
   casterId?: number;
+  /** Spawned by a BOSS's own move (see SummonSpawnRequest.ownMove). */
+  ownMove?: boolean;
   /** Hostile attachment behaviour: melee, ranged shooter or immobile turret. */
   archetype?: 'melee' | 'ranged' | 'turret';
   /** Ranged attachment: seconds between shots and the range it keeps. */
@@ -128,6 +130,8 @@ export interface RunTelemetry {
   cutsHistory: CutHistoryEntry[];
   layerStats: LayerTelemetry[];
   damageTaken: number;
+  /** HP lost per hit kind; `enemy_shot` is ordinary ranged enemies only (KTD12). */
+  damageByKind: Record<string, number>;
   lastHitSource: DeathSource | null;
 }
 

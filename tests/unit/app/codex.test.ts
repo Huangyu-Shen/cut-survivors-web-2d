@@ -63,7 +63,9 @@ describe('Covers C-AE6. codex tabs', () => {
       expect(entry.seen).toBe(true);
       expect(entry.kind).toContain(floor);
       expect(entry.core).toBe(def.codex.summary);
-      expect(entry.rows.map(row => row[0])).toEqual(ids.map((_, i) => `招式 ${i + 1}`));
+      const all = [...def.moves, ...def.critical.entry, ...def.critical.moves];
+      // R7: each row is headed by the move's short name.
+      expect(entry.rows.map(row => row[0])).toEqual(ids.map(id => all.find(move => move.id === id)!.name));
       expect(entry.rows.map(row => row[1])).toEqual(ids.map(id => def.codex.moves[id]!));
       expect(entry.note.startsWith(`${Math.round(def.critical.threshold * 100)}%：`)).toBe(true);
       expect(entry.note).toContain(def.codex.critical);

@@ -54,6 +54,8 @@ export interface SummonSpawnRequest {
   /** Cast that owns this attachment (KTD10); absent for hero summons. */
   castId?: string;
   casterId?: number;
+  /** Part of a BOSS's own move: outside the cut budget, aimed at first. */
+  ownMove?: boolean;
 }
 
 export type SpawnRequest = ZoneSpawnRequest | SummonSpawnRequest;
@@ -88,11 +90,11 @@ function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
   if (!caps) return;
   let sameCast = 0, total = 0;
   for (const s of run.summons) {
-    if (!s.fromCut) continue;
+    if (!s.fromCut || s.ownMove) continue;
     total += 1;
     if (s.castId === req.castId) sameCast += 1;
   }
-  if (total >= caps.summonsOnScreen || sameCast >= caps.summonsPerCast) return;
+  if (!req.ownMove && (total >= caps.summonsOnScreen || sameCast >= caps.summonsPerCast)) return;
   // An elite's attachment outlives its 3.2s cast interval, so the per-cast cap alone
   // would stack two or three at once. One elite may keep only eliteMaxSummons alive (R13).
   if (isEliteCaster(run, req.casterId)) {
@@ -121,6 +123,7 @@ function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
     row: req.row,
     splitDone: req.splitDone,
     fromCut: true,
+    ownMove: req.ownMove,
     castId: req.castId,
     casterId: req.casterId,
     archetype: req.archetype,
@@ -132,7 +135,7 @@ function materializeHostileSummon(run: Run, req: SummonSpawnRequest): void {
     kind: req.cardId, x: req.x, y: req.y, hp: req.hp, maxHp: req.hp,
     radius: req.radius, speed: 0, damage: 0, armor: 0,
     flash: 0, windup: 0, chargeTimer: 0,
-    proxyOf: id, immuneToExecute: true,
+    proxyOf: id, immuneToExecute: true, priority: req.ownMove,
   });
 }
 

@@ -88,7 +88,11 @@ function deathSourceText(run: Run, labels: UiText): string | null {
       return labels.deaths.elite_move ?? 'elite move';
     }
     const def = bossDef(run);
-    return def ? `${base}（${def.name}）` : base;
+    if (!def) return base;
+    // Own moves record their id, either bare or inside a cast id (`cast:<move>:<n>`).
+    const id = hit.sourceId?.startsWith('cast:') ? hit.sourceId.split(':')[1] : hit.sourceId;
+    const move = [...def.moves, ...def.critical.entry, ...def.critical.moves].find(item => item.id === id);
+    return `${base}（${def.name}${move ? `·${move.name}` : ''}）`;
   }
   if (hit.sourceId) {
     const enemy = run.enemyDefs.find(def => def.id === hit.sourceId);

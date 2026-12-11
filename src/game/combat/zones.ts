@@ -24,7 +24,7 @@ export function stepZones(run: Run, dt: number): void {
     if (z.fromEnemy) {
       const p = run.player;
       if (z.damage > 0 && (p.x - z.x) ** 2 + (p.y - z.y) ** 2 <= z.radius * z.radius) {
-        queueHeroHit(run, z.damage, 'enemy_zone');
+        queueHeroHit(run, z.damage, z.castId === undefined ? 'enemy_zone' : run.boss.cards.some(c => c.id === z.cardId) ? 'boss_cut' : 'boss_hazard', 0, z.castId);
       }
       continue;
     }

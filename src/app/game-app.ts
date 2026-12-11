@@ -492,7 +492,8 @@ export async function startGame(): Promise<void> {
     return hints;
   }
 
-  /** Level-up: pause, offer three cards, and repeat until every pending level is answered. */
+  /** Level-up and elite rewards: pause, offer three cards, and repeat until every pending choice
+   *  is answered. Elite rewards come first and never count as a handled level (R21-R23). */
   async function levelUp(): Promise<void> {
     const ticket = ++generation;
     scene = 'choice';
@@ -506,10 +507,17 @@ export async function startGame(): Promise<void> {
     let hints = takeHints(remainingCuts(run));
     // 悟道结果提示（KTD5）：带进下一张选卡纸条；最后一次升级后单独提示。
     let notice: string | undefined;
-    while (run.level > handledLevel) {
+    for (;;) {
+      const elite = (run.eliteRewards ?? 0) > 0;
+      if (!elite && run.level <= handledLevel) break;
+      // One answered choice settles exactly one pending item.
+      const answered = (): void => {
+        if (elite) run.eliteRewards = (run.eliteRewards ?? 0) - 1;
+        else handledLevel += 1;
+      };
       const choices = buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
       const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
-      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints });
+      const pick = await showChoice(ui.root, { offers: offerViews(choices, run), cuts: remainingCuts(run), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; }
@@ -523,7 +531,7 @@ export async function startGame(): Promise<void> {
           if (owned) sealOwnedCard(run, choice.card.id);
           else sealUnownedCard(run, choice.card, CUT_TUNING);
           run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
-          handledLevel += 1;
+          answered();
           syncCodex(run);
           hints = takeHints(remainingCuts(run));
         }
@@ -533,7 +541,7 @@ export async function startGame(): Promise<void> {
       // 上一条提示已经在这张选卡纸条上看过了；只有最后一次选卡的结果才单独弹页。
       notice = undefined;
       if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
-      handledLevel += 1;
+      answered();
       syncCodex(run);
       hints = takeHints(remainingCuts(run));
     }
@@ -674,7 +682,7 @@ export async function startGame(): Promise<void> {
       run.events.clear();
       if (run.phase === 'settlement') endRun(); // the hero fell
       else if (run.layerIndex > handledLayer) void nextFloor();
-      else if (run.level > handledLevel) void levelUp();
+      else if ((run.eliteRewards ?? 0) > 0 || run.level > handledLevel) void levelUp();
       else if (run.boss.portalPrompt) void portalConfirm();
       else nearMerchant();
       syncCodex(run);

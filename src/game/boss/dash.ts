@@ -6,6 +6,7 @@ import { queueHeroHit } from '../combat/hero';
 import { segmentDistance } from '../combat/hazard';
 import type { Run } from '../world/run';
 import type { CutCast } from './cutmoves';
+import type { BossMove } from './boss1';
 
 /** A live dash owned by a cast. Position is written only by this module. */
 export interface BossDash {
@@ -34,6 +35,8 @@ export interface BossDash {
   phase: 'out' | 'pause' | 'back';
   /** Compiled cut for re-warning; absent for BOSS/elite own dashes. */
   cast?: CutCast;
+  /** A multi-segment own move re-warns from this. */
+  move?: BossMove;
 }
 
 /** A segment that finished and must re-warn before the next one starts. */
@@ -42,6 +45,7 @@ export interface DashRewarn {
   casterId: number;
   body: EnemyInstance;
   cast?: CutCast;
+  move?: BossMove;
   dashLeft: number;
   warning: number;
 }
@@ -63,6 +67,7 @@ export interface DashSpec {
   /** Return speed back to the start; 0 = no return leg. */
   returnSpeed?: number;
   cast?: CutCast;
+  move?: BossMove;
 }
 
 /** True while any dash lifecycle owns this caster's body: a charge warning locking it in
@@ -71,6 +76,8 @@ export interface DashSpec {
 export function casterDashBusy(run: Run, casterId: number): boolean {
   if (run.boss.dashes?.some(d => d.casterId === casterId)) return true;
   if (run.boss.dashRewarns?.some(d => d.casterId === casterId)) return true;
+  // A rotating beam is anchored on the body, so it stands still until the sweep ends.
+  if (run.boss.actives?.some(a => a.kind === 'beam' && a.casterId === casterId)) return true;
   // An elite's cut dash owns its body from the warning on: the corridor was drawn from
   // the frozen origin, so any chase would move the real hitbox off the line (KTD11).
   if (run.enemies.eliteWarnings.some(w => w.casterId === casterId && w.move.cast.action.kind === 'dash')) return true;
@@ -104,6 +111,7 @@ export function startDash(run: Run, spec: DashSpec): void {
     returnSpeed: Math.max(0, spec.returnSpeed ?? 0),
     phase: 'out',
     cast: spec.cast,
+    move: spec.move,
   });
 }
 
@@ -114,10 +122,10 @@ export function stepDashes(run: Run, dt: number): void {
   const heroRadius = run.combat?.heroRadius ?? 0;
   const finish = (d: BossDash, i: number): void => {
     d.body.dashing = false;
-    if (d.segmentsLeft > 1 && d.cast) {
+    if (d.segmentsLeft > 1 && (d.cast || d.move)) {
       (run.boss.dashRewarns ??= []).push({
         castId: d.castId, casterId: d.casterId, body: d.body,
-        cast: d.cast, dashLeft: d.segmentsLeft - 1, warning: d.warning,
+        cast: d.cast, move: d.move, dashLeft: d.segmentsLeft - 1, warning: d.warning,
       });
     }
     list[i] = list[list.length - 1]!;

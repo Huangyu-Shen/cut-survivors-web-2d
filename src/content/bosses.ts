@@ -5,25 +5,29 @@ import { MIN_WARNING } from './cards';
 
 /** One warned shape a BOSS move puts down; sizes are in world units, angles in radians. */
 export type ShapeDef =
-  | { kind: 'circles'; around: 'boss' | 'hero'; count: number; distance: number; radius: number }
-  | { kind: 'line'; aim: 'hero' | 'random'; through?: boolean; length: number; halfWidth: number }
+  | { kind: 'circles'; around: 'boss' | 'hero'; count: number; distance: number; radius: number; spread?: boolean }
+  | { kind: 'line'; aim: 'hero' | 'random'; through?: boolean; offset?: number; length: number; halfWidth: number }
   | { kind: 'fan'; aim: 'hero' | 'random'; count: number; step: number; length: number; halfWidth: number }
   | { kind: 'rays'; count: number; length: number; halfWidth: number }
   | { kind: 'refract'; aim: 'hero' | 'random'; legs: number; length: number; bend: number; halfWidth: number }
-  | { kind: 'ring'; inner: number; outer: number; gaps: number; gapShare: number }
-  | { kind: 'cones'; aim?: 'hero' | 'random'; count: number; halfAngle: number; radius: number }
+  | { kind: 'ring'; inner: number; outer: number; gaps: number; gapShare: number; around?: 'boss' | 'hero'; spin?: boolean }
+  | { kind: 'cones'; aim?: 'hero' | 'random'; count: number; halfAngle: number; radius: number; around?: 'boss' | 'hero'; rotate?: number }
   | { kind: 'cross'; length: number; halfWidth: number; rotate?: number };
 
 /** Actions a BOSS's own move may run. The whitelist is closed on purpose: no action
  *  spawns ordinary enemies, so a BOSS move can never break R5 by dropping loot mobs. */
 export const BOSS_ACTIONS = [
-  'shapes', 'expandingRing', 'sequence', 'charge', 'volley', 'zones', 'helix', 'collapse', 'rearrange',
+  'shapes', 'expandingRing', 'sequence', 'charge', 'volley', 'zones', 'helix', 'collapse', 'rearrange', 'beam', 'turrets',
 ] as const;
 export type BossAction = (typeof BOSS_ACTIONS)[number];
 
 /** One of a BOSS's own attacks. Every move warns, then resolves its action. */
 export interface BossMoveDef {
   id: string;
+  /** Short name for the codex and the death cause. */
+  name: string;
+  /** Overrides the BOSS's hazardDamage for this move. */
+  damage?: number;
   /** Seconds the warning shows before it lands; never below MIN_WARNING. */
   warning: number;
   /** Seconds after it lands before the next move may begin. */
@@ -105,6 +109,8 @@ export interface CutCaps {
   safeSamples: number;
   /** Seconds the cut track waits after a budget or safety rejection. */
   retryDelay: number;
+  /** How many times in a row an own move may wait for a safe spot before it casts anyway. */
+  ownMaxDefers: number;
 }
 
 /** How a cut card is drawn as a BOSS attack; every number is data. */
@@ -173,9 +179,9 @@ const SHAPE_KINDS = ['circles', 'line', 'fan', 'rays', 'refract', 'ring', 'cones
 /** Every numeric key an action may read from `params`, and the keys it must provide. */
 const ACTION_PARAMS: Record<BossAction, readonly string[]> = {
   shapes: [],
-  expandingRing: ['band', 'expand', 'gapStep'],
-  sequence: ['legInterval', 'rewarn'],
-  charge: ['distance', 'speed', 'halfWidth', 'stop', 'returnSpeed'],
+  expandingRing: ['band', 'expand', 'gapStep', 'shrink', 'count', 'delay', 'twin'],
+  sequence: ['legInterval', 'rewarn', 'currentOnly'],
+  charge: ['distance', 'speed', 'halfWidth', 'stop', 'returnSpeed', 'segments'],
   volley: ['speed', 'flight', 'radius'],
   zones: ['duration', 'tickInterval'],
   helix: ['arms', 'angleStep', 'interval', 'duration', 'speed', 'radius'],
@@ -183,6 +189,8 @@ const ACTION_PARAMS: Record<BossAction, readonly string[]> = {
   rearrange: [
     'link', 'rotate', 'volleyWarning', 'volleyCount', 'volleyGap', 'volleySpeed', 'volleyRange', 'volleyRadius',
   ],
+  beam: ['speed', 'duration'],
+  turrets: ['hp', 'duration', 'fireGap', 'range'],
 };
 const ACTION_REQUIRED: Partial<Record<BossAction, readonly string[]>> = {
   expandingRing: ['band', 'expand'],
@@ -194,6 +202,8 @@ const ACTION_REQUIRED: Partial<Record<BossAction, readonly string[]>> = {
   rearrange: [
     'link', 'rotate', 'volleyWarning', 'volleyCount', 'volleyGap', 'volleySpeed', 'volleyRange', 'volleyRadius',
   ],
+  beam: ['speed', 'duration'],
+  turrets: ['hp', 'duration', 'fireGap', 'range'],
 };
 /** Dividers and loop steps that must be strictly positive so a move can never stall or spin. */
 const ACTION_POSITIVE: Partial<Record<BossAction, readonly string[]>> = {
@@ -203,6 +213,8 @@ const ACTION_POSITIVE: Partial<Record<BossAction, readonly string[]>> = {
   zones: ['duration', 'tickInterval'],
   helix: ['arms', 'angleStep', 'interval', 'duration', 'speed'],
   rearrange: ['link', 'volleyWarning', 'volleyCount', 'volleySpeed', 'volleyRange'],
+  beam: ['speed', 'duration'],
+  turrets: ['hp', 'duration', 'fireGap', 'range'],
 };
 
 /** Checks one move's action parameters: only known keys, all finite, every required key present. */
@@ -249,6 +261,8 @@ function readMoveList(raw: unknown, id: string, where: string, allowEmpty: boole
     const row = value as Record<string, unknown>, name = String(row.id);
     if (typeof row.warning !== 'number' || row.warning < MIN_WARNING) throw new Error(`boss ${id}: move ${name} must warn for at least ${MIN_WARNING} seconds`);
     if (typeof row.cooldown !== 'number' || row.cooldown <= 0) throw new Error(`boss ${id}: move ${name} needs a cooldown above 0`);
+    if (typeof row.name !== 'string' || row.name.length === 0) throw new Error(`boss ${id}: move ${name} needs a name`);
+    if (row.damage !== undefined && !(typeof row.damage === 'number' && row.damage > 0)) throw new Error(`boss ${id}: move ${name} damage must be > 0`);
     if (!Array.isArray(row.shapes) || row.shapes.length === 0) throw new Error(`boss ${id}: move ${name} has no shapes`);
     for (const shape of row.shapes) if (!SHAPE_KINDS.includes(String((shape as { kind?: unknown }).kind))) throw new Error(`boss ${id}: move ${name} has an unknown shape`);
     if (row.action !== undefined && !BOSS_ACTIONS.includes(row.action as BossAction)) throw new Error(`boss ${id}: move ${name} has an unknown action`);
@@ -323,7 +337,7 @@ const CUT_KEYS = [
 ] as const;
 const CAP_KEYS = [
   'shotsPerCast', 'shotsOnScreen', 'zonesPerCast', 'maxZoneSeconds', 'summonsPerCast', 'summonsOnScreen',
-  'summonSpeed', 'hazardArea', 'safeSamples', 'retryDelay',
+  'summonSpeed', 'hazardArea', 'safeSamples', 'retryDelay', 'ownMaxDefers',
 ] as const;
 
 /** Checks the cut-card tuning block of data/bosses.json. */

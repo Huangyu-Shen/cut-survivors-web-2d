@@ -36,13 +36,14 @@ describe('U6 BOSS time-bonus bounty', () => {
 
 describe('U6 BOSS1 move list (M2)', () => {
   it('alternates the two regular moves and leaves the critical entry empty', () => {
-    expect(BOSS1_MOVES.map(m => m.id)).toEqual(['cross-lines', 'sword-ring']);
-    expect(BOSS1_MOVES[0]!.action).toBe('shapes');
-    expect(BOSS1_MOVES[1]!.action).toBe('expandingRing');
+    // The opening new move (R4) leads the loop, so it shows with zero cuts.
+    expect(BOSS1_MOVES.map(m => m.id)).toEqual(['triple-charge', 'cross-lines', 'sword-ring']);
+    expect(BOSS1_MOVES[1]!.action).toBe('shapes');
+    expect(BOSS1_MOVES[2]!.action).toBe('expandingRing');
     expect(BOSSES[0]!.critical.entry).toEqual([]);
     expect(BOSSES[0]!.critical.threshold).toBe(0.5);
-    expect(BOSSES[0]!.critical.moves.map(m => m.id)).toEqual(['cross-lines-twin', 'sword-ring']);
-    expect(BOSSES[0]!.critical.moves[0]!.action).toBe('sequence');
+    expect(BOSSES[0]!.critical.moves.map(m => m.id)).toEqual(['encircle', 'triple-charge', 'cross-lines-twin', 'sword-ring']);
+    expect(BOSSES[0]!.critical.moves[2]!.action).toBe('sequence');
   });
   it('cross-lines draws a perpendicular pair through the hero snapshot point', () => {
     const cross = BOSS1_MOVES.find(m => m.id === 'cross-lines')!;
@@ -68,7 +69,7 @@ describe('U6 BOSS1 move list (M2)', () => {
       return Math.atan2((h.y2 ?? 0) - (h.y1 ?? 0), (h.x2 ?? 0) - (h.x1 ?? 0));
     };
     expect(angleOf(groups[1]!) - angleOf(groups[0]!)).toBeCloseTo(0.7854, 6);
-    expect(twin.params!.rewarn).toBe(BOSSES[0]!.critical.moves[0]!.params!.rewarn);
+    expect(twin.params!.rewarn).toBe(BOSSES[0]!.critical.moves.find(m => m.id === 'cross-lines-twin')!.params!.rewarn);
   });
   it('sword-ring sweeps 60→420 with 3 gaps and the planned timings', () => {
     const sr = BOSS1_MOVES.find(m => m.id === 'sword-ring')!;
@@ -79,7 +80,7 @@ describe('U6 BOSS1 move list (M2)', () => {
       expect(ring.innerRadius).toBe(60);
       expect(ring.outerRadius).toBe(420);
       const totalGap = ring.gaps * ring.gapWidth;
-      const gapShare = (BOSSES[0]!.critical.moves[1]!.shapes[0] as { gapShare?: number }).gapShare!;
+      const gapShare = (BOSSES[0]!.critical.moves.find(m => m.id === 'sword-ring')!.shapes[0] as { gapShare?: number }).gapShare!;
     expect(totalGap).toBeCloseTo(gapShare * 2 * Math.PI, 3);
     }
     expect(sr.params).toMatchObject({ band: 40, expand: 1.2 });

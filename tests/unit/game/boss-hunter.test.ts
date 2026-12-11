@@ -143,7 +143,7 @@ function pointLineDistance(x: number, y: number, x1: number, y1: number, x2: num
 describe('U8 hunter', () => {
   it('has no sword-rain and alternates cross-lines with sword-ring', () => {
     expect(JSON.stringify(BOSSES[0])).not.toContain('sword-rain');
-    expect(BOSSES[0]!.moves.map(m => m.id)).toEqual(['cross-lines', 'sword-ring']);
+    expect(BOSSES[0]!.moves.map(m => m.id)).toEqual(['triple-charge', 'cross-lines', 'sword-ring']);
 
     const run = makeRun();
     startFight(run);
@@ -160,7 +160,7 @@ describe('U8 hunter', () => {
     }
     expect(ids.length).toBeGreaterThanOrEqual(4);
     for (let i = 1; i < ids.length; i++) expect(ids[i], `cast ${i}`).not.toBe(ids[i - 1]);
-    expect(new Set(ids)).toEqual(new Set(['cross-lines', 'sword-ring']));
+    expect(new Set(ids)).toEqual(new Set(['triple-charge', 'cross-lines', 'sword-ring']));
   });
 
   it('cross-lines hits on the line and misses in a quadrant', () => {
@@ -296,7 +296,7 @@ describe('U8 hunter', () => {
     expect(settledAt, 'first cross settles').toBeGreaterThan(0);
     expect(progressEarly, 'second cross starts at 0 progress').toBeGreaterThanOrEqual(0);
     expect(progressEarly).toBeLessThan(0.1);
-    const rewarn = BOSSES[0]!.critical.moves[0]!.params!.rewarn!;
+    const rewarn = BOSSES[0]!.critical.moves.find(m => m.id === 'cross-lines-twin')!.params!.rewarn!;
     expect(progressLater, `second cross counts its ${rewarn}s re-warning up`).toBeGreaterThan(progressEarly);
     expect(progressLater).toBeLessThan(1);
     expect(run.player.hp).toBeLessThan(hp0);

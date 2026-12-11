@@ -20,6 +20,8 @@ export interface OfferView {
 }
 export interface ChoiceView {
   offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
+  /** Replaces the headline, e.g. for an elite reward. */
+  title?: string;
   /** The marks of the cards the BOSS already carries. */
   bossCuts: readonly CutMark[];
   /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13).
@@ -176,7 +178,7 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     const strip = paper(head, 70, 56, 1460, 134, { lift: 10, jag: 2 });
     tape(head, 120, 58, 120, -0.35);
     tape(head, 1486, 60, 120, 0.32);
-    label(strip.face, '剪，还是留？', 42, 26, 'serif s64');
+    label(strip.face, view.title ?? '剪，还是留？', 42, 26, 'serif s64');
     label(strip.face, '选一张让自己变强；', 540, 34, 'serif s21');
     label(strip.face, '剪掉一张，它会贴到每一层 BOSS 身上。', 540, 74, 'serif red s21');
     label(strip.face, '剪刀', 1240, 54, 'serif mid s21');

@@ -10,7 +10,7 @@ import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { cutHazards, cutMoves, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
 import { resolveCutAction, type CutContext } from './cutexec';
-import { canPlaceCut, hazardContainsCircle, isLethalCut } from './safety';
+import { canPlaceCut, existingHazards, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
 import { isAttachment } from '../enemies/runtime';
 import type { BossDash, DashRewarn } from './dash';
@@ -112,6 +112,8 @@ export interface BossState {
   actives: OwnAction[];
   /** How many times each own move has been cast, for per-cast offsets (sword-ring gapStep). */
   castCounts: Record<string, number>;
+  /** Times in a row the own track waited for a safe spot. */
+  ownDefers?: number;
   /** Sum of cut-card bounties, paid once when the BOSS dies. */
   cutBountyTotal: number;
 }
@@ -294,6 +296,18 @@ function pushCutWarning(
   run.events.push(EVT_BOSS_WARN, origin.x, origin.y, 0);
 }
 
+/** The next segment of a multi-dash own move: a fresh corridor from where the BOSS now stands. */
+function pushOwnDashWarning(run: Run, move: BossMove, castId: string, dashLeft: number, body: { x: number; y: number; radius: number }): void {
+  const hazards = move.hazards(body.x, body.y, run.rng, run.player);
+  for (const h of hazards) if (h.shape === 'line') h.halfWidth = settledDashWidth(h.halfWidth, body.radius).halfWidth;
+  run.boss.warnings.push({
+    move, hazards, t: 0, track: 'own', castId, casterId: run.boss.casterId, dashLeft,
+    lethal: true, lockCaster: true,
+    targetX: run.player.x, targetY: run.player.y, originX: body.x, originY: body.y,
+  });
+  run.events.push(EVT_BOSS_WARN, body.x, body.y, 0);
+}
+
 /** Produce phase: each idle track may start one cast, at most one global call every bossCastGap. */
 export function stepBossProduce(run: Run, dt: number): void {
   const def = bossDef(run), boss = run.boss;
@@ -306,6 +320,7 @@ export function stepBossProduce(run: Run, dt: number): void {
   // Chained dash segments re-warn before any new cast is scheduled.
   if (boss.dashRewarns && boss.dashRewarns.length > 0) {
     for (const reward of boss.dashRewarns) {
+      if (reward.move) { pushOwnDashWarning(run, reward.move, reward.castId, reward.dashLeft, reward.body); continue; }
       if (!reward.cast || !boss.tuning) continue;
       const move = boss.tracks.cut.moves.find(m => (m as CutMove).cast?.id === reward.cast!.id) as CutMove | undefined;
       if (!move) continue;
@@ -346,7 +361,7 @@ export function stepBossProduce(run: Run, dt: number): void {
     // without advancing its cursor, so the move is retried instead of dropped (M2 review B2).
     const wantsDash = key === 'cut'
       ? (move as CutMove).cast?.action.kind === 'dash'
-      : move.action === 'charge';
+      : move.action === 'charge' || move.action === 'beam';
     if (wantsDash && casterDashBusy(run, boss.casterId)) continue;
     const casts = (move as CutMove).cast;
     if (key === 'cut' && casts) {
@@ -370,11 +385,23 @@ export function stepBossProduce(run: Run, dt: number): void {
       boss.gapLeft = layer.bossCastGap;
       return;
     }
-    const castId = `cast:${move.id}:${boss.castSeq}`;
-    boss.castSeq += 1;
     const groups = move.shapeGroups
       ? move.shapeGroups(enemy.x, enemy.y, run.rng, run.player)
       : [move.hazards(enemy.x, enemy.y, run.rng, run.player)];
+    // With harmful geometry already on the field, an own move that would close every exit waits a
+    // moment (KTD11); after ownMaxDefers waits it casts anyway so the track never stalls.
+    const caps = boss.tuning?.caps;
+    if (caps && (boss.ownDefers ?? 0) < caps.ownMaxDefers && move.action !== 'rearrange' && move.action !== 'turrets') {
+      const existing = existingHazards(run);
+      if (existing.length > 0 && !hasSafeSpot(run, existing, groups[0] ?? [], move.warning, caps.safeSamples)) {
+        boss.ownDefers = (boss.ownDefers ?? 0) + 1;
+        track.wait = caps.retryDelay;
+        continue;
+      }
+    }
+    boss.ownDefers = 0;
+    const castId = `cast:${move.id}:${boss.castSeq}`;
+    boss.castSeq += 1;
     // A re-warned sequence shows only its first group now; the next group is revealed by
     // its own 0→1 progress warning once the first has settled (M2 review B6).
     const rewarns = move.action === 'sequence' && (move.params?.rewarn ?? 0) > 0;
@@ -389,8 +416,8 @@ export function stepBossProduce(run: Run, dt: number): void {
     prepareOwnWarning(move, hazards, castIndex);
     const warning: ActiveWarning = {
       move, hazards, t: 0, track: key, castId, casterId: boss.casterId,
-      lethal: move.action !== 'rearrange',
-      lockCaster: move.action === 'charge',
+      lethal: move.action !== 'rearrange' && move.action !== 'turrets',
+      lockCaster: move.action === 'charge' || move.action === 'beam',
       groups,
       ...(pending.length > 0 ? { pending } : {}),
       targetX: run.player.x, targetY: run.player.y, originX: enemy.x, originY: enemy.y,

@@ -143,6 +143,9 @@
     "bomb": "炸弹拾取",
     "other": "其他来源"
   },
+  "titles": {
+    "eliteReward": "精英奖励"
+  },
   "credits": {
     "icons": "图标：GameIcons.net（Lorc, Delapouite & contributors；github.com/game-icons/icons），CC BY 3.0"
   },

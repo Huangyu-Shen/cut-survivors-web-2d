@@ -69,6 +69,19 @@ export function stepHostileSummonsMove(run: Run, dt: number): void {
         s.contactLeft = run.bossSummonTuning?.contactInterval ?? 0;
         queueHeroHit(run, s.damage, 'boss_summon', 0, s.castId);
       }
+    } else if ((s.fireRate ?? 0) > 0) {
+      // A turret with a weapon fires from where it stands; cut turrets without one stay silent.
+      s.cooldownLeft -= dt;
+      const range = s.range ?? 0;
+      if (d <= range && s.cooldownLeft <= 0) {
+        s.cooldownLeft = s.fireRate!;
+        enqueueEnemyShot(run, {
+          x: s.x, y: s.y, dx: nx, dy: ny,
+          speed: shotSpeed, range, radius: bulletRadius,
+          // A turret's shots carry their own cast tag, so they never hold the BOSS's own track.
+          damage: s.damage, castId: s.ownMove ? `${s.castId}:turret` : s.castId, casterId: s.casterId, fromCut: !s.ownMove,
+        });
+      }
     }
     // Immobile turrets keep their landing spot. The world is unbounded, so no absolute clamp.
     body.x = s.x;

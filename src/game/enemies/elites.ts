@@ -117,7 +117,8 @@ export function stepElitesSpawn(run: Run, _dt: number): void {
       if (t >= slot.at && !rt.elitesSpawned.has(i)) {
         rt.elitesSpawned.add(i);
         const pos = edgePos(run);
-        spawnElite(run, slot.kind, pos.x, pos.y);
+        const elite = spawnElite(run, slot.kind, pos.x, pos.y);
+        if (elite) elite.reward = true;
       }
     }
   }

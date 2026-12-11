@@ -256,6 +256,25 @@ export function steer(run: Run): { x: number; y: number } {
     if (w.lethal === false) continue;
     for (const h of w.hazards) escape(h, 60, bossEntity !== undefined);
   }
+  // Live own moves: walk into a closing ring's gap, and stay ahead of a turning beam.
+  for (const act of run.boss.actives ?? []) {
+    if (act.kind === 'expandingRing') {
+      const dx = p.x - act.cx, dy = p.y - act.cy, d = Math.hypot(dx, dy) || 1;
+      escape({
+        shape: 'swordRing', cx: act.cx, cy: act.cy, innerRadius: 0, outerRadius: d + act.band,
+        gaps: act.gaps, gapWidth: act.gapWidth * 0.8, gapOffset: act.gapOffset,
+      }, 60, true);
+    } else if (act.kind === 'beam') {
+      const dx = p.x - act.origin.x, dy = p.y - act.origin.y, d = Math.hypot(dx, dy) || 1;
+      const turn = Math.sign(act.speed) || 1;
+      const raw = Math.atan2(dy, dx) - (act.start + act.speed * act.elapsed);
+      const ahead = Math.atan2(Math.sin(raw), Math.cos(raw)) * turn;
+      if (d <= act.length && ahead > -0.2 && ahead < 0.8) {
+        x += ((-dy / d) * turn - (dx / d) * 0.3) * 60;
+        y += ((dx / d) * turn - (dy / d) * 0.3) * 60;
+      }
+    }
+  }
   for (const w of run.enemies.eliteWarnings) {
     if (w.lethal === false) continue;
     for (const h of w.hazards) escape(h, 50);
@@ -534,7 +553,8 @@ export function playRun(options: BotOptions): BotReport {
       visitBefore = run.merchant.visit;
     }
 
-    while (run.level > handled) {
+    while ((run.eliteRewards ?? 0) > 0 || run.level > handled) {
+      const elite = (run.eliteRewards ?? 0) > 0;
       const goldBeforeAnswer = run.gold;
       const answer = answerLevel(run, mainSchool, cutPolicy);
       // Paid rerolls are the only gold answerLevel spends (KTD9 income).
@@ -546,7 +566,8 @@ export function playRun(options: BotOptions): BotReport {
       } else {
         applyOffer(run, answer.choice, CARDS);
       }
-      handled += 1;
+      if (elite) run.eliteRewards = (run.eliteRewards ?? 0) - 1;
+      else handled += 1;
     }
 
     const nearMerchant = run.merchant.phase === 'present'

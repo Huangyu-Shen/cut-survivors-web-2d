@@ -26,6 +26,7 @@ const raw = () => ({
   sources: { bomb: '炸弹拾取', other: '其他来源' },
   credits: { icons: '图标：GameIcons.net，CC BY 3.0' },
   guides: structuredClone(GUIDES),
+  titles: { eliteReward: '精英奖励' },
 });
 
 describe('ui text data (U1)', () => {

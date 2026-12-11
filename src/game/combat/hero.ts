@@ -118,6 +118,7 @@ export function resolveHeroStepHit(run: Run): HeroHit {
   if (hit.hp > 0) {
     run.tookDamageThisStep = true;
     run.telemetry.damageTaken += hit.hp;
+    run.telemetry.damageByKind[pending.kind] = (run.telemetry.damageByKind[pending.kind] ?? 0) + hit.hp;
     run.telemetry.lastHitSource = { phase: run.phase, kind: pending.kind, sourceId: pending.sourceId };
     run.events.push(EVT_HERO_HURT, run.player.x, run.player.y, Math.round(hit.hp));
     run.onHeroHpDamage?.(run, hit.hp, pending);

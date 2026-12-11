@@ -73,6 +73,11 @@ function moveIds(def: BossDef): string[] {
   ])];
 }
 
+/** The short name a move carries in the data. */
+function moveName(def: BossDef, id: string): string {
+  return [...def.moves, ...def.critical.entry, ...def.critical.moves].find(move => move.id === id)?.name ?? id;
+}
+
 function bossEntry(def: BossDef, layers: readonly Layer[], seen: boolean): CodexEntry {
   const layer = layers.find(item => item.id === def.layer)?.name ?? def.layer;
   return {
@@ -81,7 +86,8 @@ function bossEntry(def: BossDef, layers: readonly Layer[], seen: boolean): Codex
     seen,
     kind: seen ? `所属层 · ${layer}` : '',
     core: seen ? def.codex.summary : '',
-    rows: seen ? moveIds(def).map((id, i) => [`招式 ${i + 1}`, def.codex.moves[id]!] as const) : [],
+    rows: seen ? moveIds(def).map(id => [moveName(def, id), def.codex.moves[id]!] as const) : [],
+    stacked: true,
     note: seen ? `${Math.round(def.critical.threshold * 100)}%：${def.codex.critical}` : '',
     noteTitle: '临界变化',
   };

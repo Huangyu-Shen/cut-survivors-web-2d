@@ -135,6 +135,8 @@ export interface Run {
   /** Run time the budget was last accrued up to (KTD1). */
   lateGoldBudgetAt?: number;
   cuts: number;
+  /** Card choices owed for killed timed elites; separate from level-ups (KTD8). */
+  eliteRewards?: number;
   kills: number;
   /** Kills of the latest step only, for drawing; replaced every step. */
   killEvents: KillEvent[];
@@ -281,6 +283,7 @@ export function createRun(options: RunOptions): Run {
       cutsHistory: [],
       layerStats: [{ layerIndex: 0, enteredAt: 0 }],
       damageTaken: 0,
+      damageByKind: {},
       lastHitSource: null,
     },
     pendingHeroHit: null,
@@ -602,6 +605,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   stepBossLifecycle(run);
   run.killEvents = run.enemies.killsThisStep.slice();
   run.kills += run.killEvents.length;
+  for (const kill of run.killEvents) if (kill.reward) run.eliteRewards = (run.eliteRewards ?? 0) + 1;
   run.enemies.killsThisStep.length = 0;
 
   if (run.player.hp <= 0 && (run.phase === 'field' || run.phase === 'boss')) {

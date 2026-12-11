@@ -5,6 +5,7 @@ import type { BossDef } from '../../content';
 import type { EnemyInstance } from '../enemies/runtime';
 import type { HazardShapeData } from '../combat/hazard';
 import { hazardContainsCircle } from './safety';
+import { segmentDistance } from '../combat/hazard';
 import { queueHeroHit } from '../combat/hero';
 import { EVT_HAZARD_IMPACT, EVT_PULL } from '../combat/events';
 import { enqueueEnemyShot } from '../enemies/ai';
@@ -15,6 +16,8 @@ import type { BossMove } from './boss1';
 import { startDash } from './dash';
 
 const TAU = Math.PI * 2;
+/** Which paper figure a crossfire turret is drawn with. */
+const TURRET_FIGURE = 'w_turret';
 const EPS = 1e-9;
 
 interface Point { x: number; y: number }
@@ -50,6 +53,19 @@ export interface ExpandingRingAction extends ActionBase {
   hit: boolean;
 }
 
+/** One line from the BOSS turning at a fixed rate; it can land at most one hit. */
+export interface BeamAction extends ActionBase {
+  kind: 'beam';
+  start: number;
+  /** Radians per second. */
+  speed: number;
+  duration: number;
+  length: number;
+  halfWidth: number;
+  elapsed: number;
+  hit: boolean;
+}
+
 /** Pre-shown legs judged one by one, or a second warning group judged after `rewarn`. */
 export interface SequenceAction extends ActionBase {
   kind: 'sequence';
@@ -61,6 +77,8 @@ export interface SequenceAction extends ActionBase {
   stage: number;
   nextAt: number;
   elapsed: number;
+  /** Only the batch now warned claims ground for the safety check. */
+  currentOnly?: boolean;
 }
 
 /** Two counter-rotating arm groups emitted from the core in volleys. */
@@ -96,7 +114,7 @@ export interface RearrangeAction extends ActionBase {
   volleyRadius: number;
 }
 
-export type OwnAction = ExpandingRingAction | SequenceAction | HelixAction | RearrangeAction;
+export type OwnAction = ExpandingRingAction | SequenceAction | HelixAction | RearrangeAction | BeamAction;
 
 function num(move: BossMove, key: string): number {
   return move.params?.[key] ?? 0;
@@ -163,15 +181,45 @@ export function settleOwnAction(run: Run, warning: ActiveWarning, caster: EnemyI
     case 'expandingRing': {
       const ring = warning.hazards.find(h => h.shape === 'swordRing');
       if (!ring || ring.shape !== 'swordRing') return;
+      // `shrink` closes the ring from the outside in; `count` rings follow `delay` apart, each gap turned by `twin`.
+      const shrink = num(move, 'shrink') > 0, count = Math.max(1, Math.round(num(move, 'count')));
+      for (let i = 0; i < count; i++) {
+        (run.boss.actives ??= []).push({
+          ...baseSettle,
+          kind: 'expandingRing',
+          cx: ring.cx, cy: ring.cy,
+          inner: shrink ? ring.outerRadius : ring.innerRadius, outer: shrink ? ring.innerRadius : ring.outerRadius,
+          band: num(move, 'band'), expand: num(move, 'expand'),
+          gaps: ring.gaps, gapWidth: ring.gapWidth, gapOffset: ring.gapOffset + i * num(move, 'twin'),
+          elapsed: -i * num(move, 'delay'), hit: false,
+        });
+      }
+      return;
+    }
+    case 'beam': {
+      const line = linesOf(warning.hazards)[0];
+      if (!line) return;
       (run.boss.actives ??= []).push({
         ...baseSettle,
-        kind: 'expandingRing',
-        cx: ring.cx, cy: ring.cy,
-        inner: ring.innerRadius, outer: ring.outerRadius,
-        band: num(move, 'band'), expand: num(move, 'expand'),
-        gaps: ring.gaps, gapWidth: ring.gapWidth, gapOffset: ring.gapOffset,
-        elapsed: 0, hit: false,
+        kind: 'beam',
+        start: angleOf(line), speed: num(move, 'speed'), duration: num(move, 'duration'),
+        length: lengthOf(line), halfWidth: line.halfWidth, elapsed: 0, hit: false,
       });
+      return;
+    }
+    case 'turrets': {
+      // Destructible shooters; each lives until killed or `duration` runs out.
+      for (const h of warning.hazards) {
+        if (h.shape !== 'circle') continue;
+        enqueueSpawn(run, {
+          kind: 'summon', owner: 'boss', cardId: TURRET_FIGURE, source: 0,
+          x: h.cx, y: h.cy, facing: Math.atan2(run.player.y - h.cy, run.player.x - h.cx),
+          hp: num(move, 'hp'), radius: h.radius, maxTime: num(move, 'duration'),
+          damage, speed: 0, armor: 0, row: {}, archetype: 'turret',
+          fireRate: num(move, 'fireGap'), range: num(move, 'range'),
+          castId: warning.castId, casterId: warning.casterId, ownMove: true,
+        });
+      }
       return;
     }
     case 'sequence': {
@@ -192,6 +240,7 @@ export function settleOwnAction(run: Run, warning: ActiveWarning, caster: EnemyI
         return;
       }
       const rewarn = move.params?.rewarn ?? 0;
+      const currentOnly = (move.params?.currentOnly ?? 0) > 0;
       const groups = warning.groups ?? [warning.hazards.slice()];
       // The first cross lands with the warning; the second warns again for `rewarn` seconds.
       if (groups[0]!.some(h => hazardContainsCircle(h, run.player.x, run.player.y, baseSettle.heroRadius))) {
@@ -201,6 +250,7 @@ export function settleOwnAction(run: Run, warning: ActiveWarning, caster: EnemyI
         ...baseSettle,
         kind: 'sequence',
         mode: 'rewarn',
+        currentOnly,
         legs: [],
         groups,
         legInterval: 0,
@@ -224,8 +274,9 @@ export function settleOwnAction(run: Run, warning: ActiveWarning, caster: EnemyI
         speed: num(move, 'speed'),
         halfWidth: Math.max(num(move, 'halfWidth'), caster.radius),
         damage,
-        segments: 1,
-        warning: 0,
+        segments: warning.dashLeft ?? Math.max(1, Math.round(num(move, 'segments'))),
+        warning: move.warning,
+        move,
         pause: num(move, 'stop'),
         returnSpeed: num(move, 'returnSpeed'),
       });
@@ -344,8 +395,27 @@ export function stepOwnActionsProduce(run: Run, dt: number): void {
   }
 }
 
+/** Where the beam points right now. */
+export function beamAngle(a: BeamAction): number {
+  return a.start + a.speed * Math.min(a.elapsed, a.duration);
+}
+
+function stepBeam(run: Run, a: BeamAction, dt: number): boolean {
+  a.elapsed += dt;
+  const angle = beamAngle(a);
+  const reach = segmentDistance(run.player.x, run.player.y, a.origin.x, a.origin.y,
+    a.origin.x + Math.cos(angle) * a.length, a.origin.y + Math.sin(angle) * a.length);
+  if (!a.hit && reach <= a.halfWidth + a.heroRadius) {
+    a.hit = true;
+    hitHero(run, a.damage, a.moveId);
+  }
+  return a.elapsed < a.duration - EPS;
+}
+
 function stepExpandingRing(run: Run, a: ExpandingRingAction, dt: number): boolean {
   a.elapsed += dt;
+  // A delayed second ring waits before it starts to move.
+  if (a.elapsed < 0) return true;
   const p = Math.min(1, a.elapsed / Math.max(EPS, a.expand));
   const mid = a.inner + (a.outer - a.inner) * p;
   const back = mid - a.band / 2, front = mid + a.band / 2;
@@ -412,6 +482,7 @@ export function stepOwnActionsConsume(run: Run, dt: number): void {
     let alive = true;
     switch (a.kind) {
       case 'expandingRing': alive = stepExpandingRing(run, a, dt); break;
+      case 'beam': alive = stepBeam(run, a, dt); break;
       case 'sequence': alive = stepSequence(run, a, dt); break;
       case 'helix':
         // `elapsed` already advanced once in Produce; advancing it here again would run the

@@ -56,7 +56,8 @@ describe('U1 cut-card data contract', () => {
     expect(BOSSES.map(b => b.critical.threshold)).toEqual([0.5, 0.5, 0.5]);
     expect(BOSSES.map(b => b.critical.entry.map(m => m.id))).toEqual([[], [], ['entry']]);
     expect(BOSSES[2]!.critical.entry[0]!.action).toBe('rearrange');
-    expect(BOSSES.every(b => b.critical.moves.length === b.moves.length)).toBe(true);
+    // R4: below the threshold each BOSS keeps its loop and gains exactly one more move.
+    expect(BOSSES.every(b => b.critical.moves.length === b.moves.length + 1)).toBe(true);
     const raw = JSON.stringify(bossesFile);
     expect(raw).not.toContain('sword-rain');
     expect(raw).not.toContain('"once"');
@@ -67,16 +68,16 @@ describe('U1 cut-card data contract', () => {
 
   it('rejects an action without its required params and an unknown param key', () => {
     const copy = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
-    delete copy.bosses[1]!.moves[1]!.params!.stop;
+    delete copy.bosses[1]!.moves[2]!.params!.stop;
     expect(() => readBosses(copy)).toThrow('missing param stop');
     const extra = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
-    extra.bosses[1]!.moves[1]!.params!.teleport = 1;
+    extra.bosses[1]!.moves[2]!.params!.teleport = 1;
     expect(() => readBosses(extra)).toThrow('unknown param teleport');
     const noSequenceChoice = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
-    delete noSequenceChoice.bosses[1]!.moves[0]!.params!.legInterval;
+    delete noSequenceChoice.bosses[1]!.moves[1]!.params!.legInterval;
     expect(() => readBosses(noSequenceChoice)).toThrow('legInterval');
     const zeroInterval = structuredClone(bossesFile) as { bosses: { moves: { params?: Record<string, number> }[] }[] };
-    zeroInterval.bosses[2]!.moves[1]!.params!.interval = 0;
+    zeroInterval.bosses[2]!.moves.find(m => m.params?.interval !== undefined)!.params!.interval = 0;
     expect(() => readBosses(zeroInterval)).toThrow('interval must be > 0');
   });
 
@@ -229,7 +230,7 @@ describe('Covers C-AE6. BOSS codex data', () => {
     expect(gridText).not.toContain('网格');
 
     const WORDS: Partial<Record<string, RegExp>> = {
-      expandingRing: /环/, charge: /冲锋/, volley: /扇射|弹幕/, zones: /圈/,
+      expandingRing: /环/, charge: /冲锋|突进/, beam: /光束/, turrets: /射台/, volley: /扇射|弹幕/, zones: /圈/,
       helix: /旋转|扫射/, collapse: /牵引|爆发/, rearrange: /重排/, sequence: /预警|落下/,
     };
     for (const def of BOSSES) {

@@ -29,7 +29,20 @@ function shapeOf(h: HazardShapeData): Hazard {
 export function warningShapes(warnings: readonly ActiveWarning[]): Warning[] {
   return warnings.flatMap(w => {
     const dash = w.move.cast?.action.kind === 'dash' || w.move.action === 'charge';
-    return w.hazards.map(h => ({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning), dash }));
+    const shapes: Warning[] = w.hazards.map(h => ({ shape: shapeOf(h), progress: Math.min(1, w.t / w.move.warning), dash }));
+    // A beam also outlines everything it will sweep, so the turn direction reads before it fires.
+    const beam = w.move.action === 'beam' ? w.hazards[0] : undefined;
+    if (beam?.shape === 'line') {
+      const turn = (w.move.params?.speed ?? 0) * (w.move.params?.duration ?? 0);
+      shapes.push({
+        shape: {
+          kind: 'cone', x: beam.x1, y: beam.y1, angle: Math.atan2(beam.y2 - beam.y1, beam.x2 - beam.x1) + turn / 2,
+          spread: Math.min(TAU, Math.abs(turn)), r: Math.hypot(beam.x2 - beam.x1, beam.y2 - beam.y1),
+        },
+        progress: 0,
+      });
+    }
+    return shapes;
   });
 }
 
@@ -78,7 +91,7 @@ export function actionWarnings(actives: readonly OwnAction[]): Warning[] {
   for (const a of actives) {
     switch (a.kind) {
       case 'expandingRing': {
-        const p = Math.min(1, a.elapsed / Math.max(a.expand, 1e-9));
+        const p = Math.max(0, Math.min(1, a.elapsed / Math.max(a.expand, 1e-9)));
         const mid = a.inner + (a.outer - a.inner) * p;
         out.push({
           shape: {
@@ -91,7 +104,8 @@ export function actionWarnings(actives: readonly OwnAction[]): Warning[] {
       }
       case 'sequence': {
         const due = a.mode === 'legs' ? a.legs.slice(a.stage) : (a.groups[a.stage] ?? []);
-        const progress = a.mode === 'legs' ? 1 : Math.min(1, a.elapsed / Math.max(a.rewarn, 1e-9));
+        // Each later group fills its own bar from zero.
+        const progress = a.mode === 'legs' ? 1 : Math.max(0, Math.min(1, 1 - (a.nextAt - a.elapsed) / Math.max(a.rewarn, 1e-9)));
         for (const h of due) out.push({ shape: shapeOf(h), progress });
         break;
       }
@@ -113,6 +127,11 @@ export function actionWarnings(actives: readonly OwnAction[]): Warning[] {
             });
           }
         }
+        break;
+      }
+      case 'beam': {
+        const angle = a.start + a.speed * Math.min(a.elapsed, a.duration);
+        out.push({ shape: { kind: 'line', x: a.origin.x, y: a.origin.y, angle, length: a.length, width: a.halfWidth * 2 }, progress: 1 });
         break;
       }
       case 'helix':

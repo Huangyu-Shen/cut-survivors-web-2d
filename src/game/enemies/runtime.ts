@@ -42,6 +42,10 @@ export interface EnemyInstance {
   dirY?: number;
   /** Share of damage a nearby warden takes off, 0 to 1. */
   reduction?: number;
+  /** Player weapons aim at this before anything else in reach. */
+  priority?: boolean;
+  /** True only for a layer's timed elites: killing one grants a card choice (R21). */
+  reward?: boolean;
   /** Elite classification when spawned as a 3:00 hunter or 5:00 warden elite. */
   elite?: 'hunter' | 'warden';
   /** Caster id used by the shared custody rules (dash busy, purge on death) when this elite casts. */
@@ -101,7 +105,9 @@ export interface EliteWarning {
 }
 
 /** One kill to record — for events/UI. */
-export interface KillEvent { kind: string; x: number; y: number; isBoss?: boolean; isElite?: boolean }
+export interface KillEvent { kind: string; x: number; y: number; isBoss?: boolean; isElite?: boolean;
+  /** A timed elite fell: the player is owed one card choice. */
+  reward?: boolean }
 
 /** Enemies are spawned from edges every spawnInterval seconds (starts short,
  *  grows as run.level rises). spawn table is one EnemyDef list (all enemies
@@ -214,6 +220,7 @@ export function cleanupDead(
         y: e.y,
         isBoss: e.boss === true,
         isElite: e.elite !== undefined,
+        ...(e.reward ? { reward: true } : {}),
       });
       runtime.enemies.splice(i, 1);
       // A splitter leaves its pieces where it fell; delayed shells enqueue into pendingSplits.
@@ -328,6 +335,8 @@ export function nearestEnemy(
 ): EnemyInstance | null {
   let best: EnemyInstance | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
+  let first: EnemyInstance | null = null;
+  let firstD2 = Number.POSITIVE_INFINITY;
   const maxD2 = range * range;
   for (const e of runtime.enemies) {
     if (e.hp <= 0) continue;
@@ -336,6 +345,7 @@ export function nearestEnemy(
     const d2 = dx * dx + dy * dy;
     if (d2 >= maxD2) continue;
     if (sector && dx * sector.dirX + dy * sector.dirY <= 0) continue;
+    if (e.priority && d2 < firstD2) { firstD2 = d2; first = e; }
     if (!pref) {
       if (d2 < bestScore) { bestScore = d2; best = e; }
     } else {
@@ -344,5 +354,5 @@ export function nearestEnemy(
       if (score < bestScore) { bestScore = score; best = e; }
     }
   }
-  return best;
+  return first ?? best;
 }

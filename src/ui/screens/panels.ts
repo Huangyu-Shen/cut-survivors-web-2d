@@ -115,6 +115,8 @@ export interface CodexEntry {
   core: string;
   /** Two-column detail rows, e.g. Lv1 / 伤害 10 · 冷却 1.1 秒. */
   rows: readonly (readonly [string, string])[];
+  /** Long row names (BOSS moves): each row is one flowing paragraph on a taller sheet. */
+  stacked?: boolean;
   /** The text inside the dark note at the bottom of the detail column. */
   note: string;
   /** The heading of that note. */
@@ -134,7 +136,8 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
 
   function read(entry: CodexEntry | undefined) {
     detail.replaceChildren();
-    const face = paper(detail, 1090, 240, 390, 600, { lift: 12, jag: 2 }).face;
+    const height = entry?.stacked ? 640 : 600;
+    const face = paper(detail, 1090, 240, 390, height, { lift: 12, jag: 2 }).face;
     el('dashed', face);
     if (!entry?.seen) {
       label(face, entry ? '还没见过' : '指一张卡看看', 195, 280, 'serif mid s28', 'center');
@@ -143,12 +146,21 @@ export async function showCodex(stage: HTMLElement, tabs: readonly CodexTab[]): 
     faceMark(face, entry.face, 195, 64, 30, BLUE, 5).classList.add('breathe');
     label(face, entry.name, 195, 112, 'serif s32', 'center');
     label(face, entry.kind, 195, 158, 'mid s16', 'center');
-    at(el('t wrap s16', face, entry.core), 24, 190, 342);
+    const core = at(el('t wrap s16', face, entry.core), 24, 190, 342);
     entry.rows.forEach(([name, value], i) => {
+      if (entry.stacked) {
+        // The paragraphs flow under the summary, so a long move line never overlaps the next.
+        const row = el('s14', core);
+        row.style.textAlign = 'left';
+        row.style.marginTop = i === 0 ? '10px' : '3px';
+        el('serif mid', row, `${name}　`).style.display = 'inline';
+        row.append(value);
+        return;
+      }
       label(face, name, 24, 296 + i * 30, 'serif mid s16');
       at(el('t wrap s14', face, value), 76, 297 + i * 30, 290);
     });
-    const warn = paper(face, 24, 462, 342, 118, { color: INK, lift: 3, jag: 2.4 }).face;
+    const warn = paper(face, 24, height - 138, 342, 118, { color: INK, lift: 3, jag: 2.4 }).face;
     label(warn, entry.noteTitle, 16, 10, 'serif coral s14');
     at(el('t wrap light s14', warn, entry.note), 14, 38, 314);
   }

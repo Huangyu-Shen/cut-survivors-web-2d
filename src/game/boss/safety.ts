@@ -48,9 +48,22 @@ export function hazardContainsCircle(h: HazardShapeData, x: number, y: number, r
   }
 }
 
+/** True when a body of radius r fits entirely inside one of the ring's gaps. */
+function inRingGap(h: Extract<HazardShapeData, { shape: 'swordRing' }>, x: number, y: number, r: number): boolean {
+  const dx = x - h.cx, dy = y - h.cy, d = Math.hypot(dx, dy);
+  if (d <= r) return false;
+  const theta = Math.atan2(dy, dx), pad = Math.asin(r / d);
+  for (let i = 0; i < h.gaps; i++) {
+    const centre = h.gapOffset + (Math.PI * 2 * i) / h.gaps;
+    const delta = Math.atan2(Math.sin(theta - centre), Math.cos(theta - centre));
+    if (Math.abs(delta) + pad <= h.gapWidth / 2) return true;
+  }
+  return false;
+}
+
 function isClear(list: readonly HazardShapeData[], x: number, y: number, r: number): boolean {
-  for (const h of list) if (hazardContainsCircle(h, x, y, r)) return false;
-  return true;
+  // A ring's gap is safe ground: its warning draws the opening (KTD11).
+  return list.every(h => (h.shape === 'swordRing' && inRingGap(h, x, y, r)) || !hazardContainsCircle(h, x, y, r));
 }
 
 /** Hunter charge corridors deny space before they hit (KTD10). The warden's ward circle
@@ -82,11 +95,20 @@ function activeSpace(run: Run): HazardShapeData[] {
   for (const a of run.boss.actives ?? []) {
     switch (a.kind) {
       case 'expandingRing':
-        out.push({ shape: 'ring', cx: a.cx, cy: a.cy, innerRadius: Math.max(0, a.inner - a.band), outerRadius: a.outer + a.band });
+        if (a.inner > a.outer) {
+          // A closing ring only claims what is inside its current radius, and never its gap.
+          const p = Math.max(0, Math.min(1, a.elapsed / Math.max(a.expand, 1e-9)));
+          out.push({
+            shape: 'swordRing', cx: a.cx, cy: a.cy, innerRadius: 0, outerRadius: a.inner + (a.outer - a.inner) * p + a.band,
+            gaps: a.gaps, gapWidth: a.gapWidth, gapOffset: a.gapOffset,
+          });
+          break;
+        }
+        out.push({ shape: 'ring', cx: a.cx, cy: a.cy, innerRadius: Math.max(0, Math.min(a.inner, a.outer) - a.band), outerRadius: Math.max(a.inner, a.outer) + a.band });
         break;
       case 'sequence':
         if (a.mode === 'legs') out.push(...a.legs.slice(a.stage));
-        else for (let i = a.stage; i < a.groups.length; i++) out.push(...a.groups[i]!);
+        else for (let i = a.stage; i < (a.currentOnly ? a.stage + 1 : a.groups.length); i++) out.push(...(a.groups[i] ?? []));
         break;
       case 'rearrange':
         // The three pairs link first, then fire along these spokes; reserve them the whole time.
@@ -99,6 +121,12 @@ function activeSpace(run: Run): HazardShapeData[] {
           });
         }
         break;
+      case 'beam': {
+        // The arc it has still to sweep.
+        const from = a.start + a.speed * a.elapsed, to = a.start + a.speed * a.duration;
+        out.push({ shape: 'cone', cx: a.origin.x, cy: a.origin.y, angle: (from + to) / 2, halfAngle: Math.min(Math.PI, Math.abs(to - from) / 2), radius: a.length });
+        break;
+      }
       case 'helix':
         // Bullets are their own bodies; a static corridor would over-block the whole sweep.
         break;
@@ -117,7 +145,8 @@ function warnedSpace(run: Run): HazardShapeData[] {
     out.push(...w.hazards);
     // A sequence's later group is not drawn yet but will land, so it already rules out
     // any safe spot a cut might otherwise claim (M2 review B6).
-    if (w.pending) out.push(...w.pending);
+    // Rotating batches (`currentOnly`) free the ground they have not reached, so they count one at a time.
+    if (w.pending && !w.move.params?.currentOnly) out.push(...w.pending);
   }
   for (const w of run.enemies.eliteWarnings) if (w.lethal !== false) out.push(...w.hazards);
   for (const z of run.zones) if (z.fromEnemy && z.damage > 0) out.push({ shape: 'circle', cx: z.x, cy: z.y, radius: z.radius });
@@ -146,7 +175,8 @@ export function hasSafeSpot(run: Run, existing: readonly HazardShapeData[], plan
   const all = existing.concat(planned);
   const radius = run.combat?.heroRadius ?? 0;
   const px = run.player.x, py = run.player.y;
-  if (isClear(all, px, py, radius)) return true;
+  const clear = (x: number, y: number): boolean => isClear(all, x, y, radius);
+  if (clear(px, py)) return true;
   const pull = heroPull(run);
   const escapeSpeed = Math.max(0, heroMoveSpeed(run) - (pull ? pull.amount : 0));
   const reach = escapeSpeed * Math.max(0, warningSeconds);
@@ -154,7 +184,7 @@ export function hasSafeSpot(run: Run, existing: readonly HazardShapeData[], plan
   const n = Math.max(1, Math.floor(samples));
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
-    if (isClear(all, px + Math.cos(a) * reach, py + Math.sin(a) * reach, radius)) return true;
+    if (clear(px + Math.cos(a) * reach, py + Math.sin(a) * reach)) return true;
   }
   return false;
 }
