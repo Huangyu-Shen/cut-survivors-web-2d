@@ -1220,8 +1220,11 @@ test.describe('Area C readability (M1)', () => {
     await page.locator('.screen .hit').first().click();
     await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
     await forceLevelUp(page);
+    // Under load the offer can render a frame late; reading it early leaves no card to take.
+    await expect(page.locator('.screen button.card').first()).toBeVisible();
     const offered = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.screen button.card')].map(node => node.getAttribute('aria-label')!));
-    const takenName = offered.find(name => name !== start.name) ?? offered[0]!;
+    // Only a real card can unlock in the codex.
+    const takenName = offered.find(name => name !== start.name && book.some((card: any) => card.name === name)) ?? start.name;
     const taken = book.find((card: any) => card.name === takenName)!;
     await page.locator('.screen button.card').nth(offered.indexOf(takenName)).click();
     await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('play');
