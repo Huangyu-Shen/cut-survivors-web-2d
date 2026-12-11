@@ -104,25 +104,24 @@ export function pickupRadius(run: Run): number {
   return base * (1 + run.bonuses.rangeBonus);
 }
 
-/** Accrues the late-run gold budget at `loot.lateGoldPerMinute` from `loot.lateGoldStart`,
- *  capped at `loot.lateGoldBudgetCap` (KTD1). */
-function accrueLateGold(run: Run): void {
+/** Banks kill gold at the `loot.incomeByTime` rate of the moment, capped at `loot.incomeBudgetCap`. */
+function accrueIncome(run: Run): void {
   const loot = run.loot;
   if (!loot) return;
-  const from = Math.max(run.lateGoldBudgetAt ?? 0, loot.lateGoldStart);
-  run.lateGoldBudgetAt = run.t;
+  const from = run.goldBudgetAt ?? 0;
+  run.goldBudgetAt = run.t;
   if (run.t <= from) return;
-  const gained = ((run.t - from) * loot.lateGoldPerMinute) / 60;
-  run.lateGoldBudget = Math.min(loot.lateGoldBudgetCap, (run.lateGoldBudget ?? 0) + gained);
+  const gained = ((run.t - from) * curveValue(loot.incomeByTime, run.t)) / 60;
+  run.goldBudget = Math.min(loot.incomeBudgetCap, (run.goldBudget ?? 0) + gained);
 }
 
-/** Drops one face-value gold from the late-run budget when it holds enough (KTD1). */
-function realizeLateGold(run: Run, x: number, y: number): void {
+/** Drops one coin from the banked income when it holds enough. */
+function dropIncome(run: Run, x: number, y: number): void {
   const loot = run.loot;
   if (!loot) return;
   const face = loot.goldAmount;
-  if ((run.lateGoldBudget ?? 0) + 1e-9 < face) return;
-  run.lateGoldBudget = (run.lateGoldBudget ?? 0) - face;
+  if ((run.goldBudget ?? 0) + 1e-9 < face) return;
+  run.goldBudget = (run.goldBudget ?? 0) - face;
   spawnPickup(run, 'gold', x, y, face);
 }
 
@@ -130,27 +129,20 @@ function realizeLateGold(run: Run, x: number, y: number): void {
 export function spawnKillPickups(run: Run): void {
   const loot = run.loot;
   if (!loot) return;
-  accrueLateGold(run);
+  accrueIncome(run);
   if (run.enemies.killsThisStep.length === 0) return;
   const face = curveValue(loot.xpTime, layerTime(run));
   const bonus = run.bonuses;
   const pt = run.pickupTuning;
-  const late = run.t >= loot.lateGoldStart;
   for (const kill of run.enemies.killsThisStep) {
     const def = run.enemyDefs.find(d => d.id === kill.kind);
     const xpValue = Math.round(face * (def?.xpFactor ?? 1) * 100) / 100;
     if (xpValue > 0) spawnPickup(run, 'xp', kill.x, kill.y, xpValue);
 
-    if (def?.goldAlways) {
-      // 护卫的保底金在 300 秒后也从额度出；精英的原有掉落保持不变（KTD1/R22）。
-      if (late && !kill.isElite) realizeLateGold(run, kill.x, kill.y);
-      else spawnPickup(run, 'gold', kill.x, kill.y, loot.goldGuaranteed);
-    } else if (late && !kill.isElite) {
-      // 300 秒后小怪稳定掉金：非精英击杀时额度够 1 就掉 1 金（KTD1）。
-      realizeLateGold(run, kill.x, kill.y);
-    } else if (run.rng() < loot.goldChance * curveValue(loot.goldChanceByTime, run.t)) {
-      spawnPickup(run, 'gold', kill.x, kill.y, loot.goldAmount);
-    }
+    // Ordinary kills pay from the banked income, so gold follows the clock however fast the
+    // horde falls; an elite that always carries gold pays it on top.
+    if (!kill.isElite) dropIncome(run, kill.x, kill.y);
+    else if (def?.goldAlways) spawnPickup(run, 'gold', kill.x, kill.y, loot.goldGuaranteed);
 
     if (pt) {
       if (kill.isElite) {

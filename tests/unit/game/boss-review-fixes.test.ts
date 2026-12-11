@@ -145,7 +145,7 @@ describe('B1 unbounded world', () => {
       if (run.gold > gold) break;
     }
     expect(run.player.x).toBeLessThan(startX);
-    expect(run.gold).toBe(gold + 20);
+    expect(run.gold).toBe(gold + 200);
     expect(run.triggerPayouts['p_chest']).toBe(1);
   });
 });
@@ -377,7 +377,7 @@ describe('B7 per-battle payout cap', () => {
     boss.speed = 0;
     const gold0 = run.gold;
     expect(collectChest(run, 3, 30)).toBe(3);
-    expect(run.gold - gold0).toBe(60);
+    expect(run.gold - gold0).toBe(600);
 
     boss.hp = 0;
     stepRun(run, ZERO, STEP);
@@ -397,6 +397,6 @@ describe('B7 per-battle payout cap', () => {
     expect(run.triggerPayouts['p_chest'] ?? 0).toBe(0);
     const gold1 = run.gold;
     expect(collectChest(run, 1, 10)).toBe(1);
-    expect(run.gold - gold1).toBe(20);
+    expect(run.gold - gold1).toBe(200);
   }, 120_000);
 });

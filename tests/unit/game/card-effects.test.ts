@@ -327,15 +327,17 @@ describe('economy and progress passives', () => {
   it('p_greed raises the gold of a guaranteed drop by the row share', () => {
     const rich = ENEMIES.find(e => e.goldAlways)!;
     const plain = arena([]);
+    plain.goldBudget = LOOT.goldGuaranteed;
     plain.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
     grantKillRewards(plain);
     stepPickups(plain, 1 / 60);
     const greedy = arena(['p_greed']);
+    greedy.goldBudget = LOOT.goldGuaranteed;
     greedy.enemies.killsThisStep.push({ kind: rich.id, x: 0, y: 0 });
     grantKillRewards(greedy);
     stepPickups(greedy, 1 / 60);
     expect(plain.gold).toBe(LOOT.goldGuaranteed);
-    expect(greedy.gold).toBe(Math.round(LOOT.goldGuaranteed * 1.15));
+    expect(greedy.gold).toBe(Math.floor(LOOT.goldGuaranteed * 1.15)); // the half carries over
   });
 
   it('p_leftover turns every 25 kills into one summon credit', () => {
@@ -450,7 +452,7 @@ describe('melee and projectile card extras (U3)', () => {
     hit(run);
     const gold = run.pickups.filter(p => p.kind === 'gold');
     expect(run.enemies.enemies.every(e => e.hp < 1000)).toBe(true);
-    expect(gold.reduce((sum, g) => sum + g.value, 0)).toBe(1);
+    expect(gold.reduce((sum, g) => sum + g.value, 0)).toBe(4); // 2 per hit, under the cap of 6
   });
 
   it('e_banknote keeps its cooldown until an enemy is in reach', () => {
@@ -461,27 +463,27 @@ describe('melee and projectile card extras (U3)', () => {
 
   it('Covers AE1. e_debtblade spends gold only when the swing lands', () => {
     const whiff = arena(['e_debtblade']);
-    whiff.gold = 100;
+    whiff.gold = 1000;
     whiff.cardStates[0]!.level = 4;
     const miss = play(whiff, 0.1);
     fillField(whiff.field, whiff.enemies, 0, 0);
     launch(whiff, whiff.field, miss);
-    expect(whiff.gold).toBe(100);
+    expect(whiff.gold).toBe(1000);
 
     const run = arena(['e_debtblade'], [[50, 0], [0, 60]]);
-    run.gold = 100;
+    run.gold = 1000;
     run.cardStates[0]!.level = 4;
     hit(run);
     expect(run.enemies.enemies.map(e => e.hp)).toEqual([939, 939]);
-    expect(run.gold).toBe(83);
+    expect(run.gold).toBe(830);
     expect(run.damageRecord.effective[0]).toBeCloseTo(122);
 
-    // The next swing still lands with a smaller purse: base 26 + 83 × 0.35.
+    // The next swing still lands with a smaller purse: base 26 + 830 × 0.035.
     for (const e of run.enemies.enemies) e.hp = 1000;
     run.cardStates[0]!.wait = 0;
     hit(run);
-    for (const e of run.enemies.enemies) expect(e.hp).toBe(945); // 26 base + round(83 × 0.35)
-    expect(run.gold).toBe(66);
+    for (const e of run.enemies.enemies) expect(e.hp).toBe(945); // 26 base + round(830 × 0.035)
+    expect(run.gold).toBe(660);
   });
 });
 

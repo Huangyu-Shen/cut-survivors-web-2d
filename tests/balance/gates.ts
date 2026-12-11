@@ -244,6 +244,8 @@ export function gateRunLength(runs: readonly RunSummary[]): GateResult {
  *  first purchases (KTD9), and refresh prices strictly rise. */
 export function gateEconomy(
   runs: readonly RunSummary[], refreshPrices: readonly number[], newCardPrice: number, upgradePrice: number,
+  /** How much the clock has raised prices by the first and second visit (v0.1.7: prices rise with time). */
+  visitScales: readonly [number, number] = [1, 1],
 ): GateResult {
   const arrivals = runs.reduce((sum, r) => sum + r.merchant.arrivals, 0);
   const purchases = runs.reduce((sum, r) => sum + r.merchant.purchases, 0);
@@ -258,8 +260,8 @@ export function gateEconomy(
   // upgrade's price, and by the end of visit 2 a new card plus an upgrade. A
   // run with no recorded visit sample counts as a failure, never as a skip.
   const incomeAt = (r: RunSummary, visit: number): number => r.merchant.visitIncome?.[visit] ?? Number.NEGATIVE_INFINITY;
-  const firstShare = runs.filter(r => incomeAt(r, 0) >= upgradePrice).length / Math.max(1, runs.length);
-  const secondShare = runs.filter(r => incomeAt(r, 1) >= newCardPrice + upgradePrice).length / Math.max(1, runs.length);
+  const firstShare = runs.filter(r => incomeAt(r, 0) >= upgradePrice * visitScales[0]).length / Math.max(1, runs.length);
+  const secondShare = runs.filter(r => incomeAt(r, 1) >= (newCardPrice + upgradePrice) * visitScales[1]).length / Math.max(1, runs.length);
   const affordable = runs.length > 0
     && firstShare >= GATE_BOUNDS.earlyBuyShareMin && secondShare >= GATE_BOUNDS.earlyBuyShareMin;
   return {

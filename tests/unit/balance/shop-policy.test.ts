@@ -10,7 +10,7 @@ import { NEVER_SHOP, SMART_SHOP } from '../../balance/policy';
 
 function richRun() {
   const run = createRun({ character: characterById('sword-precision'), ...buildRunConfig(1) });
-  run.gold = 500;
+  run.gold = 5000;
   return run;
 }
 

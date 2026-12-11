@@ -23,7 +23,7 @@ export const SMART_SHOP: ShopPolicy = {
   maxHeals: 3,
   maxBuys: 2,
   maxRefreshes: 3,
-  refreshReserve: 10,
+  refreshReserve: 100,
 };
 
 /** Does nothing at the stall; used for the "never shops" comparison. */

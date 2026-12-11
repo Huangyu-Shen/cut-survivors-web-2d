@@ -19,11 +19,11 @@
     "support": 6
   },
   "refresh_prices": [
-    20,
-    30,
-    40,
-    55,
-    70
+    200,
+    300,
+    400,
+    550,
+    700
   ],
   "offer_pool_weights": {
     "new_same_school_attack": 3,
@@ -37,7 +37,7 @@
     "max_count": 6,
     "early_guarantee_ups": 3,
     "fallback_heal": 15,
-    "fallback_gold": 2,
+    "fallback_gold": 20,
     "fallback_essence": 10,
     "fallback_weights": [
       0.4,
@@ -51,7 +51,7 @@
       2,
       1
     ],
-    "unowned_gold": 4,
+    "unowned_gold": 40,
     "unowned_essence": 8,
     "attenuation": 0.6,
     "attenuation_floor": 0.15,
@@ -77,9 +77,10 @@
     "enter_span": [1600, 900],
     "purchase_premium": 1.15,
     "heal_premium": 1.15,
-    "card_base_price_new": 40,
-    "card_base_price_upgrade": 26,
-    "heal_base_price": 13,
+    "card_base_price_new": 400,
+    "card_base_price_upgrade": 260,
+    "heal_base_price": 130,
+    "price_per_minute": 0.08,
     "heal_amount": 60
   },
   "xp": {
@@ -107,20 +108,17 @@
     ]
   ],
   "loot": {
-    "goldChance": 0.009,
-    "goldChanceByTime": [
-      [0, 27],
-      [110, 27],
-      [150, 14],
-      [240, 14],
-      [300, 0]
-    ],
-    "goldAmount": 1,
-    "goldGuaranteed": 1,
+    "goldAmount": 10,
+    "goldGuaranteed": 10,
     "healDropChance": 0.003,
-    "late_gold_start": 300,
-    "late_gold_per_minute": 15,
-    "late_gold_budget_cap": 3
+    "income_by_time": [
+      [0, 250],
+      [270, 250],
+      [330, 400],
+      [570, 400],
+      [630, 550]
+    ],
+    "income_budget_cap": 100
   },
   "bullets": {
     "radius": 8,
@@ -153,6 +151,7 @@
     ],
     "above_ref_per_level": 0.07,
     "bounty_base": 11,
+    "bounty_gold_scale": 10,
     "bounty_early_mult": 1.6,
     "bounty_mid_minutes": 7,
     "bounty_late_floor": 0.5,

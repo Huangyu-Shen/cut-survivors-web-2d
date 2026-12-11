@@ -4,7 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fingerprintData } from '../../tools/balance-fingerprint.mjs';
-import { MERCHANT_PRICES, REFRESH_PRICES, allCards } from '../../src/content';
+import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, allCards } from '../../src/content';
 import type { BotReport } from './bot';
 import {
   GATE_BOUNDS, gateBosses, gateCards, gateCuts, gateDeterminism, gateEconomy, gateRunLength,
@@ -227,7 +227,10 @@ export function buildReport(
     gateStanceBalance(runs),
     gateBosses(runs),
     gateRunLength(runs),
-    gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew, MERCHANT_PRICES.cardBasePriceUpgrade),
+    gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew, MERCHANT_PRICES.cardBasePriceUpgrade, [
+      1 + MERCHANT_PRICES.pricePerMinute * (MERCHANT.visits[0]! / 60),
+      1 + MERCHANT_PRICES.pricePerMinute * (MERCHANT.visits[1]! / 60),
+    ]),
     gateCuts(runs, parts.noCut, 6),
     gateCards(gateRows, allCards().length),
     gateDeterminism(determinism.first, determinism.second),

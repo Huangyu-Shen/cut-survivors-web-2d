@@ -12,7 +12,7 @@ import {
 import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer, priceScale, rerollCost,
   remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, restockShelf, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
@@ -611,7 +611,7 @@ export async function startGame(): Promise<void> {
         else handledLevel += 1;
       };
       const choices = left?.choices ?? buildOffers(run, { slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool: run.character.school, tuning: OFFER_TUNING }, run.rng, CARDS_TABLE);
-      const cost = REFRESH_PRICES[Math.min(rerolls, REFRESH_PRICES.length - 1)]!;
+      const cost = rerollCost(rerolls, REFRESH_PRICES, priceScale(run, MERCHANT_PRICES));
       if (!left) recorder?.note(run, elite ? '精英奖励备选' : '升级备选', offerViews(choices, run).map(offer => offer.name).join('、'));
       const views = offerViews(choices, run);
       const pick = await showChoice(ui.root, { offers: views, cuts: remainingCuts(run), ...(left ? { cutDone: left.receipt } : {}), ...(elite ? { elite: true } : {}), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
@@ -679,7 +679,8 @@ export async function startGame(): Promise<void> {
       const shelf = (merchant.shelf ??= buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS));
       // A card cut or topped out since it was set out is replaced.
       shelf.cards = restockShelf(run, shelf.cards, undefined, CARDS_TABLE, SLOT_CAPS);
-      const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
+      const scale = priceScale(run, MERCHANT_PRICES);
+      const refresh = refreshPrice(merchant, REFRESH_PRICES, scale), heal = healPrice(merchant, MERCHANT_PRICES, scale);
       const cards: SheetCard[] = shelf.cards.map(card => {
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES), state = run.cardStates.find(s => s.card.id === card.id);
         // 满级卡已被 buildShelf 过滤，这里永远显示可买的下一级（R12：任何界面不出现 Lv6）。

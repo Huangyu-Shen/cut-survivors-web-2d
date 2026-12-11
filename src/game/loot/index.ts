@@ -17,6 +17,8 @@ export {
   healPrice,
   isCardMaxed,
   refreshPrice,
+  rerollCost,
+  priceScale,
   refreshShelf,
   shelfBook,
   tidyShelf,

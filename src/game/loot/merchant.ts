@@ -49,6 +49,11 @@ export function tierPrice(base: number, timesPurchased: number, premium: number)
   return Math.round(base * Math.pow(premium, timesPurchased));
 }
 
+/** Every price rises with the run clock: base × (1 + pricePerMinute × minutes). */
+export function priceScale(run: Run, prices: MerchantPriceTuning | null = run.merchantPrices): number {
+  return 1 + (prices?.pricePerMinute ?? 0) * (run.t / 60);
+}
+
 /** 计算买一张卡的价格（全部卡共用购买次数，R10/KTD3）。 */
 export function cardPrice(
   run: Run,
@@ -59,17 +64,23 @@ export function cardPrice(
   if (!prices) throw new Error('cardPrice requires MerchantPriceTuning');
   const owned = run.cards.owned.includes(card.id) || run.startingWeapon === card.id;
   const base = owned ? prices.cardBasePriceUpgrade : prices.cardBasePriceNew;
-  return tierPrice(base, state.cardPurchases, prices.purchasePremium);
+  return tierPrice(base * priceScale(run, prices), state.cardPurchases, prices.purchasePremium);
 }
 
-/** 刷新价格：由 REFRESH_PRICES 数组按次数查。 */
-export function refreshPrice(state: MerchantState, refreshPrices: readonly number[]): number {
-  return refreshPrices[Math.min(state.refreshCount, refreshPrices.length - 1)] ?? refreshPrices[refreshPrices.length - 1]!;
+/** The price of the next reroll: the table, then its last step again and again, never capped. */
+export function rerollCost(count: number, table: readonly number[], scale = 1): number {
+  const last = table[table.length - 1]!, step = last - (table[table.length - 2] ?? 0);
+  return Math.round((table[count] ?? last + (count - table.length + 1) * step) * scale);
+}
+
+/** 刷新价格：按本局刷新次数和时间计算。 */
+export function refreshPrice(state: MerchantState, refreshPrices: readonly number[], scale = 1): number {
+  return rerollCost(state.refreshCount, refreshPrices, scale);
 }
 
 /** 回血价格（按回血次数单独递增，KTD3）。 */
-export function healPrice(state: MerchantState, prices: MerchantPriceTuning): number {
-  return tierPrice(prices.healBasePrice, state.healPurchases, prices.healPremium);
+export function healPrice(state: MerchantState, prices: MerchantPriceTuning, scale = 1): number {
+  return tierPrice(prices.healBasePrice * scale, state.healPurchases, prices.healPremium);
 }
 
 /** 购买卡：扣金 + 全卡共用计数 +1。返回 true 表示成功；满级卡不卖（R12）。 */

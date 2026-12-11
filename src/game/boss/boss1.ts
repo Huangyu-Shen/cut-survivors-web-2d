@@ -58,6 +58,6 @@ export function bossBounty(elapsedSeconds: number, scaling: BossScalingTuning): 
     coeff = Math.max(scaling.bountyLateFloor, 1 - (lateDrop / scaling.bountyMidMinutes) * (tMin - scaling.bountyMidMinutes));
   }
   coeff = Math.max(scaling.bountyMinCoeff, coeff);
-  const gold = Math.round(scaling.bountyBase * coeff);
-  return { gold, xp: gold };
+  const base = Math.round(scaling.bountyBase * coeff);
+  return { gold: base * scaling.bountyGoldScale, xp: base };
 }

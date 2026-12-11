@@ -162,7 +162,7 @@ describe('U6 e_idle / e_roam', () => {
 });
 
 describe('U6 e_gamble', () => {
-  it('pays 10-30 gold for two real kills and punishes an unmet wager', () => {
+  it('pays 100-300 gold for two real kills and punishes an unmet wager', () => {
     const run = makeRun(['e_gamble']);
     startFight(run); pinBoss(run, 100);
     waitWindow(run);
@@ -177,8 +177,8 @@ describe('U6 e_gamble', () => {
     stepOnce(run);
     stepOnce(run);
     const gained = run.gold - gold;
-    expect(gained).toBeGreaterThanOrEqual(10);
-    expect(gained).toBeLessThanOrEqual(30);
+    expect(gained).toBeGreaterThanOrEqual(100);
+    expect(gained).toBeLessThanOrEqual(300);
 
     const punished = makeRun(['e_gamble']);
     startFight(punished); pinBoss(punished, 100);
@@ -190,7 +190,7 @@ describe('U6 e_gamble', () => {
 });
 
 describe('U6 p_chest', () => {
-  it('pays 20 gold at the marker, at most three times per battle', () => {
+  it('pays 200 gold at the marker, at most three times per battle', () => {
     const run = makeRun(['p_chest']);
     startFight(run);
     // The chest lands 150px from the caster toward the hero; at 300px away it is not on top
@@ -205,7 +205,7 @@ describe('U6 p_chest', () => {
       if (window) seen.add(window.castId);
     }
     expect(seen.size).toBe(4);
-    expect(run.gold).toBe(60);
+    expect(run.gold).toBe(600);
     expect(run.triggerPayouts['p_chest']).toBe(3);
   }, 120_000);
 });
@@ -217,11 +217,11 @@ describe('U6 cut bounty', () => {
     const boss = bossEnemy(run)!;
     boss.speed = 0; boss.damage = 0;
     // Both trigger cards: 20 + floor(20 * 0.6) = 32.
-    expect(run.boss.cutBountyTotal).toBe(32);
+    expect(run.boss.cutBountyTotal).toBe(320);
     const gold = run.gold;
     hitBoss(run, boss.hp + 10000);
     stepOnce(run);
-    expect(run.gold - gold).toBe(32);
+    expect(run.gold - gold).toBe(320);
     expect(run.boss.cutBountyTotal).toBe(0);
   });
 });

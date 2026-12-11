@@ -9,7 +9,7 @@ import {
 } from '../../src/content';
 import {
   EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun,
-  damageBreakdown, enterPortal, healPrice, isInside, refreshPrice, refreshShelf, remainingCuts,
+  damageBreakdown, enterPortal, healPrice, isInside, priceScale, refreshPrice, refreshShelf, rerollCost, remainingCuts,
   sealUnownedCard, shelfBook, stepRun, restockShelf, type HazardShapeData, type OfferChoice, type Run,
 } from '../../src/game';
 import { buildRunConfig } from '../../src/app/run-config';
@@ -360,7 +360,7 @@ function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never')
   // reroll is only spent when the level offers no card at all.
   let rerolls = 0;
   while (choices.every(c => c.kind !== 'card') && rerolls < MAX_LEVEL_REROLLS) {
-    const cost = REFRESH_PRICES[Math.min(runRerolls(run), REFRESH_PRICES.length - 1)]!;
+    const cost = rerollCost(runRerolls(run), REFRESH_PRICES, priceScale(run, MERCHANT_PRICES));
     if (run.gold < cost) break;
     run.gold -= cost;
     bumpRerolls(run);
@@ -421,7 +421,7 @@ function bestShelfCard(
 /** Gold to hold back for one heal while the hero is below 60% HP. */
 function healReserve(run: Run): number {
   return run.player.hp / Math.max(1, run.player.maxHp) < 0.6
-    ? healPrice(run.merchant, MERCHANT_PRICES)
+    ? healPrice(run.merchant, MERCHANT_PRICES, priceScale(run, MERCHANT_PRICES))
     : 0;
 }
 
@@ -434,7 +434,7 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
   const bought = new Set<string>();
   let buys = 0, heals = 0, refreshes = 0;
   for (let guard = 0; guard < 30; guard++) {
-    const heal = healPrice(run.merchant, MERCHANT_PRICES);
+    const heal = healPrice(run.merchant, MERCHANT_PRICES, priceScale(run, MERCHANT_PRICES));
     if (heals < policy.maxHeals && run.player.hp < run.player.maxHp
       && run.player.hp / run.player.maxHp < policy.healBelow && run.gold >= heal) {
       if (buyHeal(run, run.merchant, heal, MERCHANT_PRICES.healAmount)) {
@@ -455,7 +455,7 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
         }
       }
     }
-    const refresh = refreshPrice(run.merchant, REFRESH_PRICES);
+    const refresh = refreshPrice(run.merchant, REFRESH_PRICES, priceScale(run, MERCHANT_PRICES));
     // 货架空了（只剩回血）时刷新永远拿不到卡，不空刷（U1）。
     if (shelf.cards.length === 0) break;
     if (refreshes >= policy.maxRefreshes || run.gold < refresh + policy.refreshReserve) break;

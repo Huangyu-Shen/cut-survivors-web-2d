@@ -130,10 +130,10 @@ export interface Run {
   gold: number;
   /** Sub-1 gold carried from the gold bonus, so +15% / +35% bonuses are not rounded away (KTD9). */
   goldFrac?: number;
-  /** Late-run gold-drop budget accrued since `loot.lateGoldStart` (KTD1). */
-  lateGoldBudget?: number;
+  /** Kill gold banked from `loot.incomeByTime`, waiting for a kill to drop it. */
+  goldBudget?: number;
   /** Run time the budget was last accrued up to (KTD1). */
-  lateGoldBudgetAt?: number;
+  goldBudgetAt?: number;
   cuts: number;
   /** Card choices owed for killed timed elites; separate from level-ups (KTD8). */
   eliteRewards?: number;

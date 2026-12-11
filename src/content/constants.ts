@@ -79,26 +79,19 @@ export const BULLETS: BulletTuning = { ...constants.bullets, armorPenCap: consta
 /** What a kill gives: XP face value falls with time on the floor (key points [seconds, multiplier]); gold drops by chance. */
 export interface LootTuning {
   xpTime: readonly (readonly [number, number])[];
-  goldChance: number;
-  /** Kill-gold chance multiplier over global run time, `[[seconds, multiplier]]` (KTD8). */
-  goldChanceByTime: readonly (readonly [number, number])[];
   goldAmount: number;
   /** Gold from the kinds that always drop some. */
   goldGuaranteed: number;
-  /** Seconds of run time after which drops switch to the accrued late-gold budget (KTD1). */
-  lateGoldStart: number;
-  /** Gold accrued per minute into the late-gold budget after `lateGoldStart` (KTD1). */
-  lateGoldPerMinute: number;
-  /** The late-gold budget never accrues beyond this many gold (KTD1). */
-  lateGoldBudgetCap: number;
+  /** Ordinary-kill gold per minute over run time, `[[seconds, gold per minute]]`. */
+  incomeByTime: readonly (readonly [number, number])[];
+  /** Unclaimed income never banks beyond this much gold. */
+  incomeBudgetCap: number;
 }
 export const LOOT: LootTuning = {
   xpTime: constants.xp_time as unknown as LootTuning['xpTime'],
   ...constants.loot,
-  goldChanceByTime: constants.loot.goldChanceByTime as unknown as LootTuning['goldChanceByTime'],
-  lateGoldStart: constants.loot.late_gold_start,
-  lateGoldPerMinute: constants.loot.late_gold_per_minute,
-  lateGoldBudgetCap: constants.loot.late_gold_budget_cap,
+  incomeByTime: constants.loot.income_by_time as unknown as LootTuning['incomeByTime'],
+  incomeBudgetCap: constants.loot.income_budget_cap,
 };
 
 export interface OfferPoolWeights {
@@ -181,6 +174,8 @@ export interface MerchantPriceTuning {
   cardBasePriceUpgrade: number;
   healBasePrice: number;
   healAmount: number;
+  /** Share added to every shop and reroll price per minute of the run. */
+  pricePerMinute: number;
 }
 
 export const MERCHANT_PRICES: MerchantPriceTuning = {
@@ -190,6 +185,7 @@ export const MERCHANT_PRICES: MerchantPriceTuning = {
   cardBasePriceUpgrade: constants.merchant.card_base_price_upgrade,
   healBasePrice: constants.merchant.heal_base_price,
   healAmount: constants.merchant.heal_amount,
+  pricePerMinute: constants.merchant.price_per_minute,
 };
 
 /**
@@ -231,6 +227,8 @@ export interface BossScalingTuning {
   /** Extra multiplier per level once the hero is above the last anchor (R4). */
   aboveRefPerLevel: number;
   bountyBase: number;
+  /** The gold bounty is this many times the XP one. */
+  bountyGoldScale: number;
   bountyEarlyMult: number;
   bountyMidMinutes: number;
   bountyLateFloor: number;
@@ -241,6 +239,7 @@ export const BOSS_SCALING: BossScalingTuning = {
   anchors: constants.boss_scaling.anchors as unknown as readonly (readonly [number, number])[],
   aboveRefPerLevel: constants.boss_scaling.above_ref_per_level,
   bountyBase: constants.boss_scaling.bounty_base,
+  bountyGoldScale: constants.boss_scaling.bounty_gold_scale,
   bountyEarlyMult: constants.boss_scaling.bounty_early_mult,
   bountyMidMinutes: constants.boss_scaling.bounty_mid_minutes,
   bountyLateFloor: constants.boss_scaling.bounty_late_floor,

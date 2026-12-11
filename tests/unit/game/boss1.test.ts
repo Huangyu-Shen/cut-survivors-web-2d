@@ -21,16 +21,16 @@ describe('U6 BOSS time-bonus bounty', () => {
   it('0:00 → the early bounty multiple', () => {
     const b = bossBounty(0, BOSS_SCALING);
     const gold = Math.round(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyEarlyMult);
-    expect(b.gold).toBe(gold);
+    expect(b.gold).toBe(gold * BOSS_SCALING.bountyGoldScale);
     expect(b.xp).toBe(gold);
   });
   it('7:00 → the base bounty', () => {
     const b = bossBounty(420, BOSS_SCALING);
-    expect(b.gold).toBe(BOSS_SCALING.bountyBase);
+    expect(b.gold).toBe(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyGoldScale);
   });
   it('14:00 → the late floor', () => {
     const b = bossBounty(840, BOSS_SCALING);
-    expect(b.gold).toBe(Math.round(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyLateFloor));
+    expect(b.gold).toBe(Math.round(BOSS_SCALING.bountyBase * BOSS_SCALING.bountyLateFloor) * BOSS_SCALING.bountyGoldScale);
   });
 });
 
