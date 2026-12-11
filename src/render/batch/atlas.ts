@@ -28,6 +28,7 @@ const SIDE = 2048;
 const CUT = 0.6;
 const FOLD_ALPHA = 0.22;
 const FOE_SHOT_RADIUS = 12;
+const DROP_RIM = 3;
 
 /** One cell's paint; its size comes from `atlasCells`, in the same order (plan U12). */
 type Job = (c: CanvasRenderingContext2D) => void;
@@ -89,7 +90,15 @@ function pickupJobs(looks: RenderLooks): Job[] {
   // Each drop is its icon's silhouette on its own paper — no shared base plate.
   for (const drop of PICKUP_DROPS) {
     const color = DROP_PAPER[drop];
-    jobs.push(c => pieceHollow(c, pickupPolys(drop), color, 5, 0.7));
+    // A dark rim under the paper keeps the drop readable on top of coins and shards.
+    jobs.push(c => {
+      const polys = pickupPolys(drop);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * TAU;
+        pieceHollow(c, polys.map(poly => place(poly, 0, 1, Math.cos(a) * DROP_RIM, Math.sin(a) * DROP_RIM)), INK, 0, 0.7);
+      }
+      pieceHollow(c, polys, color, 5, 0.7);
+    });
   }
   return jobs;
 }

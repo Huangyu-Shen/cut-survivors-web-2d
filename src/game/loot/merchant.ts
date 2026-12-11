@@ -25,6 +25,8 @@ export interface MerchantState {
   stopY: number;
   /** Index of the next visit in the schedule. */
   visit: number;
+  /** What is set out this visit; cleared when he leaves or the shelf is refreshed. */
+  shelf?: { cards: Card[]; heal: boolean };
 }
 
 /** 初始化（在 Run 创建后首次商人生成前调用）。 */
@@ -83,6 +85,7 @@ export function refreshShelf(run: Run, state: MerchantState, price: number): boo
   if (run.gold < price) return false;
   run.gold -= price;
   state.refreshCount += 1;
+  delete state.shelf;
   return true;
 }
 
@@ -130,6 +133,26 @@ function canSell(run: Run, card: Card, book: readonly Card[], caps: SlotCapConfi
  */
 export function tidyShelf(run: Run, cards: readonly Card[], caps: SlotCapConfig, book: readonly Card[] = run.boss.cards): Card[] {
   return cards.filter(card => canSell(run, card, book, caps));
+}
+
+/**
+ * The shelf after a purchase or a change in the run: the bought slot and any slot that can no
+ * longer be sold get a new card, every other slot stays where it was. A slot with nothing
+ * left to offer is removed.
+ */
+export function restockShelf(
+  run: Run, cards: readonly Card[], bought: number | undefined, book: readonly Card[], caps: SlotCapConfig,
+): Card[] {
+  const keep = (card: Card) => !run.cards.sealed.includes(card.id) && canSell(run, card, book, caps);
+  if (cards.every((card, i) => i !== bought && keep(card))) return [...cards];
+  const taken = new Set(cards.map(card => card.id));
+  const spare = shelfBook(run, book).filter(card => !taken.has(card.id) && canSell(run, card, book, caps));
+  const out: Card[] = [];
+  cards.forEach((card, i) => {
+    const next = i !== bought && keep(card) ? card : spare.shift();
+    if (next) out.push(next);
+  });
+  return out;
 }
 
 /** 构建货架：考虑槽位满 → 只出已持有升级卡；否则混合新卡 + 升级卡。满级卡不上货架（R12）。 */
@@ -224,7 +247,7 @@ export function stepMerchant(run: Run, state: MerchantState, plan: MerchantPlan,
   const at = plan.visits[state.visit];
   if (state.phase === 'present') {
     state.countdown -= dt;
-    if (state.countdown <= 0) { state.phase = 'absent'; state.countdown = 0; state.visit += 1; }
+    if (state.countdown <= 0) { state.phase = 'absent'; state.countdown = 0; state.visit += 1; delete state.shelf; }
     return;
   }
   if (at === undefined) return;

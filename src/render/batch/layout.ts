@@ -77,7 +77,7 @@ export function flashFrames(shape: ShapeName, facings: number): number {
 /** The cell side (logical px) of one enemy shot frame. */
 export const FOE_SHOT_SIDE = 44;
 /** The cell sides (logical px) of the pickup pieces: the xp shard, one coin frame, an icon-cut drop. */
-export const PICKUP_SIDES = { xp: 30, gold: 40, card: 50 } as const;
+export const PICKUP_SIDES = { xp: 30, gold: 40, card: 92 } as const;
 
 /**
  * Every frame cell the batch atlas bakes, in paint order (plan U12): each

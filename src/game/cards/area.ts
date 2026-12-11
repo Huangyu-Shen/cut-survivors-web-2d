@@ -13,7 +13,8 @@ export const isPersistentArea = (row: Row): boolean => (row.duration ?? 0) > 1 |
  * With row.range it falls on the nearest enemy within that range (a strike); without, around the hero.
  * Persistent rows (duration > 1 or a fan) place a ground zone instead (plan U4).
  * Extra row numbers: knockback (slide enemies out), pull (slide them in), slow and slowDuration,
- * shield and shieldCap (the hero gains shield), goldPerHit, blockCount (a wall anchored ahead).
+ * shield and shieldCap (the hero gains shield), goldPerHit with goldCap (per cast), blockCount (a
+ * wall anchored ahead), needsTarget (hold the cooldown until an enemy is inside the radius).
  */
 export const area = (): Behaviour => (state, row, world, dt) => {
   state.wait = Math.max(0, state.wait - dt);
@@ -21,6 +22,7 @@ export const area = (): Behaviour => (state, row, world, dt) => {
   // triggers when the shield crosses the threshold, so zero shield has no fallback (plan U5/KTD5).
   if (row.shieldBreakThreshold !== undefined) return;
   if (state.wait > 0) return;
+  if (row.needsTarget && !world.nearest(world.hero, row.radius!)) return;
   let { x, y } = world.hero;
   let aimX = world.hero.faceX, aimY = world.hero.faceY;
   if (row.range !== undefined) {
@@ -70,6 +72,8 @@ export const area = (): Behaviour => (state, row, world, dt) => {
     slow: row.slow, slowFor: row.slowDuration,
     shield: row.shield, shieldCap: row.shieldCap,
     goldPerHit: row.goldPerHit,
+    // One purse per cast, so the cap on the card holds across everything the cast hits.
+    purse: row.goldCap === undefined ? undefined : { left: row.goldCap },
     clearMax: row.clearMax,
   });
 };

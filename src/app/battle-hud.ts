@@ -48,7 +48,7 @@ function pointers(run: Run): NonNullable<HudView['pointers']> {
     out.push({ angle: toward(m), text: merchantPointerText(m.phase, m.countdown), color: 'gold' });
   }
   const gate = run.boss.portal;
-  if (gate) out.push({ angle: toward(gate), text: '传送门', color: 'blue' });
+  if (gate && wantsPointer(gate, run.player)) out.push({ angle: toward(gate), text: '传送门', color: 'blue' });
   return out;
 }
 

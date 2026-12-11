@@ -10,7 +10,7 @@ import {
 import {
   EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal, cardPrice, createRun,
   damageBreakdown, enterPortal, healPrice, isInside, refreshPrice, refreshShelf, remainingCuts,
-  sealUnownedCard, shelfBook, stepRun, tidyShelf, type HazardShapeData, type OfferChoice, type Run,
+  sealUnownedCard, shelfBook, stepRun, restockShelf, type HazardShapeData, type OfferChoice, type Run,
 } from '../../src/game';
 import { buildRunConfig } from '../../src/app/run-config';
 import { MAX_LEVEL_REROLLS, NEVER_SHOP, OFFER_HEAL_BELOW, SMART_SHOP, type ShopPolicy } from './policy';
@@ -447,7 +447,7 @@ export function shopVisit(run: Run, mainSchool: string, policy: ShopPolicy, reco
           applyOffer(run, { kind: 'card', card, isUpgrade: owns(run, card.id) }, CARDS);
           record.purchases += 1; record.goldSpent += price;
           bought.add(card.id); buys += 1;
-          shelf.cards = tidyShelf(run, shelf.cards, SLOT_CAPS, CARDS);
+          shelf.cards = restockShelf(run, shelf.cards, shelf.cards.indexOf(card), CARDS, SLOT_CAPS);
           continue;
         }
       }

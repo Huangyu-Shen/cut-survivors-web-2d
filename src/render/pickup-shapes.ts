@@ -13,8 +13,8 @@ export type PickupDrop = (typeof PICKUP_DROPS)[number];
 /** Every pickup silhouette the guard test compares. */
 export type PickupSilhouette = PickupDrop | 'gold' | 'xp';
 
-/** Logical radius the icon silhouettes are cut at (fits the 50px atlas cell with its shadow). */
-const ICON_RADIUS = 16;
+/** Logical radius the icon silhouettes are cut at (fits its atlas cell with its outline and shadow). */
+const ICON_RADIUS = 30;
 
 /**
  * The polygons of one pickup's silhouette, centred on the origin: an icon's

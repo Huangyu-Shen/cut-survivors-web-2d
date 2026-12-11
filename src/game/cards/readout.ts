@@ -140,7 +140,7 @@ export const READOUT_INTERNAL_FIELDS: Readonly<Record<Template, readonly string[
     // than a stat row: the card text names them (U16/U17).
     'returning', 'returnDamageScale', 'burstRadius', 'burstDamage', 'burnDamage', 'burnDuration', 'burnTick',
   ],
-  area: ['shieldBreakThreshold'],
+  area: ['shieldBreakThreshold', 'needsTarget'],
   melee: [],
   orbit: ['spin'],
   summon: ['pulse'],

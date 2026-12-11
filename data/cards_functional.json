@@ -519,7 +519,8 @@
         {
           "damage": 24,
           "cooldown": 2,
-          "radius": 100,
+          "radius": 200,
+          "needsTarget": 1,
           "duration": 0.6,
           "tick": 0.2,
           "count": 8,
@@ -529,7 +530,8 @@
         {
           "damage": 27,
           "cooldown": 1.9,
-          "radius": 105,
+          "radius": 215,
+          "needsTarget": 1,
           "duration": 0.7,
           "tick": 0.2,
           "count": 9,
@@ -539,7 +541,8 @@
         {
           "damage": 30,
           "cooldown": 1.8,
-          "radius": 110,
+          "radius": 230,
+          "needsTarget": 1,
           "duration": 0.8,
           "tick": 0.2,
           "count": 10,
@@ -549,7 +552,8 @@
         {
           "damage": 36,
           "cooldown": 1.7,
-          "radius": 115,
+          "radius": 250,
+          "needsTarget": 1,
           "duration": 0.8,
           "tick": 0.2,
           "count": 12,
@@ -559,7 +563,8 @@
         {
           "damage": 46,
           "cooldown": 1.6,
-          "radius": 120,
+          "radius": 280,
+          "needsTarget": 1,
           "duration": 0.9,
           "tick": 0.2,
           "count": 14,

@@ -20,6 +20,7 @@ export {
   refreshShelf,
   shelfBook,
   tidyShelf,
+  restockShelf,
   stepMerchant,
   type MerchantPlan,
   type MerchantState,

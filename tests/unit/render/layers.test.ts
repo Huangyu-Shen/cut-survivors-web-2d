@@ -21,7 +21,7 @@ import { createPrefsStore } from '../../../src/platform';
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers, hero', () => {
     // bursts holds only enemy impacts and the big moments; what the player scatters sits in strikes.
-    expect([...LAYER_ORDER]).toEqual(['zones', 'crowd', 'strikes', 'warnings', 'actors', 'bursts', 'numbers', 'hero']);
+    expect([...LAYER_ORDER]).toEqual(['zones', 'crowd', 'strikes', 'warnings', 'actors', 'bursts', 'numbers', 'drops', 'hero']);
   });
 
   it('gives every layer a strictly higher zIndex than the one below it', () => {

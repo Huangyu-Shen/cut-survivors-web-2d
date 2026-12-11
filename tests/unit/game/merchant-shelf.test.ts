@@ -6,7 +6,7 @@ import { buildRunConfig } from '../../../src/app/run-config';
 import { offerViews } from '../../../src/app/offers';
 import { CHARACTERS, SLOT_CAPS, allCards } from '../../../src/content';
 import {
-  applyOffer, buildShelf, buyCard, createMerchantState, createRun, shelfBook, tidyShelf, type Run,
+  applyOffer, buildShelf, buyCard, createMerchantState, createRun, shelfBook, tidyShelf, restockShelf, type Run,
 } from '../../../src/game';
 
 const BOOK = allCards();
@@ -121,5 +121,18 @@ describe('R12: the shelf already on screen is tidied after a purchase', () => {
     expect(buyCard(run, held.card, state, 40)).toBe(false);
     expect(run.gold).toBe(999);
     expect(state.cardPurchases).toBe(0);
+  });
+});
+
+describe('restockShelf', () => {
+  it('replaces only the bought slot and leaves the others where they were', () => {
+    const run = makeRun(5);
+    const cards = BOOK;
+    const shelf = buildShelf(run, createMerchantState(), shelfBook(run, cards), SLOT_CAPS).cards;
+    const next = restockShelf(run, shelf, 1, cards, SLOT_CAPS);
+    expect(next).toHaveLength(shelf.length);
+    expect(next[0]).toBe(shelf[0]);
+    expect(next[2]).toBe(shelf[2]);
+    expect(next[1]!.id).not.toBe(shelf[1]!.id);
   });
 });

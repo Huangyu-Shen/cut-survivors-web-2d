@@ -229,7 +229,8 @@ function startFight(run: Run, def: BossDef): void {
   const { x, y } = run.player;
   // Attachments are not crowd: keep their bodies, trim only normal enemies.
   const attachments = run.enemies.enemies.filter(e => isAttachment(e));
-  const normals = run.enemies.enemies.filter(e => !isAttachment(e));
+  // A timed elite left alive stays behind, reward and all (the portal prompt says so).
+  const normals = run.enemies.enemies.filter(e => !isAttachment(e) && !e.reward);
   normals.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
   const kept = normals.slice(0, Math.max(0, run.enemies.cap - 1));
   // An elite cut by the crowd cap takes its artifacts with it instead of leaving orphans.

@@ -21,6 +21,9 @@ export interface BatchCounts {
   foeShots: number;
 }
 
+/** Starting slots for heal, magnet and bomb pickups; rarely more than a handful lie about. */
+const DROP_CAP = 32;
+
 /** What the battle exposes through stats().batch for the end-to-end checks. */
 export interface BatchStats extends BatchCounts {
   /** Crowd particles drawn in the hit-flash frame this frame. */
@@ -32,11 +35,14 @@ export interface BatchStats extends BatchCounts {
 export interface Batch {
   readonly crowd: Sheet;
   readonly loot: Sheet;
+  /** Heal, magnet and bomb, drawn above the fight so nothing buries them. */
+  readonly drops: Sheet;
   readonly foeShots: Sheet;
   /** Times a sheet had to grow since the battle began; a measured run needs 0. */
   readonly overflow: number;
   ensureCrowd(n: number): void;
   ensureLoot(n: number): void;
+  ensureDrops(n: number): void;
   ensureFoeShots(n: number): void;
   /** Particles in use in each sheet this frame. */
   counts(): BatchCounts;
@@ -63,6 +69,8 @@ export function makeBatch(atlas: BatchAtlas, caps: BatchCaps, layers: Layers, pi
   if (!first) throw new Error('the batch atlas has no crowd kinds');
   const crowd = sheet(caps.crowd, first.normal[0]!, atlas.scale);
   const loot = sheet(caps.loot, atlas.loot.xp, atlas.scale);
+  const drops = sheet(DROP_CAP, atlas.loot.heal, atlas.scale);
+  layers.drops.addChild(drops.view);
   const foeShots = sheet(caps.foeShots, atlas.foeShots[0]!, atlas.scale);
   layers.crowd.addChild(crowd.view);
   // After the ground hazards and pulls, exactly where the old shot sprites sat.
@@ -78,12 +86,14 @@ export function makeBatch(atlas: BatchAtlas, caps: BatchCaps, layers: Layers, pi
   return {
     crowd,
     loot,
+    drops,
     foeShots,
     get overflow() { return overflow; },
     ensureCrowd: n => grow(crowd, n),
     ensureLoot: n => grow(loot, n),
+    ensureDrops: n => grow(drops, n),
     ensureFoeShots: n => grow(foeShots, n),
-    counts: () => ({ crowd: crowd.count, loot: loot.count, foeShots: foeShots.count }),
-    leaks: () => spritesIn(layers.crowd) + spritesIn(layers.warnings) + spritesIn(pickupSlot),
+    counts: () => ({ crowd: crowd.count, loot: loot.count + drops.count, foeShots: foeShots.count }),
+    leaks: () => spritesIn(layers.crowd) + spritesIn(layers.warnings) + spritesIn(pickupSlot) + spritesIn(layers.drops),
   };
 }

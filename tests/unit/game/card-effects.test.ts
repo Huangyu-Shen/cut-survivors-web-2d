@@ -445,12 +445,18 @@ describe('melee and projectile card extras (U3)', () => {
     expect(run.enemies.enemies[0]!.hp).toBeCloseTo(1000 - (row.damage! - 10 * (1 - row.armorPen!)));
   });
 
-  it('e_banknote drops gold on every enemy it hits', () => {
+  it('e_banknote drops no more gold per cast than its cap', () => {
     const run = arena(['e_banknote'], [[50, 0], [0, 60]]);
     hit(run);
     const gold = run.pickups.filter(p => p.kind === 'gold');
-    expect(gold).toHaveLength(2);
-    expect(gold.every(g => g.value === 1)).toBe(true);
+    expect(run.enemies.enemies.every(e => e.hp < 1000)).toBe(true);
+    expect(gold.reduce((sum, g) => sum + g.value, 0)).toBe(1);
+  });
+
+  it('e_banknote keeps its cooldown until an enemy is in reach', () => {
+    const run = arena(['e_banknote']);
+    expect(play(run, 0.1)).toHaveLength(0);
+    expect(run.cardStates[0]!.wait).toBe(0);
   });
 
   it('Covers AE1. e_debtblade spends gold only when the swing lands', () => {

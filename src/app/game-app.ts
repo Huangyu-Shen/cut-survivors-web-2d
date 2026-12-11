@@ -13,7 +13,7 @@ import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
   cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
-  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, tidyShelf, type Run,
+  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, restockShelf, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, downloadText, runStore, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
@@ -665,14 +665,14 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     const merchant = run.merchant;
-    let shelf = null as ReturnType<typeof buildShelf> | null;
     // 悟道结果提示（KTD5）：买卡触发时显示在货架副标题上。
     let notice: string | undefined;
     const mmss = (n: number): string => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
     for (;;) {
-      if (!shelf) {
-        shelf = buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS);
-      }
+      // The shelf stays on the stall for the whole visit: reopening shows the same goods.
+      const shelf = (merchant.shelf ??= buildShelf(run, merchant, shelfBook(run, CARDS_TABLE), SLOT_CAPS));
+      // A card cut or topped out since it was set out is replaced.
+      shelf.cards = restockShelf(run, shelf.cards, undefined, CARDS_TABLE, SLOT_CAPS);
       const refresh = refreshPrice(merchant, REFRESH_PRICES), heal = healPrice(merchant, MERCHANT_PRICES);
       const cards: SheetCard[] = shelf.cards.map(card => {
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES), state = run.cardStates.find(s => s.card.id === card.id);
@@ -684,7 +684,7 @@ export async function startGame(): Promise<void> {
       if (ticket !== generation) return;
       if ('button' in pick) {
         if (pick.button === 0) break;
-        if (refreshShelf(run, merchant, refresh)) { shelf = null; recorder?.note(run, '刷新货架', `${refresh} 金`); }
+        if (refreshShelf(run, merchant, refresh)) { recorder?.note(run, '刷新货架', `${refresh} 金`); }
       } else if (pick.card < shelf.cards.length) {
         const card = shelf.cards[pick.card]!;
         const price = cardPrice(run, card, merchant, MERCHANT_PRICES);
@@ -695,8 +695,8 @@ export async function startGame(): Promise<void> {
             notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
             recorder?.note(run, '悟道', settled.comprehension.name);
           }
-          // 买后整理当前货架：悟道升满的、槽位已满的新卡都撤下（R12）。
-          shelf.cards = tidyShelf(run, shelf.cards, SLOT_CAPS, CARDS_TABLE);
+          // Only the bought slot gets new goods; slots that can no longer be sold are swapped too (R12).
+          shelf.cards = restockShelf(run, shelf.cards, pick.card, CARDS_TABLE, SLOT_CAPS);
         }
         syncCodex(run);
       } else if (buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount)) recorder?.note(run, '购买', `回血 ${heal} 金`);
@@ -721,9 +721,10 @@ export async function startGame(): Promise<void> {
     run.player.vy = 0;
     pointer.release();
     draw();
+    const eliteWaiting = run.enemies.enemies.some(e => e.reward && e.hp > 0);
     const pick = await showSheet(ui.root, {
       title: '传送门已开启',
-      subtitle: def ? `挑战本层守卫：${def.name}` : '是否进入 BOSS 战？',
+      subtitle: `${def ? `挑战本层守卫：${def.name}` : '是否进入 BOSS 战？'}${eliteWaiting ? '　·　还有精英没打，进去会放弃它的奖励' : ''}`,
       buttons: ['立即挑战', '继续发育'],
       rows: [['当前等级', String(run.level)], ['剩余剪刀', String(remainingCuts(run))], ['已剪卡牌', String(run.cards.sealed.length)]],
     });
