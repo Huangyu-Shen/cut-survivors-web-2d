@@ -12,8 +12,8 @@ import {
 import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
   EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyHeal,
-  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, isCardMaxed, refreshPrice, refreshShelf, currentLayer,
-  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, type Run,
+  cardPrice, cardReadout, createRun, damageBreakdown, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer,
+  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, tidyShelf, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
@@ -530,6 +530,8 @@ export async function startGame(): Promise<void> {
         continue;
       }
       const settled = applyOffer(run, choice, CARDS_TABLE);
+      // 上一条提示已经在这张选卡纸条上看过了；只有最后一次选卡的结果才单独弹页。
+      notice = undefined;
       if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
       handledLevel += 1;
       syncCodex(run);
@@ -582,9 +584,8 @@ export async function startGame(): Promise<void> {
         if (buyCard(run, card, merchant, cardPrice(run, card, merchant, MERCHANT_PRICES))) {
           const settled = applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
           if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
-          // 买到满级后从当前货架移除（R12）。
-          const at = shelf.cards.indexOf(card);
-          if (at >= 0 && isCardMaxed(run, card)) shelf.cards.splice(at, 1);
+          // 买后整理当前货架：悟道升满的、槽位已满的新卡都撤下（R12）。
+          shelf.cards = tidyShelf(run, shelf.cards, SLOT_CAPS, CARDS_TABLE);
         }
         syncCodex(run);
       } else buyHeal(run, merchant, heal, MERCHANT_PRICES.healAmount);

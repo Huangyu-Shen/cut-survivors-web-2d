@@ -6,7 +6,7 @@ import { buildRunConfig } from '../../../src/app/run-config';
 import { offerViews } from '../../../src/app/offers';
 import { CHARACTERS, SLOT_CAPS, allCards } from '../../../src/content';
 import {
-  applyOffer, buildShelf, createMerchantState, createRun, shelfBook, type Run,
+  applyOffer, buildShelf, buyCard, createMerchantState, createRun, shelfBook, tidyShelf, type Run,
 } from '../../../src/game';
 
 const BOOK = allCards();
@@ -92,5 +92,34 @@ describe('R12: maxed cards never reach the shelf', () => {
     for (const c of shelf.cards) {
       expect(owned.some(o => o.id === c.id), `${c.id} 满级仍在货架`).toBe(false);
     }
+  });
+});
+
+describe('R12: the shelf already on screen is tidied after a purchase', () => {
+  it('drops a card that 悟道 topped out although another card was bought', () => {
+    const run = makeRun(3);
+    const held = run.cardStates[0]!;
+    held.level = held.card.levels.length - 1;
+    const other = BOOK.find(c => c.id !== held.card.id)!;
+    expect(tidyShelf(run, [held.card, other], SLOT_CAPS).map(c => c.id)).toEqual([other.id]);
+  });
+
+  it('drops new cards once their slot is full', () => {
+    const run = makeRun(3);
+    const attacks = BOOK.filter(c => c.slot === 'attack' && c.id !== run.startingWeapon);
+    run.cards.owned = [run.startingWeapon, ...attacks.slice(0, SLOT_CAPS.attack - 1).map(c => c.id)];
+    const unowned = attacks[SLOT_CAPS.attack]!;
+    expect(tidyShelf(run, [unowned], SLOT_CAPS)).toEqual([]);
+  });
+
+  it('refuses to sell a maxed card and takes no gold', () => {
+    const run = makeRun(3);
+    const held = run.cardStates[0]!;
+    held.level = held.card.levels.length - 1;
+    run.gold = 999;
+    const state = createMerchantState();
+    expect(buyCard(run, held.card, state, 40)).toBe(false);
+    expect(run.gold).toBe(999);
+    expect(state.cardPurchases).toBe(0);
   });
 });

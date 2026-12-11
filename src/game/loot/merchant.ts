@@ -70,9 +70,9 @@ export function healPrice(state: MerchantState, prices: MerchantPriceTuning): nu
   return tierPrice(prices.healBasePrice, state.healPurchases, prices.healPremium);
 }
 
-/** 购买卡：扣金 + 全卡共用计数 +1。返回 true 表示成功。 */
+/** 购买卡：扣金 + 全卡共用计数 +1。返回 true 表示成功；满级卡不卖（R12）。 */
 export function buyCard(run: Run, card: Card, state: MerchantState, price: number): boolean {
-  if (run.gold < price) return false;
+  if (run.gold < price || isCardMaxed(run, card)) return false;
   run.gold -= price;
   state.cardPurchases += 1;
   return true;
@@ -113,6 +113,23 @@ export function bossKickMerchant(run: Run, state: MerchantState): void {
 export function isCardMaxed(run: Run, card: Card): boolean {
   const state = run.cardStates.find(s => s.card.id === card.id);
   return state !== undefined && state.level >= state.card.levels.length - 1;
+}
+
+/** True when the stall may still sell this card: not maxed, and a new card only into an open slot. */
+function canSell(run: Run, card: Card, book: readonly Card[], caps: SlotCapConfig): boolean {
+  if (run.cards.owned.includes(card.id) || run.startingWeapon === card.id || run.cardStates.some(s => s.card.id === card.id)) {
+    return !isCardMaxed(run, card);
+  }
+  const held = new Set([...run.cards.owned, run.startingWeapon]);
+  return book.filter(c => held.has(c.id) && c.slot === card.slot).length < caps[card.slot];
+}
+
+/**
+ * Re-checks the shelf on screen after a purchase (R12): 悟道 may have topped out another
+ * card on it, and the bought card may have filled the last slot.
+ */
+export function tidyShelf(run: Run, cards: readonly Card[], caps: SlotCapConfig, book: readonly Card[] = run.boss.cards): Card[] {
+  return cards.filter(card => canSell(run, card, book, caps));
 }
 
 /** 构建货架：考虑槽位满 → 只出已持有升级卡；否则混合新卡 + 升级卡。满级卡不上货架（R12）。 */

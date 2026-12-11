@@ -19,6 +19,7 @@ export {
   refreshPrice,
   refreshShelf,
   shelfBook,
+  tidyShelf,
   stepMerchant,
   type MerchantPlan,
   type MerchantState,
