@@ -44,7 +44,7 @@ export function damageViews(record: RunRecord, words: ChartWords, looks: RunLogL
 }
 
 /** Gold in and out, minute by minute. */
-function goldByMinute(points: readonly RunPoint[], looks: RunLogLooks): ChartSpec {
+function goldByMinute(points: readonly RunPoint[], marks: readonly Mark[], looks: RunLogLooks): ChartSpec {
   const minutes: { earned: number; spent: number }[] = [];
   let before = { earned: 0, spent: 0 };
   for (const p of points) {
@@ -56,7 +56,7 @@ function goldByMinute(points: readonly RunPoint[], looks: RunLogLooks): ChartSpe
     before = p;
   }
   return {
-    kind: 'columns', title: '每分钟金币', labels: minutes.map((_, i) => `${i + 1}分`),
+    kind: 'columns', title: '每分钟金币', marks, secondsPerColumn: 60, labels: minutes.map((_, i) => `${i + 1}分`),
     series: [
       { name: '收入', color: looks.series_colors[0]!, values: minutes.map(m => m.earned) },
       { name: '花费', color: looks.series_colors[1]!, values: minutes.map(m => m.spent) },
@@ -90,7 +90,7 @@ function floorSeconds(points: readonly RunPoint[]): number[] {
 }
 
 /** HP lost by kind in each slice of the run. */
-function takenOverTime(points: readonly RunPoint[], words: ChartWords, looks: RunLogLooks): ChartSpec {
+function takenOverTime(points: readonly RunPoint[], marks: readonly Mark[], words: ChartWords, looks: RunLogLooks): ChartSpec {
   const buckets = looks.time_buckets, width = Math.max(1, (last(points)?.t ?? 0) / buckets);
   const kinds = Object.entries(last(points)?.taken ?? {}).sort((a, b) => b[1] - a[1]).map(([kind]) => kind);
   const sums = kinds.map(() => new Array<number>(buckets).fill(0));
@@ -102,10 +102,22 @@ function takenOverTime(points: readonly RunPoint[], words: ChartWords, looks: Ru
   }
   const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   return {
-    kind: 'heat', title: '什么时候被什么打（扣血）', color: looks.series_colors[3]!, cols: buckets, rows: Math.max(1, kinds.length),
+    kind: 'heat', title: '什么时候被什么打（扣血）', marks, secondsPerColumn: width, color: looks.series_colors[3]!, cols: buckets, rows: Math.max(1, kinds.length),
     rowLabels: kinds.map(words.kind), colLabels: Array.from({ length: buckets }, (_, i) => clock(i * width)),
     cells: sums.flatMap((row, r) => row.map((value, col) => ({ col, row: r, value }))).filter(c => c.value > 0),
   };
+}
+
+/** Rows the bar chart has room for; beyond them the smallest fold into 其他. */
+const BAR_ROWS = 13;
+
+function sourceRows(dealt: Record<string, number>, words: ChartWords, color: (key: string) => string, looks: RunLogLooks): Slice[] {
+  const sorted = Object.entries(dealt).sort((a, b) => b[1] - a[1]);
+  const shown = sorted.length > BAR_ROWS ? BAR_ROWS - 1 : sorted.length;
+  const rows = sorted.slice(0, shown).map(([key, value]) => ({ name: words.source(key), value, color: color(key) }));
+  const rest = sorted.slice(shown).reduce((sum, [, value]) => sum + value, 0);
+  if (rest > 0) rows.push({ name: '其他', value: rest, color: looks.other_color });
+  return rows;
 }
 
 /** Every page of the run's charts. */
@@ -123,7 +135,7 @@ export function chartTabs(record: RunRecord, report: Report, words: ChartWords, 
     {
       name: '伤害', layout: 'row', charts: [share!.charts[0]!, {
         kind: 'bars', title: '各来源总伤害',
-        rows: Object.entries(dealt).sort((a, b) => b[1] - a[1]).slice(0, 13).map(([key, value]) => ({ name: words.source(key), value, color: color(key) })),
+        rows: sourceRows(dealt, words, color, looks),
       }],
     },
     { name: '走势', layout: 'row', charts: trend!.charts },
@@ -135,7 +147,7 @@ export function chartTabs(record: RunRecord, report: Report, words: ChartWords, 
     },
     { name: '节奏', layout: 'column', charts: [one('等级', '等级', points.map(p => p.level)), one('累计击杀', '击杀', points.map(p => p.kills))] },
     {
-      name: '经济', layout: 'row', charts: [goldByMinute(points, looks), {
+      name: '经济', layout: 'row', charts: [goldByMinute(points, marks, looks), {
         kind: 'bars', title: '每层用时（秒）',
         rows: floorSeconds(points).map((value, i) => ({ name: (report.layers[i]?.name ?? `第 ${i + 1} 层`).split('·')[0]!.trim(), value, color: blue })),
       }],
@@ -146,7 +158,7 @@ export function chartTabs(record: RunRecord, report: Report, words: ChartWords, 
         fieldMap('受伤位置（扣血）', record.hits, record.dwell, red),
       ],
     },
-    { name: '受伤时段', layout: 'row', charts: [takenOverTime(points, words, looks)] },
+    { name: '受伤时段', layout: 'row', charts: [takenOverTime(points, marks, words, looks)] },
     {
       name: '性能', layout: 'column', charts: [
         {

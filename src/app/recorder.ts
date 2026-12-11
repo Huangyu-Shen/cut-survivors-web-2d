@@ -59,6 +59,8 @@ export interface Recorder {
   /** Adds a point for this instant, so the record ends where the run did. */
   close(run: Run, takePerf: () => PerfSlice | null): void;
   readonly record: RunRecord;
+  /** The record with this instant added, for a page opened between two points. */
+  upTo(run: Run): RunRecord;
 }
 
 interface Seen {
@@ -148,9 +150,9 @@ export function createRecorder(config: RunLogLooks, now: () => number): Recorder
   const cell = (run: Run): string => `${Math.floor(run.player.x / config.heat_cell)}:${Math.floor(run.player.y / config.heat_cell)}`;
   const add = (cells: HeatCells, key: string, value: number): void => { cells[key] = (cells[key] ?? 0) + value; };
 
-  function point(run: Run, takePerf: () => PerfSlice | null): void {
+  function pointAt(run: Run, perf: PerfSlice | null): RunPoint {
     const boss = run.enemies.enemies.find(enemy => enemy.boss === true);
-    record.points.push({
+    return {
       t: run.t,
       hp: run.player.hp,
       shield: run.player.shield,
@@ -165,13 +167,19 @@ export function createRecorder(config: RunLogLooks, now: () => number): Recorder
       bossHp: boss ? Math.max(0, boss.hp) : 0,
       dealt: Object.fromEntries(damageBreakdown(run).rows.map(row => [row.key, row.effective])),
       taken: { ...run.telemetry.damageByKind },
-      perf: takePerf(),
-    });
+      perf,
+    };
   }
+
+  const point = (run: Run, takePerf: () => PerfSlice | null): void => { record.points.push(pointAt(run, takePerf())); };
 
   return {
     record,
     note,
+    upTo(run) {
+      const last = record.points[record.points.length - 1];
+      return last && run.t <= last.t ? record : { ...record, points: [...record.points, pointAt(run, null)] };
+    },
     observe(run, dt, takePerf) {
       const before = seen;
       diff(run);

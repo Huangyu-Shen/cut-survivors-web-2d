@@ -109,3 +109,26 @@ test('five kept runs fit the recent-runs sheet', async ({ page }) => {
   expect(boxes.every(box => box.left >= 0 && box.right <= width)).toBe(true);
   await page.screenshot({ path: `${SHOTS}/v016-recent-runs.png` });
 });
+
+test('a death at the right edge of a time chart keeps its label on the chart', async ({ page }) => {
+  await open(page, 'scene=play&manual=1');
+  await fight(page, 20);
+  await page.evaluate(() => {
+    const game = window.game!;
+    (game.state as { player: { hp: number } }).player.hp = 1;
+    for (let i = 0; i < 600 && game.scene === 'play'; i++) game.step(60, false);
+    game.step(1);
+  });
+  await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
+  await click(page, '数据图表');
+  await click(page, '生存');
+  await settleInterface(page);
+  const inside = await page.locator('svg.chart').first().evaluate(svg => {
+    const label = [...svg.querySelectorAll('text')].find(t => t.textContent === '死亡');
+    if (!label) return false;
+    const a = label.getBoundingClientRect(), b = svg.getBoundingClientRect();
+    return a.left >= b.left && a.right <= b.right;
+  });
+  expect(inside).toBe(true);
+  await page.screenshot({ path: `${SHOTS}/v016-chart-death.png` });
+});

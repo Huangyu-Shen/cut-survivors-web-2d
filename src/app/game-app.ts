@@ -264,7 +264,7 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     const { rows, total } = damageSheet();
-    await showDamage(ui.root, rows, total, STATS_VIEW.recent_seconds, recorder ? damageViews(recorder.record, WORDS, RUN_LOG) : []);
+    await showDamage(ui.root, rows, total, STATS_VIEW.recent_seconds, recorder ? damageViews(recorder.upTo(run), WORDS, RUN_LOG) : []);
     if (ticket !== generation) return;
     scene = from;
     // The Tab or Escape that closed the panel must not fire again on the next step,
@@ -509,7 +509,8 @@ export async function startGame(): Promise<void> {
   async function copyReport(report: Report): Promise<void> {
     // A slow clipboard rejection must never land a fallback on a newer screen (review P2).
     const ticket = generation;
-    const text = reportText(report);
+    // The copied summary stays as it was: frames only for those who asked to see them (R8).
+    const text = reportText(showFps ? report : { ...report, perf: null });
     const copied = await copyText(text, () => navigator.clipboard);
     if (ticket !== generation) return;
     if (copied) {
@@ -630,6 +631,7 @@ export async function startGame(): Promise<void> {
         }
         continue;
       }
+      recorder?.note(run, '选了', offerViews(choices, run)[pick.index]!.name);
       const settled = applyOffer(run, choice, CARDS_TABLE);
       // 上一条提示已经在这张选卡纸条上看过了；只有最后一次选卡的结果才单独弹页。
       notice = undefined;
@@ -689,7 +691,10 @@ export async function startGame(): Promise<void> {
         if (buyCard(run, card, merchant, price)) {
           recorder?.note(run, '购买', `${card.name} ${price} 金`);
           const settled = applyOffer(run, { kind: 'card', card, isUpgrade: run.cardStates.some(s => s.card.id === card.id) }, CARDS_TABLE);
-          if (settled.comprehension) notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
+          if (settled.comprehension) {
+            notice = `悟道：「${settled.comprehension.name}」升到 Lv${settled.comprehension.level}`;
+            recorder?.note(run, '悟道', settled.comprehension.name);
+          }
           // 买后整理当前货架：悟道升满的、槽位已满的新卡都撤下（R12）。
           shelf.cards = tidyShelf(run, shelf.cards, SLOT_CAPS, CARDS_TABLE);
         }
