@@ -154,6 +154,39 @@ describe('battle report (U9/KTD10)', () => {
     expect(reportText(report)).toContain('结果：主动结束');
   });
 
+  it('prints the performance paragraph only when the run was monitored', () => {
+    const run = fallen();
+    const perf = {
+      startedAt: 75, recordedSeconds: 300, frames: 17475, averageFps: 58.25, worstFps: 41,
+      hitches: 3, hitchMs: 30, longestGapMs: 120.4, estimatedHz: 60,
+      minutes: [
+        { minute: 0, fps: 57.5, lowestFps: 48, enemies: 320, layer: LAYERS[0]!.name, boss: false },
+        { minute: 1, fps: 54, lowestFps: 0, enemies: 40, layer: LAYERS[0]!.name, boss: false },
+      ],
+      gpu: 'ANGLE (Intel, Intel(R) UHD Graphics)',
+      canvas: { width: 1600, height: 900 },
+    };
+    const report = buildReport(run, 'dev', UI_TEXT, perf);
+    expect(report.perf).toBe(perf);
+    const text = reportText(report);
+    for (const marker of [
+      '性能（游戏内监测）：',
+      '记录时长：05:00（从 01:15 起记录）',
+      '平均帧数：58.3',
+      '最差时段：41.0 帧',
+      '明显卡顿（超过 30 毫秒）：3 次',
+      '最长一次停顿：120.4 毫秒',
+      '逐分钟：',
+      `第 1 分钟：平均 57.5 帧，最低 48.0 帧，怪物 320，${LAYERS[0]!.name}，首领 否`,
+      `第 2 分钟：平均 54.0 帧，最低 —（不足 1 秒），怪物 40，${LAYERS[0]!.name}，首领 否`,
+      '环境：版本 dev，画面 1600×900，显卡 ANGLE (Intel, Intel(R) UHD Graphics)，估计刷新率 60 赫兹',
+    ]) {
+      expect(text, `${marker} is in the copied report`).toContain(marker);
+    }
+    expect(text).not.toContain('{');
+    expect(reportText(buildReport(run, 'dev', UI_TEXT)), 'no paragraph without the monitor').not.toContain('性能（游戏内监测）');
+  });
+
   it('formats durations as mm:ss', () => {
     expect(mmss(0)).toBe('00:00');
     expect(mmss(192)).toBe('03:12');

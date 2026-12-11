@@ -11,5 +11,11 @@
     "width_names": 240,
     "width_values": 320,
     "opacity_min": 0.2
+  },
+  "perf": {
+    "text_refresh_seconds": 0.5,
+    "hitch_ms": 30,
+    "worst_segment_seconds": 10,
+    "refresh_rates": [60, 75, 90, 120, 144, 165, 240]
   }
 }

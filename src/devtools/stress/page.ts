@@ -12,13 +12,13 @@
 // The battle it drives is the shipped one (createRun + createStage), not a stand-in.
 
 import settings from '../../../data/devtools_stress.json';
-import { CHARACTERS } from '../../content';
+import { CHARACTERS, STATS_VIEW } from '../../content';
 import { STEP, makeFixedStep } from '../../core';
-import { createRun, isAttachment, stepRun, type Run } from '../../game';
+import { createRun, currentLayer, isAttachment, stepRun, type Run } from '../../game';
 import { install, manual, params } from '../../hook';
 import { createKeyboard } from '../../platform';
 import { createStage } from '../../render';
-import { battleHudView, buildRunConfig, createDamageHud } from '../../app';
+import { battleHudView, buildRunConfig, createDamageHud, createPerfMonitor } from '../../app';
 import { makeHud, makeStage } from '../../ui';
 import { judge, type Rules, type Verdict } from './judge';
 import { keepLoad, loadRun, type LoadCounts } from './load';
@@ -96,6 +96,10 @@ export async function startStress(): Promise<void> {
     const hud = makeHud(makeStage(document.body).root);
     return { hud, damage: createDamageHud(hud.root) };
   })() : undefined;
+  // The same frame recorder the game runs, fed from this page's own loop while
+  // the DOM HUD is mounted, so its corner readout costs what the real one does.
+  const perf = createPerfMonitor(STATS_VIEW.perf);
+  perf.setEnabled(dom !== undefined, 0);
 
   let phase: 'free' | 'measuring' | 'done' = 'free';
   let steps = 0;
@@ -113,6 +117,8 @@ export async function startStress(): Promise<void> {
   function begin(): void {
     state = fresh();
     dom?.damage.reset();
+    perf.reset();
+    perf.setEnabled(dom !== undefined, 0);
     phase = 'measuring'; steps = 0; frames = 0; elapsed = 0; verdict = undefined; window.stressResult = undefined;
     counted = 0; peakBig = 0; bigSum = 0; nearFrames = 0; nearSum = 0; hitsBefore = stage.stats().effects.hits;
     stage.show('play', state);
@@ -159,7 +165,14 @@ export async function startStress(): Promise<void> {
     stage.animate(seconds, state);
     stage.show('play', state, [], alpha);
     if (dom) {
-      dom.hud.update({ ...battleHudView(state), leftInset: dom.damage.reach('values') });
+      perf.sample({
+        // This page is always painting, so the corner readout keeps pace with the
+        // panel below even after the measurement has ended.
+        now: performance.now() / 1000, gameSeconds: state.t, playing: true,
+        enemies: state.enemies.enemies.length, layer: currentLayer(state).name, boss: state.phase === 'boss',
+      });
+      const fps = perf.displayFps();
+      dom.hud.update({ ...battleHudView(state), leftInset: dom.damage.reach('values'), ...(fps === null ? {} : { fps }) });
       dom.damage.update(state, 'values', 0.5);
     }
     passed('draw');

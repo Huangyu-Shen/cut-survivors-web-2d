@@ -33,6 +33,8 @@ export interface HudView {
   merchantNote?: string | undefined;
   /** Right edge of a panel on the left side, which left-pointing arrows stay clear of. */
   leftInset?: number;
+  /** Frames per second to read out in the top-left corner; absent while the monitor is off. */
+  fps?: number;
 }
 
 /** The logical stage the HUD is laid out on; the edge-arrow view size (Area F U5). */
@@ -75,6 +77,12 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const layer = label(clockCard.face, '', 24, 76, 'serif mid s16');
   layer.style.letterSpacing = '2px';
   tape(root, 158, 40, 84, -0.04);
+
+  // The frame readout the performance monitor turns on: top-left corner, below
+  // the experience bar and above the clock card, which starts at y 38 (R9).
+  const fpsCard = paper(root, 8, 14, 104, 22, { lift: 2, jag: 0.5 });
+  const fpsText = label(fpsCard.face, '', 52, 2, 'num s14', 'center');
+  fpsCard.box.style.display = 'none';
 
   // The merchant's announcement countdown, a fixed paper note under the clock
   // (Area F U5): while he is only announced he has no spot worth an arrow yet.
@@ -342,6 +350,9 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       xp.style.transform = `scaleX(${view.xp})`;
       clock.textContent = view.clock;
       layer.textContent = view.layerName;
+      const fps = view.fps;
+      fpsCard.box.style.display = fps === undefined ? 'none' : '';
+      fpsText.textContent = fps === undefined ? '' : `${Math.round(fps)} 帧`;
       level.textContent = `LV ${view.level}`;
       gold.textContent = `${view.gold}`;
       cuts.textContent = `×${view.cuts}`;

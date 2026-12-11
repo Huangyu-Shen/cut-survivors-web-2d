@@ -4,6 +4,7 @@
 import type { UiText } from '../content';
 import { bossDef, damageBreakdown, type Run } from '../game';
 import { SCHOOL } from './offers';
+import type { PerfSummary } from './perf';
 
 const NUMBER = new Intl.NumberFormat('en-US');
 
@@ -23,6 +24,13 @@ export interface ReportLayer {
 
 export interface ReportCard { name: string; level: number }
 export interface ReportCut { name: string; school: string }
+
+/** The performance paragraph: the monitor's record plus the screen it ran on. */
+export interface ReportPerf extends PerfSummary {
+  /** The graphics card and driver the battle was drawn with. */
+  gpu: string;
+  canvas: { width: number; height: number };
+}
 
 /** Everything R8 asks the settlement page and the copied text to show. */
 export interface Report {
@@ -46,6 +54,8 @@ export interface Report {
   cards: ReportCard[];
   /** Every cut, in cut order. */
   cuts: ReportCut[];
+  /** The performance paragraph; null when the monitor was never on this run. */
+  perf: ReportPerf | null;
 }
 
 /** "03:12" for a duration in seconds. */
@@ -88,7 +98,7 @@ function deathSourceText(run: Run, labels: UiText): string | null {
 }
 
 /** Builds the report model; the screen and the clipboard both read this. */
-export function buildReport(run: Run, build: string, labels: UiText): Report {
+export function buildReport(run: Run, build: string, labels: UiText, perf: ReportPerf | null = null): Report {
   const layers: ReportLayer[] = run.telemetry.layerStats.map(stat => ({
     name: run.layers[stat.layerIndex]?.name ?? `第 ${stat.layerIndex + 1} 层`,
     summonSeconds: stat.bossSummonedAt === undefined ? null : stat.bossSummonedAt - stat.enteredAt,
@@ -116,7 +126,39 @@ export function buildReport(run: Run, build: string, labels: UiText): Report {
       .filter(state => !sealed.has(state.card.id))
       .map(state => ({ name: state.card.name, level: state.level + 1 })),
     cuts: run.telemetry.cutsHistory.map(cut => ({ name: cardName(run, cut.cardId), school: schoolName(cut.school) })),
+    perf,
   };
+}
+
+/** One decimal place, the way frame rates are read. */
+function one(value: number): string {
+  return value.toFixed(1);
+}
+
+/** The performance paragraph the copied report grows once the monitor was on (R11, R12). */
+function perfLines(report: Report, perf: ReportPerf): string[] {
+  const start = perf.startedAt > 0 ? `从 ${mmss(perf.startedAt)} 起记录` : '开局起记录';
+  const minutes = perf.minutes.length === 0
+    ? ['· 没有完整的一分钟']
+    : perf.minutes.map(minute => {
+      // A minute shorter than one full second has no lowest window to report;
+      // printing 0 would read as a dead minute.
+      const lowest = minute.lowestFps > 0 ? `${one(minute.lowestFps)} 帧` : '—（不足 1 秒）';
+      return `· 第 ${minute.minute + 1} 分钟：平均 ${one(minute.fps)} 帧，最低 ${lowest}`
+        + `，怪物 ${NUMBER.format(minute.enemies)}，${minute.layer}，首领 ${minute.boss ? '是' : '否'}`;
+    });
+  return [
+    '性能（游戏内监测）：',
+    `· 记录时长：${mmss(perf.recordedSeconds)}（${start}）`,
+    `· 平均帧数：${one(perf.averageFps)}`,
+    `· 最差时段：${one(perf.worstFps)} 帧`,
+    `· 明显卡顿（超过 ${Math.round(perf.hitchMs)} 毫秒）：${perf.hitches} 次`,
+    `· 最长一次停顿：${one(perf.longestGapMs)} 毫秒`,
+    '· 逐分钟：',
+    ...minutes,
+    `· 环境：版本 ${report.build}，画面 ${perf.canvas.width}×${perf.canvas.height}，`
+      + `显卡 ${perf.gpu}，估计刷新率 ${perf.estimatedHz} 赫兹`,
+  ];
 }
 
 /** The copied battle report: plain Chinese text, one field per line, no JSON (R8). */
@@ -152,5 +194,6 @@ export function reportText(report: Report): string {
   ];
   if (report.deathSource) lines.push(`死亡来源：${report.deathSource}`);
   lines.push(`持卡：${cards}`, `已剪卡：${cuts}`);
+  if (report.perf) lines.push(...perfLines(report, report.perf));
   return lines.join('\n');
 }
