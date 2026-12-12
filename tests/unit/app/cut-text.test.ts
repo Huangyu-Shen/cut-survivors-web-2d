@@ -5,12 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
-  LAYERS, LOOT, XP_CURVE, allCards, type BossSummonTuning, type Card,
+  AFFIXES, LAYERS, LOOT, XP_CURVE, allCards, type Affix, type BossSummonTuning,
 } from '../../../src/content';
 import { buildCutActions, createRun, type CutAction, type Run } from '../../../src/game';
 import { resolveCutAction, type CutContext } from '../../../src/game/boss/cutexec';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
-import { actionLine, bossLine, offerViews } from '../../../src/app/offers';
+import { actionLine, affixLine, bossLine, offerViews } from '../../../src/app/offers';
 import { legacyCards } from '../../fixtures/legacy-cards';
 
 const CARDS = allCards();
@@ -18,20 +18,20 @@ const CARDS = allCards();
 const LEGACY = legacyCards();
 const trimmed = (value: number) => String(Math.round(value * 10) / 10);
 
-function arena(sealed: readonly string[] = [], bossSummonTuning?: BossSummonTuning): Run {
+function arena(taken: readonly string[] = [], bossSummonTuning?: BossSummonTuning): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
     bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, debuffTuning: DEBUFF_TUNING,
     bossSummonTuning,
   });
-  run.cards.sealed.push(...sealed);
+  run.taken.push(...taken.map(affixId => ({ affixId, cardId: 'cut' })));
   return run;
 }
 
-/** The compiled cast of `card` as the run would settle it after `sealed` cards were cut. */
-function compiled(card: Card, sealed: readonly string[] = []) {
-  return buildCutActions([...sealed, card.id], CARDS, CUT_MOVES).find(item => item.cardId === card.id)!;
+/** The compiled cast of `affix` as the run would settle it after `taken` affixes were learned. */
+function compiled(affix: Affix, taken: readonly string[] = []) {
+  return buildCutActions([...taken, affix.id], AFFIXES, CUT_MOVES).find(item => item.cardId === affix.id)!;
 }
 
 /** The labeled numbers a settlement line must carry for its action kind. */
@@ -62,43 +62,51 @@ function keyNumbers(action: CutAction): string[] {
 }
 
 describe('Covers F-AE6. compiled BOSS cut lines', () => {
-  it('Covers F-AE6. every card line is non-empty, numeric and free of bare labels', () => {
+  it('Covers F-AE6. every affix line is non-empty, numeric and free of bare labels', () => {
     expect(CARDS).toHaveLength(28);
+    for (const affix of AFFIXES) {
+      const line = affixLine(affix);
+      expect(line.trim(), affix.id).not.toBe('');
+      expect(line, affix.id).toMatch(/\d/);
+      expect(line, affix.id).not.toContain('施加减益');
+      expect(line, affix.id).not.toContain('射出弹幕');
+    }
+  });
+
+  it('Covers F-AE6. a card line names the move of each affix it offers, and a support card says it teaches nothing', () => {
     for (const card of CARDS) {
       const line = bossLine(card);
-      expect(line.trim(), card.id).not.toBe('');
-      expect(line, card.id).toMatch(/\d/);
-      expect(line, card.id).not.toContain('施加减益');
-      expect(line, card.id).not.toContain('射出弹幕');
+      if (card.affixes.length === 0) { expect(line, card.id).toContain('学不到'); continue; }
+      for (const id of card.affixes) expect(line, `${card.id}: ${id}`).toContain(AFFIXES.find(a => a.id === id)!.move);
     }
   });
 
   it('Covers F-AE6. line numbers come from buildCutActions, not raw boss.params', () => {
-    for (const card of CARDS) {
-      for (const bit of keyNumbers(compiled(card).action)) {
-        expect(bossLine(card), `${card.id}: ${bit}`).toContain(bit);
+    for (const affix of AFFIXES) {
+      for (const bit of keyNumbers(compiled(affix).action)) {
+        expect(affixLine(affix), `${affix.id}: ${bit}`).toContain(bit);
       }
     }
   });
 
-  it('Covers F-AE6. a second cut of the same prototype shows the decayed numbers', () => {
-    const pair = CARDS.flatMap((a, i) => CARDS.slice(i + 1)
+  it('Covers F-AE6. a second affix of the same prototype shows the decayed numbers', () => {
+    const pair = AFFIXES.flatMap((a, i) => AFFIXES.slice(i + 1)
       .filter(b => b.boss.prototype === a.boss.prototype)
       .map(b => [a, b] as const))
       .find(([a, b]) => trimmed(compiled(b, [a.id]).action.damage) !== trimmed(compiled(b).action.damage));
-    expect(pair, 'the roster holds a prototype pair whose decay changes the shown damage').toBeDefined();
+    expect(pair, 'the table holds a prototype pair whose decay changes the shown damage').toBeDefined();
     const [first, second] = pair!;
     const decayed = compiled(second, [first.id]);
     expect(decayed.weaken).toBeLessThan(1);
-    expect(bossLine(second, arena([first.id]))).toContain(`伤害 ${trimmed(decayed.action.damage)}`);
+    expect(affixLine(second, arena([first.id]))).toContain(`伤害 ${trimmed(decayed.action.damage)}`);
   });
 
-  it('Covers F-AE6. a cut beyond the cap falls back to the card standalone compile', () => {
-    const filler = CARDS[0]!.id;
-    const card = CARDS.find(item => item.boss.prototype !== CARDS[0]!.boss.prototype)!;
-    const run = arena(Array.from({ length: CUT_MOVES.maxCuts }, () => filler));
+  it('Covers F-AE6. a learn beyond the cap falls back to the affix standalone compile', () => {
+    const filler = AFFIXES[0]!;
+    const affix = AFFIXES.find(item => item.boss.prototype !== filler.boss.prototype && item.boss.prototype !== 'dash')!;
+    const run = arena(Array.from({ length: CUT_MOVES.maxCuts }, () => filler.id));
     // Same text as the static compile, minus its 「基础值」 label (run context settles the same numbers).
-    expect(bossLine(card, run)).toBe(bossLine(card).replace('（基础值）', ''));
+    expect(affixLine(affix, run)).toBe(affixLine(affix).replace('（基础值）', ''));
   });
 
   it('Covers F-AE6. the confirm dialog lets only a card not held be cut', () => {
@@ -129,8 +137,8 @@ describe('P1-1: cut copy equals real resolveCutAction settlement', () => {
 
   it('covers P1-1. projectile/summon/dash copy equals settled output at layers 1–3', () => {
     for (const kind of ['projectile', 'summon', 'dash'] as const) {
-      const card = CARDS.find(c => compiled(c).action.kind === kind)!;
-      expect(card, `the roster holds a ${kind} cut`).toBeDefined();
+      const card = AFFIXES.find(c => compiled(c).action.kind === kind)!;
+      expect(card, `the table holds a ${kind} cut`).toBeDefined();
       for (let layerIndex = 0; layerIndex < LAYER_COUNT; layerIndex++) {
         const run = arena([], { hpByLayer: [1, 1.5, 2], contactInterval: 1, shotSpeed: 1 });
         run.layerIndex = layerIndex;
@@ -143,7 +151,7 @@ describe('P1-1: cut copy equals real resolveCutAction settlement', () => {
           origin: { x: 0, y: 0 }, target: { x: 300, y: 0 },
           hazards: [{ shape: 'circle', cx: 300, cy: 0, radius: 50 }],
         });
-        const line = bossLine(card, run);
+        const line = affixLine(card, run);
         if (kind === 'projectile') {
           expect(numberIn(line, '每发伤害'), line).toBe(trimmed(run.pendingEnemyShots[0]!.damage));
         } else if (kind === 'summon') {
@@ -158,7 +166,7 @@ describe('P1-1: cut copy equals real resolveCutAction settlement', () => {
   });
 
   it('covers P1-1. dash corridor width uses the floor BOSS radius before the BOSS spawns', () => {
-    const dashCard = CARDS.find(c => compiled(c).action.kind === 'dash')!;
+    const dashCard = AFFIXES.find(c => compiled(c).action.kind === 'dash')!;
     expect(dashCard).toBeDefined();
     for (let layerIndex = 0; layerIndex < LAYER_COUNT; layerIndex++) {
       const run = arena();
@@ -169,13 +177,13 @@ describe('P1-1: cut copy equals real resolveCutAction settlement', () => {
       const cast = compiled(dashCard);
       const actionHalfWidth = cast.action.kind === 'dash' ? cast.action.halfWidth : 0;
       const expectedWidth = Math.max(actionHalfWidth, bossDef.radius) * 2;
-      const line = bossLine(dashCard, run);
+      const line = affixLine(dashCard, run);
       expect(numberIn(line, '走廊宽'), `layer ${layerIndex + 1}: ${line}`).toBe(trimmed(expectedWidth));
     }
   });
 
   it('covers P1-1. the codex static line without a run is labelled 基础值', () => {
-    for (const card of CARDS) expect(bossLine(card), card.id).toContain('（基础值）');
+    for (const affix of AFFIXES) expect(affixLine(affix), affix.id).toContain('（基础值）');
   });
 });
 

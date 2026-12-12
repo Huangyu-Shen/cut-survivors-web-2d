@@ -83,7 +83,7 @@ export function pasteAffix(run: Run, affixId: string, cardId: string, replaceId?
   state.affixes = [...current.filter(a => a !== pushed), affix];
   // A scrap is used up when it is pasted; the cut card's own affix never was a scrap.
   if (at >= offer.ownCount) run.scraps.splice(run.scraps.indexOf(affix), 1);
-  else run.taken.push({ affixId: affix.id, cardId: offer.cardId });
+  else if (!run.taken.some(t => t.affixId === affix.id)) run.taken.push({ affixId: affix.id, cardId: offer.cardId });
   if (pushed) {
     run.scraps.push(pushed);
     const cap = run.cutTuning?.scrapCap ?? 0;

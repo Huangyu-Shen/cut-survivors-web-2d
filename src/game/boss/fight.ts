@@ -246,7 +246,7 @@ function startFight(run: Run, def: BossDef): void {
   const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
   const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
   const learned = bossCutMoves(run);
-  // Cutting is free of lost picks, so every card the BOSS carries makes it tougher.
+  // Every cut makes the BOSS tougher whether or not its affix was taken; only the taken ones become moves.
   const hp = foeHp(run, {
     hp: def.hp, playerLevel: effLv, foeLevel: def.level,
     cuts: sealedForBoss.length, perCut: boss.tuning?.bossHpPerCut ?? 0,

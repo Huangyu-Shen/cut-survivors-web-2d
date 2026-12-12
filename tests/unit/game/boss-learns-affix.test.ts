@@ -44,6 +44,16 @@ describe('what the BOSS learns', () => {
     expect(bossCutMoves(run)).toEqual([]);
   });
 
+  it('learns an affix once even when it is taken from two cards', () => {
+    const run = runWith('w_volley', 'w_firepool');
+    // a_slow is offered by several cards, and fits both held cards.
+    take(run, 'a_slow', 'w_volley');
+    expect(cutCandidate(run, offers('a_slow', run))).toHaveProperty('offered');
+    expect(pasteAffix(run, 'a_slow', 'w_firepool')).toBeNull();
+    finishChoice(run);
+    expect(bossCutMoves(run)).toEqual(['a_slow']);
+  });
+
   it('forgets a paste that is undone', () => {
     const run = runWith('w_volley');
     cutCandidate(run, offers('a_split', run));

@@ -1,7 +1,7 @@
 // Turns the game's level-up offers into what the choice screen shows. School and
 // prototype names live here because they are presentation; metric labels come
 // from data/ui_text.json so the offer list and the HUD share one word table.
-import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Affix, type Card, type Row } from '../content';
+import { AFFIXES, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Affix, type Card, type Row } from '../content';
 import { buildCutActions, cutScale, pasteTargets, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type OfferChoice, type Run } from '../game';
 import type { OfferView } from '../ui';
 
@@ -77,17 +77,24 @@ export function actionLine(action: CutAction, scale?: CutScale): string {
   }
 }
 
-/** What the BOSS does with a card after it is cut, in one line. Compiled from the real cut
+/** What the BOSS does once it learns one affix, in one line. Compiled from the real cut
  *  pipeline so the numbers match settlement, prototype decay included; `run` supplies the
- *  current sealed order and live layer/BOSS scale (settled numbers), and a fresh compile
- *  covers codex cards outside any run — labelled as base values there. */
-export function bossLine(card: Card, run?: Run): string {
-  const table = run && run.boss.cards.length > 0 ? run.boss.cards : allCards();
+ *  affixes already taken and the live layer/BOSS scale (settled numbers), and a fresh compile
+ *  covers the codex outside any run, labelled as base values. */
+export function affixLine(affix: Affix, run?: Run): string {
+  const table = run && run.affixTable.length > 0 ? run.affixTable : AFFIXES;
   const tune = run?.boss.tuning ?? CUT_MOVES;
-  const sealed = run ? [...run.cards.sealed, card.id] : [card.id];
-  const cast = buildCutActions(sealed, table, tune).find(item => item.cardId === card.id)
-    ?? buildCutActions([card.id], table, tune).at(-1)!;
+  const learned = run ? run.taken.map(t => t.affixId) : [];
+  const cast = buildCutActions([...learned, affix.id], table, tune).filter(item => item.cardId === affix.id).at(-1)
+    ?? buildCutActions([affix.id], table, tune).at(-1)!;
   return actionLine(cast.action, run ? cutScale(run) : undefined) + (run ? '' : '（基础值）');
+}
+
+/** What cutting a card can teach the BOSS: the move of each affix the player may take from it. */
+export function bossLine(card: Card, run?: Run): string {
+  const offered = card.affixes.flatMap(id => AFFIXES.filter(a => a.id === id));
+  if (offered.length === 0) return '没有词条，BOSS 学不到东西';
+  return offered.map(a => `你取走「${a.name}」才会学「${a.move}」：${affixLine(a, run)}`).join('；');
 }
 
 /** The affixes cutting this candidate would give: its own two, then any scraps held. */
