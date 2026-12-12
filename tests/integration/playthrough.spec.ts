@@ -304,7 +304,7 @@ test('an M3 mid-run battle holds a mixed loadout, a normal HUD and no errors', a
 test('the portal opens, the BOSS fight starts, warns, and beating it leads to floor two', async ({ page }) => {
   const errors: string[] = [];
   await open(page, 'manual=1&seed=7&scene=play', errors);
-  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('w_icearray', 'w_volley'); });
+  await page.evaluate(() => { (window.game!.state as { taken: { affixId: string; cardId: string }[] }).taken.push({ affixId: 'a_pierce', cardId: 'w_icearray' }, { affixId: 'a_knockback', cardId: 'w_volley' }); });
   type R = { cardStates: unknown[]; clock: { elapsed: number }; phase: string; result: string | null; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null; warnings: { move: { id: string } }[] }; enemies: { enemies: { boss?: boolean; hp: number }[] } };
   const opened = await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
@@ -332,7 +332,7 @@ test('the portal opens, the BOSS fight starts, warns, and beating it leads to fl
   // BOSS name with the HUD plate, so wait for it to go before matching text.
   await expect(page.locator('.screen')).toHaveCount(0);
   await expect(page.getByText('断律巡狩者')).toBeVisible();
-  await expect(page.getByText('带着你剪掉的 2 张卡')).toBeVisible();
+  await expect(page.getByText('学会了你取走的 2 个词条')).toBeVisible();
   await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
     r.enemies.enemies.find(e => e.boss)!.hp = 0;

@@ -351,7 +351,7 @@ test('Covers F-AE6. long compiled BOSS cut lines stay inside their paper, longes
 
 test('Covers F-AE4. BOSS cut stickers keep each card\'s own icon and school colour and read their names on hover', async ({ page }) => {
   const errors = await open(page, 'manual=1&seed=7&scene=play');
-  await page.evaluate(() => { (window.game!.state as { cards: { sealed: string[] } }).cards.sealed.push('w_icearray', 'w_volley'); });
+  await page.evaluate(() => { (window.game!.state as { taken: { affixId: string; cardId: string }[] }).taken.push({ affixId: 'a_pierce', cardId: 'w_icearray' }, { affixId: 'a_knockback', cardId: 'w_volley' }); });
   type R = { clock: { elapsed: number }; cardStates: unknown[]; player: { x: number; y: number; hp: number; maxHp: number }; boss: { portal: { x: number; y: number } | null } };
   await page.evaluate(() => {
     const g = window.game!, r = g.state as R;
@@ -389,7 +389,7 @@ test('Covers F-AE4. BOSS cut stickers keep each card\'s own icon and school colo
     clipPaths.add(clip);
     bottoms.add(triple(await iconFace.evaluate(node => getComputedStyle(node).backgroundColor)));
   }
-  expect(names, 'hovering reads each cut card by name').toEqual(['冰阵', '飞剑连射']);
+  expect(names, 'hovering reads each learned move by name').toEqual(['穿云裁纸', '反震纸墙']);
   expect(clipPaths.size, 'each sticker carries its own icon, not one shared glyph').toBe(2);
   // 冰阵 is blast (blue #2447A6) and 飞剑连射 is shot (gold #E3A81B): the stickers wear
   // their school bottoms, not one uniform paper.
