@@ -99,7 +99,7 @@ export const GATE_BOUNDS = {
   /** 2026-12-09 Huangyu decision: no main school may fall below half its matrix. */
   schoolWinRateMin: 0.5,
   stanceGapMax: 0.15,
-  /** G2: on the original-flavour end the bot must win at least this share (beatable) and at most winRateMax (still has teeth). */
+  /** G2: on the original-flavour end the bot must win at least this share (beatable) and at most winRateMax (still has teeth). 2026-12-12 Huangyu decision: the other G2 bounds are measured on the easing end, and this window covers the slightly-harder end. */
   pushWinFloor: 0.15,
   earlyFloorRateMin: 0.9,
   lateLossShareMin: 0.6,
