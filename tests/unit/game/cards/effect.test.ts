@@ -2,12 +2,13 @@
 // that fails here is not finished: give its template a behaviour, or extend
 // CardWorld so the effect can be seen. No card level is left without a check.
 import { describe, expect, it } from 'vitest';
-import { LEGACY_LIAN_SHE, LEGACY_ZHUI_FENG, ROSTER, allCards, type Card } from '../../../../src/content';
+import { LEGACY_LIAN_SHE, LEGACY_ZHUI_FENG, ROSTER,  type Card, allCards } from '../../../../src/content';
 import { BEHAVIOURS, cardBonuses, type Behaviours, type CardWorld, type Point, type Shot } from '../../../../src/game/cards';
 import { zhuiFengPref, lianSheTrait } from '../../../../src/game/cards/posture';
 import { projectile } from '../../../../src/game/cards/projectile';
 import { reactionOf, reactionShot } from '../../../../src/game/combat/reactions';
 import pendingFile from '../../../../data/card_pending.json';
+import { legacyCards } from '../../../fixtures/legacy-cards';
 
 /** Cards still without data. Equal to the real count: lower it in the same commit that finishes a card. */
 const PENDING_MAX = 0;
@@ -144,7 +145,8 @@ describe('card pool', () => {
 // ---------- Economy movement direction (plan U16) ----------
 
 describe('economy cards pay only in their own movement state', () => {
-  const cards = allCards();
+  // The economy behaviour stays in the engine though no economy card ships now; the fixture deck still exercises it.
+  const cards = legacyCards();
   const idle = cards.find(c => c.id === 'e_idle');
   const roam = cards.find(c => c.id === 'e_roam');
   expect(idle, 'need e_idle (驻足生财)').toBeDefined();

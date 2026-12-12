@@ -9,7 +9,7 @@ import pendingFile from '../../../data/card_pending.json';
 import { SKIP_PATTERN } from '../tools/skip-pattern';
 
 const CARDS = allCards();
-const ROSTER_SIZE = 87;
+const ROSTER_SIZE = 28;
 const TOTAL_LEVELS = ROSTER_SIZE * MAX_LEVEL;
 
 /** Every test file's text, so acceptance-example markers can be looked up without running them. */

@@ -1,15 +1,16 @@
 // The card tables (plan KTD5), checked when the game starts. data/card_roster.json
 // says which cards exist; data/cards_<school>.json says how each one plays.
 import roster from '../../data/card_roster.json';
-import barrage from '../../data/cards_barrage.json';
-import precision from '../../data/cards_precision.json';
-import melee from '../../data/cards_melee.json';
-import element from '../../data/cards_element.json';
+import shot from '../../data/cards_shot.json';
+import blast from '../../data/cards_blast.json';
+import orbit from '../../data/cards_orbit.json';
 import summon from '../../data/cards_summon.json';
-import guard from '../../data/cards_guard.json';
 import functional from '../../data/cards_functional.json';
 
-export const SCHOOLS = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard', 'functional'] as const;
+/** The four streams (投射、引爆、环绕近战、召唤触发) and the shared support pool. */
+export const SCHOOLS = ['shot', 'blast', 'orbit', 'summon', 'functional'] as const;
+/** Every attack card carries exactly this many affixes: what cutting it gives the player to paste. */
+export const AFFIXES_PER_CARD = 2;
 export const FAMILIES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'control', 'defense', 'economy', 'utility'] as const;
 export const TEMPLATES = ['projectile', 'melee', 'area', 'orbit', 'summon', 'passive', 'trigger', 'economy'] as const;
 export const PROTOTYPES = ['projectile', 'aoe', 'dash', 'summon', 'zone', 'debuff', 'trigger'] as const;
@@ -64,6 +65,8 @@ export interface Card {
   text: string;
   /** One full row for each level, first level first. */
   levels: readonly Row[];
+  /** The affixes cutting this card offers; attack cards carry exactly two, support cards none. */
+  affixes: readonly string[];
   /** What the BOSS and elites do with this card after it is cut. */
   boss: { prototype: Prototype; params: Row };
 }
@@ -86,7 +89,7 @@ function oneOf<T extends string>(value: unknown, list: readonly T[], where: stri
 }
 
 /** Checks one card file against the roster; throws naming the card and the field. */
-export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER): Card[] {
+export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER, withAffixes = true): Card[] {
   const list = (raw as { cards?: unknown }).cards;
   if (!Array.isArray(list)) throw new Error('a card file needs a "cards" list');
   return list.map((c: Record<string, unknown>) => {
@@ -106,6 +109,12 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
       }
       return values;
     });
+    const affixes = c.affixes === undefined && !withAffixes ? [] : c.affixes;
+    if (!Array.isArray(affixes) || affixes.some(a => typeof a !== 'string')) throw new Error(`card ${id}: affixes must be a list of affix ids`);
+    const want = withAffixes ? (slot === 'attack' ? AFFIXES_PER_CARD : 0) : affixes.length;
+    if (affixes.length !== want || new Set(affixes).size !== affixes.length) {
+      throw new Error(`card ${id}: a ${slot} card carries ${want} different affixes, not ${affixes.length}`);
+    }
     const boss = c.boss as { prototype?: unknown; params?: unknown } | undefined;
     if (!boss) throw new Error(`card ${id}: boss version is missing`);
     const params = numbers(boss.params, `card ${id}: boss.params`);
@@ -125,6 +134,7 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
     if (prototype === 'summon' && !(params.hp! > 0)) throw new Error(`card ${id}: summon boss.params.hp must be above 0`);
     return {
       id, name: entry.name, school: entry.school, family: entry.family, slot, template, text: c.text, levels,
+      affixes: affixes as string[],
       boss: { prototype, params },
     };
   });
@@ -132,5 +142,5 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER):
 
 /** Every card that can be played now. A new school file is added here. */
 export function allCards(): Card[] {
-  return [precision, barrage, melee, element, summon, guard, functional].flatMap(file => readCards(file));
+  return [shot, blast, orbit, summon, functional].flatMap(file => readCards(file));
 }

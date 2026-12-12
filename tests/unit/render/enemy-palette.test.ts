@@ -64,7 +64,7 @@ const magentaWarning = (hex: string): boolean => {
 };
 
 /** The player skill spectrum that must stay hue-free (the fire, cold and green papers). */
-const PLAYER_SKILL_PAINTS = [SCHOOL_COLORS.melee, SCHOOL_COLORS.barrage, SCHOOL_COLORS.element, SCHOOL_COLORS.precision, SCHOOL_COLORS.summon];
+const PLAYER_SKILL_PAINTS = [SCHOOL_COLORS.orbit, SCHOOL_COLORS.blast, SCHOOL_COLORS.shot, SCHOOL_COLORS.summon];
 
 describe('the enemy palette (U10)', () => {
   it('cuts every enemy silhouette from dark paper', () => {

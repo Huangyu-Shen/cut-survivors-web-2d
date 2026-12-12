@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT, allCards } from '../../../src/content';
+import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, isInside, stepRun, type Run } from '../../../src/game';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const def = BOSSES[0]!;
 const NO_INPUT = { vx: 0, vy: 0 };
 

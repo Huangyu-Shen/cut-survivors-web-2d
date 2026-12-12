@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
-  OFFER_TUNING, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
+  OFFER_TUNING, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, 
   type Row, type Template,
 } from '../../../src/content';
 import {
@@ -18,8 +18,9 @@ import { isPersistentArea } from '../../../src/game/cards/area';
 import { applyDebuff } from '../../../src/game/combat/debuffs';
 import { cardBonuses, PASSIVE_ROW_BONUS } from '../../../src/game/cards/bonuses';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const CARD = (id: string) => CARDS.find(card => card.id === id)!;
 const chaser = ENEMIES.find(enemy => enemy.id === 'chaser')!;
 const ZERO = { x: 0, y: 0 };

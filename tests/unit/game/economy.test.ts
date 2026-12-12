@@ -2,12 +2,13 @@
 // The rule is chosen by the row's own fields, never by the card id; fractional gold and
 // kill remainders carry in CardState, and the run applies goldBonus once when it grants.
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards, type Card } from '../../../src/content';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE,  type Card } from '../../../src/content';
 import { createRun, refreshRunStats, stepRun, type Run } from '../../../src/game';
 import { buildCardStates, type CardState, type CardWorld } from '../../../src/game/cards';
 import { economy } from '../../../src/game/cards/economy';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const WORLD_HERO = { x: 0, y: 0, faceX: 1, faceY: 0 };
 
 function card(id: string): Card {

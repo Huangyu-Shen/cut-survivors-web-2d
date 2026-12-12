@@ -3,13 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, CHARACTERS, CUT_MOVES, CUT_TUNING, DEBUFF_FIELDS,
-  DEBUFF_TUNING, TRIGGER_FIELDS, TRIGGER_TUNING, allCards, readBosses, readCards, readCutMoves,
+  DEBUFF_TUNING, TRIGGER_FIELDS, TRIGGER_TUNING, readBosses, readCards, readCutMoves,
 } from '../../../src/content';
 import bossesFile from '../../../data/bosses.json';
-import summonFile from '../../../data/cards_summon.json';
-import guardFile from '../../../data/cards_guard.json';
+import summonFile from '../../fixtures/legacy-cards/cards_summon.json';
+import guardFile from '../../fixtures/legacy-cards/cards_guard.json';
+import { LEGACY_ROSTER, legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 
 /** Worst-case warned area of one cast of a card, using the same conservative sums as the executor. */
 function singleCastArea(card: (typeof CARDS)[number]): number {
@@ -144,16 +145,16 @@ describe('U1 cut-card data contract', () => {
     const base = structuredClone(guardFile) as { cards: Record<string, any>[] };
     const card = base.cards.find(c => c.id === 'p_armor')!;
     delete card.boss.params.vulnerableDebuff;
-    expect(() => readCards(base)).toThrow('exactly one');
+    expect(() => readCards(base, LEGACY_ROSTER, false)).toThrow('exactly one');
     card.boss.params.slowDebuff = 0.25;
     card.boss.params.vulnerableDebuff = 0.2;
-    expect(() => readCards(base)).toThrow('exactly one');
+    expect(() => readCards(base, LEGACY_ROSTER, false)).toThrow('exactly one');
   });
 
   it('rejects a summon card without hp', () => {
     const copy = structuredClone(summonFile) as { cards: Record<string, any>[] };
     delete copy.cards.find(c => c.id === 's_firefly')!.boss.params.hp;
-    expect(() => readCards(copy)).toThrow('summon boss.params.hp');
+    expect(() => readCards(copy, LEGACY_ROSTER, false)).toThrow('summon boss.params.hp');
   });
 
   it('no longer lets a boss-level correction stop at 1.56', () => {

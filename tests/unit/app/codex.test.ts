@@ -1,4 +1,4 @@
-// Plan KTD12: the codex view model. Eight tabs, locked entries carrying nothing,
+// Plan KTD12: the codex view model. Six tabs, locked entries carrying nothing,
 // unlocked cards showing level numbers and BOSS entries covering every real move.
 import { describe, expect, it } from 'vitest';
 import {
@@ -15,11 +15,14 @@ function tabs(seenCards: string[] = [], seenBosses: string[] = []) {
 }
 
 describe('Covers C-AE6. codex tabs', () => {
-  it('Covers C-AE6. draws the seven schools plus the BOSS tab, with all 16 functional cards', () => {
+  it('Covers C-AE6. draws the four streams and the support pool plus the BOSS tab', () => {
     const list = tabs();
     expect(list.map(tab => tab.name)).toEqual([...SCHOOLS.map(school => SCHOOL[school]!), BOSS_TAB]);
-    expect(list).toHaveLength(8);
-    expect(list.find(tab => tab.name === SCHOOL.functional)?.entries).toHaveLength(16);
+    expect(list).toHaveLength(6);
+    expect(list.find(tab => tab.name === SCHOOL.functional)?.entries).toHaveLength(4);
+    for (const stream of ['shot', 'blast', 'orbit', 'summon']) {
+      expect(list.find(tab => tab.name === SCHOOL[stream])?.entries, stream).toHaveLength(6);
+    }
     expect(list[list.length - 1]!.entries).toHaveLength(BOSSES.length);
   });
 

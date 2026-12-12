@@ -1,0 +1,438 @@
+{
+  "cards": [
+    {
+      "id": "w_homing",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "发射会拐弯追最近敌人的飞剑",
+      "levels": [
+        {
+          "damage": 42,
+          "cooldown": 0.6,
+          "count": 1,
+          "speed": 340,
+          "range": 650,
+          "pierce": 1,
+          "homing": 1
+        },
+        {
+          "damage": 52,
+          "cooldown": 0.6,
+          "count": 1,
+          "speed": 360,
+          "range": 680,
+          "pierce": 1,
+          "homing": 1
+        },
+        {
+          "damage": 52,
+          "cooldown": 0.6,
+          "count": 1,
+          "speed": 380,
+          "range": 700,
+          "pierce": 2,
+          "homing": 1
+        },
+        {
+          "damage": 53,
+          "cooldown": 0.6,
+          "count": 1,
+          "speed": 400,
+          "range": 720,
+          "pierce": 2,
+          "homing": 1
+        },
+        {
+          "damage": 54,
+          "cooldown": 0.6,
+          "count": 2,
+          "speed": 420,
+          "range": 750,
+          "pierce": 2,
+          "homing": 1
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 1.8,
+          "warning": 0.8,
+          "damage": 14,
+          "speed": 180,
+          "life": 2
+        }
+      },
+      "affixes": [
+        "a_homing",
+        "a_pierce"
+      ]
+    },
+    {
+      "id": "w_volley",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "飞剑连射：朝最近的敌人方向射出一排直线飞剑",
+      "levels": [
+        {
+          "damage": 13,
+          "cooldown": 0.85,
+          "count": 1,
+          "speed": 460,
+          "range": 600,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 15,
+          "cooldown": 0.85,
+          "count": 2,
+          "speed": 480,
+          "range": 620,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 18,
+          "cooldown": 0.82,
+          "count": 2,
+          "speed": 500,
+          "range": 650,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 20,
+          "cooldown": 0.8,
+          "count": 3,
+          "speed": 520,
+          "range": 680,
+          "pierce": 1,
+          "homing": 0
+        },
+        {
+          "damage": 22,
+          "cooldown": 0.78,
+          "count": 4,
+          "speed": 540,
+          "range": 700,
+          "pierce": 2,
+          "homing": 0
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 4,
+          "cooldown": 1.6,
+          "warning": 0.8,
+          "damage": 14,
+          "speed": 240,
+          "life": 3
+        }
+      },
+      "affixes": [
+        "a_split",
+        "a_wide"
+      ]
+    },
+    {
+      "id": "w_piercethrow",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "高速直线飞剑，自带 20% / 20% / 25% / 25% / 30% 破甲",
+      "levels": [
+        {
+          "damage": 40,
+          "cooldown": 1.4,
+          "count": 1,
+          "speed": 720,
+          "range": 900,
+          "pierce": 3,
+          "homing": 0,
+          "armorPen": 0.2
+        },
+        {
+          "damage": 48,
+          "cooldown": 1.35,
+          "count": 1,
+          "speed": 760,
+          "range": 950,
+          "pierce": 3,
+          "homing": 0,
+          "armorPen": 0.2
+        },
+        {
+          "damage": 54,
+          "cooldown": 1.3,
+          "count": 1,
+          "speed": 800,
+          "range": 1000,
+          "pierce": 4,
+          "homing": 0,
+          "armorPen": 0.25
+        },
+        {
+          "damage": 64,
+          "cooldown": 1.25,
+          "count": 1,
+          "speed": 840,
+          "range": 1050,
+          "pierce": 4,
+          "homing": 0,
+          "armorPen": 0.25
+        },
+        {
+          "damage": 71,
+          "cooldown": 1.2,
+          "count": 2,
+          "speed": 880,
+          "range": 1100,
+          "pierce": 5,
+          "homing": 0,
+          "armorPen": 0.3
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 2,
+          "cooldown": 2,
+          "warning": 0.8,
+          "damage": 22,
+          "speed": 320,
+          "life": 3
+        }
+      },
+      "affixes": [
+        "a_armorbreak",
+        "a_pierce"
+      ]
+    },
+    {
+      "id": "w_boomerang",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "回旋刃：投出旋转的月牙刃，飞出后折返回主角，去程与回程都能切割敌人",
+      "levels": [
+        {
+          "damage": 44,
+          "cooldown": 1.5,
+          "count": 1,
+          "speed": 380,
+          "range": 460,
+          "pierce": 3,
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
+        },
+        {
+          "damage": 50,
+          "cooldown": 1.45,
+          "count": 1,
+          "speed": 400,
+          "range": 480,
+          "pierce": 3,
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
+        },
+        {
+          "damage": 56,
+          "cooldown": 1.4,
+          "count": 1,
+          "speed": 420,
+          "range": 500,
+          "pierce": 4,
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
+        },
+        {
+          "damage": 66,
+          "cooldown": 1.35,
+          "count": 1,
+          "speed": 440,
+          "range": 520,
+          "pierce": 4,
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
+        },
+        {
+          "damage": 77,
+          "cooldown": 1.3,
+          "count": 1,
+          "speed": 460,
+          "range": 540,
+          "pierce": 5,
+          "homing": 0,
+          "returning": 1,
+          "returnDamageScale": 0.3
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2,
+          "warning": 0.6,
+          "damage": 20,
+          "speed": 260,
+          "life": 2
+        }
+      },
+      "affixes": [
+        "a_boomerang",
+        "a_bounce"
+      ]
+    },
+    {
+      "id": "w_lightbeam",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "光束：发射高速直线光束，穿透所有敌人",
+      "levels": [
+        {
+          "damage": 27,
+          "cooldown": 1.2,
+          "count": 1,
+          "speed": 900,
+          "range": 1200,
+          "pierce": 10,
+          "homing": 0,
+          "width": 24
+        },
+        {
+          "damage": 31,
+          "cooldown": 1.15,
+          "count": 1,
+          "speed": 950,
+          "range": 1300,
+          "pierce": 10,
+          "homing": 0,
+          "width": 24
+        },
+        {
+          "damage": 36,
+          "cooldown": 1.1,
+          "count": 1,
+          "speed": 1000,
+          "range": 1400,
+          "pierce": 15,
+          "homing": 0,
+          "width": 28
+        },
+        {
+          "damage": 34,
+          "cooldown": 1.05,
+          "count": 2,
+          "speed": 1050,
+          "range": 1500,
+          "pierce": 15,
+          "homing": 0,
+          "width": 28
+        },
+        {
+          "damage": 40,
+          "cooldown": 1,
+          "count": 2,
+          "speed": 1100,
+          "range": 1600,
+          "pierce": 20,
+          "homing": 0,
+          "width": 32
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2,
+          "warning": 0.6,
+          "damage": 26,
+          "speed": 500,
+          "life": 3,
+          "pierce": 6
+        }
+      },
+      "affixes": [
+        "a_wide",
+        "a_slow"
+      ]
+    },
+    {
+      "id": "w_backhammer",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "后向重锤：向身后砸出重击，专打贴身追来的敌人",
+      "levels": [
+        {
+          "damage": 61,
+          "cooldown": 1.7,
+          "count": 1,
+          "speed": 520,
+          "range": 260,
+          "pierce": 2,
+          "homing": 0,
+          "backward": 1
+        },
+        {
+          "damage": 71,
+          "cooldown": 1.65,
+          "count": 1,
+          "speed": 540,
+          "range": 275,
+          "pierce": 2,
+          "homing": 0,
+          "backward": 1
+        },
+        {
+          "damage": 83,
+          "cooldown": 1.6,
+          "count": 1,
+          "speed": 560,
+          "range": 290,
+          "pierce": 2,
+          "homing": 0,
+          "backward": 1
+        },
+        {
+          "damage": 96,
+          "cooldown": 1.55,
+          "count": 1,
+          "speed": 580,
+          "range": 305,
+          "pierce": 3,
+          "homing": 0,
+          "backward": 1
+        },
+        {
+          "damage": 114,
+          "cooldown": 1.5,
+          "count": 1,
+          "speed": 600,
+          "range": 320,
+          "pierce": 3,
+          "homing": 0,
+          "backward": 1
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2.2,
+          "warning": 0.7,
+          "damage": 22,
+          "speed": 300,
+          "life": 1
+        }
+      },
+      "affixes": [
+        "a_knockback",
+        "a_armorbreak"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "cards": [
+    {
+      "id": "w_fireball",
+      "slot": "attack",
+      "template": "projectile",
+      "text": "火球：滚出缓慢的红橙火球，命中后炸开并灼烧周围的敌人",
+      "levels": [
+        {
+          "damage": 38,
+          "cooldown": 1.9,
+          "count": 1,
+          "speed": 300,
+          "range": 520,
+          "pierce": 2,
+          "homing": 0,
+          "burstRadius": 90,
+          "burstDamage": 16,
+          "burnDamage": 10,
+          "burnDuration": 2,
+          "burnTick": 0.7
+        },
+        {
+          "damage": 44,
+          "cooldown": 1.85,
+          "count": 1,
+          "speed": 320,
+          "range": 540,
+          "pierce": 2,
+          "homing": 0,
+          "burstRadius": 95,
+          "burstDamage": 21,
+          "burnDamage": 11,
+          "burnDuration": 2,
+          "burnTick": 0.7
+        },
+        {
+          "damage": 52,
+          "cooldown": 1.8,
+          "count": 1,
+          "speed": 340,
+          "range": 560,
+          "pierce": 3,
+          "homing": 0,
+          "burstRadius": 100,
+          "burstDamage": 24,
+          "burnDamage": 12,
+          "burnDuration": 2,
+          "burnTick": 0.7
+        },
+        {
+          "damage": 60,
+          "cooldown": 1.75,
+          "count": 1,
+          "speed": 360,
+          "range": 580,
+          "pierce": 3,
+          "homing": 0,
+          "burstRadius": 105,
+          "burstDamage": 30,
+          "burnDamage": 13,
+          "burnDuration": 2,
+          "burnTick": 0.7
+        },
+        {
+          "damage": 70,
+          "cooldown": 1.7,
+          "count": 1,
+          "speed": 380,
+          "range": 600,
+          "pierce": 4,
+          "homing": 0,
+          "burstRadius": 110,
+          "burstDamage": 33,
+          "burnDamage": 14,
+          "burnDuration": 2,
+          "burnTick": 0.7
+        }
+      ],
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2.4,
+          "warning": 0.8,
+          "damage": 26,
+          "speed": 220,
+          "life": 2
+        }
+      },
+      "affixes": [
+        "a_hitburst",
+        "a_trail"
+      ]
+    },
+    {
+      "id": "w_firepool",
+      "slot": "attack",
+      "template": "area",
+      "text": "火池：在主角周围形成火焰区域，持续灼烧",
+      "levels": [
+        {
+          "damage": 11,
+          "cooldown": 2,
+          "radius": 150,
+          "duration": 3,
+          "tick": 0.5
+        },
+        {
+          "damage": 13,
+          "cooldown": 1.95,
+          "radius": 155,
+          "duration": 3.5,
+          "tick": 0.45
+        },
+        {
+          "damage": 17,
+          "cooldown": 1.9,
+          "radius": 160,
+          "duration": 4,
+          "tick": 0.4
+        },
+        {
+          "damage": 20,
+          "cooldown": 1.85,
+          "radius": 165,
+          "duration": 4.5,
+          "tick": 0.4
+        },
+        {
+          "damage": 24,
+          "cooldown": 1.8,
+          "radius": 170,
+          "duration": 5,
+          "tick": 0.35
+        }
+      ],
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 2.5,
+          "warning": 0.9,
+          "damage": 9,
+          "radius": 160,
+          "duration": 2
+        }
+      },
+      "affixes": [
+        "a_trail",
+        "a_slow"
+      ]
+    },
+    {
+      "id": "w_icearray",
+      "slot": "attack",
+      "template": "area",
+      "text": "冰阵：以主角为中心生成整圆冰柱阵列，造成伤害并大幅减速",
+      "levels": [
+        {
+          "damage": 26,
+          "cooldown": 2.5,
+          "radius": 170,
+          "duration": 0.1,
+          "tick": 0.1,
+          "slow": 0.5,
+          "slowDuration": 2
+        },
+        {
+          "damage": 31,
+          "cooldown": 2.4,
+          "radius": 180,
+          "duration": 0.1,
+          "tick": 0.1,
+          "slow": 0.55,
+          "slowDuration": 2.2
+        },
+        {
+          "damage": 36,
+          "cooldown": 2.3,
+          "radius": 190,
+          "duration": 0.1,
+          "tick": 0.1,
+          "slow": 0.6,
+          "slowDuration": 2.5
+        },
+        {
+          "damage": 42,
+          "cooldown": 2.2,
+          "radius": 200,
+          "duration": 0.1,
+          "tick": 0.1,
+          "slow": 0.65,
+          "slowDuration": 2.8
+        },
+        {
+          "damage": 48,
+          "cooldown": 2.1,
+          "radius": 210,
+          "duration": 0.1,
+          "tick": 0.1,
+          "slow": 0.7,
+          "slowDuration": 3
+        }
+      ],
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 3.5,
+          "warning": 1.2,
+          "damage": 22,
+          "radius": 180
+        }
+      },
+      "affixes": [
+        "a_slow",
+        "a_mark"
+      ]
+    },
+    {
+      "id": "w_singularity",
+      "slot": "attack",
+      "template": "area",
+      "text": "奇点：把四周的敌人猛地拉向主角，拉力有上限，不会卡死",
+      "levels": [
+        {
+          "damage": 14,
+          "cooldown": 5,
+          "radius": 280,
+          "duration": 0.3,
+          "tick": 0.1,
+          "pull": 120
+        },
+        {
+          "damage": 18,
+          "cooldown": 4.8,
+          "radius": 290,
+          "duration": 0.3,
+          "tick": 0.1,
+          "pull": 130
+        },
+        {
+          "damage": 22,
+          "cooldown": 4.6,
+          "radius": 300,
+          "duration": 0.3,
+          "tick": 0.1,
+          "pull": 140
+        },
+        {
+          "damage": 33,
+          "cooldown": 4.4,
+          "radius": 310,
+          "duration": 0.3,
+          "tick": 0.1,
+          "pull": 150
+        },
+        {
+          "damage": 49,
+          "cooldown": 4.2,
+          "radius": 320,
+          "duration": 0.3,
+          "tick": 0.1,
+          "pull": 160
+        }
+      ],
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 5,
+          "warning": 1,
+          "duration": 3,
+          "radius": 260,
+          "pullDebuff": 35
+        }
+      },
+      "affixes": [
+        "a_knockback",
+        "a_hitburst"
+      ]
+    },
+    {
+      "id": "w_erase",
+      "slot": "attack",
+      "template": "area",
+      "text": "抹除：清除身周的敌方弹幕，并对范围内敌人造成伤害",
+      "levels": [
+        {
+          "damage": 14,
+          "cooldown": 6,
+          "radius": 200,
+          "duration": 0.1,
+          "tick": 0.1,
+          "clearMax": 12
+        },
+        {
+          "damage": 18,
+          "cooldown": 5.6,
+          "radius": 220,
+          "duration": 0.1,
+          "tick": 0.1,
+          "clearMax": 16
+        },
+        {
+          "damage": 23,
+          "cooldown": 5.2,
+          "radius": 240,
+          "duration": 0.1,
+          "tick": 0.1,
+          "clearMax": 20
+        },
+        {
+          "damage": 33,
+          "cooldown": 4.8,
+          "radius": 260,
+          "duration": 0.1,
+          "tick": 0.1,
+          "clearMax": 28
+        },
+        {
+          "damage": 50,
+          "cooldown": 4.4,
+          "radius": 280,
+          "duration": 0.1,
+          "tick": 0.1,
+          "clearMax": 40
+        }
+      ],
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 3.5,
+          "warning": 1.2,
+          "damage": 12,
+          "radius": 200,
+          "duration": 0.5
+        }
+      },
+      "affixes": [
+        "a_split",
+        "a_mark"
+      ]
+    },
+    {
+      "id": "w_strike",
+      "slot": "attack",
+      "template": "area",
+      "text": "点杀：锁定最近的敌人，在它脚下炸出一小片高伤害",
+      "levels": [
+        {
+          "damage": 71,
+          "cooldown": 1.6,
+          "radius": 70,
+          "duration": 0.2,
+          "tick": 0.1,
+          "range": 480
+        },
+        {
+          "damage": 85,
+          "cooldown": 1.55,
+          "radius": 75,
+          "duration": 0.2,
+          "tick": 0.1,
+          "range": 500
+        },
+        {
+          "damage": 103,
+          "cooldown": 1.5,
+          "radius": 80,
+          "duration": 0.2,
+          "tick": 0.1,
+          "range": 520
+        },
+        {
+          "damage": 125,
+          "cooldown": 1.45,
+          "radius": 85,
+          "duration": 0.2,
+          "tick": 0.1,
+          "range": 540
+        },
+        {
+          "damage": 150,
+          "cooldown": 1.4,
+          "radius": 90,
+          "duration": 0.2,
+          "tick": 0.1,
+          "range": 560
+        }
+      ],
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 0.8,
+          "damage": 30,
+          "radius": 90,
+          "duration": 0.4
+        }
+      },
+      "affixes": [
+        "a_mark",
+        "a_hitburst"
+      ]
+    }
+  ]
+}

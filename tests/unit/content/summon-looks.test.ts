@@ -24,15 +24,18 @@ describe('summon looks reader', () => {
 
   it('covers exactly the summon cards, in the table and in the figure registry', () => {
     const ids = cards.map(c => c.id).sort();
-    expect(ids).toHaveLength(11);
-    expect(Object.keys(SUMMON_LOOKS.figures).sort()).toEqual(ids);
-    expect(Object.keys(FIGURES).sort()).toEqual(ids);
+    expect(ids).toHaveLength(5);
+    // Figures of cards that left the deck stay: a BOSS attachment (the turret) still wears one.
+    for (const id of ids) expect(Object.keys(SUMMON_LOOKS.figures), id).toContain(id);
+    for (const id of ids) expect(Object.keys(FIGURES), id).toContain(id);
+    expect(Object.keys(FIGURES).sort()).toEqual(Object.keys(SUMMON_LOOKS.figures).sort());
   });
 
   it('gives an enemy variant to exactly the cards a BOSS cuts into summons', () => {
     const cut = cards.filter(c => c.boss.prototype === 'summon').map(c => c.id).sort();
-    expect(cut).toHaveLength(6);
-    expect(Object.entries(FIGURES).filter(([, f]) => f.hostile).map(([id]) => id).sort()).toEqual(cut);
+    expect(cut).toHaveLength(1);
+    const hostile = Object.entries(FIGURES).filter(([, f]) => f.hostile).map(([id]) => id);
+    for (const id of cut) expect(hostile, id).toContain(id);
   });
 
   it.each([

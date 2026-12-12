@@ -1,15 +1,16 @@
 // Hit-reaction dispatch (plan U5/KTD5): real HP loss and shield crossing the threshold
 // each fire the matching ready card through launch in the same step. Covers AE2, AE5.
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE } from '../../../src/content';
 import { createRun, refreshRunStats, stepRun, type Run } from '../../../src/game/world/run';
 import { buildCardStates, cardBonuses } from '../../../src/game/cards';
 import { fillField } from '../../../src/game/combat/bullets';
 import { queueHeroHit, resolveHeroStepHit } from '../../../src/game/combat/hero';
 import { cleanupDead } from '../../../src/game/enemies/runtime';
 import { reactionOf, reactionShot } from '../../../src/game/combat/reactions';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const def = ENEMIES[0]!;
 /** Retaliation numbers come from the card table, so retuning the row keeps this test honest. */
 const RETALIATE = CARDS.find(c => c.id === 'w_retaliate')!;

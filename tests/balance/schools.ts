@@ -1,13 +1,13 @@
-// Shared sweep definition for the six playable schools. The `functional` file
+// Shared sweep definition for the four playable streams. The `functional` file
 // is a utility pool, not a stance school (a utility card pool is assigned to the
-// main school), so the six-school matrix mirrors the stance schools.
+// main school), so the four-stream matrix mirrors the stance schools.
 import type { BotReport } from './bot';
 import { playRun } from './bot';
 import { SCHOOL_SEEDS } from './policy';
 import { writePart } from './report';
 
-/** The six schools a run can be built around. */
-export const PLAY_SCHOOLS = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard'] as const;
+/** The four streams a run can be built around. */
+export const PLAY_SCHOOLS = ['shot', 'blast', 'orbit', 'summon'] as const;
 
 /** The two stances under test. */
 export const STANCES = ['sword-precision', 'sword-barrage'] as const;

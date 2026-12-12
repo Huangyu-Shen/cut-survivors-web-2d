@@ -31,31 +31,6 @@ interface TextCase {
 }
 
 const CASES: TextCase[] = [
-  {
-    id: 'e_gamble',
-    expected: c => [
-      ...column(c, 'killInterval'),
-      ...c.levels.flatMap(level => [level.minGold!, level.maxGold!]),
-    ],
-  },
-  { id: 'e_idle', expected: c => column(c, 'goldPerSec') },
-  { id: 'e_roam', expected: c => column(c, 'goldPerSec') },
-  {
-    id: 'e_debtblade',
-    expected: c => [
-      c.levels[0]!.damage!, c.levels[c.levels.length - 1]!.damage!,
-      ...column(c, 'goldPercentDamage', 100), ...column(c, 'goldCost'),
-    ],
-  },
-  { id: 'p_chest', expected: c => [...column(c, 'goldInterval'), ...column(c, 'goldAmount')] },
-  { id: 'p_duration', expected: c => column(c, 'durationBonus', 100) },
-  { id: 'p_slowaura', expected: c => column(c, 'slowAmount', 100) },
-  { id: 'p_focus', expected: c => column(c, 'armorPenBonus', 100) },
-  { id: 'p_area', expected: c => column(c, 'radiusBonus', 100) },
-  { id: 'p_leftover', expected: c => [...column(c, 'enemiesPerSummon'), ...column(c, 'summonCount')] },
-  { id: 'p_invuln', expected: c => [...column(c, 'invulnPeriod'), ...column(c, 'invulnDuration')] },
-  // 断言按 KTD6 改写：复活各级满血 + 复活后无敌秒数，文字改为无敌秒数与次数两列。
-  { id: 'p_revive', expected: c => [...column(c, 'reviveInvulnSeconds'), ...column(c, 'reviveCount')] },
   { id: 'w_piercethrow', expected: c => column(c, 'armorPen', 100) },
 ];
 

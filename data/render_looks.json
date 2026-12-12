@@ -15,12 +15,10 @@
       "debuffs": { "slow": "plum", "vulnerable": "magenta", "attackSlow": "deep-indigo", "pull": "ink-violet" }
     },
     "schools": {
-      "precision": "blue",
-      "barrage": "orange",
-      "melee": "red",
-      "element": "gold",
+      "shot": "blue",
+      "blast": "gold",
+      "orbit": "red",
       "summon": "sage",
-      "guard": "mid",
       "functional": "slate"
     }
   },

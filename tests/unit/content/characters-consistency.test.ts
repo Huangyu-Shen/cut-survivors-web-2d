@@ -7,7 +7,7 @@ import { CHARACTERS, readCharacters } from '../../../src/content';
 function row(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: 'test-stance', character: 'sword', name: '测试', shortName: '测',
-    school: 'precision', trait: 'zhuifeng', startingWeapon: 'w_homing',
+    school: 'shot', trait: 'zhuifeng', startingWeapon: 'w_homing',
     maxHp: 100, speed: 100, armor: 0, shape: 'star',
     lines: ['生命 100 · 移速 100'], tag: '测试',
     traitTuning: { zhuifeng: { threatBonus: -500, threatKinds: ['elite', 'boss'] } },

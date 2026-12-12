@@ -4,14 +4,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, allCards,
+  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import { createRun, stepRun, type Run } from '../../../src/game';
 import { enqueueSpawn, materializeSpawns, type SummonSpawnRequest } from '../../../src/game/combat/spawns';
 import { shotDamage } from '../../../src/game/cards/bonuses';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const CARD = (id: string) => CARDS.find(c => c.id === id)!;
 const ROW = (id: string) => CARD(id).levels[0]!;
 const chaser = ENEMIES.find(e => e.id === 'chaser')!;

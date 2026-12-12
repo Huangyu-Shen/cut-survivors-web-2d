@@ -40,7 +40,7 @@ export interface Character {
   character: 'sword';
   name: string;
   shortName: string;
-  school: Extract<School, 'precision' | 'barrage'>;
+  school: Extract<School, 'shot'>;
   /** Which stance trait wraps the starting weapon; must be one of TRAITS. */
   trait: Trait;
   /** Values the trait behaviour reads; filled from data/characters.json. */
@@ -151,7 +151,7 @@ export function readCharacters(raw: unknown): Character[] {
   return list.map(value => {
     const row = value as Record<string, unknown>, id = String(row.id);
     if (row.character !== 'sword') throw new Error(`${id}: this build only supports the sword character`);
-    if (row.school !== 'precision' && row.school !== 'barrage') throw new Error(`${id}: unsupported school ${String(row.school)}`);
+    if (row.school !== 'shot') throw new Error(`${id}: unsupported school ${String(row.school)}`);
     if (!TRAITS.includes(row.trait as Trait)) throw new Error(`${id}: trait must be one of ${TRAITS.join(', ')}`);
     if (typeof row.startingWeapon !== 'string' || !row.startingWeapon) throw new Error(`${id}: startingWeapon is missing`);
     if (typeof row.name !== 'string' || typeof row.shortName !== 'string' || typeof row.tag !== 'string') {

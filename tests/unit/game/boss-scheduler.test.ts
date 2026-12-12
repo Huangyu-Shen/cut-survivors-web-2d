@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING,
-  allCards,
+  
 } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, stepRun, type Run } from '../../../src/game';
 import { fillField, launch } from '../../../src/game/combat/bullets';
@@ -11,8 +11,9 @@ import { EVT_BOSS_PHASE } from '../../../src/game/combat/events';
 import { placeEnemy } from '../../../src/game/enemies/runtime';
 import type { Shot } from '../../../src/game/cards';
 import { spawnPickup } from '../../../src/game/loot/pickups';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const STEP = 1 / 60;
 const NO_INPUT = { x: 0, y: 0 };
 const CUT_IDS = ['w_volley', 'w_gas', 's_bull', 'p_might', 'w_retaliate', 'w_turret'];

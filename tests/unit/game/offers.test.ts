@@ -3,10 +3,11 @@ import { createRun, addXp, refreshRunStats, type Run } from '../../../src/game/w
 import { buildOfferPool, isPoolEmpty, slotFull } from '../../../src/game/cards/pool';
 import { buildOffers, type OfferConfig, type OfferChoice } from '../../../src/game/cards/offers';
 import { buildCardStates, cardBonuses } from '../../../src/game/cards';
-import { XP_CURVE, SLOT_CAPS, MAIN_ATTACK_GUARANTEE_LEVEL, OFFER_TUNING, xpForLevel, allCards, characterById, LAYERS } from '../../../src/content';
+import { XP_CURVE, SLOT_CAPS, MAIN_ATTACK_GUARANTEE_LEVEL, OFFER_TUNING, xpForLevel,  characterById, LAYERS } from '../../../src/content';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 const rng = () => 0;
-const BOOK = allCards();
+const BOOK = legacyCards();
 
 function makeRun(withCards = false): Run {
   const char = characterById('sword-precision');

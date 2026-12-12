@@ -156,7 +156,7 @@ export function scenarioFor(card: Card): ProbeScenario {
     return { withRing: true, striker: null, dummyArmor: 6, baseline: [], metric: 'damage' };
   }
   if (hasAny(card, ['resonanceBonus'])) {
-    // Resonance pays on a duplicate of the firing school; the start is precision.
+    // Resonance pays on a duplicate of the firing school; the start is the shot stream.
     return { withRing: true, striker: null, dummyArmor: 0, baseline: ['w_piercethrow'], metric: 'damage' };
   }
   if (hasAny(card, ['summonDamageBonus'])) {

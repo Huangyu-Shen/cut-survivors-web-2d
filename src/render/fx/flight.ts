@@ -55,13 +55,12 @@ const SILHOUETTES: Readonly<Record<string, readonly Point[]>> = {
   beam: [[26, 0], [8, -3.5], [-12, -2], [-16, 0], [-12, 2], [8, 3.5]],
   spark: [[14, 0], [3, -7], [-1, -2.5], [-14, 0], [-1, 2.5], [3, 7]],
   hammer: [[14, -8], [14, 8], [3, 8], [3, 4], [-14, 4], [-14, -4], [3, -4], [3, -8]],
-  coin: regular(12, 8),
   star: star(5, 13, 6, 0.1),
 };
 
 /** The pale core each form shows inside its paper body; `radius` 0 means none. */
 const CORES: Readonly<Record<string, number>> = {
-  fireball: 5.5, orb: 3.8, gear: 3, coin: 0, ring: 0, star: 3, crescent: 0,
+  fireball: 5.5, orb: 3.8, gear: 3, ring: 0, star: 3, crescent: 0,
 };
 
 /**

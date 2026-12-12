@@ -7,8 +7,9 @@ import {
 } from '../../../src/game/loot/merchant';
 import { curveValue } from '../../../src/game/loot/pickups';
 import { MERCHANT, MERCHANT_PRICES, REFRESH_PRICES, SLOT_CAPS } from '../../../src/content/constants';
-import { BOSSES, allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { BOSSES,  characterById, LAYERS, XP_CURVE } from '../../../src/content';
 import { advanceLayer } from '../../../src/game/layers/transition';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 function makeRun(): Run {
   return createRun({
@@ -21,7 +22,7 @@ function makeRun(): Run {
   });
 }
 
-const BOOK = allCards();
+const BOOK = legacyCards();
 
 describe('U8: merchant presence windows', () => {
   it('announce lead = 10s', () => expect(MERCHANT.notice).toBe(10));

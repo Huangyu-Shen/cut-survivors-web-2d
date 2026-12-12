@@ -10,9 +10,12 @@ import {
 import { buildCutActions, createRun, type CutAction, type Run } from '../../../src/game';
 import { resolveCutAction, type CutContext } from '../../../src/game/boss/cutexec';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
-import { bossLine, offerViews } from '../../../src/app/offers';
+import { actionLine, bossLine, offerViews } from '../../../src/app/offers';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 const CARDS = allCards();
+/** The retired deck: its trigger cards still prove the trigger copy. */
+const LEGACY = legacyCards();
 const trimmed = (value: number) => String(Math.round(value * 10) / 10);
 
 function arena(sealed: readonly string[] = [], bossSummonTuning?: BossSummonTuning): Run {
@@ -60,7 +63,7 @@ function keyNumbers(action: CutAction): string[] {
 
 describe('Covers F-AE6. compiled BOSS cut lines', () => {
   it('Covers F-AE6. every card line is non-empty, numeric and free of bare labels', () => {
-    expect(CARDS).toHaveLength(87);
+    expect(CARDS).toHaveLength(28);
     for (const card of CARDS) {
       const line = bossLine(card);
       expect(line.trim(), card.id).not.toBe('');
@@ -180,17 +183,19 @@ describe('P1-1: cut copy equals real resolveCutAction settlement', () => {
 /** P1-2: the two trigger cards describe their real window semantics (windows.ts). */
 describe('P1-2: trigger card copy matches window semantics', () => {
   it('covers P1-2. e_gamble: hit the kill target for bounty, punished only when inside the circle', () => {
-    const card = CARDS.find(c => c.id === 'e_gamble')!;
-    expect(compiled(card).action.kind).toBe('trigger');
-    const line = bossLine(card);
+    const card = LEGACY.find(c => c.id === 'e_gamble')!;
+    const cast = buildCutActions([card.id], LEGACY, CUT_MOVES)[0]!;
+    expect(cast.action.kind).toBe('trigger');
+    const line = actionLine(cast.action);
     expect(line).toContain('得赏金');
     expect(line).toContain('未达标且在圈内才受罚');
   });
 
   it('covers P1-2. p_chest: walk to the chest for gold, and no printed zero punish damage', () => {
-    const card = CARDS.find(c => c.id === 'p_chest')!;
-    expect(compiled(card).action.kind).toBe('trigger');
-    const line = bossLine(card);
+    const card = LEGACY.find(c => c.id === 'p_chest')!;
+    const cast = buildCutActions([card.id], LEGACY, CUT_MOVES)[0]!;
+    expect(cast.action.kind).toBe('trigger');
+    const line = actionLine(cast.action);
     expect(line).toContain('走到宝箱得');
     expect(line).toContain('金币');
     expect(line).not.toContain('惩罚伤害 0');

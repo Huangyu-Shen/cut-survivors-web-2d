@@ -49,7 +49,7 @@ const BASE: HudView = {
 
 const boss = (over: Partial<NonNullable<HudView['boss']>> = {}): NonNullable<HudView['boss']> => ({
   name: '猎人', hp: 0.8, note: '带着你剪掉的 6 张卡',
-  cuts: ['w_homing', 'w_bounce', 'w_fireball', 'w_sweep', 'w_chain', 'p_might'].map(cutMark),
+  cuts: ['w_homing', 'w_volley', 'w_fireball', 'w_sweep', 'w_strike', 'p_might'].map(cutMark),
   castIndex: 0, noticeLeft: 0, ...over,
 });
 
@@ -74,7 +74,7 @@ describe('BOSS plate lifecycle (R14)', () => {
     expect(slotAt(layer, 1).style.scale).toBe('1.15');
     // Each cut slot wears the card's own mark and reads out its name on hover (plan U11).
     expect(slotAt(layer, 0).title).toBe('追踪剑');
-    expect(slotAt(layer, 1).title).toBe('反射球');
+    expect(slotAt(layer, 1).title).toBe('飞剑连射');
     // The critical banner lives below the cut strip and is visible for its notice window.
     const tag = noticeAt(layer);
     expect(tag.style.top).toBe('240px');

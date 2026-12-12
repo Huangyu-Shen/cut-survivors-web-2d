@@ -5,7 +5,8 @@ import {
   alreadySealed, prototypeAttenuation, bossCutMoves, eliteCutMoves,
 } from '../../../src/game/cut/cut';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
-import { CUT_MOVES, CUT_TUNING, allCards, characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { CUT_MOVES, CUT_TUNING,  characterById, LAYERS, XP_CURVE } from '../../../src/content';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 function makeRun(): Run {
   return createRun({
@@ -17,7 +18,7 @@ function makeRun(): Run {
   });
 }
 
-const BOOK = allCards();
+const BOOK = legacyCards();
 
 describe('U7 AE2: basic sealing rules', () => {
   it('seal owned card -> moves to sealed, zero gold', () => {

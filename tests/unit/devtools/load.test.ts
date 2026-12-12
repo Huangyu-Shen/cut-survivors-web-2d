@@ -43,14 +43,14 @@ describe('loadRun', () => {
   });
 
   it('lands BOSS-cut summons through the cut path and refills a slot when its summon is gone', () => {
-    const hostile: LoadCounts = { ...LOAD, hostile_summons: 3, hostile_cards: ['w_drone', 's_duck', 'w_turret'] };
+    const hostile: LoadCounts = { ...LOAD, hostile_summons: 3, hostile_cards: ['w_drone', 's_bull', 's_boar'] };
     const run = createRun({ character: CHARACTERS[0]!, ...CONFIG });
     loadRun(run, CONFIG.cards, hostile, BUILD);
     for (let i = 0; i < 3; i++) { stepRun(run, { x: 0, y: 0 }, 1 / 60); keepLoad(run, hostile, CONFIG.cards); }
     const cut = () => run.summons.filter(s => s.fromCut === true);
-    expect(cut().map(s => s.kind).sort()).toEqual(['s_duck', 'w_drone', 'w_turret']);
-    // The cut path calls any card with a fire rate ranged, the turret included; it simply has no speed to move with.
-    expect(cut().map(s => s.archetype).sort()).toEqual(['melee', 'ranged', 'ranged']);
+    expect(cut().map(s => s.kind).sort()).toEqual(['s_boar', 's_bull', 'w_drone']);
+    // The cut path calls a card with a fire rate ranged; one with neither a fire rate nor a speed is a turret.
+    expect(cut().map(s => s.archetype).sort()).toEqual(['melee', 'ranged', 'turret']);
     expect(run.enemies.enemies.filter(isAttachment).length).toBeGreaterThanOrEqual(3);
     run.summons.splice(0, run.summons.length, ...cut().slice(1));
     stepRun(run, { x: 0, y: 0 }, 1 / 60);

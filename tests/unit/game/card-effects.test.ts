@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards } from '../../../src/content';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE } from '../../../src/content';
 import { applyOffer, createRun, grantKillRewards, queueHeroHit, refreshRunStats, stepEnemies, stepPickups, stepRun, tickPassiveInvuln, tryHurtHero, type Run } from '../../../src/game';
 import { buildCardStates, cardBonuses, shotDamage, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField, launch, stepBullets } from '../../../src/game/combat/bullets';
 import { hurtEnemy } from '../../../src/game/combat/routing';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const def = ENEMIES[0]!;
 
 function arena(held: string[], enemies: [number, number][] = []): Run {

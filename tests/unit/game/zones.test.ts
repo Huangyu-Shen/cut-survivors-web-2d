@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, ZONE_TUNING, allCards } from '../../../src/content';
+import { BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, ZONE_TUNING } from '../../../src/content';
 import { createRun, refreshRunStats, type Run } from '../../../src/game';
 import { buildCardStates, stepRunCards, type CardWorld } from '../../../src/game/cards';
 import { fillField } from '../../../src/game/combat/bullets';
 import { enqueueSpawn, materializeSpawns } from '../../../src/game/combat/spawns';
 import { blockEnemyShot, reapZones, stepZones } from '../../../src/game/combat/zones';
 import type { EnemyShot } from '../../../src/game/enemies/ai';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const def = ENEMIES[0]!;
 
 function arena(enemies: [number, number][] = []): Run {

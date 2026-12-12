@@ -4,12 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, SETTLEMENT_TUNING, UI_TEXT, XP_CURVE, allCards,
+  PICKUP_TUNING, SETTLEMENT_TUNING, UI_TEXT, XP_CURVE, 
 } from '../../../src/content';
 import { bossDef, createRun, queueHeroHit, recordHit, stepRun, type Run } from '../../../src/game';
 import { buildReport, mmss, reportText } from '../../../src/app/report';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const CARD = (id: string) => CARDS.find(card => card.id === id)!;
 const chaser = ENEMIES.find(enemy => enemy.id === 'chaser')!;
 const ENEMY_KINDS = ['enemy_contact', 'enemy_shot', 'enemy_zone', 'bomber'] as const;
@@ -32,7 +33,7 @@ function fallen(): Run {
   run.cards.sealed.push('w_volley');
   run.cardStates.push({ card: CARD('w_chain'), level: 2, source: 1, wait: 0 });
   run.cards.owned.push('w_chain');
-  run.telemetry.cutsHistory.push({ cardId: 'w_volley', school: 'barrage', layerIndex: 0, levelAtCut: 3, owned: false });
+  run.telemetry.cutsHistory.push({ cardId: 'w_volley', school: 'shot', layerIndex: 0, levelAtCut: 3, owned: false });
   run.telemetry.layerStats[0] = { layerIndex: 0, enteredAt: 0, bossSummonedAt: 60, bossClearedAt: 95, frenzied: true };
   run.telemetry.layerStats.push({ layerIndex: 1, enteredAt: 95 });
   run.telemetry.levelUps = 7;
@@ -54,7 +55,7 @@ describe('battle report (U9/KTD10)', () => {
     expect(report.build).toBe('dev');
     expect(report.seed).toBe(7);
     expect(report.stance).toBe(run.character.name);
-    expect(report.mainSchool).toBe('点杀');
+    expect(report.mainSchool).toBe('投射');
     expect(report.subSchool).toBe('——');
     expect(report.level).toBe(8);
     expect(report.levelUps).toBe(7);
@@ -71,17 +72,17 @@ describe('battle report (U9/KTD10)', () => {
       { name: '追踪剑', level: 1 },
       { name: '连锁闪电', level: 3 },
     ]);
-    expect(report.cuts).toEqual([{ name: '飞剑连射', school: '弹幕' }]);
+    expect(report.cuts).toEqual([{ name: '飞剑连射', school: '投射' }]);
   });
 
   it('prints every R8 field as plain lines with no JSON braces', () => {
     const text = reportText(buildReport(fallen(), 'dev', UI_TEXT));
     for (const marker of [
-      '结果：败北', '版本：dev', '种子：7', '姿态：', '主 / 副流派：点杀 / ——',
+      '结果：败北', '版本：dev', '种子：7', '姿态：', '主 / 副流派：投射 / ——',
       '等级：8（升级 7 次）', '总击杀：1,204', '生存时长：03:12', '逐层：',
       '召唤 01:00', 'BOSS 战 00:35', '狂暴 是', '已通过',
       '总有效伤害：48,210', '总承伤：412', '死亡来源：',
-      '持卡：追踪剑 Lv1、连锁闪电 Lv3', '已剪卡：飞剑连射（弹幕）',
+      '持卡：追踪剑 Lv1、连锁闪电 Lv3', '已剪卡：飞剑连射（投射）',
     ]) {
       expect(text, `${marker} is in the copied report`).toContain(marker);
     }

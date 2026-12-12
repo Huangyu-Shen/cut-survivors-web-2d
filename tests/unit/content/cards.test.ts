@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, LAYERS, allCards, readCards, readCharacters, readLayers } from '../../../src/content';
-import file from '../../../data/cards_precision.json';
+import file from '../../../data/cards_shot.json';
 import characterFile from '../../../data/characters.json';
 import layerFile from '../../../data/layers.json';
 
@@ -24,7 +24,7 @@ describe('card files', () => {
   it('ships w_erase with five levels, each carrying its clearMax (plan U7)', () => {
     const erase = allCards().find(c => c.id === 'w_erase');
     expect(erase).toBeDefined();
-    expect(erase!.school).toBe('element');
+    expect(erase!.school).toBe('blast');
     expect(erase!.family).toBe('control');
     expect(erase!.levels).toHaveLength(5);
     expect(erase!.levels.map(r => r.clearMax)).toEqual([12, 16, 20, 28, 40]);

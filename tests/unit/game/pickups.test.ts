@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES,
-  LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards, characterById,
+  LAYERS, LOOT, PICKUP_TUNING, XP_CURVE,  characterById,
 } from '../../../src/content';
 import {
   EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP, applyOffer, collectGroundXpForBoss, createRun,
@@ -11,8 +11,9 @@ import {
 import { refreshRunStats } from '../../../src/game';
 import { buildCardStates } from '../../../src/game/cards';
 import type { Run } from '../../../src/game';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const chaser = ENEMIES.find(e => e.id === 'chaser')!;
 
 function makePickupRun(held: string[] = []): Run {

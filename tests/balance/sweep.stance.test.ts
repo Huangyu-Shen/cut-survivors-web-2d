@@ -19,7 +19,7 @@ describe('stance sweep', () => {
 
   it('plays the own-school matrix seeds', () => {
     const runs = STANCES.flatMap(stance => MATRIX_SEEDS.map(seed => playRun({
-      seed, character: stance, mainSchool: stance === 'sword-precision' ? 'precision' : 'barrage',
+      seed, character: stance, mainSchool: 'shot',
     })));
     writePart('stance', runs);
     expect(runs).toHaveLength(STANCES.length * MATRIX_SEEDS.length);
@@ -27,7 +27,7 @@ describe('stance sweep', () => {
 
   it('plays the same seeds with no cuts', () => {
     const runs = STANCES.flatMap(stance => SCHOOL_SEEDS.map(seed => playRun({
-      seed, character: stance, mainSchool: stance === 'sword-precision' ? 'precision' : 'barrage', cutPolicy: 'never',
+      seed, character: stance, mainSchool: 'shot', cutPolicy: 'never',
     })));
     writePart('noCut', runs);
     expect(runs).toHaveLength(STANCES.length * SCHOOL_SEEDS.length);

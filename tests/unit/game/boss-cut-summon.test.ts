@@ -4,16 +4,17 @@ import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING,
-  allCards,
+  
 } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, placeEnemy, stepRun, type Run, type SummonInstance } from '../../../src/game';
 import { countEnemiesByKind, type EnemyInstance } from '../../../src/game/enemies/runtime';
 import { enqueueSpawn, materializeSpawns } from '../../../src/game/combat/spawns';
 import { fillField, launch } from '../../../src/game/combat/bullets';
 import type { Shot } from '../../../src/game/cards';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 const STEP = 1 / 60, ZERO = { x: 0, y: 0 };
-const CARDS = allCards();
+const CARDS = legacyCards();
 const DEF = BOSSES[0]!;
 const CARD = (id: string) => CARDS.find(c => c.id === id)!;
 const ROW = (id: string) => CARD(id).levels[0]!;

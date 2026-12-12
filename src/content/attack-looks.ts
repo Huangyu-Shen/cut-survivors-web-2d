@@ -9,7 +9,7 @@ import { PALETTE } from './palette';
 
 /** The geometry a flying attack is cut as. */
 export const ATTACK_FORMS = [
-  'sword', 'fireball', 'crescent', 'needle', 'orb', 'gear', 'beam', 'spark', 'hammer', 'coin', 'ring', 'star',
+  'sword', 'fireball', 'crescent', 'needle', 'orb', 'gear', 'beam', 'spark', 'hammer', 'ring', 'star',
 ] as const;
 export type AttackForm = (typeof ATTACK_FORMS)[number];
 
@@ -164,7 +164,7 @@ check();
 export function attackLook(card: { id: string; school: School }): AttackLook {
   const cached = CACHE.get(card.id);
   if (cached) return cached;
-  const base = SCHOOLS[card.school] ?? SCHOOLS.precision!;
+  const base = SCHOOLS[card.school] ?? SCHOOLS.shot!;
   const look = resolve(RAW.cards[card.id], base, `cards.${card.id}`);
   CACHE.set(card.id, look);
   return look;

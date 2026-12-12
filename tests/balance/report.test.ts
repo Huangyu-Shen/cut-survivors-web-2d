@@ -33,7 +33,7 @@ describe('balance report', () => {
       cards: required<CardAuditRow[]>('cards'),
     };
     // G8: a short identical pair is enough to catch rng or iteration leaks.
-    const pairRun = { seed: 1, character: 'sword-precision', mainSchool: 'precision', limit: 240 } as const;
+    const pairRun = { seed: 1, character: 'sword-precision', mainSchool: 'shot', limit: 240 } as const;
     const first = playRun(pairRun), second = playRun(pairRun);
     const report = buildReport(parts, fingerprintData(), new Date().toISOString(), { first, second });
     // B4 regression: the shop policy must really refresh, not leave that branch

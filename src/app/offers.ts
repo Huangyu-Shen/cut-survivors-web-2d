@@ -6,7 +6,7 @@ import { buildCutActions, cutScale, READOUT_METRIC_UNITS, settledDamage, settled
 import type { OfferView } from '../ui';
 
 export const SCHOOL: Readonly<Record<string, string>> = {
-  precision: '点杀', barrage: '弹幕', melee: '近战', element: '元素', summon: '召唤', guard: '护盾', functional: '通用',
+  shot: '投射', blast: '引爆', orbit: '环绕近战', summon: '召唤触发', functional: '通用',
 };
 const DEBUFF: Readonly<Record<string, string>> = {
   slowDebuff: '减速', vulnerableDebuff: '易伤', attackSlowDebuff: '缓速', pullDebuff: '牵引',
@@ -31,7 +31,7 @@ function trimmed(value: number): string {
 /** One settlement line for a compiled cut: concrete numbers and key differences, never a bare
  *  label. With `scale` the numbers are the real settled ones (layer multiplier, summon HP per
  *  layer, caster-inclusive dash corridor); without it they are base values (codex static view). */
-function actionLine(action: CutAction, scale?: CutScale): string {
+export function actionLine(action: CutAction, scale?: CutScale): string {
   const dmg = (base: number) => (scale ? settledDamage(base, scale.damageMultiplier) : base);
   switch (action.kind) {
     case 'projectile': {

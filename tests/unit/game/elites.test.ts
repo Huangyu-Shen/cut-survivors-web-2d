@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
   CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT,
-  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards,
+  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import {
   cleanupDead, createRun, currentLayer, enemyTargetKind, enterPortal, grantKillRewards, nearestEnemy,
@@ -10,8 +10,9 @@ import {
 } from '../../../src/game';
 import { existingHazards, hasSafeSpot } from '../../../src/game/boss/safety';
 import { buildCardStates } from '../../../src/game/cards';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const STEP = 1 / 60;
 
 function makeRun(sealed: string[] = []): Run {

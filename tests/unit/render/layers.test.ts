@@ -4,7 +4,7 @@ import { CARD, INK, ORANGE, makeEvents } from '../../../src/core';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
   CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT,
-  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards, ENEMY, RENDER_LOOKS,
+  PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING,  ENEMY, RENDER_LOOKS,
 } from '../../../src/content';
 import {
   EVT_BLOCK, EVT_BOSS_DEATH, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT,
@@ -17,6 +17,7 @@ import { ACTOR_ORDER } from '../../../src/render/stage';
 import { actionWarnings, pullFlows, warningShapes } from '../../../src/render/warnings';
 import { bossPlate, hudDebuffs } from '../../../src/app/hud-view';
 import { createPrefsStore } from '../../../src/platform';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers, hero', () => {
@@ -292,7 +293,7 @@ describe('what the render reads from the rules', () => {
   });
 });
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const STEP = 1 / 60;
 
 function hunRun(sealed: string[] = []): Run {

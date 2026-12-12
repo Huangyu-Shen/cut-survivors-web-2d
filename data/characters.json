@@ -5,7 +5,7 @@
       "character": "sword",
       "name": "御剑者 · 追锋",
       "shortName": "追锋",
-      "school": "precision",
+      "school": "shot",
       "trait": "zhuifeng",
       "traitTuning": {
         "zhuifeng": {
@@ -34,7 +34,7 @@
       "character": "sword",
       "name": "御剑者 · 连射",
       "shortName": "连射",
-      "school": "barrage",
+      "school": "shot",
       "trait": "lianshe",
       "traitTuning": {
         "lianshe": {

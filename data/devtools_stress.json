@@ -3,9 +3,9 @@
   "load": {
     "normals": 2000, "elites": 3, "foe_shots": 150, "xp": 400, "warnings": 3,
     "hostile_summons": 6,
-    "hostile_cards": ["w_drone", "w_turret", "s_duck", "s_firefly", "s_hero", "s_cerberus"]
+    "hostile_cards": ["w_drone", "s_bull", "s_hopper", "s_imp", "s_boar", "w_drone"]
   },
-  "build": ["w_volley", "w_nway", "w_fan", "w_burst", "s_imp", "s_firefly", "s_boar", "p_amount"],
+  "build": ["w_volley", "w_homing", "w_piercethrow", "w_boomerang", "s_imp", "s_bull", "s_boar", "p_might"],
   "skill_build": ["w_fireball", "w_boomerang", "w_verdict", "w_strike"],
   "route": { "leg_seconds": 1.5 },
   "frame": { "per_second": 60 },

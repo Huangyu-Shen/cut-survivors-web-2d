@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, LAYERS, LOOT, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING,
-  allCards,
+  
 } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, stepRun, type Run } from '../../../src/game';
 import { fillField, launch } from '../../../src/game/combat/bullets';
@@ -12,9 +12,10 @@ import { enqueueEnemyShot } from '../../../src/game/enemies/ai';
 import { enqueueSpawn } from '../../../src/game/combat/spawns';
 import type { Shot } from '../../../src/game/cards';
 import { buildCutActions } from '../../../src/game/boss/cutmoves';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 const STEP = 1 / 60, ZERO = { x: 0, y: 0 };
-const CARDS = allCards();
+const CARDS = legacyCards();
 const DEF = BOSSES[0]!;
 
 function makeRun(sealed: string[] = []): Run {

@@ -4,15 +4,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, XP_CURVE, allCards,
+  PICKUP_TUNING, XP_CURVE, 
 } from '../../../src/content';
 import {
   createRun, damageBreakdown, damageEnemy, sealOwnedCard, sealUnownedCard, spawnPickup, stepPickups, stepRun, type Run,
 } from '../../../src/game';
 import { addOwnedCard } from '../../../src/game/cards';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const CARD = (id: string) => CARDS.find(card => card.id === id)!;
 const chaser = ENEMIES.find(enemy => enemy.id === 'chaser')!;
 const ZERO = { x: 0, y: 0 };

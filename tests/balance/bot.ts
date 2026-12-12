@@ -530,7 +530,7 @@ function layerRecords(run: Run, end: number): LayerRecord[] {
  * Plays one whole run and reports how it went.
  *
  * @example
- * const r = playRun({ seed: 1, character: 'sword-barrage', mainSchool: 'barrage' });
+ * const r = playRun({ seed: 1, character: 'sword-barrage', mainSchool: 'shot' });
  */
 export function playRun(options: BotOptions): BotReport {
   const character = characterById(options.character ?? 'sword-precision');

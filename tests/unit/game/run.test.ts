@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, SCHOOLS, XP_CURVE, ZONE_TUNING, allCards, type Character,
+  PICKUP_TUNING, SCHOOLS, XP_CURVE, ZONE_TUNING,  type Character,
 } from '../../../src/content';
 import { STEP } from '../../../src/core';
 import {
@@ -10,6 +10,7 @@ import {
   type InputState, type Run,
 } from '../../../src/game';
 import { buildCardStates } from '../../../src/game/cards';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
 /** The two starting stances, looked up by their stable ids. */
 function stance(id: 'precision' | 'barrage'): Character {
@@ -122,7 +123,7 @@ describe('U1 contracts, 5-phase order, damageRecord and events', () => {
   it('enforces 5-phase order: an enemy spawned and damaged on the same step records kill, damageRecord, and events', () => {
     const run = createRun({
       character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE,
-      cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
+      cards: legacyCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
       combat: COMBAT_TUNING, bossDefs: BOSSES, bossScaling: BOSS_SCALING,
     });
     run.enemies.enemies.push({
@@ -161,7 +162,7 @@ describe('U1 contracts, 5-phase order, damageRecord and events', () => {
   it('marks isBoss on BOSS killEvents and emits EVT_BOSS_DEATH for any floor BOSS', () => {
     const run = createRun({
       character: stance('precision'), layers: LAYERS, seed: 3, xpCurve: XP_CURVE,
-      cards: allCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
+      cards: legacyCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
       bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING,
     });
     run.layerIndex = 1; // Floor 2 BOSS
@@ -185,10 +186,10 @@ describe('stepRun zone wiring (U4)', () => {
   const def = ENEMIES[0]!;
   function runWith(held: string[], enemies: [number, number][] = []): Run {
     const run = createRun({
-      character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES,
+      character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE, cards: legacyCards(), enemies: ENEMIES,
       bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, zoneTuning: ZONE_TUNING, pickupTuning: PICKUP_TUNING,
     });
-    run.cardStates = buildCardStates(held, allCards());
+    run.cardStates = buildCardStates(held, legacyCards());
     refreshRunStats(run);
     for (const [x, y] of enemies) run.enemies.enemies.push({ kind: def.id, ai: def.ai, x, y, hp: 1000, radius: 12, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0 });
     return run;

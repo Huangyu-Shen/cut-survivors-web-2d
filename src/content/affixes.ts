@@ -2,7 +2,7 @@
 // cuts a candidate card for it. data/affixes.json says what each one does; this file
 // checks the table when the game starts and names the file and field when it is wrong.
 import affixFile from '../../data/affixes.json';
-import { TEMPLATES, type Template } from './cards';
+import { allCards, TEMPLATES, type Card, type Template } from './cards';
 
 /** How one row field changes: set it, add to it, or add a share of the row's own damage. */
 export interface RowPatch {
@@ -79,3 +79,15 @@ export function readAffixes(raw: unknown): Affix[] {
 
 /** Every affix the game knows. */
 export const AFFIXES: readonly Affix[] = readAffixes(affixFile);
+
+/** Checks that every affix a card carries exists; throws naming the card and the affix. */
+export function checkCardAffixes(cards: readonly Card[], affixes: readonly Affix[]): void {
+  const ids = new Set(affixes.map(a => a.id));
+  for (const card of cards) {
+    for (const id of card.affixes) {
+      if (!ids.has(id)) throw new Error(`card ${card.id}: affix ${id} is not in ${FILE}`);
+    }
+  }
+}
+
+checkCardAffixes(allCards(), AFFIXES);

@@ -5,7 +5,17 @@
 // fill('nonzero') and the Pixi hole check draw) leaves nested holes open.
 import { describe, expect, it } from 'vitest';
 import { flattenPath, type Point } from '../../../src/core';
-import { iconPath } from '../../../src/content';
+import { readFileSync } from 'node:fs';
+
+/** The pinned icon package, read directly: these checks need particular icons whether or not a card still uses them. */
+const SOURCE = JSON.parse(readFileSync('node_modules/@iconify-json/game-icons/icons.json', 'utf8')) as { icons: Record<string, { body: string }> };
+
+/** The single path data of one icon of the package. */
+function iconPath(name: string): string {
+  const body = SOURCE.icons[name]?.body;
+  if (!body) throw new Error(`the icon package has no "${name}"`);
+  return /<path\b[^>]*\sd="([^"]+)"/.exec(body)![1]!;
+}
 
 /** Signed winding of one closed polyline around (x, y) — the nonzero fill rule. */
 function windingOf(poly: readonly Point[], x: number, y: number): number {

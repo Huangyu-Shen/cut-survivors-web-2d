@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
-  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, allCards,
+  PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import { advanceLayer } from '../../../src/game/layers/transition';
 import { createRun, materializeSpawns, type Run } from '../../../src/game';
@@ -16,8 +16,9 @@ import { summon } from '../../../src/game/cards/summon';
 import type { CardWorld } from '../../../src/game/cards';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
 import type { SummonInstance } from '../../../src/game/world/contracts';
+import { legacyCards } from '../../fixtures/legacy-cards';
 
-const CARDS = allCards();
+const CARDS = legacyCards();
 const card = (id: string) => CARDS.find(c => c.id === id)!;
 const rowOf = (id: string, level = 0) => card(id).levels[level]!;
 const chaser = ENEMIES.find(e => e.id === 'chaser')!;
