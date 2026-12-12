@@ -3,7 +3,7 @@
 // plain lines with no JSON.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
   PICKUP_TUNING, SETTLEMENT_TUNING, UI_TEXT, XP_CURVE, 
 } from '../../../src/content';
 import { bossDef, createRun, queueHeroHit, recordHit, stepRun, type Run } from '../../../src/game';
@@ -22,7 +22,7 @@ const DEATH_KINDS = [...ENEMY_KINDS, ...BOSS_KINDS];
 function arena(): Run {
   return createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     pickupTuning: PICKUP_TUNING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
 }

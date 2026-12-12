@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
+  AI_TUNING, BOSSES, BOSS_SCALING, DIFFICULTY, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
   CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT,
   PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import {
-  cleanupDead, createRun, currentLayer, enemyTargetKind, enterPortal, grantKillRewards, nearestEnemy,
+  cleanupDead, moveDamageScale, createRun, enemyTargetKind, enterPortal, grantKillRewards, nearestEnemy,
   placeEnemy, spawnElite, spawnPickup, stepEnemiesMoveOnly, stepPickups, stepRun, stepSpawn, type Run,
 } from '../../../src/game';
 import { existingHazards, hasSafeSpot } from '../../../src/game/boss/safety';
@@ -29,7 +29,7 @@ function makeRun(sealed: string[] = []): Run {
     ai: AI_TUNING,
     // This suite is about the cut previews; the elites' own attack is covered in elite-attack.test.ts.
     bossDefs: BOSSES.map(def => ({ ...def, eliteMove: undefined as never })),
-    bossScaling: BOSS_SCALING,
+    bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
     cutMoves: CUT_MOVES,
     cutTuning: CUT_TUNING,
     pickupTuning: PICKUP_TUNING,
@@ -56,7 +56,7 @@ function stepUntil(run: Run, done: () => boolean, seconds: number, move = { x: 0
 }
 
 function bossDamageScale(run: Run): number {
-  return currentLayer(run).damageMultiplier;
+  return moveDamageScale(run);
 }
 
 describe('U3 elites, time gates, caps & target classification', () => {

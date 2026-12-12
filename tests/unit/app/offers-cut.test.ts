@@ -3,7 +3,7 @@
 // real gold; fallback supplies can never be cut.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
   AFFIXES, LAYERS, LOOT, XP_CURVE, allCards,
 } from '../../../src/content';
 import { createRun, type Run } from '../../../src/game';
@@ -15,7 +15,7 @@ const CARD = (id: string) => CARDS.find(card => card.id === id)!;
 function arena(): Run {
   return createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, affixes: AFFIXES, debuffTuning: DEBUFF_TUNING,
   });
 }

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, LAYERS, XP_CURVE } from '../../../src/content';
 import { createRun, isFrenzied, stepRun, type Run } from '../../../src/game';
-import { rageMultipliers } from '../../../src/game/layers/spawner';
+import { rageProgress } from '../../../src/game/layers/spawner';
 
 const ZERO = { x: 0, y: 0 };
 const FIRST = LAYERS[0]!;
@@ -58,6 +58,6 @@ describe('run telemetry (U7/KTD8)', () => {
     expect(isFrenzied(FIRST, CURVE_END - 0.001)).toBe(false);
     expect(isFrenzied(FIRST, CURVE_END)).toBe(true);
     // At the boundary rage has just begun: zero elapsed means no boosted spawn count yet.
-    expect(rageMultipliers(FIRST, CURVE_END).targetCount).toBe(rageMultipliers(FIRST, CURVE_END - 1).targetCount);
+    expect(rageProgress(FIRST, CURVE_END).targetCount).toBe(rageProgress(FIRST, CURVE_END - 1).targetCount);
   });
 });

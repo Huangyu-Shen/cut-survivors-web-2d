@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT,
   PICKUP_TUNING, SCHOOLS, XP_CURVE, ZONE_TUNING,  type Character,
 } from '../../../src/content';
 import { STEP } from '../../../src/core';
@@ -124,7 +124,7 @@ describe('U1 contracts, 5-phase order, damageRecord and events', () => {
     const run = createRun({
       character: stance('precision'), layers: LAYERS, seed: 1, xpCurve: XP_CURVE,
       cards: legacyCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
-      combat: COMBAT_TUNING, bossDefs: BOSSES, bossScaling: BOSS_SCALING,
+      combat: COMBAT_TUNING, bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
     });
     run.enemies.enemies.push({
       kind: 'chaser', x: 50, y: 0, hp: 1, radius: 10, speed: 0, damage: 0, armor: 0, flash: 0, windup: 0, chargeTimer: 0,
@@ -163,7 +163,7 @@ describe('U1 contracts, 5-phase order, damageRecord and events', () => {
     const run = createRun({
       character: stance('precision'), layers: LAYERS, seed: 3, xpCurve: XP_CURVE,
       cards: legacyCards(), enemies: ENEMIES, bullets: BULLETS, loot: LOOT,
-      bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING,
+      bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
     });
     run.layerIndex = 1; // Floor 2 BOSS
     run.clock.elapsed = BOSSES[1]!.portal.appearAt;

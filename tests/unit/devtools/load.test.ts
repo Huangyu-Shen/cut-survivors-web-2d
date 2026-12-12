@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../../../src/content';
 import { createRun, currentLayer, isAttachment, stepRun, timeAtTargetCap, type Run } from '../../../src/game';
-import { rageMultipliers } from '../../../src/game/layers/spawner';
+import { rageProgress } from '../../../src/game/layers/spawner';
 import { buildRunConfig } from '../../../src/app/run-config';
 import { keepLoad, loadRun, type LoadCounts } from '../../../src/devtools/stress/load';
 
@@ -23,7 +23,7 @@ describe('loadRun', () => {
   it('puts the run at the moment its floor reaches the target cap', () => {
     const run = loaded();
     const layer = currentLayer(run);
-    expect(rageMultipliers(layer, timeAtTargetCap(layer)).targetCount).toBe(layer.rage.targetCap);
+    expect(rageProgress(layer, timeAtTargetCap(layer)).targetCount).toBe(layer.rage.targetCap);
     expect(run.clock.elapsed).toBe(run.layerStart + timeAtTargetCap(layer));
   });
 

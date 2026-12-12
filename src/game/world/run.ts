@@ -1,6 +1,6 @@
 import type {
   Affix, AiTuning, BossDef, BossScalingTuning, BossSummonTuning, BulletTuning, Card, Character, CombatTuning,
-  CutMoveTuning, CutTuning, DebuffTuning, EnemyDef, FieldTuning, Layer, LootTuning,
+  CutMoveTuning, CutTuning, DebuffTuning, DifficultyTuning, EnemyDef, FieldTuning, Layer, LootTuning,
   MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning, TriggerTuning, ZoneTuning,
 } from '../../content';
 import { makeRng, makeEvents, type Events } from '../../core';
@@ -11,7 +11,8 @@ import type { CardState } from '../cards/behaviour';
 import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EnemyRuntime, type KillEvent } from '../enemies/runtime';
 import { stepEnemiesMoveOnly, materializeEnemyShots, type EnemyShot } from '../enemies/ai';
 import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
-import { rageMultipliers, isFrenzied } from '../layers/spawner';
+import { isFrenzied } from '../layers/spawner';
+import { difficultyScale } from '../difficulty';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
@@ -193,6 +194,7 @@ export interface Run {
   readonly merchantPrices: MerchantPriceTuning | null;
   readonly ai: AiTuning | null;
   readonly bossScaling: BossScalingTuning | null;
+  readonly difficultyTuning: DifficultyTuning | null;
   readonly summonTuning: SummonTuning | null;
   readonly pickupTuning: PickupTuning | null;
   readonly zoneTuning?: ZoneTuning | null;
@@ -249,6 +251,8 @@ export interface RunOptions {
   ai?: AiTuning;
   /** BOSS level correction and bounty scaling. */
   bossScaling?: BossScalingTuning;
+  /** How strong the enemies are on each floor and how that grows; read through src/game/difficulty. */
+  difficulty?: DifficultyTuning;
   /** Summon limits and defaults. */
   summonTuning?: SummonTuning;
   /** Pickup drop chances and radii. */
@@ -363,6 +367,7 @@ export function createRun(options: RunOptions): Run {
     merchantPrices: options.merchantPrices ?? null,
     ai: options.ai ?? null,
     bossScaling: options.bossScaling ?? null,
+    difficultyTuning: options.difficulty ?? null,
     summonTuning: options.summonTuning ?? null,
     pickupTuning: options.pickupTuning ?? null,
     zoneTuning: options.zoneTuning ?? null,
@@ -548,7 +553,6 @@ export function stepRun(run: Run, move: Move, dt: number): void {
 
   // 5. Cleanup + Record
   const layer = currentLayer(run);
-  const rage = rageMultipliers(layer, layerTime(run));
   // Telemetry only: the field floor records that its rage phase has begun. The boss
   // floor never writes it, and a new floor starts its own record (plan U7/KTD8).
   if (run.phase === 'field' && isFrenzied(layer, layerTime(run))) {
@@ -556,7 +560,8 @@ export function stepRun(run: Run, move: Move, dt: number): void {
     if (stat) stat.frenzied = true;
   }
   reapZones(run);
-  cleanupDead(run.enemies, run.enemyDefs, layer.hpMultiplier * rage.hp, layer.damageMultiplier * rage.damage);
+  const scale = difficultyScale(run);
+  cleanupDead(run.enemies, run.enemyDefs, scale.hp, scale.damage);
   for (const casterId of run.enemies.deadEliteCasters.splice(0)) purgeCasterArtifacts(run, casterId);
   // Attachments: body HP flows back to the summon, a dead body vanishes without rewards.
   syncHostileSummons(run);

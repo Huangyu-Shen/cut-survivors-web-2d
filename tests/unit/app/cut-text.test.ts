@@ -4,7 +4,7 @@
 // separates the unowned (pool removal) and owned (seal) outcomes.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
   LAYERS, LOOT, XP_CURVE, allCards, type BossSummonTuning, type Card,
 } from '../../../src/content';
 import { buildCutActions, createRun, type CutAction, type Run } from '../../../src/game';
@@ -21,7 +21,7 @@ const trimmed = (value: number) => String(Math.round(value * 10) / 10);
 function arena(sealed: readonly string[] = [], bossSummonTuning?: BossSummonTuning): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, debuffTuning: DEBUFF_TUNING,
     bossSummonTuning,
   });

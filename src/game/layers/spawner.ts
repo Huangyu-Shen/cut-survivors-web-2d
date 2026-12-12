@@ -22,7 +22,7 @@ export function spawnRateAt(layer: Layer, t: number): number {
 }
 
 /** True once the floor's spawn curve has ended: the spawner is in its rage phase.
- *  Shared with `rageMultipliers` so telemetry and spawning agree (plan U7/KTD8). */
+ *  Shared with `rageProgress` so telemetry and spawning agree. */
 export function isFrenzied(layer: Layer, t: number): boolean {
   return t >= layer.curve[layer.curve.length - 1]![0];
 }
@@ -41,14 +41,15 @@ export function timeAtTargetCap(layer: Layer): number {
 }
 
 /**
- * Rage multipliers:
+ * How far a floor's rage phase has gone:
  *   1. After the curve's last point, add targetIncrement enemies every targetInterval seconds.
  *   2. Target count caps at targetCap.
- *   3. Once cap is reached, every additional minute hp scales by hpPerMinute and damage by damagePerMinute.
+ *   3. Once cap is reached, `minutesAfterCap` starts counting; src/game/difficulty turns it
+ *      into the extra hp and damage, so how strong the enemies are is decided in one place.
  *
- * hp/damage scaling starts from the moment cap is reached, NOT from the curve's last point.
+ * The count starts from the moment cap is reached, NOT from the curve's last point.
  */
-export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: number; targetCount: number } {
+export function rageProgress(layer: Layer, t: number): { targetCount: number; minutesAfterCap: number } {
   const lastPt = layer.curve[layer.curve.length - 1]!;
   const baseCount = lastPt[1];
   const rageElapsed = isFrenzied(layer, t) ? t - lastPt[0] : 0;
@@ -58,7 +59,7 @@ export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: 
 
   if (targetCount < layer.rage.targetCap) {
     // Still growing target count — no per-enemy scaling yet.
-    return { hp: 1, damage: 1, targetCount };
+    return { targetCount, minutesAfterCap: 0 };
   }
 
   // Calculate when cap was reached so hp/damage scaling starts there, not from curve end.
@@ -66,17 +67,13 @@ export function rageMultipliers(layer: Layer, t: number): { hp: number; damage: 
   const tAtCap = lastPt[0] + stepsToCap * layer.rage.targetInterval;
   const minutesAfterCap = Math.max(0, (t - tAtCap) / 60);
 
-  return {
-    hp: 1 + layer.rage.hpPerMinute * minutesAfterCap,
-    damage: 1 + layer.rage.damagePerMinute * minutesAfterCap,
-    targetCount,
-  };
+  return { targetCount, minutesAfterCap };
 }
 
 /** How many enemies should be out at time t on this floor: the curve first, then rage takes over. */
 export function targetCount(layer: Layer, t: number): number {
   const lastT = layer.curve[layer.curve.length - 1]![0];
-  return t < lastT ? targetFromCurve(layer, t) : rageMultipliers(layer, t).targetCount;
+  return t < lastT ? targetFromCurve(layer, t) : rageProgress(layer, t).targetCount;
 }
 
 /** Picks an enemy def from the weighted pool respecting layer, layer-specific time locks, and live caps. */

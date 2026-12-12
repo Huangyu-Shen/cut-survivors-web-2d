@@ -2,7 +2,7 @@
 // their game time, and the data file carries the same totals as the report.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
   PICKUP_TUNING, RUN_LOG, UI_TEXT, XP_CURVE, allCards,
 } from '../../../src/content';
 import { createRun, damageBreakdown, stepRun, type Run } from '../../../src/game';
@@ -18,7 +18,7 @@ const noPerf = () => null;
 function arena(): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: allCards(), enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     pickupTuning: PICKUP_TUNING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
   run.player.maxHp = run.player.hp = 1e6;

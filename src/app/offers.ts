@@ -32,7 +32,7 @@ function trimmed(value: number): string {
  *  label. With `scale` the numbers are the real settled ones (layer multiplier, summon HP per
  *  layer, caster-inclusive dash corridor); without it they are base values (codex static view). */
 export function actionLine(action: CutAction, scale?: CutScale): string {
-  const dmg = (base: number) => (scale ? settledDamage(base, scale.damageMultiplier) : base);
+  const dmg = (base: number) => (scale ? settledDamage(base, scale.damageScale) : base);
   switch (action.kind) {
     case 'projectile': {
       const pattern = action.count > 1 && action.fanStep > 0 ? `${action.count} 发散射` : `${action.count} 发连发`;

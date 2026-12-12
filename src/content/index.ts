@@ -13,6 +13,7 @@ export {
   type BossAction, type BossCodexDef, type BossCriticalDef, type BossDef, type BossMoveDef, type BossSummonTuning,
   type CutCaps, type CutMoveTuning, type DebuffTuning, type ShapeDef, type TriggerTuning,
 } from './bosses';
+export { DIFFICULTY, readDifficulty, type DifficultyTuning, type LayerBase, type RageGrowth } from './difficulty';
 export { ENEMIES, enemyById, readEnemies, type EnemyAI, type EnemyDef } from './enemies';
 export { PALETTE, SUMMON_LOOKS, readSummonLooks, type CampLook, type FigureLook, type SummonLooks, type SummonStates } from './summon-looks';
 export { DEBUFF_KINDS, ENEMY, RENDER_LOOKS, SCHOOL_COLORS, readRenderLooks, type CrowdLooks, type DebuffName, type BudgetLooks, type EffectLooks, type EnemyPalette, type HeroLooks, type MotionLooks, type PickupLooks, type RenderLooks } from './render-looks';

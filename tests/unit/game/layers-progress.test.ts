@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, hasNextLayer, stepRun, type Run } from '../../../src/game';
 import { layerTime } from '../../../src/game/world/run';
 import { ownMoves } from '../../../src/game/boss/moves';
@@ -11,7 +11,7 @@ function makeRun(): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 5, xpCurve: XP_CURVE, cards: allCards(),
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES,
-    combat: COMBAT_TUNING, cutTuning: CUT_TUNING, bossScaling: BOSS_SCALING,
+    combat: COMBAT_TUNING, cutTuning: CUT_TUNING, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
   });
   run.player.maxHp = run.player.hp = 100000;
   return run;

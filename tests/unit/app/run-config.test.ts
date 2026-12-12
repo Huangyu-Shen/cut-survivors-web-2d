@@ -2,7 +2,7 @@
 // configuration, so a measurement is taken on the shipped rules.
 import { describe, expect, it } from 'vitest';
 import {
-  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
+  AI_TUNING, BOSSES, BOSS_SCALING, DIFFICULTY, BOSS_SUMMON_TUNING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
   OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../../../src/content';
@@ -10,7 +10,7 @@ import { buildRunConfig } from '../../../src/app/run-config';
 
 const KEYS = [
   'affixes', 'ai', 'bossDefs', 'bossScaling', 'bossSummonTuning', 'bullets', 'cards', 'combat', 'cutMoves', 'cutTuning',
-  'debuffTuning', 'enemies', 'fieldTuning', 'layers', 'loot', 'maxLevelCap', 'merchantPlan',
+  'debuffTuning', 'difficulty', 'enemies', 'fieldTuning', 'layers', 'loot', 'maxLevelCap', 'merchantPlan',
   'merchantPrices', 'offerTuning', 'pickupTuning', 'schools', 'seed', 'summonTuning', 'triggerTuning',
   'xpCurve', 'xpExtrapolation', 'zoneTuning',
 ];
@@ -38,6 +38,7 @@ describe('buildRunConfig', () => {
     expect(config.merchantPrices).toBe(MERCHANT_PRICES);
     expect(config.ai).toBe(AI_TUNING);
     expect(config.bossScaling).toBe(BOSS_SCALING);
+    expect(config.difficulty).toBe(DIFFICULTY);
     expect(config.summonTuning).toBe(SUMMON_TUNING);
     expect(config.pickupTuning).toBe(PICKUP_TUNING);
     expect(config.zoneTuning).toBe(ZONE_TUNING);

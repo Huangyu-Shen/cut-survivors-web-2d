@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
+import { BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { bossEnemy, createRun, dismissPortal, enterPortal, stepRun, type Run } from '../../../src/game';
 
 const NO_INPUT = { vx: 0, vy: 0 };
@@ -9,7 +9,7 @@ const def = BOSSES[0]!;
 function makeRun(): Run {
   return createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: allCards(),
-    enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING,
+    enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, combat: COMBAT_TUNING, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
   });
 }
 

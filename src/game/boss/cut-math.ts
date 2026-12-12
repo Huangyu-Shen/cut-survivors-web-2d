@@ -5,10 +5,11 @@
 // run tuning or the caster body.
 import type { Run } from '../world/run';
 import { currentLayer } from '../world/run';
+import { baseDamageScale } from '../difficulty';
 
 /** Settled damage: action damage × the layer's damage multiplier. */
-export function settledDamage(baseDamage: number, damageMultiplier: number): number {
-  return baseDamage * damageMultiplier;
+export function settledDamage(baseDamage: number, damageScale: number): number {
+  return baseDamage * damageScale;
 }
 
 /** Settled summon HP: action HP × the boss summon HP column clamped to the layer. */
@@ -26,7 +27,7 @@ export function settledDashWidth(actionHalfWidth: number, casterRadius: number):
 
 /** The layer context a cut settles in. The codex has no run and shows base values. */
 export interface CutScale {
-  damageMultiplier: number;
+  damageScale: number;
   summonHpByLayer: readonly number[];
   layerIndex: number;
   casterRadius: number;
@@ -38,7 +39,7 @@ export function cutScale(run: Run): CutScale {
   const boss = run.enemies.enemies.find(e => e.boss === true);
   const def = run.boss.defs.find(d => d.layer === layer.id);
   return {
-    damageMultiplier: layer.damageMultiplier,
+    damageScale: baseDamageScale(run),
     summonHpByLayer: run.bossSummonTuning?.hpByLayer ?? [],
     layerIndex: run.layerIndex,
     casterRadius: boss?.radius ?? def?.radius ?? 0,

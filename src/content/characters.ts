@@ -69,8 +69,6 @@ export interface Layer {
   id: string;
   index: number;
   name: string;
-  hpMultiplier: number;
-  damageMultiplier: number;
   bossCastGap: number;
   /** Key points [seconds, enemies per second]: the most that may appear per second while the field is below its target. */
   spawnRate: readonly (readonly [number, number])[];
@@ -81,8 +79,6 @@ export interface Layer {
     targetIncrement: number;
     targetInterval: number;
     targetCap: number;
-    hpPerMinute: number;
-    damagePerMinute: number;
     miniEliteInterval?: number;
   };
   maxEnemyShots?: number;
@@ -195,8 +191,6 @@ export function readLayers(raw: unknown): Layer[] {
       targetIncrement: number(rageRaw, 'targetIncrement', id),
       targetInterval: number(rageRaw, 'targetInterval', id),
       targetCap: number(rageRaw, 'targetCap', id),
-      hpPerMinute: number(rageRaw, 'hpPerMinute', id),
-      damagePerMinute: number(rageRaw, 'damagePerMinute', id),
       ...(typeof rageRaw.miniEliteInterval === 'number' ? { miniEliteInterval: number(rageRaw, 'miniEliteInterval', id) } : {}),
     };
     const elites = Array.isArray(row.elites)
@@ -208,7 +202,6 @@ export function readLayers(raw: unknown): Layer[] {
     const maxEnemyShots = typeof row.maxEnemyShots === 'number' ? number(row, 'maxEnemyShots', id) : undefined;
     return {
       id, index: i + 1, name: row.name, paper: row.paper,
-      hpMultiplier: number(row, 'hpMultiplier', id), damageMultiplier: number(row, 'damageMultiplier', id),
       bossCastGap: number(row, 'bossCastGap', id),
       curve, spawnRate, rage,
       ...(maxEnemyShots !== undefined ? { maxEnemyShots } : {}),

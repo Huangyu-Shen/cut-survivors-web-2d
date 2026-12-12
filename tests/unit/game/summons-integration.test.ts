@@ -3,7 +3,7 @@
 // loot, friendly split once). Uses no direct run.summons writes.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
   PICKUP_TUNING, SUMMON_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import { createRun, stepRun, type Run } from '../../../src/game';
@@ -25,7 +25,7 @@ function arena(held: string[]): Run {
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
     bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT, pickupTuning: PICKUP_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, bossDefs: BOSSES,
-    bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
+    bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
   run.cardStates.length = 0;
   run.player.hp = run.player.maxHp = 1e9;

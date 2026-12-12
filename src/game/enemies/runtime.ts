@@ -12,7 +12,8 @@ import type { BossMove } from '../boss/boss1';
 import type { AimSector, TargetPreference } from '../cards/behaviour';
 import type { HazardShapeData } from '../combat/hazard';
 import { currentLayer, layerTime, type Run } from '../world/run';
-import { pickEnemy, rageMultipliers, spawnRateAt, targetCount } from '../layers/spawner';
+import { pickEnemy, spawnRateAt, targetCount } from '../layers/spawner';
+import { difficultyScale } from '../difficulty';
 
 /** One living enemy on the field. kind is EnemyDef.id from content. */
 export interface EnemyInstance {
@@ -286,20 +287,20 @@ export function stepSpawn(
   fieldH: number,
   dt: number,
 ): void {
-  const layer = currentLayer(run), t = layerTime(run), rage = rageMultipliers(layer, t);
+  const layer = currentLayer(run), t = layerTime(run), scale = difficultyScale(run);
   const floor = layer.index;
   // The floor's curve sets how many should be out; during the BOSS fight a fixed share does.
-  runtime.cap = run.phase === 'boss' ? run.boss.cap : targetCount(layer, t);
-  const rate = spawnRateAt(layer, t);
+  runtime.cap = run.phase === 'boss' ? run.boss.cap : Math.round(targetCount(layer, t) * scale.count);
+  const rate = spawnRateAt(layer, t) * scale.rate;
   const margin = run.fieldTuning?.spawnMargin ?? 0;
   const counts = countEnemiesByKind(runtime.enemies);
   const spawnOne = () => {
     const def = pickEnemy(defs, run.rng, t, floor, counts);
     const e = spawnEnemy(runtime, def, fieldW, fieldH, run.rng, run.player.x, run.player.y, margin);
     e.armor = def.armorByLayer?.[floor - 1] ?? def.armor ?? 0;
-    e.hp *= layer.hpMultiplier * rage.hp;
+    e.hp *= scale.hp;
     e.maxHp = e.hp;
-    e.damage *= layer.damageMultiplier * rage.damage;
+    e.damage *= scale.damage;
     counts.set(def.id, (counts.get(def.id) ?? 0) + 1);
   };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES,
   LAYERS, LOOT, PICKUP_TUNING, XP_CURVE,  characterById,
 } from '../../../src/content';
 import {
@@ -28,7 +28,7 @@ function makePickupRun(held: string[] = []): Run {
     loot: LOOT,
     combat: COMBAT_TUNING,
     bossDefs: BOSSES,
-    bossScaling: BOSS_SCALING,
+    bossScaling: BOSS_SCALING, difficulty: DIFFICULTY,
     cutMoves: CUT_MOVES,
     cutTuning: CUT_TUNING,
     pickupTuning: PICKUP_TUNING,

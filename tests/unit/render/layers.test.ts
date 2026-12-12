@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { CARD, INK, ORANGE, makeEvents } from '../../../src/core';
 import {
-  AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
+  AI_TUNING, BOSSES, BOSS_SCALING, DIFFICULTY, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
   CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT,
   PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING,  ENEMY, RENDER_LOOKS,
 } from '../../../src/content';
@@ -300,7 +300,7 @@ function hunRun(sealed: string[] = []): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 11, xpCurve: XP_CURVE, cards: CARDS,
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
     pickupTuning: PICKUP_TUNING, fieldTuning: FIELD_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,

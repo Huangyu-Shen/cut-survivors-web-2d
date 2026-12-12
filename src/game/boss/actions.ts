@@ -11,6 +11,7 @@ import { EVT_HAZARD_IMPACT, EVT_PULL } from '../combat/events';
 import { enqueueEnemyShot } from '../enemies/ai';
 import { enqueueSpawn } from '../combat/spawns';
 import { currentLayer, type Run } from '../world/run';
+import { moveDamageScale } from '../difficulty';
 import type { ActiveWarning } from './fight';
 import type { BossMove } from './boss1';
 import { startDash } from './dash';
@@ -164,7 +165,7 @@ export function attachWarningEffects(run: Run, warning: ActiveWarning): void {
 export function settleOwnAction(run: Run, warning: ActiveWarning, caster: EnemyInstance, def: BossDef): void {
   const move = warning.move, action = move.action;
   if (action === undefined || action === 'shapes') return;
-  const damage = (move.damage ?? def.hazardDamage) * currentLayer(run).damageMultiplier;
+  const damage = (move.damage ?? def.hazardDamage) * moveDamageScale(run);
   const baseSettle = {
     castId: warning.castId,
     casterId: warning.casterId,

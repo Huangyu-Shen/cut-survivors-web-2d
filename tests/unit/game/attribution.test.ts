@@ -3,7 +3,7 @@
 // and put bomb damage into its own bucket without changing its settlement.
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
   PICKUP_TUNING, XP_CURVE, 
 } from '../../../src/content';
 import {
@@ -21,7 +21,7 @@ const ZERO = { x: 0, y: 0 };
 function arena(cards: readonly string[] = []): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, pickupTuning: PICKUP_TUNING,
   });
   run.player.hp = run.player.maxHp = 1e9;

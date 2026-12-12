@@ -11,7 +11,8 @@ import { canPlaceCut, followIfFair, hazardContainsCircle, isLethalCut } from '..
 import { queueHeroHit } from '../combat/hero';
 import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT } from '../combat/events';
 import { eliteCutMoves } from '../cut/cut';
-import { rageMultipliers } from '../layers/spawner';
+import { rageProgress } from '../layers/spawner';
+import { moveDamageScale } from '../difficulty';
 import { effectiveLevel } from '../loot/pickups';
 import { currentLayer, layerTime, type Run } from '../world/run';
 import { focusOf } from '../summons/focus';
@@ -137,7 +138,7 @@ export function stepElitesSpawn(run: Run, _dt: number): void {
   const interval = layer.rage.miniEliteInterval;
   if (interval && interval > 0) {
     const lastPt = layer.curve[layer.curve.length - 1]!;
-    const rage = rageMultipliers(layer, t);
+    const rage = rageProgress(layer, t);
     if (t > lastPt[0] && rage.targetCount >= layer.rage.targetCap) {
       const stepsToCap = Math.ceil((layer.rage.targetCap - lastPt[1]) / layer.rage.targetIncrement);
       const tAtCap = lastPt[0] + stepsToCap * layer.rage.targetInterval;
@@ -317,7 +318,7 @@ export function stepElitesConsume(run: Run, dt: number): void {
     warnings.splice(i, 1);
     if (!cast) {
       if (w.hazards.some(h => hazardContainsCircle(h, run.player.x, run.player.y, run.combat?.heroRadius ?? 0))) {
-        const dmg = (w.move.damage ?? 0) * currentLayer(run).damageMultiplier;
+        const dmg = (w.move.damage ?? 0) * moveDamageScale(run);
         queueHeroHit(run, dmg, 'boss_hazard', 0, w.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }

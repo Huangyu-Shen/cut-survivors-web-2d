@@ -2,7 +2,7 @@
 // buttons, and grows rows that carry `\n` in their value.
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
+  BOSSES, BOSS_SCALING, DIFFICULTY, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT,
   XP_CURVE, allCards,
 } from '../../../src/content';
 import { createRun, recordHit, type Run } from '../../../src/game';
@@ -14,7 +14,7 @@ const CARDS = allCards();
 function arena(held: readonly string[] = []): Run {
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
-    bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
+    bossDefs: BOSSES, bossScaling: BOSS_SCALING, difficulty: DIFFICULTY, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
     cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
   });
   run.cardStates.length = 0;

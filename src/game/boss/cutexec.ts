@@ -4,6 +4,7 @@ import type { HazardShapeData } from '../combat/hazard';
 import type { Run } from '../world/run';
 import type { EnemyInstance } from '../enemies/runtime';
 import { currentLayer } from '../world/run';
+import { moveDamageScale } from '../difficulty';
 import { enqueueEnemyShot } from '../enemies/ai';
 import { enqueueSpawn } from '../combat/spawns';
 import { applyDebuff, type DebuffKind } from '../combat/debuffs';
@@ -41,7 +42,7 @@ function heroInsideAny(run: Run, hazards: readonly HazardShapeData[]): boolean {
 }
 
 function layerDamage(run: Run): number {
-  return currentLayer(run).damageMultiplier;
+  return moveDamageScale(run);
 }
 
 /** Settles one compiled cut when its warning expires. */

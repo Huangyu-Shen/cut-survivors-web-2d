@@ -10,6 +10,7 @@ import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { bossCutMoves } from '../cut/cut';
 import { cutHazards, cutMoves, retargetCut, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
+import { moveDamageScale } from '../difficulty';
 import { resolveCutAction, type CutContext } from './cutexec';
 import { canPlaceCut, existingHazards, followIfFair, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
@@ -484,7 +485,7 @@ export function stepBossConsume(run: Run, dt: number): void {
       // Non-instant own move: the live action state or the one-shot settlement owns it.
       settleOwnAction(run, warning, enemy, def);
     } else if (warning.hazards.some(h => hazardContainsCircle(h, run.player.x, run.player.y, run.combat?.heroRadius ?? 0))) {
-      const dmg = (warning.move.damage ?? def.hazardDamage) * layer.damageMultiplier;
+      const dmg = (warning.move.damage ?? def.hazardDamage) * moveDamageScale(run);
       queueHeroHit(run, dmg, 'boss_hazard', 0, warning.move.id);
       run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
     }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BULLETS, CHARACTERS, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
 import { createRun, timeAtTargetCap } from '../../../src/game';
 import { stepSpawn } from '../../../src/game/enemies/runtime';
-import { targetFromCurve, rageMultipliers, pickEnemy, spawnRateAt } from '../../../src/game/layers/spawner';
+import { targetFromCurve, rageProgress, pickEnemy, spawnRateAt } from '../../../src/game/layers/spawner';
 
 describe('spawner — curve interpolation', () => {
   const L1 = LAYERS[0]!; // outer-rift
@@ -32,35 +32,30 @@ describe('spawner — curve interpolation', () => {
   });
 });
 
-describe('spawner — rage multipliers', () => {
+describe('spawner — rage progress', () => {
   const L1 = LAYERS[0]!;
   const lastT = L1.curve[L1.curve.length - 1]![0];
   const base = L1.curve[L1.curve.length - 1]![1];
-  const { targetIncrement: inc, targetInterval: every, targetCap: cap, hpPerMinute, damagePerMinute } = L1.rage;
+  const { targetIncrement: inc, targetInterval: every, targetCap: cap } = L1.rage;
   const stepsToCap = Math.ceil((cap - base) / inc);
   const tAtCap = lastT + stepsToCap * every;
 
-  it('before curve end: rage hp/damage = 1, targetCount grows each interval', () => {
-    const before = rageMultipliers(L1, lastT);
+  it('before the cap: no minutes counted, targetCount grows each interval', () => {
+    const before = rageProgress(L1, lastT);
     expect(before.targetCount).toBe(base);
-    expect(before.hp).toBe(1);
-    expect(before.damage).toBe(1);
-    const after = rageMultipliers(L1, lastT + every);
+    expect(before.minutesAfterCap).toBe(0);
+    const after = rageProgress(L1, lastT + every);
     expect(after.targetCount).toBe(base + inc);
-    expect(after.hp).toBe(1);
+    expect(after.minutesAfterCap).toBe(0);
   });
 
   it('rage caps at the target cap', () => {
-    expect(rageMultipliers(L1, tAtCap + 1000).targetCount).toBe(cap);
+    expect(rageProgress(L1, tAtCap + 1000).targetCount).toBe(cap);
   });
 
-  it('once capped, hp and damage scale per minute from the cap moment', () => {
-    const m1 = rageMultipliers(L1, tAtCap + 60);
-    expect(m1.hp).toBeCloseTo(1 + hpPerMinute);
-    expect(m1.damage).toBeCloseTo(1 + damagePerMinute);
-    const m2 = rageMultipliers(L1, tAtCap + 120);
-    expect(m2.hp).toBeCloseTo(1 + 2 * hpPerMinute);
-    expect(m2.damage).toBeCloseTo(1 + 2 * damagePerMinute);
+  it('once capped, the minutes count from the cap moment', () => {
+    expect(rageProgress(L1, tAtCap + 60).minutesAfterCap).toBeCloseTo(1);
+    expect(rageProgress(L1, tAtCap + 120).minutesAfterCap).toBeCloseTo(2);
   });
 });
 
@@ -126,8 +121,8 @@ describe('timeAtTargetCap — the moment the field is full', () => {
   it('reaches the cap exactly at the returned time and not one step earlier', () => {
     for (const layer of LAYERS) {
       const at = timeAtTargetCap(layer);
-      expect(rageMultipliers(layer, at).targetCount).toBe(layer.rage.targetCap);
-      expect(rageMultipliers(layer, at - 1 / 60).targetCount).toBeLessThan(layer.rage.targetCap);
+      expect(rageProgress(layer, at).targetCount).toBe(layer.rage.targetCap);
+      expect(rageProgress(layer, at - 1 / 60).targetCount).toBeLessThan(layer.rage.targetCap);
     }
   });
 
