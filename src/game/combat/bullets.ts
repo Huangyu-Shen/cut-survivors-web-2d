@@ -276,7 +276,11 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
     bullets[i] = bullets[bullets.length - 1]!;
     bullets.pop();
   }
-  for (const b of bouncing) settleBounce(run, field, b);
+  for (const b of bouncing) {
+    settleBounce(run, field, b);
+    // A blade that found nothing to bounce to ends here, so it owes its end burst like any other ending.
+    if (b.spent === true && b.burst) owed.push({ x: b.x, y: b.y, source: b.source, cardId: b.cardId, burst: b.burst });
+  }
   if (bouncing.length > 0) sweepSpent(bullets);
   for (const b of splitting) splitBullet(run, b, tuning);
   for (const burst of owed) settleBurst(run, field, burst);

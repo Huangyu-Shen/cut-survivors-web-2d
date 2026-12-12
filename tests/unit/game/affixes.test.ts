@@ -90,6 +90,14 @@ describe('bounce', () => {
     expect(run.bullets).toHaveLength(0);
   });
 
+  it('still leaves its end burst when it finds nothing to bounce to', () => {
+    // The neighbour is outside the bounce reach but inside the burst radius.
+    const run = arena([[100, 0], [100, 60]]);
+    fly(run, [blade({ bounce: { count: 2, range: 20 }, burst: { radius: 100, damage: 7 } })], 120);
+    expect(lost(run)).toEqual([10 + 7, 7]);
+    expect(run.bullets).toHaveLength(0);
+  });
+
   it('stops after the bounces it was given', () => {
     const run = arena([[100, 0], [100, 100], [100, 200], [100, 300], [100, 400]]);
     fly(run, [blade({ bounce: { count: 1, range: 400 } })], 240);
