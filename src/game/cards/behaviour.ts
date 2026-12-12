@@ -6,7 +6,25 @@ import type { EnemyInstance } from '../enemies/runtime';
 
 export interface Point { x: number; y: number; kind?: 'elite' | 'ranged' | 'boss' | 'normal' }
 
-export interface Shot {
+/** The effects a shot carries to everything it hits. Empty means damage only. */
+export interface HitEffects {
+  /** Enemies hit slide this far away from the shot's centre (negative pulls them in). */
+  push?: number;
+  /** Enemies hit slow down by this share for `slowFor` seconds. */
+  slow?: number;
+  slowFor?: number;
+  /** Shield the hero gains, never taking the shield above `shieldCap`. */
+  shield?: number;
+  shieldCap?: number;
+  /** Each hit stacks a mark on the enemy; at `max` stacks the mark bursts for `damage` and resets (w_verdict). */
+  mark?: { max: number; damage: number };
+  /** Each enemy hit drops a gold pickup of this value (e_banknote). */
+  goldPerHit?: number;
+  /** Shared by a zone's pulses: the gold it may still drop. */
+  purse?: { left: number };
+}
+
+export interface Shot extends HitEffects {
   x: number; y: number;
   /** Direction, unit length. */
   dx: number; dy: number;
@@ -19,14 +37,6 @@ export interface Shot {
   source: number;
   /** Whether this shot rolled a critical hit. */
   crit?: boolean;
-  /** Area shots only: enemies inside slide this far away from the centre (negative pulls them in). */
-  push?: number;
-  /** Area shots only: enemies inside slow down by this share for `slowFor` seconds. */
-  slow?: number;
-  slowFor?: number;
-  /** Area shots only: shield the hero gains, never taking the shield above `shieldCap`. */
-  shield?: number;
-  shieldCap?: number;
   /** Area shots only: whole fan angle in radians around dx/dy; enemies outside it are not hit (plan U3, KTD4). */
   arc?: number;
   /** Flying shots only: blade width; the hit reach grows by half of it (w_lightbeam). */
@@ -41,12 +51,6 @@ export interface Shot {
   returnDamageScale?: number;
   /** Flying shots only: burst on ending, with an optional burn zone (w_fireball). */
   burst?: { radius: number; damage: number; burn?: { damage: number; duration: number; tick: number } };
-  /** Area shots only: each hit stacks a mark on the enemy; at `max` stacks the mark bursts for `damage` and resets (w_verdict). */
-  mark?: { max: number; damage: number };
-  /** Area shots only: each enemy hit drops a gold pickup of this value (e_banknote). */
-  goldPerHit?: number;
-  /** Shared by a zone's pulses: the gold it may still drop. */
-  purse?: { left: number };
   /** Area shots only: bonus damage per hit = gold before the swing × this share; a whiff spends nothing (e_debtblade). */
   goldPct?: number;
   /** Area shots only: gold spent once when a goldPct swing lands, capped at the gold held (e_debtblade). */

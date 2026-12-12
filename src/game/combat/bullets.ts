@@ -4,13 +4,12 @@
 // crowd of a thousand costs little (plan KTD1/U4).
 import { makeGrid, type Grid } from '../../core';
 import type { BulletTuning } from '../../content';
-import type { Shot } from '../cards';
-import { isAttachment, type EnemyInstance, type EnemyRuntime } from '../enemies/runtime';
-import { spawnPickup } from '../loot/pickups';
+import type { HitEffects, Shot } from '../cards';
+import type { EnemyInstance, EnemyRuntime } from '../enemies/runtime';
 import type { Run } from '../world/run';
-import { casterDashBusy } from '../boss/dash';
 import { enqueueSpawn } from './spawns';
-import { EVT_BURST, EVT_MARK_BURST } from './events';
+import { EVT_BURST } from './events';
+import { applyHitEffects, hasHitEffects } from './hit';
 import { damageEnemy } from './routing';
 
 /** The burst a flying shot leaves where it ends; the burn zone lands next step (U17). */
@@ -53,6 +52,8 @@ export interface Bullet {
   homeTime?: number;
   /** Burst on ending, with an optional burn zone (w_fireball). */
   burst?: ShotBurst;
+  /** What each hit does besides damage; absent for a plain blade. */
+  effects?: HitEffects;
 }
 
 /** The enemies of this step in a grid around the hero, with their array positions as ids. */
@@ -79,10 +80,18 @@ export function fillField(field: Field, runtime: EnemyRuntime, cx: number, cy: n
   for (let i = 0; i < n; i++) field.grid.insert(i, list[i]!.x - field.ox, list[i]!.y - field.oy);
 }
 
+/** The hit effects a flying shot hands to its bullet; undefined for a plain blade. */
+function effectsOf(shot: Shot): HitEffects | undefined {
+  const fx: HitEffects = {
+    push: shot.push, slow: shot.slow, slowFor: shot.slowFor, shield: shot.shield, shieldCap: shot.shieldCap,
+    mark: shot.mark, goldPerHit: shot.goldPerHit, purse: shot.purse,
+  };
+  return hasHitEffects(fx) ? fx : undefined;
+}
+
 /** Turns this step's card shots into bullets, and resolves area/melee shots at once. */
 export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
   const list = run.enemies.enemies;
-  const defaultSlow = run.combat?.defaultSlowSeconds ?? 0;
   for (const shot of shots) {
     if (shot.speed === 0 && (shot.range > 0 || shot.targets !== undefined)) {
       // A directed area shot settles exactly its targets (summon melee/charge, plan U11);
@@ -132,51 +141,14 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
       } else {
         for (const e of hits) damageEnemy(run, e, shot.damage, shot.source, 0, shot.crit);
       }
-      // Mark stacks live per enemy and per source slot; a full stack bursts once and resets (w_verdict).
-      if (shot.mark) {
-        for (const e of hits) {
-          if (e.hp <= 0) continue;
-          const marks = e.marks ?? (e.marks = {});
-          const count = (marks[shot.source] ?? 0) + 1;
-          if (count >= shot.mark.max) {
-            marks[shot.source] = 0;
-            damageEnemy(run, e, shot.mark.damage, shot.source);
-            run.events.push(EVT_MARK_BURST, e.x, e.y, shot.mark.damage);
-          } else {
-            marks[shot.source] = count;
-          }
-        }
-      }
-      if (shot.goldPerHit) {
-        // Attachments are BOSS property, never a gold pinata (RK2).
-        for (const e of hits) {
-          if (isAttachment(e)) continue;
-          const gold = Math.min(shot.goldPerHit, shot.purse?.left ?? shot.goldPerHit);
-          if (gold <= 0) break;
-          if (shot.purse) shot.purse.left -= gold;
-          spawnPickup(run, 'gold', e.x, e.y, gold);
-        }
-      }
-      for (const e of hits) {
-        if (shot.slow) { e.slowBy = shot.slow; e.slowLeft = shot.slowFor ?? defaultSlow; }
-        // A cut-dash warning or an active charge owns the elite's body: push/pull must not
-        // slide it off the corridor that was drawn from the frozen origin (KTD11).
-        if (shot.push && !e.boss && !isAttachment(e)
-          && !(e.casterId !== undefined && casterDashBusy(run, e.casterId))) {
-          const dx = e.x - shot.x, dy = e.y - shot.y, d = Math.hypot(dx, dy) || 1;
-          // A pull never carries an enemy past the centre, so it can be walked away from.
-          const move = shot.push > 0 ? shot.push : -Math.min(-shot.push, d);
-          e.x += (dx / d) * move; e.y += (dy / d) * move;
-        }
-      }
-      if (shot.shield) run.player.shield = Math.max(run.player.shield, Math.min(run.player.shield + shot.shield, shot.shieldCap ?? Infinity));
+      applyHitEffects(run, hits, shot, shot.x, shot.y, shot.source);
     } else {
       run.bullets.push({
         x: shot.x, y: shot.y, dx: shot.dx, dy: shot.dy, speed: shot.speed, left: shot.range > 0 ? shot.range : 0,
         damage: shot.damage, pierce: Math.max(1, shot.pierce), homing: shot.homing, source: shot.source, cardId: shot.cardId, crit: shot.crit,
         width: shot.width, armorPen: shot.armorPen, hit: new Set(),
         returning: shot.returning === true, pierceMax: Math.max(1, shot.pierce), returnScale: shot.returnDamageScale,
-        burst: shot.burst,
+        burst: shot.burst, effects: effectsOf(shot),
       });
     }
   }
@@ -262,6 +234,7 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
       // A returning blade cuts softer on the way home unless its row says otherwise.
       const damage = b.homeward ? b.damage * (b.returnScale ?? 1) : b.damage;
       damageEnemy(run, e, damage, b.source, b.armorPen ?? 0, b.crit);
+      if (b.effects) applyHitEffects(run, [e], b.effects, b.x, b.y, b.source);
       b.pierce -= 1;
     }
     // Outbound range or pierce running out turns a returning blade for home; it
