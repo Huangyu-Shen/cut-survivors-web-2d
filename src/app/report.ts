@@ -23,7 +23,7 @@ export interface ReportLayer {
 }
 
 export interface ReportCard { name: string; level: number }
-export interface ReportCut { name: string; school: string }
+export interface ReportCut { name: string; school: string; /** The affix taken from it, when one was pasted. */ took?: string }
 
 /** The performance paragraph: the monitor's record plus the screen it ran on. */
 export interface ReportPerf extends PerfSummary {
@@ -54,6 +54,8 @@ export interface Report {
   cards: ReportCard[];
   /** Every cut, in cut order. */
   cuts: ReportCut[];
+  /** The names of the BOSS moves the BOSS learned from the affixes taken, in order. */
+  bossLearned: string[];
   /** Gold left at the end of the run, before it is turned into score (KTD4). */
   gold: number;
   /** The carried gold turned into points by `settlement.score_per_gold`. */
@@ -133,7 +135,11 @@ export function buildReport(run: Run, build: string, labels: UiText, perf: Repor
     cards: run.cardStates
       .filter(state => !sealed.has(state.card.id))
       .map(state => ({ name: state.card.name, level: state.level + 1 })),
-    cuts: run.telemetry.cutsHistory.map(cut => ({ name: cardName(run, cut.cardId), school: schoolName(cut.school) })),
+    cuts: run.telemetry.cutsHistory.map(cut => ({
+      name: cardName(run, cut.cardId), school: schoolName(cut.school),
+      took: cut.affixId === undefined ? undefined : run.affixTable.find(a => a.id === cut.affixId)?.name,
+    })),
+    bossLearned: run.taken.map(t => run.affixTable.find(a => a.id === t.affixId)?.move ?? t.affixId),
     gold: run.gold,
     score: Math.round(run.gold * SETTLEMENT_TUNING.scorePerGold),
     perf,
@@ -186,7 +192,8 @@ export function reportText(report: Report): string {
     : report.cards.map(card => `${card.name} Lv${card.level}`).join('、');
   const cuts = report.cuts.length === 0
     ? '暂无'
-    : report.cuts.map(cut => `${cut.name}（${cut.school}）`).join('、');
+    : report.cuts.map(cut => `${cut.name}（${cut.school}${cut.took ? `，取走「${cut.took}」` : '，没有贴'}）`).join('、');
+  const learned = report.bossLearned.length === 0 ? '暂无' : report.bossLearned.join('、');
   const lines = [
     '剪纸幸存者 · 战报',
     `结果：${result}`,
@@ -210,7 +217,7 @@ export function reportText(report: Report): string {
     lines.push(`结余金币：${NUMBER.format(report.gold)} 金${conversion}`);
   }
   if (report.deathSource) lines.push(`死亡来源：${report.deathSource}`);
-  lines.push(`持卡：${cards}`, `已剪卡：${cuts}`);
+  lines.push(`持卡：${cards}`, `已剪卡：${cuts}`, `首领学会的招式：${learned}`);
   if (report.perf) lines.push(...perfLines(report, report.perf));
   return lines.join('\n');
 }

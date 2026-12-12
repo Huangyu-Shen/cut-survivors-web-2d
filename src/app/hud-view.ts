@@ -52,11 +52,11 @@ export function bossPlate(run: Run, cuts: readonly CutMark[]): HudView['boss'] {
   const active = run.boss.tracks.cut.activeCastId;
   const warning = active ? run.boss.warnings.find(w => w.castId === active && w.track === 'cut') : undefined;
   const cardId = warning?.move.cast?.cardId;
-  const castIndex = cardId ? run.cards.sealed.indexOf(cardId) : -1;
+  const castIndex = cardId ? run.taken.findIndex(t => t.affixId === cardId) : -1;
   return {
     name: def.name,
     hp: Math.max(0, foe.hp / run.boss.maxHp),
-    note: run.cards.sealed.length ? `带着你剪掉的 ${run.cards.sealed.length} 张卡` : '',
+    note: run.taken.length ? `学会了你取走的 ${run.taken.length} 个词条` : '',
     cuts,
     castIndex,
     noticeLeft: run.boss.noticeLeft,

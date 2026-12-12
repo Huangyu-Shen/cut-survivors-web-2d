@@ -18,3 +18,12 @@ export const LEGACY_ROSTER = roster.cards as unknown as readonly RosterEntry[];
 export function legacyCards(): Card[] {
   return [precision, barrage, melee, element, summon, guard, functional].flatMap(file => readCards(file, LEGACY_ROSTER, false));
 }
+
+/**
+ * Lets the BOSS learn old-deck moves by card id: the run's move table becomes the legacy cards
+ * and `ids` are marked as taken. Engine tests use this to feed the BOSS a known move.
+ */
+export function teachBoss(run: { affixTable: unknown; taken: { affixId: string; cardId: string }[] }, ids: readonly string[]): void {
+  (run as { affixTable: unknown }).affixTable = legacyCards();
+  run.taken.push(...ids.map(id => ({ affixId: id, cardId: id })));
+}

@@ -10,7 +10,7 @@ import {
   createRun, currentLayer, enterPortal, refreshRunStats, stepRun, type Run,
 } from '../../../src/game';
 import { buildCardStates } from '../../../src/game/cards';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 const CARDS = legacyCards();
 const STEP = 1 / 60;
@@ -36,6 +36,7 @@ function makeDeckRun(sealed: readonly string[]): Run {
   run.cardStates = buildCardStates(run.cards.owned, CARDS);
   refreshRunStats(run);
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   // Harness: keep the three-floor loop alive; survival is covered by dedicated combat tests.
   run.player.hp = run.player.maxHp = 10000;
   return run;
@@ -184,6 +185,7 @@ describe('U13 87-card zero-island coverage', () => {
     for (const card of CARDS) {
       const run = makeRun();
       run.cards.sealed.push(card.id);
+      teachBoss(run, [card.id]);
       startCutOnly(run);
       // No dodge here: the hero must stay in the cut's target snapshot to observe the effect.
       run.player.dodge = 0;

@@ -1,5 +1,6 @@
 // U10 (M2): the final core's persisting judgement grid, counter-rotating double helix,
 // escapeable collapse and the one-shot critical entry (preview → link → fixed barrage).
+import { teachBoss } from '../../fixtures/legacy-cards';
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
@@ -387,6 +388,7 @@ describe('U10 core', () => {
     const run = makeRun();
     const sixCuts = ['w_volley', 'w_nway', 'w_bounce', 'w_burst', 'w_darkorb', 'w_poisonfire'];
     run.cards.sealed.push(...sixCuts);
+    teachBoss(run, sixCuts);
     startFight(run);
     pinBoss(run, -400);
     run.boss.tracks.cut.moves = [];

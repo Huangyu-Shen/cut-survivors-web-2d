@@ -24,9 +24,12 @@ export function damageSourceFace(row: { cardId?: string }): FaceMark {
   return row.cardId ? { kind: 'card', mark: cutMark(row.cardId) } : { kind: 'shape', shape: 'plus' };
 }
 
-/** The marks of every card cut so far: the BOSS carries these. */
+/** One mark per affix the BOSS learned: the move's name on the icon of the card it was cut from. */
 export function cutMarks(run: Run): CutMark[] {
-  return run.cards.sealed.map(cutMark);
+  return run.taken.map(({ affixId, cardId }) => {
+    const mark = cutMark(cardId);
+    return { ...mark, id: affixId, name: run.affixTable.find(a => a.id === affixId)?.move ?? mark.name };
+  });
 }
 
 /** The merchant's announcement countdown, for the fixed note under the clock. */

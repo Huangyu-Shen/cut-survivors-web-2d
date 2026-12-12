@@ -1,7 +1,7 @@
 // Cut cards become BOSS attacks (rules: a cut card goes to the BOSS). Each card is compiled
 // once into a tagged CutAction; the executor settles that action, so no game code branches on
 // a card id (KTD6). A repeat of the same prototype is weaker (decay), never more numerous.
-import type { Card, CutMoveTuning, DebuffField, TriggerField } from '../../content';
+import type { BossBlock, CutMoveTuning, DebuffField, TriggerField } from '../../content';
 import type { HazardShapeData } from '../combat/hazard';
 import type { BossMove } from './boss1';
 
@@ -11,6 +11,9 @@ const DEBUFF_KEYS = ['slowDebuff', 'vulnerableDebuff', 'attackSlowDebuff', 'pull
 const TRIGGER_KEYS = ['counterOnDamage', 'punishStillFor', 'punishMoveFor', 'wagerKills', 'chestOffset'] as const;
 
 interface Point { x: number; y: number }
+
+/** Anything the BOSS can learn: an affix the player took (or, in older data, a whole card). */
+export interface CutSource { id: string; boss: BossBlock }
 
 /** The seven executable cut prototypes. */
 export type CutAction =
@@ -69,7 +72,7 @@ export function bossProfile(tune: CutMoveTuning): CastProfile {
   return { scale: 1, maxShots: tune.caps.shotsPerCast, maxZones: tune.caps.zonesPerCast, maxSummons: tune.caps.summonsPerCast, payouts: true };
 }
 
-function compileDebuff(card: Card, tune: CutMoveTuning, weaken: number, scale: number): CutAction {
+function compileDebuff(card: CutSource, tune: CutMoveTuning, weaken: number, scale: number): CutAction {
   const p = card.boss.params;
   const field = DEBUFF_KEYS.find(key => key in p)!;
   return {
@@ -84,7 +87,7 @@ function compileDebuff(card: Card, tune: CutMoveTuning, weaken: number, scale: n
   };
 }
 
-function compileTrigger(card: Card, tune: CutMoveTuning, weaken: number, scale: number, payouts: boolean): CutAction {
+function compileTrigger(card: CutSource, tune: CutMoveTuning, weaken: number, scale: number, payouts: boolean): CutAction {
   const p = card.boss.params;
   const condition = TRIGGER_KEYS.find(key => key in p)!;
   const pay = payouts ? 1 : 0;
@@ -111,7 +114,7 @@ function scaledCount(count: number, scale: number, cap: number): number {
   return Math.min(Math.max(1, Math.ceil(count * scale)), cap);
 }
 
-function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile: CastProfile): CutAction {
+function compileAction(card: CutSource, tune: CutMoveTuning, weaken: number, profile: CastProfile): CutAction {
   const p = card.boss.params;
   const scale = profile.scale;
   const count = countOf(p.count);
@@ -185,7 +188,7 @@ function compileAction(card: Card, tune: CutMoveTuning, weaken: number, profile:
 /** Compiles the sealed cards into executable cuts, in cut order, capped by the profile. */
 export function buildCutActions(
   sealed: readonly string[],
-  table: readonly Card[],
+  table: readonly CutSource[],
   tune: CutMoveTuning,
   profile: CastProfile = bossProfile(tune),
   maxCuts = tune.maxCuts,
@@ -293,7 +296,7 @@ export function warningDamage(action: CutAction): number | undefined {
 }
 
 /** The BOSS's cut moves, in cut order, with their compiled casts attached for the executor. */
-export function cutMoves(sealed: readonly string[], table: readonly Card[], tune: CutMoveTuning): CutMove[] {
+export function cutMoves(sealed: readonly string[], table: readonly CutSource[], tune: CutMoveTuning): CutMove[] {
   return buildCutActions(sealed, table, tune).map(cast => ({
     id: cast.id,
     warning: cast.warning,

@@ -1,4 +1,5 @@
 // v0.1.7 R6: every cut card's BOSS move hurts a hero who just stands there.
+import { teachBoss } from '../../fixtures/legacy-cards';
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
@@ -19,6 +20,7 @@ function fight(cardId: string, distance: number): Run {
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
   });
   run.cards.sealed.push(cardId);
+  teachBoss(run, [cardId]);
   run.cardStates.length = 0;
   run.player.hp = run.player.maxHp = 1e6;
   run.player.armor = 0; run.player.shield = 0; run.player.dodge = 0;

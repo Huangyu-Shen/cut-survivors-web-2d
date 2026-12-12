@@ -79,10 +79,11 @@ export function pasteAffix(run: Run, affixId: string, cardId: string, replaceId?
   const pushed = replaceId === undefined ? undefined : target.replaceable.find(a => a.id === replaceId);
   if (target.replaceable.length > 0 && !pushed) return 'needs_replace';
   const current = state.affixes ?? [];
-  run.pasteUndo = { cardId, affixesBefore: [...current], scrapsBefore: [...run.scraps] };
+  run.pasteUndo = { cardId, affixesBefore: [...current], scrapsBefore: [...run.scraps], takenBefore: run.taken.length };
   state.affixes = [...current.filter(a => a !== pushed), affix];
   // A scrap is used up when it is pasted; the cut card's own affix never was a scrap.
   if (at >= offer.ownCount) run.scraps.splice(run.scraps.indexOf(affix), 1);
+  else run.taken.push({ affixId: affix.id, cardId: offer.cardId });
   if (pushed) {
     run.scraps.push(pushed);
     const cap = run.cutTuning?.scrapCap ?? 0;
@@ -101,6 +102,7 @@ export function undoPaste(run: Run): boolean {
   const state = run.cardStates.find(s => s.card.id === undo.cardId);
   if (state) state.affixes = undo.affixesBefore;
   run.scraps = [...undo.scrapsBefore];
+  run.taken.length = undo.takenBefore;
   run.pasteUndo = null;
   const line = run.cutOffer ? run.telemetry.cutsHistory[run.cutOffer.historyIndex] : undefined;
   if (line) { delete line.affixId; delete line.targetId; }
@@ -133,12 +135,12 @@ export function prototypeAttenuation(
   return Math.max(floor, Math.pow(attenuation, countInPrototype));
 }
 
-/** BOSS 吸收的被剪卡 id 列表。 */
-export function bossCutMoves(run: Run, maxCutsInBoss = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length): string[] {
-  return run.cards.sealed.slice(0, maxCutsInBoss);
+/** The affixes the BOSS has learned: the ones the player took, oldest first. */
+export function bossCutMoves(run: Run, maxCutsInBoss = run.cutTuning?.maxCutsInBoss ?? run.taken.length): string[] {
+  return run.taken.slice(0, maxCutsInBoss).map(t => t.affixId);
 }
 
-/** 精英招式 = 最近被剪的几张卡。 */
+/** An elite learns only the affixes taken most recently. */
 export function eliteCutMoves(run: Run, maxRecent = run.cutTuning?.eliteRecent ?? 2): string[] {
-  return run.cards.sealed.slice(-maxRecent);
+  return run.taken.slice(-maxRecent).map(t => t.affixId);
 }

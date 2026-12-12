@@ -17,7 +17,7 @@ import { ACTOR_ORDER } from '../../../src/render/stage';
 import { actionWarnings, pullFlows, warningShapes } from '../../../src/render/warnings';
 import { bossPlate, hudDebuffs } from '../../../src/app/hud-view';
 import { createPrefsStore } from '../../../src/platform';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 describe('battle layer order (R16)', () => {
   it('lists the layers bottom to top: ground, zones, crowd, friendly attacks, warnings, actors, bursts, numbers, hero', () => {
@@ -307,6 +307,7 @@ function hunRun(sealed: string[] = []): Run {
   });
   run.player.hp = run.player.maxHp = 10000;
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   return run;
 }
 
@@ -411,7 +412,7 @@ describe('U12 readability wiring', () => {
 
     const plate = bossPlate(run, [])!;
     expect(plate.castIndex).toBeGreaterThanOrEqual(0);
-    expect(run.cards.sealed[plate.castIndex]).toBe(run.boss.tracks.cut.moves[plate.castIndex]!.cast.cardId);
+    expect(run.taken[plate.castIndex]!.affixId).toBe(run.boss.tracks.cut.moves[plate.castIndex]!.cast.cardId);
   });
 });
 

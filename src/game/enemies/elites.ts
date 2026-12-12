@@ -44,10 +44,10 @@ function buildEliteMoves(run: Run): (BossMove & { cast?: CutCast })[] {
 
 function buildEliteCuts(run: Run): (BossMove & { cast: CutCast })[] {
   const profile = eliteProfile(run);
-  if (!profile || !run.boss.tuning || run.boss.cards.length === 0) return [];
+  if (!profile || !run.boss.tuning) return [];
   const recent = eliteCutMoves(run);
   if (recent.length === 0) return [];
-  return buildCutActions(recent, run.boss.cards, run.boss.tuning, profile, recent.length).map(cast => ({
+  return buildCutActions(recent, run.affixTable, run.boss.tuning, profile, recent.length).map(cast => ({
     id: `elite:${cast.id}`,
     warning: cast.warning,
     cooldown: cast.cooldown,

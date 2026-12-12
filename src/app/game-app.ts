@@ -510,7 +510,8 @@ export async function startGame(): Promise<void> {
     lists.push({ name: '持卡', value: report.cards.length === 0 ? '暂无' : `${report.cards.length} 张` });
     for (const card of report.cards) lists.push({ name: `· ${card.name}`, value: `Lv${card.level}` });
     lists.push({ name: '已剪卡', value: report.cuts.length === 0 ? '暂无' : `${report.cuts.length} 张` });
-    for (const cut of report.cuts) lists.push({ name: `· ${cut.name}`, value: cut.school });
+    for (const cut of report.cuts) lists.push({ name: `· ${cut.name}`, value: cut.took ? `取走「${cut.took}」` : cut.school });
+    lists.push({ name: '首领学会的招式', value: report.bossLearned.length === 0 ? '暂无' : report.bossLearned.join('、') });
     return {
       title: run.result === 'victory' ? `${bossDef(run)?.name ?? 'BOSS'}倒下了` : '这一局先到这里',
       subtitle: `生存 ${hudView().clock}　·　${currentLayer(run).name}`,

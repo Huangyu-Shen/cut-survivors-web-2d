@@ -68,7 +68,7 @@ export interface Card {
   /** The affixes cutting this card offers; attack cards carry exactly two, support cards none. */
   affixes: readonly string[];
   /** What the BOSS and elites do with this card after it is cut. */
-  boss: { prototype: Prototype; params: Row };
+  boss: BossBlock;
 }
 
 export interface RosterEntry { id: string; name: string; school: School; family: Family; rework: boolean }
@@ -86,6 +86,31 @@ function numbers(value: unknown, where: string): Row {
 function oneOf<T extends string>(value: unknown, list: readonly T[], where: string): T {
   if (!list.includes(value as T)) throw new Error(`${where} must be one of ${list.join(', ')}`);
   return value as T;
+}
+
+/** How the BOSS and elites perform a cut: one of seven prototypes and its numbers. */
+export interface BossBlock { prototype: Prototype; params: Row }
+
+/** Checks a "boss" block; `who` names the card or affix in the error. */
+export function readBossBlock(raw: unknown, who: string): BossBlock {
+  const boss = raw as { prototype?: unknown; params?: unknown } | undefined;
+  if (!boss) throw new Error(`${who}: boss version is missing`);
+  const params = numbers(boss.params, `${who}: boss.params`);
+  const prototype = oneOf(boss.prototype, PROTOTYPES, `${who}: boss.prototype`);
+  if (!(params.warning! >= MIN_WARNING)) throw new Error(`${who}: boss.params.warning must be at least ${MIN_WARNING}`);
+  if (!(params.cooldown! > 0)) throw new Error(`${who}: boss.params.cooldown must be above 0`);
+  if (prototype === 'debuff') {
+    const present = DEBUFF_FIELDS.filter(key => key in params);
+    if (present.length !== 1) throw new Error(`${who}: boss.params needs exactly one of ${DEBUFF_FIELDS.join(', ')}`);
+    if (!(params[present[0]!]! > 0)) throw new Error(`${who}: boss.params.${present[0]} must be above 0`);
+    if (!(params.duration! > 0)) throw new Error(`${who}: debuff boss.params.duration must be above 0`);
+  }
+  if (prototype === 'trigger') {
+    const present = TRIGGER_FIELDS.filter(key => key in params);
+    if (present.length !== 1) throw new Error(`${who}: boss.params needs exactly one of ${TRIGGER_FIELDS.join(', ')}`);
+  }
+  if (prototype === 'summon' && !(params.hp! > 0)) throw new Error(`${who}: summon boss.params.hp must be above 0`);
+  return { prototype, params };
 }
 
 /** Checks one card file against the roster; throws naming the card and the field. */
@@ -115,27 +140,11 @@ export function readCards(raw: unknown, known: readonly RosterEntry[] = ROSTER, 
     if (affixes.length !== want || new Set(affixes).size !== affixes.length) {
       throw new Error(`card ${id}: a ${slot} card carries ${want} different affixes, not ${affixes.length}`);
     }
-    const boss = c.boss as { prototype?: unknown; params?: unknown } | undefined;
-    if (!boss) throw new Error(`card ${id}: boss version is missing`);
-    const params = numbers(boss.params, `card ${id}: boss.params`);
-    const prototype = oneOf(boss.prototype, PROTOTYPES, `card ${id}: boss.prototype`);
-    if (!(params.warning! >= MIN_WARNING)) throw new Error(`card ${id}: boss.params.warning must be at least ${MIN_WARNING}`);
-    if (!(params.cooldown! > 0)) throw new Error(`card ${id}: boss.params.cooldown must be above 0`);
-    if (prototype === 'debuff') {
-      const present = DEBUFF_FIELDS.filter(key => key in params);
-      if (present.length !== 1) throw new Error(`card ${id}: boss.params needs exactly one of ${DEBUFF_FIELDS.join(', ')}`);
-      if (!(params[present[0]!]! > 0)) throw new Error(`card ${id}: boss.params.${present[0]} must be above 0`);
-      if (!(params.duration! > 0)) throw new Error(`card ${id}: debuff boss.params.duration must be above 0`);
-    }
-    if (prototype === 'trigger') {
-      const present = TRIGGER_FIELDS.filter(key => key in params);
-      if (present.length !== 1) throw new Error(`card ${id}: boss.params needs exactly one of ${TRIGGER_FIELDS.join(', ')}`);
-    }
-    if (prototype === 'summon' && !(params.hp! > 0)) throw new Error(`card ${id}: summon boss.params.hp must be above 0`);
+    const boss = readBossBlock(c.boss, `card ${id}`);
     return {
       id, name: entry.name, school: entry.school, family: entry.family, slot, template, text: c.text, levels,
       affixes: affixes as string[],
-      boss: { prototype, params },
+      boss,
     };
   });
 }

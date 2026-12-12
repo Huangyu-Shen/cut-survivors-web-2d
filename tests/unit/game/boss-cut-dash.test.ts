@@ -1,5 +1,6 @@
 // U4: the shared dash primitive really moves the caster, hits at most once on the way out,
 // re-warns every segment of a hopper, and never writes NaN for a zero-length aim.
+import { teachBoss } from '../../fixtures/legacy-cards';
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
@@ -27,6 +28,7 @@ function options(sealed: string[]) {
 function makeRun(sealed: string[] = []): Run {
   const run = createRun(options(sealed));
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   run.cardStates.length = 0;
   run.player.hp = run.player.maxHp = 1e6;
   run.player.armor = 0; run.player.shield = 0; run.player.dodge = 0;

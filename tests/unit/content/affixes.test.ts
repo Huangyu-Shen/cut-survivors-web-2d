@@ -3,6 +3,7 @@ import { AFFIXES, TEMPLATES, readAffixes } from '../../../src/content';
 
 const good = () => ({
   id: 'a_x', name: '测试', short: '测', category: 'path', templates: ['projectile'], text: '说明', row: { pierce: { add: 1 } },
+  move: '测试招', boss: { prototype: 'projectile', params: { cooldown: 2, warning: 0.8, damage: 5, speed: 100, life: 1 } },
 });
 const file = (...over: Record<string, unknown>[]) => ({ affixes: over.map(o => ({ ...good(), ...o })) });
 

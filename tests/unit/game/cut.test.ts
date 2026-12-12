@@ -41,13 +41,13 @@ describe('U7 AE2: prototype attenuation', () => {
 describe('BOSS / elite move sets', () => {
   it('BOSS absorbs up to maxCutsInBoss (6)', () => {
     const run = makeRun();
-    run.cards.sealed = Array.from({ length: 7 }, (_, i) => `fake_${i}`);
+    run.taken = Array.from({ length: 7 }, (_, i) => ({ affixId: `fake_${i}`, cardId: 'c' }));
     expect(bossCutMoves(run).length).toBe(CUT_TUNING.maxCutsInBoss);
   });
 
   it('elite absorbs most recent 2', () => {
     const run = makeRun();
-    run.cards.sealed = ['a', 'b', 'c', 'd', 'e'];
+    run.taken = ['a', 'b', 'c', 'd', 'e'].map(id => ({ affixId: id, cardId: 'c' }));
     expect(eliteCutMoves(run)).toEqual(['d', 'e']);
   });
 

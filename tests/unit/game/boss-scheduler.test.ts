@@ -11,7 +11,7 @@ import { EVT_BOSS_PHASE } from '../../../src/game/combat/events';
 import { placeEnemy } from '../../../src/game/enemies/runtime';
 import type { Shot } from '../../../src/game/cards';
 import { spawnPickup } from '../../../src/game/loot/pickups';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 const CARDS = legacyCards();
 const STEP = 1 / 60;
@@ -27,6 +27,7 @@ function makeRun(sealed: string[] = []): Run {
     debuffTuning: DEBUFF_TUNING, triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
   });
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   return run;
 }
 

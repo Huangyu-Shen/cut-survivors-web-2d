@@ -1,71 +1,378 @@
 {
   "affixes": [
     {
-      "id": "a_pierce", "name": "穿透", "short": "穿", "category": "path", "templates": ["projectile"],
+      "id": "a_pierce",
+      "name": "穿透",
+      "short": "穿",
+      "category": "path",
+      "templates": [
+        "projectile"
+      ],
       "text": "子弹多穿透 2 个敌人",
-      "row": { "pierce": { "add": 2 } }
+      "row": {
+        "pierce": {
+          "add": 2
+        }
+      },
+      "move": "穿云裁纸",
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 1,
+          "cooldown": 2.2,
+          "warning": 0.8,
+          "damage": 13,
+          "speed": 260,
+          "life": 2.2,
+          "pierce": 3
+        }
+      }
     },
     {
-      "id": "a_bounce", "name": "弹射", "short": "弹", "category": "path", "templates": ["projectile"],
+      "id": "a_bounce",
+      "name": "弹射",
+      "short": "弹",
+      "category": "path",
+      "templates": [
+        "projectile"
+      ],
       "text": "命中后弹向附近下一个敌人，最多弹 3 次",
-      "row": { "bounce": { "set": 3 }, "bounceRange": { "set": 260 } }
+      "row": {
+        "bounce": {
+          "set": 3
+        },
+        "bounceRange": {
+          "set": 260
+        }
+      },
+      "move": "弹跳剪片",
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 3,
+          "cooldown": 2.4,
+          "warning": 0.8,
+          "damage": 9,
+          "speed": 200,
+          "life": 2,
+          "spread": 0.9
+        }
+      }
     },
     {
-      "id": "a_boomerang", "name": "折返", "short": "折", "category": "path", "templates": ["projectile"],
+      "id": "a_boomerang",
+      "name": "折返",
+      "short": "折",
+      "category": "path",
+      "templates": [
+        "projectile"
+      ],
       "text": "飞到头折返回你身边，回程伤害为七成",
-      "row": { "returning": { "set": 1 }, "returnDamageScale": { "set": 0.7 } }
+      "row": {
+        "returning": {
+          "set": 1
+        },
+        "returnDamageScale": {
+          "set": 0.7
+        }
+      },
+      "move": "回旋长刃",
+      "boss": {
+        "prototype": "dash",
+        "params": {
+          "count": 2,
+          "cooldown": 3,
+          "warning": 0.8,
+          "damage": 16,
+          "speed": 300,
+          "range": 420
+        }
+      }
     },
     {
-      "id": "a_homing", "name": "追踪", "short": "追", "category": "aim", "templates": ["projectile"],
+      "id": "a_homing",
+      "name": "追踪",
+      "short": "追",
+      "category": "aim",
+      "templates": [
+        "projectile"
+      ],
       "text": "子弹会自己转向附近的敌人",
-      "row": { "homing": { "set": 1 } }
+      "row": {
+        "homing": {
+          "set": 1
+        }
+      },
+      "move": "追影纸鸟",
+      "boss": {
+        "prototype": "summon",
+        "params": {
+          "count": 2,
+          "cooldown": 4,
+          "warning": 0.7,
+          "duration": 6,
+          "damage": 8,
+          "speed": 180,
+          "hp": 12,
+          "fireRate": 1,
+          "range": 320
+        }
+      }
     },
     {
-      "id": "a_wide", "name": "宽幅", "short": "宽", "category": "aim", "templates": ["projectile"],
+      "id": "a_wide",
+      "name": "宽幅",
+      "short": "宽",
+      "category": "aim",
+      "templates": [
+        "projectile"
+      ],
       "text": "子弹变宽，擦边也能打中",
-      "row": { "width": { "add": 24 } }
+      "row": {
+        "width": {
+          "add": 24
+        }
+      },
+      "move": "阔幅铺纸",
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 1,
+          "cooldown": 3,
+          "warning": 1,
+          "damage": 12,
+          "radius": 230
+        }
+      }
     },
     {
-      "id": "a_armorbreak", "name": "破甲", "short": "破", "category": "hit", "templates": ["projectile"],
+      "id": "a_armorbreak",
+      "name": "破甲",
+      "short": "破",
+      "category": "hit",
+      "templates": [
+        "projectile"
+      ],
       "text": "无视敌人三成护甲",
-      "row": { "armorPen": { "add": 0.3 } }
+      "row": {
+        "armorPen": {
+          "add": 0.3
+        }
+      },
+      "move": "破甲裂帛",
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4.5,
+          "warning": 0.9,
+          "duration": 5,
+          "radius": 210,
+          "vulnerableDebuff": 0.2
+        }
+      }
     },
     {
-      "id": "a_split", "name": "分裂", "short": "裂", "category": "payload", "templates": ["projectile"],
-      "excludes": ["a_boomerang"],
+      "id": "a_split",
+      "name": "分裂",
+      "short": "裂",
+      "category": "payload",
+      "templates": [
+        "projectile"
+      ],
+      "excludes": [
+        "a_boomerang"
+      ],
       "text": "第一次命中后分出 2 发小子弹，各打一半伤害",
       "row": {
-        "splitCount": { "set": 2 }, "splitScale": { "set": 0.5 }, "splitDepth": { "set": 1 },
-        "splitSpread": { "set": 1.2 }, "splitRange": { "set": 240 }
+        "splitCount": {
+          "set": 2
+        },
+        "splitScale": {
+          "set": 0.5
+        },
+        "splitDepth": {
+          "set": 1
+        },
+        "splitSpread": {
+          "set": 1.2
+        },
+        "splitRange": {
+          "set": 240
+        }
+      },
+      "move": "裂纸成雨",
+      "boss": {
+        "prototype": "projectile",
+        "params": {
+          "count": 5,
+          "cooldown": 3,
+          "warning": 0.9,
+          "damage": 7,
+          "speed": 190,
+          "life": 1.8,
+          "spread": 1.6
+        }
       }
     },
     {
-      "id": "a_hitburst", "name": "命中爆炸", "short": "爆", "category": "payload", "templates": ["projectile"],
+      "id": "a_hitburst",
+      "name": "命中爆炸",
+      "short": "爆",
+      "category": "payload",
+      "templates": [
+        "projectile"
+      ],
       "text": "每次命中都在原地炸一下，波及周围敌人",
-      "row": { "hitBurstRadius": { "set": 70 }, "hitBurstScale": { "set": 0.6 } }
+      "row": {
+        "hitBurstRadius": {
+          "set": 70
+        },
+        "hitBurstScale": {
+          "set": 0.6
+        }
+      },
+      "move": "碎纸爆竹",
+      "boss": {
+        "prototype": "aoe",
+        "params": {
+          "count": 2,
+          "cooldown": 2.8,
+          "warning": 0.8,
+          "damage": 10,
+          "radius": 120
+        }
+      }
     },
     {
-      "id": "a_trail", "name": "落地留痕", "short": "痕", "category": "end", "templates": ["projectile"],
+      "id": "a_trail",
+      "name": "落地留痕",
+      "short": "痕",
+      "category": "end",
+      "templates": [
+        "projectile"
+      ],
       "text": "飞到头在落点留下一片持续灼烧的地面",
       "row": {
-        "burstRadius": { "set": 60 }, "burstDamage": { "set": 0 },
-        "burnDamage": { "ofDamage": 0.4 }, "burnDuration": { "set": 3 }, "burnTick": { "set": 0.5 }
+        "burstRadius": {
+          "set": 60
+        },
+        "burstDamage": {
+          "set": 0
+        },
+        "burnDamage": {
+          "ofDamage": 0.4
+        },
+        "burnDuration": {
+          "set": 3
+        },
+        "burnTick": {
+          "set": 0.5
+        }
+      },
+      "move": "焦痕留纸",
+      "boss": {
+        "prototype": "zone",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 0.9,
+          "duration": 3,
+          "damage": 7,
+          "radius": 150
+        }
       }
     },
     {
-      "id": "a_knockback", "name": "击退", "short": "退", "category": "control", "templates": ["projectile", "melee"],
+      "id": "a_knockback",
+      "name": "击退",
+      "short": "退",
+      "category": "control",
+      "templates": [
+        "projectile",
+        "melee"
+      ],
       "text": "命中的敌人被推开一段",
-      "row": { "knockback": { "add": 40 } }
+      "row": {
+        "knockback": {
+          "add": 40
+        }
+      },
+      "move": "反震纸墙",
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "cooldown": 4,
+          "warning": 0.6,
+          "damage": 22,
+          "radius": 180,
+          "counterOnDamage": 1,
+          "duration": 2
+        }
+      }
     },
     {
-      "id": "a_slow", "name": "减速", "short": "慢", "category": "control", "templates": ["projectile", "area"],
+      "id": "a_slow",
+      "name": "减速",
+      "short": "慢",
+      "category": "control",
+      "templates": [
+        "projectile",
+        "area"
+      ],
       "text": "命中的敌人减速三成半，持续 2 秒",
-      "row": { "slow": { "set": 0.35 }, "slowDuration": { "set": 2 } }
+      "row": {
+        "slow": {
+          "set": 0.35
+        },
+        "slowDuration": {
+          "set": 2
+        }
+      },
+      "move": "浆糊滞步",
+      "boss": {
+        "prototype": "debuff",
+        "params": {
+          "count": 1,
+          "cooldown": 4,
+          "warning": 1,
+          "duration": 3,
+          "damage": 6,
+          "radius": 220,
+          "slowDebuff": 0.35
+        }
+      }
     },
     {
-      "id": "a_mark", "name": "叠层标记", "short": "标", "category": "control", "templates": ["projectile", "melee"],
+      "id": "a_mark",
+      "name": "叠层标记",
+      "short": "标",
+      "category": "control",
+      "templates": [
+        "projectile",
+        "melee"
+      ],
       "text": "同一个敌人被打满 3 层后引爆一次额外伤害",
-      "row": { "stackMax": { "set": 3 }, "stackDamage": { "ofDamage": 2 } }
+      "row": {
+        "stackMax": {
+          "set": 3
+        },
+        "stackDamage": {
+          "ofDamage": 2
+        }
+      },
+      "move": "盯梢朱印",
+      "boss": {
+        "prototype": "trigger",
+        "params": {
+          "cooldown": 4.5,
+          "warning": 0.7,
+          "damage": 20,
+          "radius": 170,
+          "punishStillFor": 1.2,
+          "duration": 3
+        }
+      }
     }
   ]
 }

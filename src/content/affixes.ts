@@ -2,7 +2,7 @@
 // cuts a candidate card for it. data/affixes.json says what each one does; this file
 // checks the table when the game starts and names the file and field when it is wrong.
 import affixFile from '../../data/affixes.json';
-import { allCards, TEMPLATES, type Card, type Template } from './cards';
+import { allCards, readBossBlock, TEMPLATES, type BossBlock, type Card, type Template } from './cards';
 
 /** How one row field changes: set it, add to it, or add a share of the row's own damage. */
 export interface RowPatch {
@@ -26,6 +26,10 @@ export interface Affix {
   /** What the player reads. */
   text: string;
   row: Readonly<Record<string, RowPatch>>;
+  /** The BOSS and elites learn this affix once the player takes it. */
+  boss: BossBlock;
+  /** What the BOSS's paper-cut move is called. */
+  move: string;
 }
 
 const FILE = 'data/affixes.json';
@@ -61,6 +65,8 @@ export function readAffixes(raw: unknown): Affix[] {
     for (const t of templates) {
       if (!TEMPLATES.includes(t as Template)) throw new Error(`${FILE}: affix ${id}: template ${String(t)} does not exist (use ${TEMPLATES.join(', ')})`);
     }
+    if (typeof a.move !== 'string' || !a.move) throw new Error(`${FILE}: affix ${id}: move (the BOSS move name) is missing`);
+    const boss = readBossBlock(a.boss, `${FILE}: affix ${id}`);
     const rowRaw = a.row;
     if (typeof rowRaw !== 'object' || rowRaw === null || Object.keys(rowRaw).length === 0) {
       throw new Error(`${FILE}: affix ${id}: row needs at least one field`);
@@ -69,7 +75,7 @@ export function readAffixes(raw: unknown): Affix[] {
     for (const [field, value] of Object.entries(rowRaw)) row[field] = patch(value, `affix ${id}: row.${field}`);
     const excludes = (a.excludes ?? []) as unknown[];
     if (!Array.isArray(excludes)) throw new Error(`${FILE}: affix ${id}: excludes must be a list`);
-    return { id, name: a.name, short: a.short, category: a.category, templates: templates as Template[], excludes: excludes.map(String), text: a.text, row };
+    return { id, name: a.name, short: a.short, category: a.category, templates: templates as Template[], excludes: excludes.map(String), text: a.text, row, boss, move: a.move };
   });
   for (const affix of affixes) {
     for (const other of affix.excludes) {

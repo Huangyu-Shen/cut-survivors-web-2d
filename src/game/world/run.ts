@@ -56,11 +56,19 @@ export interface CutOffer {
   historyIndex: number;
 }
 
+/** An affix the player took, and the cut card it came from. */
+export interface TakenAffix {
+  affixId: string;
+  cardId: string;
+}
+
 /** What a paste changed, kept so it can be put back exactly. */
 export interface PasteUndo {
   cardId: string;
   affixesBefore: readonly Affix[];
   scrapsBefore: readonly Affix[];
+  /** How many affixes the BOSS had learned before this paste. */
+  takenBefore: number;
 }
 
 /** The single authoritative state of one run. */
@@ -157,6 +165,8 @@ export interface Run {
   readonly affixTable: readonly Affix[];
   /** Affixes pasted over by a newer one; they can be pasted again at the next cut. */
   scraps: Affix[];
+  /** The affixes the player took (pasted from a cut) and the card each came from, in order; the BOSS learns these. */
+  taken: TakenAffix[];
   /** The cut in progress this choice: what it offered and where its history line is; null before a cut. */
   cutOffer: CutOffer | null;
   /** How the last paste can be taken back; dropped at the next cut, paste or choice. */
@@ -334,6 +344,7 @@ export function createRun(options: RunOptions): Run {
     cuts: 0,
     affixTable: options.affixes ?? [],
     scraps: [],
+    taken: [],
     cutOffer: null,
     pasteUndo: null,
     kills: 0,

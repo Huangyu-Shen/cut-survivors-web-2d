@@ -24,7 +24,7 @@ export const SEED: number = config.seed;
 /** Master volume, 0 to 1. */
 export const VOLUME: number = config.volume.value;
 
-export { AFFIXES_PER_CARD, DEBUFF_FIELDS, FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, TRIGGER_FIELDS, allCards, readCards, type Card, type DebuffField, type Family, type Prototype, type RosterEntry, type Row, type School, type Template, type TriggerField } from './cards';
+export { AFFIXES_PER_CARD, DEBUFF_FIELDS, FAMILIES, MAX_LEVEL, MIN_WARNING, PROTOTYPES, ROSTER, SCHOOLS, TEMPLATES, TRIGGER_FIELDS, allCards, readBossBlock, readCards, type BossBlock, type Card, type DebuffField, type Family, type Prototype, type RosterEntry, type Row, type School, type Template, type TriggerField } from './cards';
 export { AFFIXES, checkCardAffixes, readAffixes, type Affix, type RowPatch } from './affixes';
 export {
   ATTACK_FORMS, ATTACK_IMPACTS, ATTACK_MARK_CAP, ATTACK_TRAILS, TRAIL_TUNING, attackLook, checkLookCards, readAttackLooks,

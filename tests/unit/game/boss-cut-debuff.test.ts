@@ -9,7 +9,7 @@ import { bossEnemy, createRun, enterPortal, placeEnemy, stepRun, type Run } from
 import { applyDebuff, type DebuffKind } from '../../../src/game/combat/debuffs';
 import { enqueueEnemyShot } from '../../../src/game/enemies/ai';
 import { advanceLayer } from '../../../src/game/layers/transition';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 const STEP = 1 / 60, ZERO = { x: 0, y: 0 };
 const CARDS = legacyCards();
@@ -29,6 +29,7 @@ function makeRun(sealed: string[] = []): Run {
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
   });
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   run.cardStates.length = 0;
   run.player.hp = run.player.maxHp = 1e6;
   run.player.armor = 0; run.player.shield = 0; run.player.dodge = 0;

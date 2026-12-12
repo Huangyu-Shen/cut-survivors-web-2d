@@ -7,6 +7,7 @@ import type { HazardShapeData } from '../combat/hazard';
 import { bossKickMerchant } from '../loot/merchant';
 import { collectGroundXpForBoss, effectiveLevel } from '../loot/pickups';
 import { addXp, currentLayer, layerTime, type Run } from '../world/run';
+import { bossCutMoves } from '../cut/cut';
 import { cutHazards, cutMoves, retargetCut, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
 import { resolveCutAction, type CutContext } from './cutexec';
@@ -244,6 +245,7 @@ function startFight(run: Run, def: BossDef): void {
   const mult = run.bossScaling ? levelCorrection(effLv, def.level, run.bossScaling) : 1;
   const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
   const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
+  const learned = bossCutMoves(run);
   // Cutting is free of lost picks, so every card the BOSS carries makes it tougher.
   const hp = Math.round(def.hp * mult * (1 + (boss.tuning?.bossHpPerCut ?? 0) * sealedForBoss.length));
   boss.maxHp = hp;
@@ -252,7 +254,7 @@ function startFight(run: Run, def: BossDef): void {
   boss.gapLeft = 0;
   boss.critical = false;
   boss.noticeLeft = 0;
-  const cutTrackMoves = boss.tuning ? cutMoves(sealedForBoss, boss.cards, boss.tuning) : [];
+  const cutTrackMoves = boss.tuning ? cutMoves(learned, run.affixTable, boss.tuning) : [];
   boss.casterId = (run.nextCasterId ?? 0) + 1;
   run.nextCasterId = boss.casterId;
   boss.cutBountyTotal = cutTrackMoves.reduce((sum, move) => sum + (move.cast?.cutBounty ?? 0), 0);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOSSES, CHARACTERS, CUT_MOVES, ENEMIES, LAYERS, XP_CURVE, BULLETS, LOOT } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, isInside, stepRun, type Run } from '../../../src/game';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 const CARDS = legacyCards();
 const def = BOSSES[0]!;
@@ -11,6 +11,7 @@ const NO_INPUT = { vx: 0, vy: 0 };
 function fightWith(sealed: string[]): Run {
   const run = createRun({ character: CHARACTERS[0]!, layers: LAYERS, seed: 3, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES, bullets: BULLETS, loot: LOOT, bossDefs: BOSSES, cutMoves: CUT_MOVES });
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   run.clock.elapsed = def.portal.appearAt;
   const tick = () => { run.enemies.enemies = run.enemies.enemies.filter(e => e.boss); stepRun(run, NO_INPUT, 1 / 60); };
   tick();

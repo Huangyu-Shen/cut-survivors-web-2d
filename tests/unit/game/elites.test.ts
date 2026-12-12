@@ -10,7 +10,7 @@ import {
 } from '../../../src/game';
 import { existingHazards, hasSafeSpot } from '../../../src/game/boss/safety';
 import { buildCardStates } from '../../../src/game/cards';
-import { legacyCards } from '../../fixtures/legacy-cards';
+import { legacyCards, teachBoss } from '../../fixtures/legacy-cards';
 
 const CARDS = legacyCards();
 const STEP = 1 / 60;
@@ -42,6 +42,7 @@ function makeRun(sealed: string[] = []): Run {
   });
   run.player.hp = run.player.maxHp = 10000;
   run.cards.sealed.push(...sealed);
+  teachBoss(run, sealed);
   return run;
 }
 
