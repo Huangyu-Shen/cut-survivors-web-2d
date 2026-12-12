@@ -35,7 +35,7 @@
       "attackRange": 320,
       "windup": 0.7,
       "tint": 13358841,
-      "layer1OnlyAfter": 120,
+      "fromLayer": 2,
       "maxOnScreen": 8,
       "xpFactor": 2,
       "shotSpeed": 170,

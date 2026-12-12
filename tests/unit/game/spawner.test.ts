@@ -62,7 +62,7 @@ describe('spawner — rage progress', () => {
 describe('spawner — pickEnemy time gates', () => {
   const rng = () => 0; // deterministic: always picks first weighted
 
-  it('ranged has layer1OnlyAfter=120 → only blocks L1 before 120s, never L2/L3; charger/bomber respect minLayerTime=90', () => {
+  it('ranged starts on floor two and is absent from floor one at any time; charger/bomber respect minLayerTime=90', () => {
     for (let i = 0; i < 60; i++) {
       const f1Early = pickEnemy(ENEMIES, () => (i + 0.5) / 60, 119, 1);
       expect(f1Early.id).not.toBe('ranged');
@@ -72,8 +72,24 @@ describe('spawner — pickEnemy time gates', () => {
       const f3Early = pickEnemy(ENEMIES, () => (i + 0.5) / 60, 30, 3);
       expect(f3Early.id).not.toBe('bomber');
     }
-    const f2RangedAllowed = ENEMIES.filter(d => !d.notSpawned && (d.fromLayer ?? 1) <= 2 && !(2 === 1 && d.layer1OnlyAfter !== undefined && 10 < d.layer1OnlyAfter));
+    const f2RangedAllowed = ENEMIES.filter(d => !d.notSpawned && (d.fromLayer ?? 1) <= 2);
     expect(f2RangedAllowed.some(d => d.id === 'ranged')).toBe(true);
+  });
+
+  it('never draws a ranged enemy on floor one, and draws one on floors two and three', () => {
+    const drawn = (floor: number, t: number): Set<string> => {
+      const seen = new Set<string>();
+      for (let i = 0; i < 2000; i++) seen.add(pickEnemy(ENEMIES, () => (i + 0.5) / 2000, t, floor).id);
+      return seen;
+    };
+    for (const t of [100, 300, 600]) expect(drawn(1, t).has('ranged'), `floor 1 at ${t}s`).toBe(false);
+    expect(drawn(2, 300).has('ranged')).toBe(true);
+    expect(drawn(3, 300).has('ranged')).toBe(true);
+  });
+
+  it('keeps the ranged on-screen cap', () => {
+    const live = new Map<string, number>([['ranged', ENEMIES.find(e => e.id === 'ranged')!.maxOnScreen!]]);
+    for (let i = 0; i < 200; i++) expect(pickEnemy(ENEMIES, () => (i + 0.5) / 200, 300, 2, live).id).not.toBe('ranged');
   });
 
   it('respects per-kind maxOnScreen caps when live counts reach limit', () => {
