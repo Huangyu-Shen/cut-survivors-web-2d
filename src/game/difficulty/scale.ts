@@ -3,6 +3,7 @@
 // strength, so a later change to how hard the game is lands here and nowhere else.
 // The numbers arrive as `run.difficultyTuning` (from data/difficulty.json).
 import type { DifficultyTuning } from '../../content';
+import { levelCorrection } from '../boss/boss1';
 import { curveAt } from './curve';
 import { rageProgress } from '../layers/spawner';
 import { currentLayer, layerTime, type Run } from '../world/run';
@@ -37,11 +38,40 @@ export function baseDamageScale(run: Run): number {
 }
 
 /**
- * The damage factor of a BOSS or elite move when it lands. The crowd's rage growth does not
- * reach the BOSS's own moves: they follow the floor's base only.
+ * The damage factor of a BOSS or elite move when it lands: the floor's base and the hidden
+ * adjustment. The adjustment is frozen once a BOSS fight starts, so a fight's damage never
+ * moves with how the player is doing; the crowd's rage growth and the floor curve do not reach it.
  */
 export function moveDamageScale(run: Run): number {
-  return baseScale(run.difficultyTuning, run.layerIndex).damage;
+  const tuning = run.difficultyTuning;
+  const base = baseScale(tuning, run.layerIndex).damage;
+  return tuning ? base * (1 + run.difficulty.level * tuning.adaptive.scaleWeights.damage) : base;
+}
+
+/** What a BOSS or elite is made of before the adjustment: the stats it starts from and who it faces. */
+export interface FoeBuild {
+  hp: number;
+  /** The level the player counts as. */
+  playerLevel: number;
+  /** The level the foe is built for. */
+  foeLevel: number;
+  /** Cards the player has cut that make the foe tougher, and how much tougher each makes it. */
+  cuts?: number;
+  perCut?: number;
+}
+
+/**
+ * Starting hit points of a BOSS or elite: its own hit points, times the player-level correction
+ * and the cut-card term (together capped by `bossScaleCap`), times the frozen adjustment.
+ * Both the BOSS and elites are born through here.
+ */
+export function foeHp(run: Run, build: FoeBuild): number {
+  const tuning = run.difficultyTuning;
+  const correction = run.bossScaling ? levelCorrection(build.playerLevel, build.foeLevel, run.bossScaling) : 1;
+  const grown = correction * (1 + (build.perCut ?? 0) * (build.cuts ?? 0));
+  const capped = tuning ? Math.min(grown, tuning.bossScaleCap) : grown;
+  const adjusted = tuning ? 1 + run.difficulty.level * tuning.adaptive.scaleWeights.hp : 1;
+  return Math.round(build.hp * capped * adjusted);
 }
 
 /**

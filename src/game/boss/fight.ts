@@ -10,7 +10,7 @@ import { addXp, currentLayer, layerTime, type Run } from '../world/run';
 import { bossCutMoves } from '../cut/cut';
 import { cutHazards, cutMoves, retargetCut, type CutCast, type CutMove } from './cutmoves';
 import { settledDashWidth } from './cut-math';
-import { moveDamageScale } from '../difficulty';
+import { foeHp, moveDamageScale } from '../difficulty';
 import { resolveCutAction, type CutContext } from './cutexec';
 import { canPlaceCut, existingHazards, followIfFair, hasSafeSpot, hazardContainsCircle, isLethalCut } from './safety';
 import { purgeCasterArtifacts, clearHostileArtifacts } from '../summons/hostile';
@@ -20,7 +20,7 @@ import { casterDashBusy, clearDashes } from './dash';
 import type { TriggerWindow } from './windows';
 import { advanceLayer, hasNextLayer } from '../layers/transition';
 import { ownMoves } from './moves';
-import { bossBounty, levelCorrection, type BossMove } from './boss1';
+import { bossBounty, type BossMove } from './boss1';
 import {
   attachWarningEffects, ownActionActive, prepareOwnWarning, settleOwnAction,
   stepOwnActionsConsume, stepOwnActionsProduce, type OwnAction,
@@ -243,12 +243,14 @@ function startFight(run: Run, def: BossDef): void {
   const angle = run.rng() * Math.PI * 2;
   const effLv = effectiveLevel(run);
   collectGroundXpForBoss(run);
-  const mult = run.bossScaling ? levelCorrection(effLv, def.level, run.bossScaling) : 1;
   const maxCuts = run.cutTuning?.maxCutsInBoss ?? run.cards.sealed.length;
   const sealedForBoss = run.cards.sealed.slice(0, maxCuts);
   const learned = bossCutMoves(run);
   // Cutting is free of lost picks, so every card the BOSS carries makes it tougher.
-  const hp = Math.round(def.hp * mult * (1 + (boss.tuning?.bossHpPerCut ?? 0) * sealedForBoss.length));
+  const hp = foeHp(run, {
+    hp: def.hp, playerLevel: effLv, foeLevel: def.level,
+    cuts: sealedForBoss.length, perCut: boss.tuning?.bossHpPerCut ?? 0,
+  });
   boss.maxHp = hp;
   boss.warnings = [];
   boss.castSeq = 0;

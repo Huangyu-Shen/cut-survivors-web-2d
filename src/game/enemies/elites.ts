@@ -1,7 +1,6 @@
 // Elite state machines (3:00 Hunter & 5:00 Warden), rage mini-elites, and their warned attacks:
 // the floor's weakened BOSS move plus 0.3x previews of the latest cut cards.
 import type { EnemyDef } from '../../content';
-import { levelCorrection } from '../boss/boss1';
 import type { BossMove } from '../boss/boss1';
 import { buildCutActions, cutHazards, retargetCut, warningDamage, type CastProfile, type CutCast } from '../boss/cutmoves';
 import { ownMoves } from '../boss/moves';
@@ -12,7 +11,7 @@ import { queueHeroHit } from '../combat/hero';
 import { EVT_BOSS_WARN, EVT_HAZARD_IMPACT } from '../combat/events';
 import { eliteCutMoves } from '../cut/cut';
 import { rageProgress } from '../layers/spawner';
-import { moveDamageScale } from '../difficulty';
+import { foeHp, moveDamageScale } from '../difficulty';
 import { effectiveLevel } from '../loot/pickups';
 import { currentLayer, layerTime, type Run } from '../world/run';
 import { focusOf } from '../summons/focus';
@@ -74,8 +73,7 @@ export function spawnElite(
   const damage = def.damageByLayer?.[layerIdx] ?? def.damage;
   const refLevel = def.refLevelByLayer?.[layerIdx] ?? 1;
   const effLv = effectiveLevel(run);
-  const mult = run.bossScaling ? levelCorrection(effLv, refLevel, run.bossScaling) : 1;
-  const hp = Math.round(baseHp * mult * hpFactor);
+  const hp = Math.round(foeHp(run, { hp: baseHp, playerLevel: effLv, foeLevel: refLevel }) * hpFactor);
   const casterId = run.nextCasterId ?? 0;
   run.nextCasterId = casterId + 1;
   const elite: EnemyInstance = {

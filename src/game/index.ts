@@ -28,7 +28,7 @@ export { alreadySealed, cutCandidate, finishChoice, pasteAffix, pasteTargets, un
 export { buildShelf, buyCard, buyDelete, buyHeal, canDelete, cardPrice, carryMerchantToNextLayer, collectGroundXpForBoss, createMerchantState, curveValue, deleteCandidates, deletePrice, effectiveLevel, healPrice, isCardMaxed, pickupRadius, priceScale, priceScaleAt, refreshPrice, removeCard, rerollCost, refreshShelf, shelfBook, restockShelf, tidyShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export { isFrenzied, timeAtTargetCap } from './layers/spawner';
-export { baseDamageScale, baseScale, curveAt, difficultyScale, readSignals, strainOf, moveDamageScale, stepDifficulty, type DifficultyPin, type DifficultyState, type Scale } from './difficulty';
+export { baseDamageScale, baseScale, curveAt, difficultyScale, foeHp, readSignals, strainOf, moveDamageScale, stepDifficulty, type DifficultyPin, type DifficultyState, type Scale } from './difficulty';
 export {
   classify as classifySummon, damageSummon, focusOf, queueSummonHit, reapSummons, spendSummonCredits,
   splitOnExit, stepSummonsConsume, stepSummonsMove, stepSummonsProduce, summonDamage, summonRoom, type SummonArchetype,
