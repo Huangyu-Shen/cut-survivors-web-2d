@@ -15,6 +15,8 @@ export interface RowPatch {
 export interface Affix {
   id: string;
   name: string;
+  /** One character for the badge on a card's icon. */
+  short: string;
   /** One affix per category on a card: two of the same category are refused. */
   category: string;
   /** The card templates this affix can be pasted onto. */
@@ -51,6 +53,7 @@ export function readAffixes(raw: unknown): Affix[] {
     if (ids.has(id)) throw new Error(`${FILE}: affix ${id} appears twice`);
     ids.add(id);
     if (typeof a.name !== 'string' || !a.name) throw new Error(`${FILE}: affix ${id}: name is missing`);
+    if (typeof a.short !== 'string' || [...a.short].length !== 1) throw new Error(`${FILE}: affix ${id}: short must be one character`);
     if (typeof a.text !== 'string' || !a.text) throw new Error(`${FILE}: affix ${id}: text is missing`);
     if (typeof a.category !== 'string' || !a.category) throw new Error(`${FILE}: affix ${id}: category is missing`);
     const templates = a.templates;
@@ -66,7 +69,7 @@ export function readAffixes(raw: unknown): Affix[] {
     for (const [field, value] of Object.entries(rowRaw)) row[field] = patch(value, `affix ${id}: row.${field}`);
     const excludes = (a.excludes ?? []) as unknown[];
     if (!Array.isArray(excludes)) throw new Error(`${FILE}: affix ${id}: excludes must be a list`);
-    return { id, name: a.name, category: a.category, templates: templates as Template[], excludes: excludes.map(String), text: a.text, row };
+    return { id, name: a.name, short: a.short, category: a.category, templates: templates as Template[], excludes: excludes.map(String), text: a.text, row };
   });
   for (const affix of affixes) {
     for (const other of affix.excludes) {

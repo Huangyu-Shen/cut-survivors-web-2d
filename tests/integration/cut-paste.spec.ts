@@ -92,5 +92,14 @@ test('cutting a card hands its affix to a held card, undo puts it back, and the 
   await page.locator('.screen .card').first().click();
   await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 30_000 }).toBe('play');
   expect(await page.evaluate(() => (window.game!.state as any).cutOffer)).toBeNull();
+  // The held card's icon now wears a paper tab with the affix's one-character badge.
+  const short = await page.evaluate(() => {
+    const r = window.game!.state as any;
+    return r.cardStates.flatMap((s: any) => (s.affixes ?? []).map((a: any) => a.short))[0] as string;
+  });
+  await page.evaluate(() => window.game!.step(1, false));
+  await expect(page.locator('.hud-slots').getByText(short, { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: resolve(EVIDENCE, 'pr2-hud-badge.png') });
   expect(errors).toEqual([]);
 });

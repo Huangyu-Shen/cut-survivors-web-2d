@@ -1,6 +1,6 @@
 // Ten procedural sound effects, one throttle window per category, and the map
 // from game events to them. Port of demo/src/audio/sfx.mjs.
-import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MARK_BURST, EVT_MERCHANT_ARRIVE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from '../game';
+import { EVT_BLOCK, EVT_BOSS_DEATH, EVT_BOSS_PHASE, EVT_BOSS_WARN, EVT_BURST, EVT_CRIT, EVT_CUT, EVT_DEFEAT, EVT_DODGE, EVT_EXPLOSION, EVT_HAZARD_IMPACT, EVT_HERO_HURT, EVT_HIT, EVT_KILL, EVT_LEVEL_UP, EVT_MARK_BURST, EVT_MERCHANT_ARRIVE, EVT_PASTE, EVT_PICKUP, EVT_PULL, EVT_SHIELD_BREAK, EVT_SHOT, EVT_VICTORY, type GameEventId } from '../game';
 import type { Sound } from './sound';
 
 export const SFX_CATEGORIES = ['shoot', 'hit', 'pickup', 'levelup', 'cut', 'merchant', 'boss_warn', 'hurt', 'win', 'lose'] as const;
@@ -49,6 +49,7 @@ export const EVENT_TO_SFX = {
   [EVT_DEFEAT]: 'lose',
   [EVT_BURST]: 'hit',
   [EVT_MARK_BURST]: 'hit',
+  [EVT_PASTE]: 'pickup',
 } as const satisfies Record<GameEventId, SfxCategory>;
 
 /** The part of the sound output the game talks to. */

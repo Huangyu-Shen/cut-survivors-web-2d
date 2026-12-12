@@ -24,6 +24,8 @@ export const EVT_DEFEAT = 20;
 export const EVT_BURST = 21;
 /** A verdict mark reaching its full stack: value is the burst damage. */
 export const EVT_MARK_BURST = 22;
+/** An affix was pasted onto a card (not on undo); value is the card's index among the held cards. */
+export const EVT_PASTE = 23;
 
 export const ALL_GAME_EVENTS = [
   EVT_HIT,
@@ -48,6 +50,7 @@ export const ALL_GAME_EVENTS = [
   EVT_DEFEAT,
   EVT_BURST,
   EVT_MARK_BURST,
+  EVT_PASTE,
 ] as const;
 
 export type GameEventId = (typeof ALL_GAME_EVENTS)[number];

@@ -3,13 +3,15 @@
 import type { DebuffKind } from '../../game';
 import { ENEMY, type CutMark } from '../../content';
 import { rough } from '../../core';
-import { BLUE, CARD, GOLD, INK, RED, SAGE, at, button, el, label, markIcon, paper, polygon, shape, tape, type ShapeName } from '../paper';
+import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, markIcon, paper, polygon, shape, tape, type ShapeName } from '../paper';
 import { dropIn, jolt, slap } from '../motion';
 
 export interface SlotView {
   name: string; level: number; mark: CutMark; sealed: boolean;
   /** Tooltip lines: the card face text first, then the live readout lines (plan U3/KTD3). */
   lines: readonly string[];
+  /** Affixes pasted onto the card, as the paper tabs on its icon. */
+  affixes: readonly { name: string; short: string }[];
   /** Summon cards only: real seconds until redeploy and the share still to wait. */
   cooldown?: { left: number; ratio: number } | undefined;
 }
@@ -104,7 +106,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const purse = paper(root, 1262, 38, 296, 62);
   paper(purse.face, 20, 21, 20, 20, { color: GOLD, lift: 2, jag: 0.4 });
   const gold = label(purse.face, '', 52, 11, 'num s32');
-  shape(purse.face, 'tri', 206, 31, 16, CARD, 3);
+  shape(purse.face, 'tri', 206, 31, 16, '#8A7F70', 3);
   const scraps = label(purse.face, '', 232, 11, 'num s32');
 
   const life = paper(root, 40, 818, 330, 56);
@@ -150,6 +152,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   }
 
   const slots = el('hud-slots', root), bossLayer = el('boss', root), tip = el('hud-tip', root);
+  const affixSeen = new Map<string, number>();
   let slotKey = '', bossKey = '', bossName = '', last: HudView | undefined;
   let bossBar: HTMLElement | undefined, bossNotice: HTMLDivElement | undefined;
   let bossSlots: HTMLDivElement[] = [];
@@ -242,6 +245,16 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     coolFill.style.background = RED;
     coolFill.style.transformOrigin = 'left';
     coolTrack.append(coolFill);
+    // Each affix is a small taped paper tab on the icon's lower right; one newly pasted slaps down.
+    const seen = affixSeen.get(slot.name);
+    slot.affixes.slice(0, 2).forEach((affix, i) => {
+      const tab = paper(card.face, 26, 16 + i * 13, 17, 12, { color: '#F4E7B8', lift: 1, jag: 0.4, rotate: i === 0 ? -0.1 : 0.08 });
+      const mark = label(tab.face, affix.short, 8.5, 1, 'serif', 'center');
+      Object.assign(mark.style, { fontSize: '10px', lineHeight: '10px', fontWeight: '700' });
+      tape(tab.box, 3, -3, 10, -0.05);
+      if (seen !== undefined && slot.affixes.length > seen && i === slot.affixes.length - 1) void slap(tab.box);
+    });
+    affixSeen.set(slot.name, slot.affixes.length);
     const hover = button(slots, x, y, 44, 52, '');
     hover.tabIndex = 0;
     hover.setAttribute('aria-label', slot.name);
@@ -361,7 +374,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       hpText.textContent = `${Math.ceil(view.hp)}${view.shield > 0 ? ` +${Math.ceil(view.shield)}` : ''}`;
       life.face.classList.toggle('low', view.hp / view.maxHp < 0.3);
       // Rebuild only when structure changes; labels, numbers and cooldowns update in place.
-      const structure = (list: readonly SlotView[]) => list.map(s => [s.name, s.level, s.mark, s.sealed]);
+      const structure = (list: readonly SlotView[]) => list.map(s => [s.name, s.level, s.mark, s.sealed, s.affixes.map(a => a.short)]);
       const nextSlots = JSON.stringify([structure(view.attack), structure(view.support)]);
       if (nextSlots !== slotKey) { slotKey = nextSlots; drawSlots(view); }
       syncSlots(view);

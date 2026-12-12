@@ -61,7 +61,8 @@ function slots(run: Run, kind: 'attack' | 'support'): SlotView[] {
       level: s.level + 1,
       mark: cutMark(s.card.id),
       sealed: run.cards.sealed.includes(s.card.id),
-      lines: [s.card.text, ...slotLines(readout, UI_TEXT)],
+      lines: [s.card.text, ...slotLines(readout, UI_TEXT), ...(s.affixes ?? []).map(a => `＋${a.name}：${a.text}`)],
+      affixes: (s.affixes ?? []).map(a => ({ name: a.name, short: a.short })),
       cooldown: readout.cooldown,
     };
   });

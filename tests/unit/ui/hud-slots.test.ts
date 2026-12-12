@@ -6,7 +6,7 @@ import { cutMark } from '../../../src/content';
 import { makeHud, type HudView, type SlotView } from '../../../src/ui';
 
 const slot = (overrides: Partial<SlotView> = {}): SlotView => ({
-  name: '追踪剑', level: 1, mark: cutMark('w_homing'), sealed: false, lines: ['伤害 10'], ...overrides,
+  name: '追踪剑', level: 1, mark: cutMark('w_homing'), sealed: false, affixes: [], lines: ['伤害 10'], ...overrides,
 });
 
 function viewWith(attack: SlotView[], support: SlotView[] = [], debuffs: HudView['debuffs'] = []): HudView {
@@ -23,6 +23,15 @@ function all(node: FakeElement): FakeElement[] { return walk(node); }
 function byClass(stage: FakeElement, cls: string): FakeElement { return all(stage).find(node => node.className === cls)!; }
 
 describe('hud slots (U3)', () => {
+  it('draws one paper tab per pasted affix on the card icon, with its one-character badge', () => {
+    const stage = new FakeElement();
+    const hud = makeHud(stage as unknown as HTMLElement);
+    hud.update(viewWith([slot({ affixes: [{ name: '命中爆炸', short: '爆' }, { name: '击退', short: '退' }] })]));
+    const texts = all(byClass(stage, 'hud-slots')).map(node => node.textContent);
+    expect(texts).toContain('爆');
+    expect(texts).toContain('退');
+  });
+
   it('keeps the slot node and the open tooltip while live numbers change', () => {
     const stage = new FakeElement();
     const hud = makeHud(stage as unknown as HTMLElement);

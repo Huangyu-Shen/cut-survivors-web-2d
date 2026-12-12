@@ -21,11 +21,11 @@ bossFigure(field, 1230, 440, 96, [cutMark('w_boomerang'), cutMark('p_vitality')]
 const hudView: HudView = {
   clock: '03:12', layerName: '第一层 · 寒渊外廓', level: 8, xp: 0.52, hp: 68, maxHp: 100, shield: 12, gold: 146, scraps: 2,
   attack: [
-    { name: '追踪剑', level: 3, mark: cutMark('w_homing'), sealed: false, lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
-    { name: '反射球', level: 1, mark: cutMark('w_boomerang'), sealed: true, lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
-    { name: '分裂萤', level: 1, mark: cutMark('s_hopper'), sealed: false, lines: ['召唤一只会远程攻击的纸萤', '伤害 9 · 数量 1 · 持续 14 秒', '射击间隔 0.8 秒 · 弹速 420', '再部署 8 秒'], cooldown: { left: 4.6, ratio: 0.58 } },
+    { name: '追踪剑', level: 3, mark: cutMark('w_homing'), sealed: false, affixes: [{ name: '命中爆炸', short: '爆' }, { name: '击退', short: '退' }], lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
+    { name: '反射球', level: 1, mark: cutMark('w_boomerang'), sealed: true, affixes: [], lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
+    { name: '分裂萤', level: 1, mark: cutMark('s_hopper'), sealed: false, affixes: [], lines: ['召唤一只会远程攻击的纸萤', '伤害 9 · 数量 1 · 持续 14 秒', '射击间隔 0.8 秒 · 弹速 420', '再部署 8 秒'], cooldown: { left: 4.6, ratio: 0.58 } },
   ],
-  support: [{ name: '力量', level: 2, mark: cutMark('p_might'), sealed: false, lines: ['全部伤害 +17%', '伤害 17% · 冷却缩减 8%'] }],
+  support: [{ name: '力量', level: 2, mark: cutMark('p_might'), sealed: false, affixes: [], lines: ['全部伤害 +17%', '伤害 17% · 冷却缩减 8%'] }],
   boss: { name: '断律巡狩者', hp: 0.72, note: '站进十字线之间的安全区', cuts: [cutMark('w_boomerang'), cutMark('p_vitality')], castIndex: 1, noticeLeft: 0.7 },
   debuffs: [{ kind: 'slow', shape: 'hex', timeLeft: 2.4, maxTime: 5 }],
   pointers: [{ angle: 2.75, text: '传送门', color: 'blue' }, { angle: -0.15, text: '商人', color: 'gold' }],

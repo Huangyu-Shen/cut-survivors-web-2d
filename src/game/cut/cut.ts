@@ -5,6 +5,7 @@ import type { Affix, Card, CutTuning, School } from '../../content';
 import type { Run } from '../world/run';
 import { attachRefusal } from '../cards/affixes';
 import type { CardState } from '../cards/behaviour';
+import { EVT_PASTE } from '../combat/events';
 
 /** 剪卡记录的唯一写入口：每次剪卡恰好一条。 */
 function recordCut(run: Run, cardId: string, school: School): number {
@@ -89,6 +90,7 @@ export function pasteAffix(run: Run, affixId: string, cardId: string, replaceId?
   }
   const line = run.telemetry.cutsHistory[offer.historyIndex];
   if (line) { line.affixId = affix.id; line.targetId = cardId; }
+  run.events.push(EVT_PASTE, run.player.x, run.player.y, run.cardStates.indexOf(state));
   return null;
 }
 

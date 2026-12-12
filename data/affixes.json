@@ -1,37 +1,37 @@
 {
   "affixes": [
     {
-      "id": "a_pierce", "name": "穿透", "category": "path", "templates": ["projectile"],
+      "id": "a_pierce", "name": "穿透", "short": "穿", "category": "path", "templates": ["projectile"],
       "text": "子弹多穿透 2 个敌人",
       "row": { "pierce": { "add": 2 } }
     },
     {
-      "id": "a_bounce", "name": "弹射", "category": "path", "templates": ["projectile"],
+      "id": "a_bounce", "name": "弹射", "short": "弹", "category": "path", "templates": ["projectile"],
       "text": "命中后弹向附近下一个敌人，最多弹 3 次",
       "row": { "bounce": { "set": 3 }, "bounceRange": { "set": 260 } }
     },
     {
-      "id": "a_boomerang", "name": "折返", "category": "path", "templates": ["projectile"],
+      "id": "a_boomerang", "name": "折返", "short": "折", "category": "path", "templates": ["projectile"],
       "text": "飞到头折返回你身边，回程伤害为七成",
       "row": { "returning": { "set": 1 }, "returnDamageScale": { "set": 0.7 } }
     },
     {
-      "id": "a_homing", "name": "追踪", "category": "aim", "templates": ["projectile"],
+      "id": "a_homing", "name": "追踪", "short": "追", "category": "aim", "templates": ["projectile"],
       "text": "子弹会自己转向附近的敌人",
       "row": { "homing": { "set": 1 } }
     },
     {
-      "id": "a_wide", "name": "宽幅", "category": "aim", "templates": ["projectile"],
+      "id": "a_wide", "name": "宽幅", "short": "宽", "category": "aim", "templates": ["projectile"],
       "text": "子弹变宽，擦边也能打中",
       "row": { "width": { "add": 24 } }
     },
     {
-      "id": "a_armorbreak", "name": "破甲", "category": "hit", "templates": ["projectile"],
+      "id": "a_armorbreak", "name": "破甲", "short": "破", "category": "hit", "templates": ["projectile"],
       "text": "无视敌人三成护甲",
       "row": { "armorPen": { "add": 0.3 } }
     },
     {
-      "id": "a_split", "name": "分裂", "category": "payload", "templates": ["projectile"],
+      "id": "a_split", "name": "分裂", "short": "裂", "category": "payload", "templates": ["projectile"],
       "excludes": ["a_boomerang"],
       "text": "第一次命中后分出 2 发小子弹，各打一半伤害",
       "row": {
@@ -40,12 +40,12 @@
       }
     },
     {
-      "id": "a_hitburst", "name": "命中爆炸", "category": "payload", "templates": ["projectile"],
+      "id": "a_hitburst", "name": "命中爆炸", "short": "爆", "category": "payload", "templates": ["projectile"],
       "text": "每次命中都在原地炸一下，波及周围敌人",
       "row": { "hitBurstRadius": { "set": 70 }, "hitBurstScale": { "set": 0.6 } }
     },
     {
-      "id": "a_trail", "name": "落地留痕", "category": "end", "templates": ["projectile"],
+      "id": "a_trail", "name": "落地留痕", "short": "痕", "category": "end", "templates": ["projectile"],
       "text": "飞到头在落点留下一片持续灼烧的地面",
       "row": {
         "burstRadius": { "set": 60 }, "burstDamage": { "set": 0 },
@@ -53,17 +53,17 @@
       }
     },
     {
-      "id": "a_knockback", "name": "击退", "category": "control", "templates": ["projectile", "melee"],
+      "id": "a_knockback", "name": "击退", "short": "退", "category": "control", "templates": ["projectile", "melee"],
       "text": "命中的敌人被推开一段",
       "row": { "knockback": { "add": 40 } }
     },
     {
-      "id": "a_slow", "name": "减速", "category": "control", "templates": ["projectile", "area"],
+      "id": "a_slow", "name": "减速", "short": "慢", "category": "control", "templates": ["projectile", "area"],
       "text": "命中的敌人减速三成半，持续 2 秒",
       "row": { "slow": { "set": 0.35 }, "slowDuration": { "set": 2 } }
     },
     {
-      "id": "a_mark", "name": "叠层标记", "category": "control", "templates": ["projectile", "melee"],
+      "id": "a_mark", "name": "叠层标记", "short": "标", "category": "control", "templates": ["projectile", "melee"],
       "text": "同一个敌人被打满 3 层后引爆一次额外伤害",
       "row": { "stackMax": { "set": 3 }, "stackDamage": { "ofDamage": 2 } }
     }

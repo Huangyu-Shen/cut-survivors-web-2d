@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRun, type Run } from '../../../src/game/world/run';
 import { buildCardStates } from '../../../src/game/cards';
 import { cutCandidate, finishChoice, pasteAffix, pasteTargets, undoPaste } from '../../../src/game/cut/cut';
+import { EVT_PASTE } from '../../../src/game';
 import { AFFIXES, CUT_TUNING, LAYERS, XP_CURVE, allCards, characterById, type Card } from '../../../src/content';
 
 const BOOK = allCards();
@@ -128,6 +129,19 @@ describe('pasting an affix', () => {
     cutCandidate(run, card('w_icearray'));
     expect(pasteAffix(run, 'a_slow', 'w_firepool')).toBeNull();
     expect(pasteAffix(run, 'a_mark', 'w_firepool')).toBe('pasted');
+  });
+});
+
+describe('the paste event', () => {
+  const pastes = (run: Run): number[] => [...run.events.kind.slice(0, run.events.length)].flatMap((k, i) => (k === EVT_PASTE ? [run.events.value[i]!] : []));
+
+  it('fires once per paste with the card index, and not on undo', () => {
+    const run = runHolding('w_volley', 'w_homing');
+    cutCandidate(run, card('w_fireball'));
+    pasteAffix(run, 'a_hitburst', 'w_homing');
+    expect(pastes(run)).toEqual([1]);
+    undoPaste(run);
+    expect(pastes(run)).toEqual([1]);
   });
 });
 

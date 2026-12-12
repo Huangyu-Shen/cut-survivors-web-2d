@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AFFIXES, TEMPLATES, readAffixes } from '../../../src/content';
 
 const good = () => ({
-  id: 'a_x', name: '测试', category: 'path', templates: ['projectile'], text: '说明', row: { pierce: { add: 1 } },
+  id: 'a_x', name: '测试', short: '测', category: 'path', templates: ['projectile'], text: '说明', row: { pierce: { add: 1 } },
 });
 const file = (...over: Record<string, unknown>[]) => ({ affixes: over.map(o => ({ ...good(), ...o })) });
 
@@ -15,6 +15,11 @@ describe('affix table', () => {
   it('every affix excludes only affixes that exist', () => {
     const ids = new Set(AFFIXES.map(a => a.id));
     for (const affix of AFFIXES) for (const other of affix.excludes) expect(ids.has(other)).toBe(true);
+  });
+
+  it('gives every affix a one-character badge, all different', () => {
+    expect(new Set(AFFIXES.map(a => a.short)).size).toBe(AFFIXES.length);
+    expect(() => readAffixes(file({ short: '两个' }))).toThrow(/short must be one character/);
   });
 
   it('refuses an unknown template and says which file to fix', () => {
