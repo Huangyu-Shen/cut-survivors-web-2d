@@ -20,7 +20,7 @@ function seedOffset(school: string): number {
 /** Plays one school's matrix slice and writes its part. */
 export function sweepSchool(school: (typeof PLAY_SCHOOLS)[number]): BotReport[] {
   const runs = STANCES.flatMap(stance =>
-    SCHOOL_SEEDS.map(seed => playRun({ seed: seed + seedOffset(school), character: stance, mainSchool: school })));
+    SCHOOL_SEEDS.map(seed => playRun({ seed: seed + seedOffset(school), character: stance, mainSchool: school, difficultyPin: 'ease' })));
   writePart(`school-${school}`, runs);
   return runs;
 }

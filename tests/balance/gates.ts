@@ -9,8 +9,10 @@
 // Meaning of each gate:
 //   G1  Standing still must lose on floor 1, and not by inches: survival is
 //       capped so "slowly dying" cannot count as pressure.
-//   G2  Both stances must clear the game sometimes but not always, and by a
-//       similar rate; floors 1-2 must be reliable, and most losses must happen
+//   G2  Measured on the easing end of the hidden adjustment (the line that helps a weaker
+//       player): both stances must clear the game sometimes but not always, and by a
+//       similar rate; the original-flavour end (a slightly harder line) must still be
+//       beatable sometimes and still lose sometimes; floors 1-2 must be reliable, and most losses must happen
 //       late (floor 3 or a frenzied floor), which is where pressure belongs.
 //   G3  Every BOSS fight lasts 60-90s at the median and its 90th percentile
 //       stays below 120s; a god-roll may melt one in 10s or more, but no
@@ -97,6 +99,8 @@ export const GATE_BOUNDS = {
   /** 2026-12-09 Huangyu decision: no main school may fall below half its matrix. */
   schoolWinRateMin: 0.5,
   stanceGapMax: 0.15,
+  /** G2: on the original-flavour end the bot must win at least this share (beatable) and at most winRateMax (still has teeth). */
+  pushWinFloor: 0.15,
   earlyFloorRateMin: 0.9,
   lateLossShareMin: 0.6,
   /** G3: BOSS fight length in seconds. 2026-12-09 Huangyu decisions: allow god-roll burst melts (>=10s) and 50-90s median window for "约 60-90s". */
@@ -172,7 +176,7 @@ function winRate(runs: readonly RunSummary[]): number {
 }
 
 /** G2: stance and main-school win rates, their gaps, early-floor reliability and late losses. */
-export function gateStanceBalance(runs: readonly RunSummary[]): GateResult {
+export function gateStanceBalance(runs: readonly RunSummary[], pushRuns: readonly RunSummary[]): GateResult {
   const stances = [...new Set(runs.map(r => r.stance))];
   const rates = stances.map(stance => winRate(runs.filter(r => r.stance === stance)));
   const gap = rates.length >= 2 ? Math.max(...rates) - Math.min(...rates) : 0;
@@ -182,7 +186,10 @@ export function gateStanceBalance(runs: readonly RunSummary[]): GateResult {
   const early = runs.filter(r => r.result === 'victory' || (r.diedFloor ?? 1) > 2).length / Math.max(1, runs.length);
   const defeats = runs.filter(r => r.result !== 'victory');
   const late = defeats.filter(r => (r.diedFloor ?? 0) >= 3 || r.frenzied).length / Math.max(1, defeats.length);
+  const pushRate = winRate(pushRuns);
+  const pushOk = pushRuns.length > 0 && pushRate >= GATE_BOUNDS.pushWinFloor && pushRate <= GATE_BOUNDS.winRateMax;
   const pass = runs.length > 0
+    && pushOk
     && rates.every(rate => rate >= GATE_BOUNDS.winRateMin && rate <= GATE_BOUNDS.winRateMax)
     && gap <= GATE_BOUNDS.stanceGapMax
     && weak.length === 0
@@ -192,8 +199,8 @@ export function gateStanceBalance(runs: readonly RunSummary[]): GateResult {
     id: 'G2',
     label: '双姿态与单流派通关率',
     pass,
-    value: `${stances.map((s, i) => `${s} ${(rates[i]! * 100).toFixed(0)}%`).join(' / ')}；差 ${(gap * 100).toFixed(0)}%；流派 ${schools.map((s, i) => `${s} ${(schoolRates[i]! * 100).toFixed(0)}%`).join(' ')}；前两层通过 ${(early * 100).toFixed(0)}%；后期败局 ${(late * 100).toFixed(0)}%`,
-    bound: `每姿态 ${GATE_BOUNDS.winRateMin * 100}-${GATE_BOUNDS.winRateMax * 100}%，差 ≤ ${GATE_BOUNDS.stanceGapMax * 100}%，每流派 ≥ ${GATE_BOUNDS.schoolWinRateMin * 100}%，前两层 ≥ ${GATE_BOUNDS.earlyFloorRateMin * 100}%，后期败局 ≥ ${GATE_BOUNDS.lateLossShareMin * 100}%`,
+    value: `${stances.map((s, i) => `${s} ${(rates[i]! * 100).toFixed(0)}%`).join(' / ')}；差 ${(gap * 100).toFixed(0)}%；流派 ${schools.map((s, i) => `${s} ${(schoolRates[i]! * 100).toFixed(0)}%`).join(' ')}；前两层通过 ${(early * 100).toFixed(0)}%；后期败局 ${(late * 100).toFixed(0)}%；原味端 ${pushRuns.length === 0 ? '未测' : `${(pushRate * 100).toFixed(0)}%`}`,
+    bound: `每姿态 ${GATE_BOUNDS.winRateMin * 100}-${GATE_BOUNDS.winRateMax * 100}%，差 ≤ ${GATE_BOUNDS.stanceGapMax * 100}%，每流派 ≥ ${GATE_BOUNDS.schoolWinRateMin * 100}%，前两层 ≥ ${GATE_BOUNDS.earlyFloorRateMin * 100}%，后期败局 ≥ ${GATE_BOUNDS.lateLossShareMin * 100}%（以上在照顾端测）；原味端通关率 ${GATE_BOUNDS.pushWinFloor * 100}-${GATE_BOUNDS.winRateMax * 100}%`,
   };
 }
 

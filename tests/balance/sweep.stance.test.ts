@@ -19,15 +19,31 @@ describe('stance sweep', () => {
 
   it('plays the own-school matrix seeds', () => {
     const runs = STANCES.flatMap(stance => MATRIX_SEEDS.map(seed => playRun({
-      seed, character: stance, mainSchool: 'shot',
+      seed, character: stance, mainSchool: 'shot', difficultyPin: 'ease',
     })));
     writePart('stance', runs);
     expect(runs).toHaveLength(STANCES.length * MATRIX_SEEDS.length);
   }, 1_500_000);
 
+  it('plays the original-flavour end of the adjustment', () => {
+    const runs = STANCES.flatMap(stance => MATRIX_SEEDS.map(seed => playRun({
+      seed, character: stance, mainSchool: 'shot', difficultyPin: 'push',
+    })));
+    writePart('push', runs);
+    expect(runs).toHaveLength(STANCES.length * MATRIX_SEEDS.length);
+  }, 1_500_000);
+
+  it('plays the pressure shape with the adjustment held off', () => {
+    const runs = STANCES.flatMap(stance => MATRIX_SEEDS.map(seed => playRun({
+      seed, character: stance, mainSchool: 'shot', difficultyPin: 'base',
+    })));
+    writePart('base', runs);
+    expect(runs).toHaveLength(STANCES.length * MATRIX_SEEDS.length);
+  }, 1_500_000);
+
   it('plays the same seeds with no cuts', () => {
     const runs = STANCES.flatMap(stance => SCHOOL_SEEDS.map(seed => playRun({
-      seed, character: stance, mainSchool: 'shot', cutPolicy: 'never',
+      seed, character: stance, mainSchool: 'shot', cutPolicy: 'never', difficultyPin: 'ease',
     })));
     writePart('noCut', runs);
     expect(runs).toHaveLength(STANCES.length * SCHOOL_SEEDS.length);

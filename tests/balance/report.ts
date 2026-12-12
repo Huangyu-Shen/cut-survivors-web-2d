@@ -27,6 +27,10 @@ const POWER_TIMES = [0, 600, 1500] as const;
 export interface BalanceParts {
   /** Standing still runs from both stances (G1). */
   stationary: BotReport[];
+  /** The original-flavour end of the hidden adjustment, stance seeds (G2). */
+  push: BotReport[];
+  /** The adjustment held off, stance seeds, for the shape of each floor's pressure (observation). */
+  base: BotReport[];
   /** Own-school runs over the matrix seeds (G4, G6). */
   stance: BotReport[];
   /** The same seeds with the scissors never used (G6). */
@@ -60,6 +64,17 @@ export interface SchoolRow {
   buys: number;
 }
 
+/** Share of max HP lost per third of a floor's field time, averaged over runs. */
+export interface PressureRow {
+  floor: number;
+  samples: number;
+  front: number;
+  middle: number;
+  last: number;
+  /** Tight at the start and loosest in the middle. */
+  tightThenLoose: boolean;
+}
+
 /** One BOSS's observed fight length. */
 export interface BossRow {
   boss: string;
@@ -78,6 +93,8 @@ export interface BalanceReport {
   stances: StanceRow[];
   schools: SchoolRow[];
   bosses: BossRow[];
+  /** Observation, not a gate: damage taken in the three thirds of each floor's field time, adjustment held off. */
+  pressureShape: PressureRow[];
   economy: {
     arrivals: number;
     purchases: number;
@@ -249,7 +266,7 @@ export function buildReport(
   const gateRows: CardGateRow[] = parts.cards;
   const gates: GateResult[] = [
     gateStationary(parts.stationary),
-    gateStanceBalance(runs),
+    gateStanceBalance(runs, parts.push),
     gateBosses(runs),
     gateRunLength(runs),
     gateEconomy(runs, REFRESH_PRICES, MERCHANT_PRICES.cardBasePriceNew, MERCHANT_PRICES.cardBasePriceUpgrade, [
@@ -271,6 +288,7 @@ export function buildReport(
       floor: run.floor, level: run.level, kills: run.kills, gold: run.gold, cuts: run.cuts, buys: buysOf(run),
     })),
     bosses: bossRows(runs),
+    pressureShape: pressureRows(parts.base),
     economy,
     cuts: {
       average: mean(runs.map(r => r.cuts)),
@@ -280,6 +298,17 @@ export function buildReport(
     cards: parts.cards,
     runs,
   };
+}
+
+/** Averages each floor's thirds over the runs that reached it. */
+export function pressureRows(runs: readonly BotReport[]): PressureRow[] {
+  return [1, 2, 3].flatMap(floor => {
+    const seen = runs.flatMap(r => r.fieldDamageThirds.filter(f => f.floor === floor));
+    if (seen.length === 0) return [];
+    const avg = (i: 0 | 1 | 2) => mean(seen.map(f => f.thirds[i]));
+    const [front, middle, last] = [avg(0), avg(1), avg(2)];
+    return [{ floor, samples: seen.length, front, middle, last, tightThenLoose: front > middle && middle < last }];
+  });
 }
 
 /** Percent rendering that survives NaN. */
@@ -314,6 +343,10 @@ export function summaryMarkdown(report: BalanceReport, baseline: BalanceReport |
   lines.push('', '## BOSS', '', '| BOSS | 场次 | 中位 | P90 | 最短 |', '| --- | --- | --- | --- | --- |');
   for (const row of report.bosses) {
     lines.push(`| ${row.boss} | ${row.fights} | ${row.median.toFixed(0)}s | ${row.p90.toFixed(0)}s | ${row.min.toFixed(0)}s |`);
+  }
+  lines.push('', '## 每层压力形状（观测，不是门槛；调节关闭）', '', '| 层 | 样本 | 前三分之一 | 中三分之一 | 后三分之一 | 先紧后松 |', '| --- | --- | --- | --- | --- | --- |');
+  for (const row of report.pressureShape) {
+    lines.push(`| ${row.floor} | ${row.samples} | ${pct(row.front)} | ${pct(row.middle)} | ${pct(row.last)} | ${row.tightThenLoose ? '是' : '否'} |`);
   }
   lines.push('', '## 经济与剪卡', '');
   lines.push(`- 到访 ${report.economy.arrivals} 次，购买 ${report.economy.purchases} 次，删卡 ${report.economy.deletes} 次，刷新 ${report.economy.refreshes} 次，回血 ${report.economy.heals} 次，花费 ${report.economy.goldSpent} 金`);

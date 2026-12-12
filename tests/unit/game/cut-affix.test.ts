@@ -135,7 +135,7 @@ describe('pasting an affix', () => {
     pasteAffix(run, 'a_wide', 'w_volley');
     finishChoice(run);
     // Three pushes in a row: wide, slow, then hitburst.
-    for (const [cut, pick, push] of [['w_icearray', 'a_slow', 'a_wide'], ['w_backhammer', 'a_knockback', 'a_slow'], ['w_homing', 'a_homing', 'a_hitburst']] as const) {
+    for (const [cut, pick, push] of [['w_icearray', 'a_slow', 'a_wide'], ['w_backhammer', 'a_armorbreak', 'a_slow'], ['w_homing', 'a_pierce', 'a_hitburst']] as const) {
       cutCandidate(run, card(cut));
       expect(pasteAffix(run, pick, 'w_volley', push)).toBeNull();
       finishChoice(run);

@@ -6,6 +6,7 @@ import {
   GATE_BOUNDS, gateBosses, gateCards, gateCuts, gateDeterminism, gateEconomy, gateRunLength,
   gateStanceBalance, gateStationary, mean, percentile, strictlyIncreasing, type CardGateRow, type RunSummary,
 } from '../../../tests/balance/gates';
+import { pressureRows } from '../../../tests/balance/report';
 
 function run(overrides: Partial<RunSummary> = {}): RunSummary {
   return {
@@ -58,26 +59,46 @@ describe('G2 stance balance', () => {
     ...Array.from({ length: 5 }, () => run({ stance: 'sword-barrage', result: 'defeat', diedFloor: 3, t: 1400 })),
   ];
 
-  it('passes near-identical healthy win rates with late losses', () => {
-    expect(gateStanceBalance(good).pass).toBe(true);
+  // The original-flavour end: beatable sometimes (2 of 6) and still losing sometimes.
+  const push = [
+    ...Array.from({ length: 2 }, () => run()),
+    ...Array.from({ length: 4 }, () => run({ result: 'defeat', diedFloor: 3, t: 1300 })),
+  ];
+
+  it('passes near-identical healthy win rates with late losses and a push end that can be beaten', () => {
+    expect(gateStanceBalance(good, push).pass).toBe(true);
+  });
+
+  it('fails when the push end cannot be beaten, is always beaten, or was not measured', () => {
+    const never = push.map(r => ({ ...r, result: 'defeat' as const, diedFloor: 3 }));
+    const always = push.map(r => ({ ...r, result: 'victory' as const, diedFloor: null }));
+    expect(gateStanceBalance(good, never).pass, 'no win on the push end').toBe(false);
+    expect(gateStanceBalance(good, always).pass, 'no loss on the push end').toBe(false);
+    expect(gateStanceBalance(good, []).pass, 'push end missing').toBe(false);
+    expect(GATE_BOUNDS.pushWinFloor).toBeGreaterThan(0);
+  });
+
+  it('fails when the easing end has no wins even though the push end is fine', () => {
+    const noWins = good.map(r => ({ ...r, result: 'defeat' as const, diedFloor: 3 }));
+    expect(gateStanceBalance(noWins, push).pass).toBe(false);
   });
 
   it('fails when one stance wins too often, the gap is wide, or losses are early', () => {
     const tooHot = good.map(r => r.stance === 'sword-precision' ? { ...r, result: 'victory' as const, diedFloor: null } : r);
-    expect(gateStanceBalance(tooHot).pass).toBe(false);
+    expect(gateStanceBalance(tooHot, push).pass).toBe(false);
     const early = good.map(r => ({ ...r, result: 'defeat' as const, diedFloor: 1, frenzied: false }));
-    expect(gateStanceBalance(early).pass).toBe(false);
+    expect(gateStanceBalance(early, push).pass).toBe(false);
   });
 
   it('fails when one main school wins under half its matrix', () => {
     const schools = ['precision', 'barrage', 'melee', 'element', 'summon', 'guard'];
     const spread = good.map((r, i) => ({ ...r, mainSchool: schools[i % schools.length]! }));
-    expect(gateStanceBalance(spread).pass, '50% is the floor, not a failure').toBe(true);
+    expect(gateStanceBalance(spread, push).pass, '50% is the floor, not a failure').toBe(true);
     // The two summon wins in the spread sit at these indexes; flipping both
     // takes summon to 0/4 while every stance and the other schools stay healthy.
     const hurt = spread.map((r, i) => i === 4 || i === 16
       ? { ...r, result: 'defeat' as const, diedFloor: 3 } : r);
-    expect(gateStanceBalance(hurt).pass).toBe(false);
+    expect(gateStanceBalance(hurt, push).pass).toBe(false);
   });
 });
 
@@ -236,5 +257,19 @@ describe('G8 determinism', () => {
   it('compares structure, not identity', () => {
     expect(gateDeterminism({ a: [1, 2] }, { a: [1, 2] }).pass).toBe(true);
     expect(gateDeterminism({ a: [1, 2] }, { a: [1, 3] }).pass).toBe(false);
+  });
+});
+
+describe('pressure shape (observation)', () => {
+  const rec = (floor: number, thirds: [number, number, number]) => ({ floor, thirds });
+  it('calls a floor tight-then-loose when the front third hurts most and the last third is tighter than the middle', () => {
+    const rows = pressureRows([{ fieldDamageThirds: [rec(1, [0.5, 0.2, 0.4])] } as never, { fieldDamageThirds: [rec(1, [0.7, 0.2, 0.6])] } as never]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.front).toBeCloseTo(0.6);
+    expect(rows[0]!.tightThenLoose).toBe(true);
+  });
+  it('says no for a floor that only gets harder, and skips floors nobody reached', () => {
+    const rows = pressureRows([{ fieldDamageThirds: [rec(2, [0.1, 0.2, 0.5])] } as never]);
+    expect(rows.map(r => [r.floor, r.tightThenLoose])).toEqual([[2, false]]);
   });
 });

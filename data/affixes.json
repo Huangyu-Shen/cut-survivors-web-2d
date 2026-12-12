@@ -333,6 +333,10 @@
         "projectile",
         "melee"
       ],
+      "excludes": [
+        "a_hitburst",
+        "a_homing"
+      ],
       "text": "命中的敌人被推开一段",
       "row": {
         "knockback": {

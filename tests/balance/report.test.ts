@@ -20,7 +20,7 @@ function required<T>(name: string): T {
 describe('balance report', () => {
   it('assembles the report and passes every gate', () => {
     const current = fingerprintData();
-    const partNames = ['stationary', 'stance', 'noCut', ...PLAY_SCHOOLS.map(school => `school-${school}`), 'cards'];
+    const partNames = ['stationary', 'stance', 'push', 'base', 'noCut', ...PLAY_SCHOOLS.map(school => `school-${school}`), 'cards'];
     for (const name of partNames) {
       expect(readPartFingerprint(name), `part "${name}" is stale — rerun the sweep tests`).toBe(current);
     }
@@ -28,6 +28,8 @@ describe('balance report', () => {
     const parts: BalanceParts = {
       stationary: required<BotReport[]>('stationary'),
       stance: required<BotReport[]>('stance'),
+      push: required<BotReport[]>('push'),
+      base: required<BotReport[]>('base'),
       noCut: required<BotReport[]>('noCut'),
       schools,
       cards: required<CardAuditRow[]>('cards'),

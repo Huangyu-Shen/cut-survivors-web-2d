@@ -354,7 +354,7 @@ describe('B6 s_boar lands damage and slow together', () => {
     const layered = makeRun(['s_boar']);
     startFight(layered, 1);
     pinBoss(layered, -400);
-    expect(boarDamage(layered)).toBeCloseTo(8 * 1.15, 6);
+    expect(boarDamage(layered)).toBeCloseTo(8 * DIFFICULTY.baseLayers[1]!.damage, 6);
   });
 });
 

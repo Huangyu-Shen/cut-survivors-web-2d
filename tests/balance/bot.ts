@@ -113,6 +113,8 @@ export interface BotReport {
   damage: Record<string, number>;
   /** Damage taken by source kind (enemy_shot, boss_hazard, ...). */
   damageByKind: Record<string, number>;
+  /** Per floor: hit points lost in the first, middle and last third of the field time, as a share of max HP. */
+  fieldDamageThirds: { floor: number; thirds: [number, number, number] }[];
   /** Gold earned per minute on the third floor, or null when the run never got there. */
   lateGoldPerMinute: number | null;
 }
@@ -538,6 +540,20 @@ function layerRecords(run: Run, end: number): LayerRecord[] {
   });
 }
 
+/** Hit points lost in each third of every floor's field time, as a share of max HP. */
+function fieldThirds(run: Run, end: number, hits: readonly { floor: number; at: number; lost: number }[]): BotReport['fieldDamageThirds'] {
+  return layerRecords(run, end).map(rec => {
+    const start = run.telemetry.layerStats[rec.floor - 1]!.enteredAt;
+    const third = Math.max(rec.field, 1e-9) / 3;
+    const sums: [number, number, number] = [0, 0, 0];
+    for (const h of hits) {
+      if (h.floor !== rec.floor) continue;
+      sums[Math.min(2, Math.max(0, Math.floor((h.at - start) / third)))]! += h.lost;
+    }
+    return { floor: rec.floor, thirds: sums };
+  });
+}
+
 /**
  * Plays one whole run and reports how it went.
  *
@@ -565,6 +581,8 @@ export function playRun(options: BotOptions): BotReport {
   let observedLayer = run.layerIndex;
   let bossMaxStepLoss = 0;
   let cutEvents = 0;
+  const hits: { floor: number; at: number; lost: number }[] = [];
+  let takenBefore = 0;
 
   while (!run.result && run.t < limit) {
     if (tick++ % 6 === 0) {
@@ -574,6 +592,10 @@ export function playRun(options: BotOptions): BotReport {
     const dir = options.stationary ? { x: 0, y: 0 } : lastDir;
     const phaseBefore = run.phase, floorBefore = run.layerIndex + 1, hpBefore = run.player.hp;
     stepRun(run, dir, STEP);
+    if (phaseBefore === 'field' && run.telemetry.damageTaken > takenBefore) {
+      hits.push({ floor: floorBefore, at: run.t, lost: (run.telemetry.damageTaken - takenBefore) / Math.max(1, run.player.maxHp) });
+    }
+    takenBefore = run.telemetry.damageTaken;
     if (phaseBefore === 'boss') {
       bossMaxStepLoss = Math.max(bossMaxStepLoss, (hpBefore - run.player.hp) / Math.max(1, run.player.maxHp));
     }
@@ -672,6 +694,7 @@ export function playRun(options: BotOptions): BotReport {
     goldAtLayerEnd,
     damage,
     damageByKind: { ...run.telemetry.damageByKind },
+    fieldDamageThirds: fieldThirds(run, end, hits),
     lateGoldPerMinute: lateFrom && end > lateFrom.t
       ? (run.gold + merchant.goldSpent + rerollSpent - lateFrom.income) / ((end - lateFrom.t) / 60) : null,
   };

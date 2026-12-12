@@ -6,18 +6,18 @@
         "damage": 1
       },
       {
-        "hp": 2,
-        "damage": 1.15
+        "hp": 1.25,
+        "damage": 1.0
       },
       {
-        "hp": 3.2,
-        "damage": 1.45
+        "hp": 1.5,
+        "damage": 0.95
       }
     ]
   },
   "rage": {
-    "hpPerMinute": 0.12,
-    "damagePerMinute": 0.06
+    "hpPerMinute": 0.05,
+    "damagePerMinute": 0.03
   },
   "curve": [
     [
