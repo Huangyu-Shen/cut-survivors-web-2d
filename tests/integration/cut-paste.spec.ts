@@ -67,7 +67,6 @@ test('cutting a card hands its affix to a held card, undo puts it back, and the 
     await page.locator('.screen button:not(:has-text("都不贴"))').first().click();
   }
   await expect(picked).toBeVisible({ timeout: 30_000 });
-  await settle(page);
   const pasted = await page.evaluate(() => {
     const r = window.game!.state as any;
     return { sealed: r.cards.sealed.length, history: r.telemetry.cutsHistory.length, line: r.telemetry.cutsHistory[0],

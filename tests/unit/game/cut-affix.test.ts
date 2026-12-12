@@ -91,6 +91,41 @@ describe('pasting an affix', () => {
     expect(run.scraps.map(a => a.id)).toEqual(['a_pierce']);
   });
 
+  it('treats a card with a free slot but a clashing category or exclusion as needing a replacement', () => {
+    const offeredBy = (id: string, run: Run): Card => BOOK.find(c => c.affixes.includes(id) && !run.cards.sealed.includes(c.id) && !run.cards.owned.includes(c.id))!;
+    // Same category: a path affix is already worn, a second path affix has a free slot but still clashes.
+    const run = runHolding('w_volley');
+    cutCandidate(run, offeredBy('a_pierce', run));
+    pasteAffix(run, 'a_pierce', 'w_volley');
+    finishChoice(run);
+    cutCandidate(run, offeredBy('a_bounce', run));
+    const target = pasteTargets(run, affix('a_bounce'), CUT_TUNING.affixSlots).find(t => t.cardId === 'w_volley');
+    expect(target?.replaceable.map(a => a.id)).toEqual(['a_pierce']);
+    expect(pasteAffix(run, 'a_bounce', 'w_volley')).toBe('needs_replace');
+    // Exclusion: split cannot sit with boomerang even in another category.
+    const run2 = runHolding('w_volley');
+    cutCandidate(run2, offeredBy('a_boomerang', run2));
+    pasteAffix(run2, 'a_boomerang', 'w_volley');
+    finishChoice(run2);
+    cutCandidate(run2, offeredBy('a_split', run2));
+    expect(pasteAffix(run2, 'a_split', 'w_volley')).toBe('needs_replace');
+  });
+
+  it('refuses a paste with no cut, an affix that was not offered, or an unheld card', () => {
+    const run = runHolding('w_volley');
+    expect(pasteAffix(run, 'a_pierce', 'w_volley')).toBe('no_cut');
+    cutCandidate(run, card('w_fireball'));
+    expect(pasteAffix(run, 'a_pierce', 'w_volley')).toBe('not_offered');
+    expect(pasteAffix(run, 'a_hitburst', 'w_firepool')).toBe('no_card');
+  });
+
+  it('refuses to cut a card during a boss fight', () => {
+    const run = runHolding('w_volley');
+    run.phase = 'boss';
+    expect(cutCandidate(run, card('w_fireball'))).toBe('boss');
+    expect(run.cards.sealed).toEqual([]);
+  });
+
   it('keeps at most two scraps and drops the oldest', () => {
     const run = runHolding('w_volley');
     cutCandidate(run, card('w_fireball'));
