@@ -3,7 +3,7 @@
 // both use it, so the measured screen is the played one.
 import { STATS_VIEW, UI_TEXT, allCards, cutMark, type CutMark } from '../content';
 import type { DamagePanelMode } from '../core';
-import { cardReadout, currentLayer, remainingCuts, xpFor, type Run } from '../game';
+import { cardReadout, currentLayer, xpFor, type Run } from '../game';
 import { makeDamageFloat, wantsPointer, type FaceMark, type HudView, type SlotView } from '../ui';
 import { damageStats, makeDamageSampler, makeSteadyOrder, type SourceStat } from './damage-view';
 import { bossPlate, hudDebuffs, merchantPointerText, slotLines } from './hud-view';
@@ -82,7 +82,7 @@ export function battleHudView(run: Run): HudView {
     level: run.level,
     xp: xpFraction(run),
     hp: p.hp, maxHp: p.maxHp, shield: p.shield,
-    gold: run.gold, cuts: remainingCuts(run),
+    gold: run.gold, scraps: run.scraps.length,
     attack: slots(run, 'attack'), support: slots(run, 'support'), pointers: pointers(run),
     boss: bossPlate(run, cutMarks(run)), debuffs: hudDebuffs(run), merchantNote: merchantNote(run),
   };

@@ -7,7 +7,7 @@ import {
   PICKUP_TUNING, XP_CURVE, 
 } from '../../../src/content';
 import {
-  createRun, damageBreakdown, damageEnemy, sealOwnedCard, sealUnownedCard, spawnPickup, stepPickups, stepRun, type Run,
+  createRun, cutCandidate, damageBreakdown, damageEnemy, spawnPickup, stepPickups, stepRun, type Run,
 } from '../../../src/game';
 import { addOwnedCard } from '../../../src/game/cards';
 import type { EnemyInstance } from '../../../src/game/enemies/runtime';
@@ -90,7 +90,8 @@ describe('damage attribution (U7/KTD7)', () => {
     expect(before.total).toBeCloseTo(sumRows(run), 6);
     expect(before.total).toBeGreaterThanOrEqual(dummyLoss);
 
-    sealOwnedCard(run, 'w_chain');
+    // The card is cut away while it still fights on: its row turns sealed but keeps counting.
+    run.cards.sealed.push('w_chain');
     for (let i = 0; i < 180; i++) stepRun(run, ZERO, 1 / 60);
     const after = damageBreakdown(run);
     expect(after.rows.find(row => row.cardId === 'w_homing')!.sealed).toBe(false);
@@ -125,20 +126,11 @@ describe('damage attribution (U7/KTD7)', () => {
     expect(summary.total).toBeCloseTo(sumRows(run), 6);
   });
 
-  it('records exactly one cut history entry per cut primitive', () => {
+  it('records exactly one cut history entry per cut', () => {
     const run = arena();
-    addOwnedCard(run, 'w_chain', CARDS, run.cardStates);
-    sealOwnedCard(run, 'w_chain');
+    expect(cutCandidate(run, CARD('w_fan'))).toEqual({ offered: [] });
     expect(run.telemetry.cutsHistory).toHaveLength(1);
-    expect(run.telemetry.cutsHistory[0]).toMatchObject({
-      cardId: 'w_chain', school: 'precision', layerIndex: 0, owned: true,
-    });
-
-    sealUnownedCard(run, CARD('w_fan'));
-    expect(run.telemetry.cutsHistory).toHaveLength(2);
-    expect(run.telemetry.cutsHistory[1]).toMatchObject({
-      cardId: 'w_fan', school: 'barrage', layerIndex: 0, owned: false,
-    });
+    expect(run.telemetry.cutsHistory[0]).toMatchObject({ cardId: 'w_fan', school: 'barrage', layerIndex: 0 });
   });
 
   it('rounds an elite bomb overshoot into overkill, never below zero hp', () => {

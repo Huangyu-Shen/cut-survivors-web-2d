@@ -4,13 +4,13 @@
 // through the same cut primitives. It backs away from the crowd, sidesteps
 // announced attacks, walks into the portal, and answers level-ups.
 import {
-  CUT_TUNING, MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT_PRICES, OFFER_TUNING, REFRESH_PRICES, SLOT_CAPS,
+  MAIN_ATTACK_GUARANTEE_LEVEL, MERCHANT_PRICES, OFFER_TUNING, REFRESH_PRICES, SLOT_CAPS,
   allCards, characterById, type Card,
 } from '../../src/content';
 import {
   EVT_CUT, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyDelete, buyHeal, cardPrice, createRun,
-  damageBreakdown, deletePrice, enterPortal, healPrice, isInside, priceScale, refreshPrice, refreshShelf, rerollCost, remainingCuts,
-  sealUnownedCard, shelfBook, stepRun, restockShelf, type HazardShapeData, type OfferChoice, type Run,
+  damageBreakdown, deletePrice, enterPortal, healPrice, isInside, priceScale, refreshPrice, refreshShelf, rerollCost,
+  cutCandidate, finishChoice, pasteAffix, pasteTargets, shelfBook, stepRun, restockShelf, type HazardShapeData, type OfferChoice, type Run,
 } from '../../src/game';
 import { slotFull } from '../../src/game/cards/pool';
 import { buildRunConfig } from '../../src/app/run-config';
@@ -372,6 +372,16 @@ function offerWorth(run: Run, choice: OfferChoice, mainSchool: string): number {
 /** The bot's answer to one choice: at most one card cut, then one of the others taken. */
 interface LevelAnswer { cut?: Card; choice?: OfferChoice }
 
+/** The bot pastes the first affix that fits any card, onto the first card that takes it (smarter picks come with the tuning pass). */
+function pasteFirstFit(run: Run): void {
+  for (const affix of run.cutOffer!.affixes) {
+    const target = pasteTargets(run, affix)[0];
+    if (!target) continue;
+    pasteAffix(run, affix.id, target.cardId, target.replaceable[0]?.id);
+    return;
+  }
+}
+
 function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never'): LevelAnswer {
   const offers = (): OfferChoice[] => buildOffers(run, {
     slotCaps: SLOT_CAPS, mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL, mainSchool, tuning: OFFER_TUNING,
@@ -388,7 +398,7 @@ function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never')
     rerolls += 1;
     choices = offers();
   }
-  if (cutPolicy === 'smart' && run.phase !== 'boss' && remainingCuts(run) > 0) {
+  if (cutPolicy === 'smart' && run.phase !== 'boss') {
     const victim = choices.find(c => c.kind === 'card' && !owns(run, c.card.id)
       && c.card.school !== mainSchool && !alreadySealed(run, c.card.id));
     // Cutting no longer costs the pick: cut the off-school newcomer, then take the best of the rest.
@@ -607,11 +617,13 @@ export function playRun(options: BotOptions): BotReport {
       // Paid rerolls are the only gold answerLevel spends (KTD9 income).
       rerollSpent += goldBeforeAnswer - run.gold;
       if (answer.cut) {
-        sealUnownedCard(run, answer.cut, CUT_TUNING);
+        const cut = cutCandidate(run, answer.cut);
+        if (typeof cut === 'object') pasteFirstFit(run);
         run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
         cutEvents += 1;
       }
       if (answer.choice) applyOffer(run, answer.choice, CARDS);
+      finishChoice(run);
       if (elite) run.eliteRewards = (run.eliteRewards ?? 0) - 1;
       else handled += 1;
     }

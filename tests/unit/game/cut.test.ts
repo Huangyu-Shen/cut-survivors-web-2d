@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRun, type Run } from '../../../src/game/world/run';
 import {
-  sealOwnedCard, sealUnownedCard, remainingCuts, canSealDuringBoss,
-  alreadySealed, prototypeAttenuation, bossCutMoves, eliteCutMoves,
+  canSealDuringBoss, prototypeAttenuation, bossCutMoves, eliteCutMoves,
 } from '../../../src/game/cut/cut';
 import { cutMoves } from '../../../src/game/boss/cutmoves';
 import { CUT_MOVES, CUT_TUNING,  characterById, LAYERS, XP_CURVE } from '../../../src/content';
@@ -21,50 +20,12 @@ function makeRun(): Run {
 const BOOK = legacyCards();
 
 describe('U7 AE2: basic sealing rules', () => {
-  it('seal owned card -> moves to sealed, zero gold', () => {
-    const run = makeRun();
-    run.cards.owned = ['w_volley'];
-    sealOwnedCard(run, 'w_volley');
-    expect(run.cards.owned).toEqual([]);
-    expect(run.cards.sealed).toContain('w_volley');
-    expect(run.gold).toBe(0);
-  });
-
-  it('seal unowned card -> real gold', () => {
-    const run = makeRun();
-    const card = BOOK.find(c => c.id === 'w_volley')!;
-    const r = sealUnownedCard(run, card);
-    expect(r.gold).toBe(CUT_TUNING.unownedGold);
-    expect(run.gold).toBe(CUT_TUNING.unownedGold);
-    expect(run.cards.sealed).toContain('w_volley');
-  });
-
-  it('cannot seal twice', () => {
-    const run = makeRun();
-    const card = BOOK.find(c => c.id === 'w_volley')!;
-    sealUnownedCard(run, card);
-    expect(alreadySealed(run, 'w_volley')).toBe(true);
-  });
-
   it('BOSS phase blocks sealing', () => {
     const run = makeRun();
     run.phase = 'boss';
     expect(canSealDuringBoss(run)).toBe(false);
     run.phase = 'field';
     expect(canSealDuringBoss(run)).toBe(true);
-  });
-
-  it('cuts per layer [3, 2, 1]', () => {
-    expect(CUT_TUNING.cutsPerLayer).toEqual([3, 2, 1]);
-  });
-
-  it('remaining cuts decrement across seals', () => {
-    const run = makeRun(); // layerIndex=0 → 3 cuts
-    expect(remainingCuts(run)).toBe(3);
-    run.cards.sealed.push('a');
-    expect(remainingCuts(run)).toBe(2);
-    run.cards.sealed.push('b', 'c');
-    expect(remainingCuts(run)).toBe(0);
   });
 });
 

@@ -11,19 +11,20 @@ import {
 } from '../content';
 import { DAMAGE_PANEL_MODES, STEP, makeFixedStep } from '../core';
 import {
-  EVT_CUT, bossDef, alreadySealed, applyOffer, buildOffers, buildShelf, buyCard, buyDelete, buyHeal,
+  EVT_CUT, bossDef, applyOffer, buildOffers, buildShelf, buyCard, buyDelete, buyHeal,
   cardPrice, cardReadout, createRun, damageBreakdown, deleteCandidates, deletePrice, dismissPortal, enterPortal, healPrice, refreshPrice, refreshShelf, currentLayer, priceScale, rerollCost,
-  remainingCuts, sealOwnedCard, sealUnownedCard, shelfBook, stepRun, restockShelf, type Run,
+  cutCandidate, finishChoice, pasteAffix, pasteTargets, shelfBook, stepRun, restockShelf, undoPaste, type Run,
 } from '../game';
 import { audioContext, clock, install, manual, params, seedFrom } from '../hook';
 import { DEFAULT_PREFS, copyText, createKeyboard, createPointerMove, downloadText, runStore, loadCodex, loadPrefs, resetSeenGuides, savePrefs, unlockCodex } from '../platform';
 import { createStage, type Screen } from '../render';
 import {
-  banner, createCurtain, createGuideStrip, makeHud, makeStage, showCharts, showChoice, showCodex, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
+  banner, createCurtain, createGuideStrip, makeHud, makeStage, showCharts, showChoice, showCodex, showPaste, showCopyFallback, showDamage, showSettings, showSheet, showSettlement, showStance,
   type CodexTab, type DamageRow, type DamageTotals, type HudView, type SettlementRow, type SettlementView, type Setting, type SheetCard,
 } from '../ui';
 import { codexTabs, seenFromRun } from './codex';
 import { createGuides, guideNodesFor } from './guides';
+import type { PasteChoice } from '../ui';
 import { battleHudView, createDamageHud, cutMarks, damageSourceFace, damageSourceName } from './battle-hud';
 import { pauseSummary } from './hud-view';
 import { chartTabs, damageViews, type ChartWords } from './chart-view';
@@ -574,7 +575,7 @@ export async function startGame(): Promise<void> {
       title: floor.name,
       subtitle: `${beaten.name.split('·')[1]?.trim() ?? '上一层'}已过　·　生命回复了一部分，卡和金币都带着`,
       buttons: ['继续'],
-      rows: [['等级', String(run.level)], ['剩余剪刀', String(remainingCuts(run))], ['金币', String(run.gold)]],
+      rows: [['等级', String(run.level)], ['已剪卡牌', String(run.cards.sealed.length)], ['金币', String(run.gold)]],
     });
     if (ticket !== generation) return;
     modal = false;
@@ -585,17 +586,52 @@ export async function startGame(): Promise<void> {
   }
 
   /** The first-run notes for a choice sheet; each is marked read as it is shown (plan KTD13). */
-  function takeHints(cuts: number): { upgrade?: string; cut?: string } {
+  function takeHints(canCut: boolean): { upgrade?: string; cut?: string } {
     const now = loadPrefs();
     const read = new Set(now.seenGuides);
     const hints: { upgrade?: string; cut?: string } = {};
     if (!read.has('upgrade')) hints.upgrade = UI_TEXT.guides.nodes.upgrade;
-    if (cuts > 0 && !read.has('cut')) hints.cut = UI_TEXT.guides.nodes.cut;
+    if (canCut && !read.has('cut')) hints.cut = UI_TEXT.guides.nodes.cut;
     if (!hints.upgrade && !hints.cut) return hints;
     if (hints.upgrade) read.add('upgrade');
     if (hints.cut) read.add('cut');
     savePrefs({ seenGuides: [...read] });
     return hints;
+  }
+
+  /** Whether a candidate can still be cut this choice: not in a boss fight, and none cut yet. */
+  function canCutNow(): boolean {
+    return run.phase !== 'boss' && run.cutOffer === null;
+  }
+
+  /** The sentence on the choice screen after a cut: what was pasted where, or that nothing was. */
+  function pasteReceipt(cutName: string): string {
+    const line = run.cutOffer ? run.telemetry.cutsHistory[run.cutOffer.historyIndex] : undefined;
+    if (!line?.affixId || !line.targetId) return `已剪掉「${cutName}」，词条没有贴上。`;
+    const affix = run.affixTable.find(a => a.id === line.affixId)!;
+    const card = run.cardStates.find(state => state.card.id === line.targetId)!.card;
+    return `已剪掉「${cutName}」，把「${affix.name}」贴到了「${card.name}」上。`;
+  }
+
+  /** After a cut: lay out the affixes and where they fit; one fit with a free slot is pasted without asking. */
+  async function pasteStep(askAlways: boolean): Promise<void> {
+    const offer = run.cutOffer;
+    if (!offer) return;
+    const name = (id: string) => CARDS_TABLE.find(card => card.id === id)?.name ?? id;
+    const affixes = offer.affixes.map((affix, i) => {
+      const targets = pasteTargets(run, affix).slice(0, CUT_TUNING.pasteTargets).map(target => {
+        const state = run.cardStates.find(s => s.card.id === target.cardId)!;
+        return { cardId: target.cardId, name: state.card.name, face: { kind: 'card' as const, mark: cutMark(target.cardId) }, has: (state.affixes ?? []).map(a => a.name), replace: target.replaceable.map(a => ({ id: a.id, name: a.name })) };
+      });
+      return { id: affix.id, name: affix.name, text: affix.text, scrap: i >= offer.ownCount, targets };
+    });
+    const fits = affixes.filter(a => a.targets.length > 0);
+    if (fits.length === 0) return;
+    const only = fits.length === 1 && fits[0]!.targets.length === 1 && fits[0]!.targets[0]!.replace.length === 0 && !askAlways;
+    let choice: PasteChoice;
+    if (only) choice = { affixId: fits[0]!.id, cardId: fits[0]!.targets[0]!.cardId };
+    else choice = await showPaste(ui.root, { cutName: name(offer.cardId), affixes });
+    if (choice) pasteAffix(run, choice.affixId, choice.cardId, choice.replaceId);
   }
 
   /** Level-up and elite rewards: pause, offer three cards, and repeat until every pending choice
@@ -610,11 +646,11 @@ export async function startGame(): Promise<void> {
     pointer.release();
     draw();
     // One note strip per pending level: a refresh keeps it, an answered level clears it.
-    let hints = takeHints(remainingCuts(run));
+    let hints = takeHints(canCutNow());
     // 悟道结果提示（KTD5）：带进下一张选卡纸条；最后一次升级后单独提示。
     let notice: string | undefined;
     // After the one cut of a choice: the two cards left over, and what the cut paid.
-    let left: { choices: ReturnType<typeof buildOffers>; receipt: string } | undefined;
+    let left: { choices: ReturnType<typeof buildOffers>; cutName: string; receipt: string } | undefined;
     for (;;) {
       const elite = (run.eliteRewards ?? 0) > 0;
       if (!elite && run.level <= handledLevel) break;
@@ -627,25 +663,35 @@ export async function startGame(): Promise<void> {
       const cost = rerollCost(rerolls, REFRESH_PRICES, priceScale(run, MERCHANT_PRICES));
       if (!left) recorder?.note(run, elite ? '精英奖励备选' : '升级备选', offerViews(choices, run).map(offer => offer.name).join('、'));
       const views = offerViews(choices, run);
-      const pick = await showChoice(ui.root, { offers: views, cuts: remainingCuts(run), ...(left ? { cutDone: left.receipt } : {}), ...(elite ? { elite: true } : {}), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
+      const pick = await showChoice(ui.root, { offers: views, canCut: canCutNow(), scraps: run.scraps.length, ...(left ? { cutDone: left.receipt, ...(run.pasteUndo ? { undo: { text: '撤销贴纸', seconds: CUT_TUNING.undoSeconds } } : {}) } : {}), ...(elite ? { elite: true } : {}), gold: run.gold, rerollCost: cost, bossCuts: cutMarks(run), hints: notice ? { ...hints, notice } : hints, ...(elite ? { title: UI_TEXT.titles.eliteReward } : {}) });
       if (ticket !== generation) return;
       if (pick.kind === 'reroll') {
         if (run.gold >= cost) { run.gold -= cost; rerolls += 1; recorder?.note(run, '刷新备选', `${cost} 金`); }
         continue;
       }
+      if (pick.kind === 'undo') {
+        // The paste is taken back; the player pastes again (or lets the affix go).
+        undoPaste(run);
+        recorder?.note(run, '撤销贴纸', '');
+        await pasteStep(true);
+        if (ticket !== generation) return;
+        if (left) left.receipt = pasteReceipt(left.cutName);
+        continue;
+      }
       const choice = choices[pick.index]!;
       if (pick.kind === 'cut') {
-        if (!left && choice.kind === 'card' && remainingCuts(run) > 0 && !alreadySealed(run, choice.card.id)) {
-          const owned = run.cardStates.some(state => state.card.id === choice.card.id);
-          // Cut history is recorded inside the cut primitives, one entry per cut (plan U7).
-          if (owned) sealOwnedCard(run, choice.card.id);
-          else sealUnownedCard(run, choice.card, CUT_TUNING);
+        const cut = !left && choice.kind === 'card' ? cutCandidate(run, choice.card) : 'once';
+        if (choice.kind === 'card' && typeof cut === 'object') {
+          // Cut history is recorded inside the cut primitives, one entry per cut.
           run.events.push(EVT_CUT, run.player.x, run.player.y, 0);
+          await pasteStep(false);
+          if (ticket !== generation) return;
           const rest = choices.filter((_, i) => i !== pick.index);
-          if (rest.length > 0) left = { choices: rest, receipt: `已剪掉「${choice.card.name}」，${views[pick.index]!.gain.replace('剪掉', '')}` };
-          else answered();
+          left = { choices: rest, cutName: choice.card.name, receipt: '' };
+          left.receipt = pasteReceipt(choice.card.name);
+          if (rest.length === 0) { answered(); left = undefined; finishChoice(run); }
           syncCodex(run);
-          hints = takeHints(remainingCuts(run));
+          hints = takeHints(canCutNow());
         }
         continue;
       }
@@ -659,8 +705,9 @@ export async function startGame(): Promise<void> {
       }
       answered();
       left = undefined;
+      finishChoice(run);
       syncCodex(run);
-      hints = takeHints(remainingCuts(run));
+      hints = takeHints(canCutNow());
     }
     if (notice) {
       await showSheet(ui.root, { title: '悟道', subtitle: notice, buttons: ['继续'] });
@@ -815,7 +862,7 @@ export async function startGame(): Promise<void> {
       title: '传送门已开启',
       subtitle: `${def ? `挑战本层守卫：${def.name}` : '是否进入 BOSS 战？'}${eliteWaiting ? '　·　还有精英没打，进去会放弃它的奖励' : ''}`,
       buttons: ['立即挑战', '继续发育'],
-      rows: [['当前等级', String(run.level)], ['剩余剪刀', String(remainingCuts(run))], ['已剪卡牌', String(run.cards.sealed.length)]],
+      rows: [['当前等级', String(run.level)], ['碎纸', String(run.scraps.length)], ['已剪卡牌', String(run.cards.sealed.length)]],
     });
     if (ticket !== generation) return;
     modal = false;

@@ -131,7 +131,7 @@ export function createRecorder(config: RunLogLooks, now: () => number): Recorder
     if (next.level > last.level) note(run, '升级', `Lv${next.level}`);
     for (const cut of run.telemetry.cutsHistory.slice(last.cuts)) {
       const card = run.boss.cards.find(c => c.id === cut.cardId);
-      note(run, '剪卡', `${card?.name ?? cut.cardId}${cut.owned ? '（自己的）' : '（没拿过的）'}`);
+      note(run, '剪卡', `${card?.name ?? cut.cardId}`);
     }
     for (const state of run.cardStates) {
       const level = state.level + 1;

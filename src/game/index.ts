@@ -24,7 +24,7 @@ export {
   type Bonuses, type CardReadout, type ReadoutMetric, type ReadoutUnit,
 } from './cards';
 export { applyOffer, type ComprehensionResult, type OfferResult } from './cards/apply';
-export { remainingCuts, sealOwnedCard, sealUnownedCard, alreadySealed } from './cut/cut';
+export { alreadySealed, cutCandidate, finishChoice, pasteAffix, pasteTargets, undoPaste, type CutRefusal, type PasteRefusal, type PasteTarget } from './cut/cut';
 export { buildShelf, buyCard, buyDelete, buyHeal, canDelete, cardPrice, carryMerchantToNextLayer, collectGroundXpForBoss, createMerchantState, curveValue, deleteCandidates, deletePrice, effectiveLevel, healPrice, isCardMaxed, pickupRadius, priceScale, priceScaleAt, refreshPrice, removeCard, rerollCost, refreshShelf, shelfBook, restockShelf, tidyShelf, spawnKillPickups, spawnPickup, stepPickups, type MerchantPlan, type MerchantState } from './loot';
 export { hasNextLayer } from './layers/transition';
 export { isFrenzied, timeAtTargetCap } from './layers/spawner';

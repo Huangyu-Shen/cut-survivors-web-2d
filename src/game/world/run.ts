@@ -1,5 +1,5 @@
 import type {
-  AiTuning, BossDef, BossScalingTuning, BossSummonTuning, BulletTuning, Card, Character, CombatTuning,
+  Affix, AiTuning, BossDef, BossScalingTuning, BossSummonTuning, BulletTuning, Card, Character, CombatTuning,
   CutMoveTuning, CutTuning, DebuffTuning, EnemyDef, FieldTuning, Layer, LootTuning,
   MerchantPriceTuning, OfferTuning, PickupTuning, School, SummonTuning, TriggerTuning, ZoneTuning,
 } from '../../content';
@@ -43,6 +43,24 @@ export interface CardLoadout {
   sealed: string[];
   /** Cards removed for good at the stall: gone from the deck and never offered again (KTD2). */
   deleted: string[];
+}
+
+/** The cut made during the current choice. */
+export interface CutOffer {
+  cardId: string;
+  /** How many of `affixes` are the cut card's own; the rest are scraps. */
+  ownCount: number;
+  /** The cut card's own affixes followed by the scraps held at the moment of the cut. */
+  affixes: readonly Affix[];
+  /** Index of this cut's line in the telemetry history. */
+  historyIndex: number;
+}
+
+/** What a paste changed, kept so it can be put back exactly. */
+export interface PasteUndo {
+  cardId: string;
+  affixesBefore: readonly Affix[];
+  scrapsBefore: readonly Affix[];
 }
 
 /** The single authoritative state of one run. */
@@ -135,6 +153,14 @@ export interface Run {
   /** Run time the budget was last accrued up to (KTD1). */
   goldBudgetAt?: number;
   cuts: number;
+  /** Every affix the game knows; cutting a candidate offers the ones it carries. */
+  readonly affixTable: readonly Affix[];
+  /** Affixes pasted over by a newer one; they can be pasted again at the next cut. */
+  scraps: Affix[];
+  /** The cut in progress this choice: what it offered and where its history line is; null before a cut. */
+  cutOffer: CutOffer | null;
+  /** How the last paste can be taken back; dropped at the next cut, paste or choice. */
+  pasteUndo: PasteUndo | null;
   /** Card choices owed for killed timed elites; separate from level-ups (KTD8). */
   eliteRewards?: number;
   kills: number;
@@ -205,6 +231,8 @@ export interface RunOptions {
   offerTuning?: OfferTuning;
   /** Card sealing rewards and caps. */
   cutTuning?: CutTuning;
+  /** The affix table; without it no candidate can be cut for an affix. */
+  affixes?: readonly Affix[];
   /** Merchant pricing schedule. */
   merchantPrices?: MerchantPriceTuning;
   /** Enemy AI tuning ratios. */
@@ -304,6 +332,10 @@ export function createRun(options: RunOptions): Run {
     level: 1,
     gold: 0,
     cuts: 0,
+    affixTable: options.affixes ?? [],
+    scraps: [],
+    cutOffer: null,
+    pasteUndo: null,
     kills: 0,
     killEvents: [],
     revivesUsed: 0,

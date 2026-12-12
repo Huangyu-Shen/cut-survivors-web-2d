@@ -19,7 +19,7 @@ shape(field, 'diamond', 700, 500, 7, '#D8381F', 2, 0.8).classList.add('turn');
 bossFigure(field, 1230, 440, 96, [cutMark('w_boomerang'), cutMark('p_vitality')]);
 
 const hudView: HudView = {
-  clock: '03:12', layerName: '第一层 · 寒渊外廓', level: 8, xp: 0.52, hp: 68, maxHp: 100, shield: 12, gold: 146, cuts: 2,
+  clock: '03:12', layerName: '第一层 · 寒渊外廓', level: 8, xp: 0.52, hp: 68, maxHp: 100, shield: 12, gold: 146, scraps: 2,
   attack: [
     { name: '追踪剑', level: 3, mark: cutMark('w_homing'), sealed: false, lines: ['发射会拐弯追最近敌人的飞剑', '伤害 24 · 间隔 0.92 秒', '数量 2 · 弹速 340 · 射程 480', '暴击倍率 1.5×'] },
     { name: '反射球', level: 1, mark: cutMark('w_boomerang'), sealed: true, lines: ['穿透敌人，在屏幕边缘来回反弹', '伤害 14 · 间隔 1.2 秒'] },
@@ -47,7 +47,7 @@ const offerPool: ChoiceView['offers'] = [
 ];
 const choiceCount = Math.min(6, Math.max(3, Number(new URLSearchParams(location.search).get('n') ?? 3) || 3));
 const choice: ChoiceView = {
-  cuts: 3, bossCuts: [cutMark('w_homing'), cutMark('w_boomerang')], gold: 146, rerollCost: 20,
+  canCut: true, scraps: 1, bossCuts: [cutMark('w_homing'), cutMark('w_boomerang')], gold: 146, rerollCost: 20,
   offers: offerPool.slice(0, choiceCount),
 };
 

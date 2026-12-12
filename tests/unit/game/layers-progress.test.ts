@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, LAYERS, LOOT, XP_CURVE, allCards } from '../../../src/content';
-import { bossEnemy, createRun, enterPortal, hasNextLayer, remainingCuts, stepRun, type Run } from '../../../src/game';
+import { bossEnemy, createRun, enterPortal, hasNextLayer, stepRun, type Run } from '../../../src/game';
 import { layerTime } from '../../../src/game/world/run';
 import { ownMoves } from '../../../src/game/boss/moves';
 
@@ -91,16 +91,6 @@ describe('moving through the floors', () => {
     }
     expect(hp[1]).toBeGreaterThan(hp[0]!);
     expect(hp[2]).toBeGreaterThan(hp[1]!);
-  });
-
-  it('keeps unused cuts: the budget grows with each floor', () => {
-    const run = makeRun();
-    expect(remainingCuts(run)).toBe(3);
-    run.layerIndex = 1;
-    expect(remainingCuts(run)).toBe(5);
-    run.cards.sealed.push('a');
-    run.layerIndex = 2;
-    expect(remainingCuts(run)).toBe(5);
   });
 
   it('brings in splitters and chargers on floor two, wardens and bombers on floor three', () => {

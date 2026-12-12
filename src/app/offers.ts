@@ -1,8 +1,8 @@
 // Turns the game's level-up offers into what the choice screen shows. School and
 // prototype names live here because they are presentation; metric labels come
 // from data/ui_text.json so the offer list and the HUD share one word table.
-import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Card, type Row } from '../content';
-import { buildCutActions, cutScale, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type OfferChoice, type Run } from '../game';
+import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Affix, type Card, type Row } from '../content';
+import { buildCutActions, cutScale, pasteTargets, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type OfferChoice, type Run } from '../game';
 import type { OfferView } from '../ui';
 
 export const SCHOOL: Readonly<Record<string, string>> = {
@@ -90,11 +90,16 @@ export function bossLine(card: Card, run?: Run): string {
   return actionLine(cast.action, run ? cutScale(run) : undefined) + (run ? '' : '（基础值）');
 }
 
-/** What cutting this card pays the player right now, in one line for the card face. */
+/** The affixes cutting this candidate would give: its own two, then any scraps held. */
+function cutAffixes(card: Card, run: Run): { own: Affix[]; scraps: readonly Affix[] } {
+  return { own: card.affixes.flatMap(id => run.affixTable.filter(a => a.id === id)), scraps: run.scraps };
+}
+
+/** What cutting this card gives the player, in one line for the card face; owned cards cannot be cut. */
 function cutGain(card: Card, owned: boolean, run: Run): string {
-  if (owned) return '剪掉只腾一格，没有金币';
-  const gained = cutLines(card, false, run).slice(1);
-  return gained.length > 0 ? `剪掉你得 ${gained.join('、')}` : '剪掉只移出卡池';
+  if (owned) return '';
+  const { own } = cutAffixes(card, run);
+  return own.length > 0 ? `剪掉你得词条：${own.map(a => a.name).join('、')}` : '剪掉只移出卡池';
 }
 
 /** The tag on a card of the starting weapon's school; it only claims extra damage while 共鸣 is held. */
@@ -104,13 +109,16 @@ function schoolTag(card: Card, run: Run): string | undefined {
   return resonating ? '同流派增伤' : '同流派';
 }
 
-/** The confirm dialog's lines for cutting one card (plan U4/KTD5): owned cards are sealed
- *  (effect kept, slot freed), unowned ones leave the pool for good. */
-function cutLines(card: Card, state: boolean, run: Run): string[] {
-  if (state) return ['已持有 · 封存，失去：以后再也不能升级它（现有效果保留，腾出一格）', '不给金币'];
-  const lines = ['未持有 · 不会获得此卡并移出本局卡池，以后也拿不到它'];
-  const gold = run.cutTuning?.unownedGold ?? 0;
-  if (gold > 0) lines.push(`金币 +${gold}`);
+/** The confirm dialog's lines for cutting one candidate: what leaves the pool, the affixes it gives,
+ *  and a warning when nothing the player holds can take any of them. Held cards cannot be cut. */
+function cutLines(card: Card, owned: boolean, run: Run): string[] {
+  if (owned) return [];
+  const { own, scraps } = cutAffixes(card, run);
+  const lines = ['未持有 · 移出本局卡池，以后也拿不到它'];
+  for (const affix of own) lines.push(`得到「${affix.name}」：${affix.text}`);
+  if (scraps.length > 0) lines.push(`手里的碎纸也能贴：${scraps.map(a => a.name).join('、')}`);
+  const fits = [...own, ...scraps].some(affix => pasteTargets(run, affix).length > 0);
+  if (!fits) lines.push('现在没有能贴的卡，词条会白白用不上');
   return lines;
 }
 
@@ -136,7 +144,7 @@ function describe(choice: OfferChoice, run: Run): OfferView {
     ...(schoolTag(card, run) ? { tag: schoolTag(card, run)! } : {}),
     owned: state !== undefined,
     cutLines: cutLines(card, state !== undefined, run),
-    cuttable: true,
+    cuttable: state === undefined,
   };
 }
 

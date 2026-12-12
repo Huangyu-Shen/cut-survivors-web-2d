@@ -23,20 +23,22 @@ export interface OfferView {
   cuttable: boolean;
 }
 export interface ChoiceView {
-  offers: readonly OfferView[]; cuts: number; gold: number; rerollCost: number;
+  offers: readonly OfferView[]; canCut: boolean; scraps: number; gold: number; rerollCost: number;
   /** Replaces the headline, e.g. for an elite reward. */
   title?: string;
   /** An elite's free reward rather than a level-up. */
   elite?: boolean;
   /** Set after this choice's one cut: what it paid. No more cutting or rerolling, only the pick. */
   cutDone?: string;
+  /** Set while the last paste can still be taken back: the button's words and the seconds it stays. */
+  undo?: { text: string; seconds: number };
   /** The marks of the cards the BOSS already carries. */
   bossCuts: readonly CutMark[];
   /** First-run notes, shown in one strip inside this sheet; absent once read (plan KTD13).
    *  `notice` carries the 悟道 result strip (KTD5). */
   hints?: { readonly upgrade?: string; readonly cut?: string; readonly notice?: string };
 }
-export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' };
+export type Choice = { kind: 'take' | 'cut'; index: number } | { kind: 'reroll' } | { kind: 'undo' };
 
 /** Logical card art size; drawCard always paints in this space, then scales to fit. */
 const W = 390, H = 560;
@@ -190,9 +192,9 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     const done0 = view.cutDone !== undefined;
     label(strip.face, done0 ? '再挑一张' : view.title ?? '剪，还是留？', 42, 26, 'serif s64');
     label(strip.face, done0 ? view.cutDone! : view.elite ? '打倒精英的奖励：免费挑一张。' : '选一张让自己变强；', 540, 34, 'serif s21');
-    label(strip.face, done0 ? '从剩下的里面选一张带走。' : '也可以先剪掉一张（BOSS 会学走它），再从剩下的里选。', 540, 74, 'serif red s21');
-    label(strip.face, '剪刀', 1240, 54, 'serif mid s21');
-    const left = label(strip.face, `×${view.cuts}`, 1350, 28, 'num s58', 'center');
+    label(strip.face, done0 ? '从剩下的里面选一张带走；3 秒内可以撤销刚才的贴纸。' : '也可以先剪一张没拿过的卡，把它的词条贴到你的卡上。', 540, 74, 'serif red s21');
+    label(strip.face, '碎纸', 1240, 54, 'serif mid s21');
+    label(strip.face, `×${view.scraps}`, 1350, 28, 'num s58', 'center');
     const hints = [view.hints?.upgrade, view.hints?.cut, view.hints?.notice].filter((text): text is string => Boolean(text)).join('　·　');
     if (hints) {
       const note = paper(layer, 380, 198, 840, 34, { color: GOLD, lift: 4, jag: 1.4 });
@@ -220,9 +222,19 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
       node.onclick = run;
       return label(paper(node, 0, 0, 250, 52, { lift: 6 }).face, text, 125, 13, 'serif s21', 'center');
     };
-    const canCut = !done0 && view.cuts > 0, canReroll = !done0 && view.gold >= view.rerollCost;
+    const canCut = !done0 && view.canCut, canReroll = !done0 && view.gold >= view.rerollCost;
     const cutLabel = done0 ? undefined : action(535, '[X] 拿起剪刀', () => toggle(), !canCut);
     if (!done0) action(815, `[R] 刷新 ${view.rerollCost} 金`, () => void done({ kind: 'reroll' }), !canReroll);
+    if (view.undo) {
+      let seconds = view.undo.seconds;
+      const text = action(675, `${view.undo.text}（${seconds}）`, () => void done({ kind: 'undo' }), false);
+      const node = controls[controls.length - 1]!;
+      const tick = setInterval(() => {
+        seconds -= 1;
+        if (seconds <= 0 || busy) { clearInterval(tick); if (!busy) node.remove(); return; }
+        text.textContent = `${view.undo!.text}（${seconds}）`;
+      }, 1000);
+    }
 
     function toggle() {
       if (busy || !canCut) return;
@@ -272,8 +284,6 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
       removeEventListener('keydown', key);
       confirm?.remove();
       if (choice.kind === 'cut') {
-        left.textContent = `×${view.cuts - 1}`;
-        void slap(left);
         controls.forEach(node => void move(node, [{ opacity: 1 }, { opacity: 0 }], 200));
         await cutAway(layer, cards, view.offers[choice.index]!, choice.index, view.bossCuts, layout);
       } else if (choice.kind === 'take') {

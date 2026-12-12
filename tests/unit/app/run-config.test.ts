@@ -9,7 +9,7 @@ import {
 import { buildRunConfig } from '../../../src/app/run-config';
 
 const KEYS = [
-  'ai', 'bossDefs', 'bossScaling', 'bossSummonTuning', 'bullets', 'cards', 'combat', 'cutMoves', 'cutTuning',
+  'affixes', 'ai', 'bossDefs', 'bossScaling', 'bossSummonTuning', 'bullets', 'cards', 'combat', 'cutMoves', 'cutTuning',
   'debuffTuning', 'enemies', 'fieldTuning', 'layers', 'loot', 'maxLevelCap', 'merchantPlan',
   'merchantPrices', 'offerTuning', 'pickupTuning', 'schools', 'seed', 'summonTuning', 'triggerTuning',
   'xpCurve', 'xpExtrapolation', 'zoneTuning',

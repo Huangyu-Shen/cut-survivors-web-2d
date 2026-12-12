@@ -110,7 +110,9 @@ export interface CutHistoryEntry {
   school: School;
   layerIndex: number;
   levelAtCut: number;
-  owned: boolean;
+  /** The affix that was pasted and the card it went onto; absent until the player pastes one. */
+  affixId?: string;
+  targetId?: string;
 }
 
 export interface LayerTelemetry {

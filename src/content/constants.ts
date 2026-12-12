@@ -140,8 +140,14 @@ export const OFFER_TUNING: OfferTuning = {
 };
 
 export interface CutTuning {
-  cutsPerLayer: readonly number[];
-  unownedGold: number;
+  /** Pasted-over affixes kept as scraps; the oldest is dropped past this. */
+  scrapCap: number;
+  /** Affixes one card can carry. */
+  affixSlots: number;
+  /** How long the last paste can be taken back, in real seconds. */
+  undoSeconds: number;
+  /** The most cards one affix is offered for on the paste screen. */
+  pasteTargets: number;
   attenuation: number;
   attenuationFloor: number;
   maxCutsInBoss: number;
@@ -155,8 +161,10 @@ export interface CutTuning {
 }
 
 export const CUT_TUNING: CutTuning = {
-  cutsPerLayer: constants.cut.cuts_per_layer,
-  unownedGold: constants.cut.unowned_gold,
+  scrapCap: constants.cut.scrap_cap,
+  affixSlots: constants.cut.affix_slots,
+  undoSeconds: constants.cut.undo_seconds,
+  pasteTargets: constants.cut.paste_targets,
   attenuation: constants.cut.attenuation,
   attenuationFloor: constants.cut.attenuation_floor,
   maxCutsInBoss: constants.cut.max_cuts_in_boss,

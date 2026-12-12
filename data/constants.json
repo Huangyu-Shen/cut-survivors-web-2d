@@ -42,12 +42,10 @@
   },
   "main_attack_guarantee_level": 4,
   "cut": {
-    "cuts_per_layer": [
-      3,
-      2,
-      1
-    ],
-    "unowned_gold": 40,
+    "scrap_cap": 2,
+    "affix_slots": 2,
+    "undo_seconds": 3,
+    "paste_targets": 3,
     "attenuation": 0.6,
     "attenuation_floor": 0.15,
     "max_cuts_in_boss": 6,

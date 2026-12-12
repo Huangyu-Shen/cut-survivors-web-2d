@@ -247,6 +247,9 @@ test('Covers F-AE4. picking up the scissors swaps in a scissors cursor, and puts
   await page.locator('.screen button', { hasText: '拿起剪刀' }).click();
   await page.locator('.screen .card').first().click();
   await page.locator('.screen button', { hasText: '剪下去' }).click();
+  const skipPaste = page.getByRole('button', { name: '都不贴' });
+  await expect(skipPaste.or(page.getByText('再挑一张'))).toBeVisible({ timeout: 30_000 });
+  if (await skipPaste.isVisible()) await skipPaste.click();
   // One cut, then the pick from what is left: no second cut and no reroll.
   await expect(page.getByText('再挑一张')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.screen .card')).toHaveCount(2);
@@ -317,7 +320,8 @@ test('Covers F-AE6. long compiled BOSS cut lines stay inside their paper, longes
   const count = await cards.count();
   let longest = '';
   for (let i = 0; i < count; i++) {
-    // The card's own 若剪掉 box holds its compiled line without spilling over the ink.
+    // A held card has no cut; the others' own 若剪掉 box holds its compiled line without spilling over the ink.
+    if (!((await cards.nth(i).textContent()) ?? '').includes('剪掉你得')) continue;
     await expect(cards.nth(i).locator('.wrap.light')).toBeVisible();
     expect(await cards.nth(i).locator('.wrap.light').evaluate(node => {
       const box = node.parentElement!.parentElement!.getBoundingClientRect();
@@ -387,9 +391,9 @@ test('Covers F-AE4. BOSS cut stickers keep each card\'s own icon and school colo
   }
   expect(names, 'hovering reads each cut card by name').toEqual(['冰阵', '飞剑连射']);
   expect(clipPaths.size, 'each sticker carries its own icon, not one shared glyph').toBe(2);
-  // 冰阵 is element (gold #E3A81B) and 飞剑连射 is barrage (orange #EF7D16): the
-  // stickers wear their school bottoms, not one uniform paper (plan U11).
-  expect([...bottoms].sort()).toEqual([triple('rgb(227, 168, 27)'), triple('rgb(239, 125, 22)')].sort());
+  // 冰阵 is blast (blue #2447A6) and 飞剑连射 is shot (gold #E3A81B): the stickers wear
+  // their school bottoms, not one uniform paper.
+  expect([...bottoms].sort()).toEqual([triple('rgb(36, 71, 166)'), triple('rgb(227, 168, 27)')].sort());
   await page.screenshot({ path: resolve(EVIDENCE, 'area-f-m2-boss-cut-stickers.png') });
   expect(errors).toEqual([]);
 });

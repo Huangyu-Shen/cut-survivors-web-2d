@@ -4,7 +4,7 @@
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
   DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
-  OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
+  AFFIXES, OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../content';
 
 /** Everything a run needs except the stance that starts it. */
@@ -22,6 +22,7 @@ export interface RunConfig {
   fieldTuning: typeof FIELD_TUNING;
   offerTuning: typeof OFFER_TUNING;
   cutTuning: typeof CUT_TUNING;
+  affixes: typeof AFFIXES;
   merchantPrices: typeof MERCHANT_PRICES;
   ai: typeof AI_TUNING;
   bossScaling: typeof BOSS_SCALING;
@@ -59,6 +60,7 @@ export function buildRunConfig(seed: number): RunConfig {
     fieldTuning: FIELD_TUNING,
     offerTuning: OFFER_TUNING,
     cutTuning: CUT_TUNING,
+    affixes: AFFIXES,
     merchantPrices: MERCHANT_PRICES,
     ai: AI_TUNING,
     bossScaling: BOSS_SCALING,

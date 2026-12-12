@@ -7,7 +7,7 @@ import {
   PICKUP_TUNING, SLOT_CAPS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards,
 } from '../../../src/content';
 import {
-  applyOffer, bossDef, buildOffers, buyCard, createRun, enterPortal, sealOwnedCard, sealUnownedCard, type Run,
+  applyOffer, bossDef, buildOffers, buyCard, createRun, cutCandidate, enterPortal, type Run,
 } from '../../../src/game';
 import { createCodexStore } from '../../../src/platform';
 import { seenFromRun } from '../../../src/app/codex';
@@ -67,15 +67,11 @@ describe('Covers C-AE6. codex sync', () => {
     expect(seenFromRun(run).cards).toContain(card.id);
   });
 
-  it('Covers C-AE6. unlocks both cut cards: one held, one never held', () => {
+  it('Covers C-AE6. unlocks a cut card the player never held', () => {
     const run = makeRun();
-    const owned = run.cards.owned[0]!;
     const unowned = freshCard(run);
-    sealOwnedCard(run, owned);
-    sealUnownedCard(run, unowned, CUT_TUNING);
-    const seen = seenFromRun(run).cards;
-    expect(seen).toContain(owned);
-    expect(seen).toContain(unowned.id);
+    cutCandidate(run, unowned);
+    expect(seenFromRun(run).cards).toContain(unowned.id);
   });
 
   it('Covers C-AE6. unlocks only the BOSS whose door was entered', () => {

@@ -20,6 +20,14 @@ async function open(page: Page, query: string, errors: string[]): Promise<void> 
 
 /** Settles the paper animations (headless clocks can stall) and the scrollable frame.
  *  Clicking a button can scroll the overflow-hidden UI frame, so both are normalised. */
+/** After a cut: lets the affix go when the paste sheet asks, so the follow-up pick shows. */
+async function finishPaste(page: Page): Promise<void> {
+  const skip = page.getByRole('button', { name: '都不贴' });
+  const picked = page.getByText('再挑一张');
+  await expect(skip.or(picked)).toBeVisible({ timeout: 30_000 });
+  if (await skip.isVisible()) await skip.click();
+}
+
 async function settle(page: Page): Promise<void> {
   await page.evaluate(() => {
     for (const animation of document.getAnimations()) {
@@ -401,11 +409,9 @@ test.describe('Area C readability (M1)', () => {
     await forceLevelUp(page);
     await key(page, 'KeyX');
     await key(page, 'Digit1');
-    await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
-    // The gold line comes from the run's injected cut tuning, never a copied literal.
-    const unownedGold = await page.evaluate(() => (window.game!.state as any).cutTuning?.unownedGold ?? 0);
-    expect(unownedGold).toBeGreaterThan(0);
-    await expect(page.getByText(`金币 +${unownedGold}`, { exact: true })).toBeVisible();
+    await expect(page.getByText('移出本局卡池，以后也拿不到它')).toBeVisible();
+    await expect(page.getByText(/^得到「.+」：/).first()).toBeVisible();
+    await expect(page.getByText(/金币 \+\d+/), 'a cut pays no gold').toHaveCount(0);
     const preview = await page.evaluate(() => {
       const text = document.body.innerText;
       const name = /剪掉「([^」]+)」？/.exec(text)?.[1] ?? '';
@@ -422,7 +428,7 @@ test.describe('Area C readability (M1)', () => {
 
     // Cancel: the dialog closes, the scissors stay in hand, nothing is spent.
     await page.getByRole('button', { name: '再想想' }).click();
-    await expect(page.getByText('不会获得此卡并移出本局卡池')).toHaveCount(0);
+    await expect(page.getByText('移出本局卡池，以后也拿不到它')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '剪下去' })).toHaveCount(0);
     const cancelled = await page.evaluate(() => {
       const r = window.game!.state as any;
@@ -435,8 +441,9 @@ test.describe('Area C readability (M1)', () => {
 
     // Confirm with the same keyboard path: gold and seal must match the preview.
     await key(page, 'Digit1');
-    await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
+    await expect(page.getByText('移出本局卡池，以后也拿不到它')).toBeVisible();
     await page.getByRole('button', { name: '剪下去' }).click();
+    await finishPaste(page);
     // The cut animation outlasts the default wait on a busy machine.
     // The cut pays at once; stats are read before the follow-up pick changes them.
     await expect(page.getByText('再挑一张')).toBeVisible({ timeout: 30_000 });
@@ -449,12 +456,12 @@ test.describe('Area C readability (M1)', () => {
     });
     await key(page, 'Digit1');
     await expect.poll(() => page.evaluate(() => window.game!.scene), { timeout: 30_000 }).toBe('play');
-    expect(cut.gold - preview.gold, 'the cut pays the gold the confirm promised').toBe(unownedGold);
+    expect(cut.gold - preview.gold, 'a cut pays no gold').toBe(0);
     expect(cut.sealed).toBe(preview.sealed + 1);
     expect(cut.cards, 'an unowned card is never gained by cutting it').toBe(0);
     expect(await page.evaluate(() => (window.game!.state as any).cardStates.map((s: any) => s.card.name))).not.toContain(preview.name);
 
-    // Owned cut: every card is owned, so the first offer is an upgrade of the held weapon.
+    // A card the player holds has no cut: the scissors do nothing on it, and a fallback supply never opens a confirm.
     await page.evaluate(() => {
       const r = window.game!.state as any;
       const homing = (r.boss.cards as any[]).find(c => c.id === r.startingWeapon);
@@ -465,15 +472,8 @@ test.describe('Area C readability (M1)', () => {
     await forceLevelUp(page);
     await key(page, 'KeyX');
     await key(page, 'Digit1');
-    await expect(page.getByText('失去：以后再也不能升级它（现有效果保留，腾出一格）')).toBeVisible();
-    await expect(page.getByText(/金币 \+\d+/), 'an owned cut promises no gold').toHaveCount(0);
-    await settle(page);
-    expectConfirmFits(await confirmLayout(page));
-    await shot(page, 'c-m1-cut-confirm-owned.png');
-
-    // Cancel it; a fallback supply under the scissors never opens a confirm.
-    await page.getByRole('button', { name: '再想想' }).click();
-    await expect(page.getByText('失去：以后再也不能升级它（现有效果保留，腾出一格）')).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('button', { name: '剪下去' }), 'a held card cannot be cut').toHaveCount(0);
     const beforeFallback = await page.evaluate(() => (window.game!.state as any).cards.sealed.length);
     await key(page, 'Digit2');
     await page.waitForTimeout(300);
@@ -1435,7 +1435,7 @@ test.describe('Area C readability (M1)', () => {
       };
     });
     expect(hint.text).toContain('挑一张带走，同名卡再拿会升级。');
-    expect(hint.text).toContain('可以先剪一张换奖励，再从剩下的里挑');
+    expect(hint.text).toContain('可以先剪一张没拿过的卡，把它的词条贴到你的卡上');
     expect(hint.veils, 'the inline note adds no blocking veil').toBe(0);
     expect(hint.box).not.toBeNull();
     expect(Math.min(...hint.cards.map(card => card.top)), 'the note never covers a card').toBeGreaterThanOrEqual(hint.box!.bottom);

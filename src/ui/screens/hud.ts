@@ -3,7 +3,7 @@
 import type { DebuffKind } from '../../game';
 import { ENEMY, type CutMark } from '../../content';
 import { rough } from '../../core';
-import { BLUE, GOLD, INK, RED, SAGE, at, button, el, label, markIcon, paper, polygon, scissors, shape, tape, type ShapeName } from '../paper';
+import { BLUE, CARD, GOLD, INK, RED, SAGE, at, button, el, label, markIcon, paper, polygon, shape, tape, type ShapeName } from '../paper';
 import { dropIn, jolt, slap } from '../motion';
 
 export interface SlotView {
@@ -20,7 +20,7 @@ export interface HudView {
   /** 0 to 1. */
   xp: number;
   hp: number; maxHp: number; shield: number;
-  gold: number; cuts: number;
+  gold: number; scraps: number;
   /** Held cards. Sealed ones are listed too and take no slot. */
   attack: readonly SlotView[]; support: readonly SlotView[];
   /** hp is 0 to 1; cuts are the marks of the cards the BOSS carries; castIndex highlights the active cut. */
@@ -104,9 +104,8 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   const purse = paper(root, 1262, 38, 296, 62);
   paper(purse.face, 20, 21, 20, 20, { color: GOLD, lift: 2, jag: 0.4 });
   const gold = label(purse.face, '', 52, 11, 'num s32');
-  const blades = at(scissors(purse.face), 196, 31);
-  blades.style.scale = '.28';
-  const cuts = label(purse.face, '', 224, 11, 'num s32');
+  shape(purse.face, 'tri', 206, 31, 16, CARD, 3);
+  const scraps = label(purse.face, '', 232, 11, 'num s32');
 
   const life = paper(root, 40, 818, 330, 56);
   const hp = bar(life.face, 20, 22, 200, 14, '#DDD3BC', RED);
@@ -355,7 +354,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
       fpsText.textContent = fps === undefined ? '' : `${Math.round(fps)} 帧`;
       level.textContent = `LV ${view.level}`;
       gold.textContent = `${view.gold}`;
-      cuts.textContent = `×${view.cuts}`;
+      scraps.textContent = `×${view.scraps}`;
       if (last && view.level > last.level) void slap(levelCard.box);
       if (last && view.hp < last.hp) void jolt(life.box, 7);
       hp.style.transform = `scaleX(${Math.max(0, view.hp / view.maxHp)})`;

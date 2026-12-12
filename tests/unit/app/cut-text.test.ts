@@ -101,7 +101,7 @@ describe('Covers F-AE6. compiled BOSS cut lines', () => {
     expect(bossLine(card, run)).toBe(bossLine(card).replace('（基础值）', ''));
   });
 
-  it('Covers F-AE6. the confirm dialog separates 未持有移出 from 已持有封存', () => {
+  it('Covers F-AE6. the confirm dialog lets only a card not held be cut', () => {
     const run = arena();
     const unownedCard = CARDS.find(card => card.id !== run.startingWeapon)!;
     const unowned = offerViews([{ kind: 'card', card: unownedCard, isUpgrade: false }], run)[0]!;
@@ -111,9 +111,8 @@ describe('Covers F-AE6. compiled BOSS cut lines', () => {
     const ownedCard = CARDS.find(card => card.id === run.startingWeapon)!;
     const owned = offerViews([{ kind: 'card', card: ownedCard, isUpgrade: true }], run)[0]!;
     expect(owned.owned).toBe(true);
-    expect(owned.cutLines[0]).toContain('已持有');
-    expect(owned.cutLines[0]).toContain('封存');
-    expect(owned.cutLines[0]).toContain('现有效果保留');
+    expect(owned.cuttable).toBe(false);
+    expect(owned.cutLines).toEqual([]);
   });
 });
 
