@@ -1,6 +1,6 @@
 // Puts a taken level-up offer into the run: a new card, a card's next level, or a fallback reward.
 import type { Card } from '../../content';
-import { grantEssence, refreshRunStats, type Run } from '../world/run';
+import { refreshRunStats, type Run } from '../world/run';
 import type { OfferChoice } from './offers';
 import { addOwnedCard } from './runtime';
 import { cardBonuses } from './bonuses';
@@ -19,8 +19,7 @@ export interface OfferResult {
 
 /**
  * Applies one offer the player took. A card offer either adds the card at level one or
- * raises an owned card one level. Heal and gold act on the run at once; essence has no
- * system to land in yet, so it changes nothing.
+ * raises an owned card one level. Heal and gold act on the run at once.
  * Returns what the pick settled into (KTD5): which card 悟道 pushed one extra level.
  */
 export function applyOffer(run: Run, choice: OfferChoice, book: readonly Card[]): OfferResult {
@@ -30,10 +29,6 @@ export function applyOffer(run: Run, choice: OfferChoice, book: readonly Card[])
   }
   if (choice.kind === 'gold') {
     run.gold += choice.amount;
-    return { comprehension: null };
-  }
-  if (choice.kind === 'essence') {
-    grantEssence(run, choice.school, choice.amount);
     return { comprehension: null };
   }
   const owned = run.cardStates.some(s => s.card.id === choice.card.id);

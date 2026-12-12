@@ -3,14 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
+  DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
   OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../../../src/content';
 import { buildRunConfig } from '../../../src/app/run-config';
 
 const KEYS = [
   'ai', 'bossDefs', 'bossScaling', 'bossSummonTuning', 'bullets', 'cards', 'combat', 'cutMoves', 'cutTuning',
-  'debuffTuning', 'enemies', 'essenceTuning', 'fieldTuning', 'layers', 'loot', 'maxLevelCap', 'merchantPlan',
+  'debuffTuning', 'enemies', 'fieldTuning', 'layers', 'loot', 'maxLevelCap', 'merchantPlan',
   'merchantPrices', 'offerTuning', 'pickupTuning', 'schools', 'seed', 'summonTuning', 'triggerTuning',
   'xpCurve', 'xpExtrapolation', 'zoneTuning',
 ];
@@ -40,7 +40,6 @@ describe('buildRunConfig', () => {
     expect(config.bossScaling).toBe(BOSS_SCALING);
     expect(config.summonTuning).toBe(SUMMON_TUNING);
     expect(config.pickupTuning).toBe(PICKUP_TUNING);
-    expect(config.essenceTuning).toBe(ESSENCE_TUNING);
     expect(config.zoneTuning).toBe(ZONE_TUNING);
     expect(config.debuffTuning).toBe(DEBUFF_TUNING);
     expect(config.triggerTuning).toBe(TRIGGER_TUNING);

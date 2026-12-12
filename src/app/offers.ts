@@ -2,7 +2,7 @@
 // prototype names live here because they are presentation; metric labels come
 // from data/ui_text.json so the offer list and the HUD share one word table.
 import { allCards, cutMark, CUT_MOVES, MAX_LEVEL, UI_TEXT, type Card, type Row } from '../content';
-import { buildCutActions, cutScale, essencePreview, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type EssencePreview, type OfferChoice, type Run } from '../game';
+import { buildCutActions, cutScale, READOUT_METRIC_UNITS, settledDamage, settledDashWidth, settledSummonHp, type CutAction, type CutScale, type OfferChoice, type Run } from '../game';
 import type { OfferView } from '../ui';
 
 export const SCHOOL: Readonly<Record<string, string>> = {
@@ -90,14 +90,6 @@ export function bossLine(card: Card, run?: Run): string {
   return actionLine(cast.action, run ? cutScale(run) : undefined) + (run ? '' : '（基础值）');
 }
 
-/** "暴击率 +20%" / "护甲 +10"; a capped gain stays visible as "+0（已达上限）". */
-function essenceLine(preview: EssencePreview): string {
-  const label = UI_TEXT.essence[preview.stat] ?? preview.stat;
-  const shown = trimmed(preview.stat === 'armor' ? preview.effective : preview.effective * 100);
-  if (Number(shown) === 0) return `${label} +0（已达上限）`;
-  return preview.stat === 'armor' ? `${label} +${shown}` : `${label} +${shown}%`;
-}
-
 /** What cutting this card pays the player right now, in one line for the card face. */
 function cutGain(card: Card, owned: boolean, run: Run): string {
   if (owned) return '剪掉只腾一格，没有金币';
@@ -115,19 +107,17 @@ function schoolTag(card: Card, run: Run): string | undefined {
 /** The confirm dialog's lines for cutting one card (plan U4/KTD5): owned cards are sealed
  *  (effect kept, slot freed), unowned ones leave the pool for good. */
 function cutLines(card: Card, state: boolean, run: Run): string[] {
-  if (state) return ['已持有 · 封存，失去：以后再也不能升级它（现有效果保留，腾出一格）', '不给金币，也不给精华'];
+  if (state) return ['已持有 · 封存，失去：以后再也不能升级它（现有效果保留，腾出一格）', '不给金币'];
   const lines = ['未持有 · 不会获得此卡并移出本局卡池，以后也拿不到它'];
   const gold = run.cutTuning?.unownedGold ?? 0;
   if (gold > 0) lines.push(`金币 +${gold}`);
-  const preview = essencePreview(run, card.school, run.cutTuning?.unownedEssence ?? 0);
-  if (preview.gain > 0) lines.push(essenceLine(preview));
   return lines;
 }
 
 function describe(choice: OfferChoice, run: Run): OfferView {
   if (choice.kind !== 'card') {
-    const text = choice.kind === 'heal' ? `回复 ${choice.amount} 点生命` : choice.kind === 'gold' ? `获得 ${choice.amount} 金币` : `获得 ${choice.amount} 点${SCHOOL[choice.school] ?? ''}精华`;
-    return { name: choice.kind === 'heal' ? '回血' : choice.kind === 'gold' ? '金币' : '精华', kind: '补给', levelText: '', core: text, next: '', face: { kind: 'shape', shape: 'plus' }, boss: '不能被剪', gain: '', owned: false, cutLines: [], cuttable: false };
+    const text = choice.kind === 'heal' ? `回复 ${choice.amount} 点生命` : `获得 ${choice.amount} 金币`;
+    return { name: choice.kind === 'heal' ? '回血' : '金币', kind: '补给', levelText: '', core: text, next: '', face: { kind: 'shape', shape: 'plus' }, boss: '不能被剪', gain: '', owned: false, cutLines: [], cuttable: false };
   }
   const card: Card = choice.card;
   const state = run.cardStates.find(s => s.card.id === card.id);

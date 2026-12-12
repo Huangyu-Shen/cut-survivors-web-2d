@@ -108,15 +108,7 @@
   "suffixes": {
     "total": "合计"
   },
-  "essence": {
-    "critChance": "暴击率",
-    "cooldown": "冷却缩减",
-    "radius": "范围",
-    "duration": "持续",
-    "damage": "全部伤害",
-    "armor": "护甲"
-  },
-  "templates": {
+"templates": {
     "projectile": "弹幕",
     "area": "范围",
     "melee": "近战",

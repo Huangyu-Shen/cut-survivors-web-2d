@@ -1,6 +1,6 @@
 // What the held passive cards add to every other card (plan U19). Read from the cards' rows
 // each step, so a card the hero cut and sealed keeps adding its share.
-import type { EssenceTuning, Template } from '../../content';
+import type { Template } from '../../content';
 import type { PlayerStats, StatModifier } from '../player/stats';
 import type { CardState } from './behaviour';
 import type { Run } from '../world/run';
@@ -114,30 +114,14 @@ export function cardBonuses(states: readonly CardState[], cooldownCap = 1): Bonu
   return sum;
 }
 
-/** Folds accumulated school essence bonuses into compiled passive bonuses. */
-export function applyEssenceBonuses(
-  bonus: Bonuses,
-  essence: Readonly<Record<string, number>>,
-  tuning: EssenceTuning | null,
-  cooldownCap = 1,
-): Bonuses {
-  if (!tuning) return bonus;
-  bonus.critChance = Math.min(1, bonus.critChance + (essence.precision ?? 0) * tuning.precisionCritChance);
-  bonus.cooldown = Math.min(cooldownCap, bonus.cooldown + (essence.barrage ?? 0) * tuning.barrageCooldown);
-  bonus.radius += (essence.melee ?? 0) * tuning.meleeRadius;
-  bonus.durationBonus += (essence.element ?? 0) * tuning.elementDuration;
-  bonus.damage += (essence.summon ?? 0) * tuning.summonDamage;
-  return bonus;
-}
-
 /**
- * The live passive + essence totals for a run. The one place the card clock,
+ * The live passive totals for a run. The one place the card clock,
  * the hero stat refresh and the HUD readout share (plan U2/KTD1); callers may
  * pass an explicit state list when driving `stepRunCards` directly.
  */
 export function currentBonuses(run: Run, states: readonly CardState[] = run.cardStates): Bonuses {
   const cap = run.bulletTuning?.cooldownCap;
-  return applyEssenceBonuses(cardBonuses(states, cap), run.essence, run.essenceTuning, cap);
+  return cardBonuses(states, cap);
 }
 
 /**

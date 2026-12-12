@@ -118,8 +118,8 @@ export interface OfferTuning {
   earlyGuaranteeUps: number;
   fallbackHeal: number;
   fallbackGold: number;
-  fallbackEssence: number;
-  fallbackWeights: readonly [number, number];
+  /** Chance a filler choice is heal rather than gold. */
+  fallbackHealChance: number;
   poolWeights: OfferPoolWeights;
 }
 
@@ -129,15 +129,13 @@ export const OFFER_TUNING: OfferTuning = {
   earlyGuaranteeUps: constants.offers.early_guarantee_ups,
   fallbackHeal: constants.offers.fallback_heal,
   fallbackGold: constants.offers.fallback_gold,
-  fallbackEssence: constants.offers.fallback_essence,
-  fallbackWeights: constants.offers.fallback_weights as unknown as readonly [number, number],
+  fallbackHealChance: constants.offers.fallback_heal_chance,
   poolWeights: OFFER_POOL_WEIGHT_VALUES,
 };
 
 export interface CutTuning {
   cutsPerLayer: readonly number[];
   unownedGold: number;
-  unownedEssence: number;
   attenuation: number;
   attenuationFloor: number;
   maxCutsInBoss: number;
@@ -153,7 +151,6 @@ export interface CutTuning {
 export const CUT_TUNING: CutTuning = {
   cutsPerLayer: constants.cut.cuts_per_layer,
   unownedGold: constants.cut.unowned_gold,
-  unownedEssence: constants.cut.unowned_essence,
   attenuation: constants.cut.attenuation,
   attenuationFloor: constants.cut.attenuation_floor,
   maxCutsInBoss: constants.cut.max_cuts_in_boss,
@@ -330,24 +327,6 @@ export const PICKUP_TUNING: PickupTuning = {
   bombDropChance: constants.pickups.bomb_drop_chance,
   healFraction: constants.pickups.heal_fraction,
   bombEliteHpFraction: constants.pickups.bomb_elite_hp_fraction,
-};
-
-export interface EssenceTuning {
-  precisionCritChance: number;
-  barrageCooldown: number;
-  meleeRadius: number;
-  elementDuration: number;
-  summonDamage: number;
-  guardArmor: number;
-}
-
-export const ESSENCE_TUNING: EssenceTuning = {
-  precisionCritChance: constants.essence.precision_crit_chance,
-  barrageCooldown: constants.essence.barrage_cooldown,
-  meleeRadius: constants.essence.melee_radius,
-  elementDuration: constants.essence.element_duration,
-  summonDamage: constants.essence.summon_damage,
-  guardArmor: constants.essence.guard_armor,
 };
 
 /** 局末结余金币的换算（KTD4）：结余按这一比例折成结算分数。 */

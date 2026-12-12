@@ -90,7 +90,7 @@ describe('U5 AE2: main-school attack guarantee in early levels', () => {
   });
 });
 
-describe('U5 AE3: empty pool falls back to heal/gold/main-school essence', () => {
+describe('U5 AE3: empty pool falls back to heal/gold', () => {
   const cfg: OfferConfig = {
     slotCaps: SLOT_CAPS,
     mainAttackGuaranteeLevel: MAIN_ATTACK_GUARANTEE_LEVEL,
@@ -98,20 +98,18 @@ describe('U5 AE3: empty pool falls back to heal/gold/main-school essence', () =>
     tuning: OFFER_TUNING,
   };
 
-  it('all attack and support slots full → fallback choices with mainSchool essence', () => {
+  it('all attack and support slots full → heal and gold fallback choices', () => {
     const run = makeRun();
     run.cards.owned = BOOK.map(c => c.id);
     const pool = buildOfferPool(run, SLOT_CAPS, BOOK);
     expect(isPoolEmpty(pool)).toBe(true);
 
     const offers = buildOffers(run, cfg, rng, BOOK);
-    expect(offers.length).toBe(3);
+    expect(offers.length).toBe(2);
     const kinds = offers.map(o => o.kind);
     expect(kinds).toContain('heal');
     expect(kinds).toContain('gold');
-    expect(kinds).toContain('essence');
-    const essence = offers.find((o): o is Extract<OfferChoice, { kind: 'essence' }> => o.kind === 'essence');
-    expect(essence?.school).toBe('barrage');
+    expect(kinds).not.toContain('essence');
   });
 });
 

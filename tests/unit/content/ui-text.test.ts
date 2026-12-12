@@ -31,7 +31,6 @@ const raw = () => ({
   metrics: { damage: '伤害' },
   units: { damage: '', seconds: ' 秒' },
   suffixes: { total: '合计' },
-  essence: { critChance: '暴击率' },
   templates: { projectile: '弹幕' },
   deaths: { ...DEATHS },
   sources: { bomb: '炸弹拾取', other: '其他来源' },
@@ -50,7 +49,6 @@ describe('ui text data (U1)', () => {
     expect(UI_TEXT.metrics['stackDamage']).toBe('叠层伤害');
     expect(UI_TEXT.units.seconds).toBe(' 秒');
     expect(UI_TEXT.suffixes.total).toBe('合计');
-    expect(UI_TEXT.essence.damage).toBe('全部伤害');
     expect(UI_TEXT.templates.summon).toBe('召唤');
   });
 

@@ -409,18 +409,13 @@ test.describe('Area C readability (M1)', () => {
     const preview = await page.evaluate(() => {
       const text = document.body.innerText;
       const name = /剪掉「([^」]+)」？/.exec(text)?.[1] ?? '';
-      const line = text.split('\n').map(s => s.trim())
-        .find(s => /^(暴击率|冷却缩减|范围|持续|全部伤害|护甲) \+\d/.test(s)) ?? '';
       const r = window.game!.state as any;
       return {
-        name, line,
+        name,
         gold: r.gold, sealed: r.cards.sealed.length,
-        critChance: r.bonuses.critChance, cooldown: r.bonuses.cooldown, radius: r.bonuses.radius,
-        durationBonus: r.bonuses.durationBonus, damage: r.bonuses.damage, armor: r.player.armor,
       };
     });
     expect(preview.name.length).toBeGreaterThan(0);
-    expect(preview.line, 'the confirm names the essence attribute and its real gain').toMatch(/^.+ \+\d/);
     await settle(page);
     expectConfirmFits(await confirmLayout(page));
     await shot(page, 'c-m1-cut-confirm-unowned.png');
@@ -438,7 +433,7 @@ test.describe('Area C readability (M1)', () => {
     expect(cancelled.sealed).toBe(preview.sealed);
     expect(cancelled.scene).toBe('choice');
 
-    // Confirm with the same keyboard path: gold, seal and essence must match the preview.
+    // Confirm with the same keyboard path: gold and seal must match the preview.
     await key(page, 'Digit1');
     await expect(page.getByText('不会获得此卡并移出本局卡池')).toBeVisible();
     await page.getByRole('button', { name: '剪下去' }).click();
@@ -449,8 +444,6 @@ test.describe('Area C readability (M1)', () => {
       const r = window.game!.state as any;
       return {
         gold: r.gold, sealed: r.cards.sealed.length, cards: r.cardStates.length,
-        critChance: r.bonuses.critChance, cooldown: r.bonuses.cooldown, radius: r.bonuses.radius,
-        durationBonus: r.bonuses.durationBonus, damage: r.bonuses.damage, armor: r.player.armor,
         held: r.cardStates.map((s: any) => s.card.name),
       };
     });
@@ -460,12 +453,6 @@ test.describe('Area C readability (M1)', () => {
     expect(cut.sealed).toBe(preview.sealed + 1);
     expect(cut.cards, 'an unowned card is never gained by cutting it').toBe(0);
     expect(await page.evaluate(() => (window.game!.state as any).cardStates.map((s: any) => s.card.name))).not.toContain(preview.name);
-    const match = /^(暴击率|冷却缩减|范围|持续|全部伤害|护甲) \+([\d.]+)(%?)$/.exec(preview.line)!;
-    const label = match[1]!, gain = Number(match[2]) / (match[3] === '%' ? 100 : 1);
-    const stat = ({ 暴击率: 'critChance', 冷却缩减: 'cooldown', 范围: 'radius', 持续: 'durationBonus', 全部伤害: 'damage', 护甲: 'armor' } as Record<string, string>)[label]!;
-    const before: Record<string, number> = { critChance: preview.critChance, cooldown: preview.cooldown, radius: preview.radius, durationBonus: preview.durationBonus, damage: preview.damage, armor: preview.armor };
-    const after: Record<string, number> = { critChance: cut.critChance, cooldown: cut.cooldown, radius: cut.radius, durationBonus: cut.durationBonus, damage: cut.damage, armor: cut.armor };
-    expect(after[stat]! - before[stat]!, `the displayed ${label} +${match[2]} must really apply`).toBeCloseTo(gain, 6);
 
     // Owned cut: every card is owned, so the first offer is an upgrade of the held weapon.
     await page.evaluate(() => {
@@ -480,7 +467,6 @@ test.describe('Area C readability (M1)', () => {
     await key(page, 'Digit1');
     await expect(page.getByText('失去：以后再也不能升级它（现有效果保留，腾出一格）')).toBeVisible();
     await expect(page.getByText(/金币 \+\d+/), 'an owned cut promises no gold').toHaveCount(0);
-    await expect(page.getByText(/^(暴击率|冷却缩减|范围|持续|全部伤害|护甲) \+\d/m), 'an owned cut promises no essence').toHaveCount(0);
     await settle(page);
     expectConfirmFits(await confirmLayout(page));
     await shot(page, 'c-m1-cut-confirm-owned.png');

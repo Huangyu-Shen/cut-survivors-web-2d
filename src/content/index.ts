@@ -31,12 +31,12 @@ export {
 } from './attack-looks';
 export { GUIDE_IDS, UI_TEXT, readUiText, type GuideId, type GuideText, type UiText } from './ui-text';
 export {
-  AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, ESSENCE_TUNING, FIELD_TUNING, LOOT,
+  AI_TUNING, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_TUNING, FIELD_TUNING, LOOT,
   MAIN_ATTACK_GUARANTEE_LEVEL, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES, OFFER_POOL_WEIGHTS,
   OFFER_POOL_WEIGHT_VALUES, OFFER_TUNING, PICKUP_TUNING, REFRESH_PRICES, SETTLEMENT_TUNING, SLOT_CAPS,
   SUMMON_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, xpForLevel,
   type AiTuning, type BossScalingTuning, type BulletTuning, type CombatTuning,
-  type CutTuning, type EssenceTuning, type FieldTuning, type LootTuning, type MerchantPriceTuning,
+  type CutTuning, type FieldTuning, type LootTuning, type MerchantPriceTuning,
   type OfferPoolWeights, type OfferTuning, type PickupTuning, type SettlementTuning, type SummonTuning, type ZoneTuning,
 } from './constants';
 export { STATS_VIEW, readStatsView, type DamagePanelLooks, type PerfLooks, type StatsView } from './stats-view';

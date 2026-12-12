@@ -38,11 +38,7 @@
     "early_guarantee_ups": 3,
     "fallback_heal": 15,
     "fallback_gold": 20,
-    "fallback_essence": 10,
-    "fallback_weights": [
-      0.4,
-      0.75
-    ]
+    "fallback_heal_chance": 0.55
   },
   "main_attack_guarantee_level": 4,
   "cut": {
@@ -52,7 +48,6 @@
       1
     ],
     "unowned_gold": 40,
-    "unowned_essence": 8,
     "attenuation": 0.6,
     "attenuation_floor": 0.15,
     "max_cuts_in_boss": 6,
@@ -196,15 +191,7 @@
     "heal_fraction": 0.2,
     "bomb_elite_hp_fraction": 0.5
   },
-  "essence": {
-    "precision_crit_chance": 0.02,
-    "barrage_cooldown": 0.03,
-    "melee_radius": 0.04,
-    "element_duration": 0.04,
-    "summon_damage": 0.03,
-    "guard_armor": 1
-  },
-  "settlement": {
+"settlement": {
     "score_per_gold": 1
   }
 }

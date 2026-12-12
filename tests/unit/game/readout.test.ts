@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
+  DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
   OFFER_TUNING, PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, UI_TEXT, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
   type Row, type Template,
 } from '../../../src/content';
@@ -32,7 +32,7 @@ function arena(held: readonly string[]): Run {
     bossDefs: BOSSES, bullets: BULLETS,
     loot: LOOT, combat: COMBAT_TUNING, fieldTuning: FIELD_TUNING, offerTuning: OFFER_TUNING, cutTuning: CUT_TUNING,
     merchantPrices: MERCHANT_PRICES, ai: AI_TUNING, bossScaling: BOSS_SCALING, summonTuning: SUMMON_TUNING,
-    pickupTuning: PICKUP_TUNING, essenceTuning: ESSENCE_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
+    pickupTuning: PICKUP_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING, xpExtrapolation: XP_EXTRAPOLATION,
     maxLevelCap: MAX_LEVEL_CAP, cutMoves: CUT_MOVES, merchantPlan: MERCHANT,
   });
@@ -222,16 +222,6 @@ describe('card readout matches real settlement (U2)', () => {
     expect(cooldown.ratio).toBeLessThanOrEqual(1);
   });
 
-  it('summon essence raises the displayed unit damage and the real hit by the same amount', () => {
-    const run = arena(['w_drone']);
-    run.essence.summon = 10;
-    const enemy = placeEnemy(run, 100, 0);
-    const readout = cardReadout(run, run.cardStates[0]!);
-    expect(value(readout, 'damage')).toBeCloseTo(CARD('w_drone').levels[0]!.damage! * (1 + 10 * ESSENCE_TUNING.summonDamage), 9);
-    const landed = hits(run, enemy, 1, 600);
-    expect(landed[0]!.loss).toBe(Math.round(value(readout, 'damage')));
-  });
-
   it('an attack-slow debuff stretches the readout interval and the real shot spacing', () => {
     const run = arena(['w_homing', 'p_haste']);
     const enemy = placeEnemy(run, 100, 0);
@@ -326,13 +316,13 @@ describe('card readout matches real settlement (U2)', () => {
 
   it('does not touch RNG, states or bonuses', () => {
     const run = arena(['w_homing', 'p_might', 'p_haste']);
-    const before = JSON.stringify([run.cardStates, run.bonuses, run.essence]);
+    const before = JSON.stringify([run.cardStates, run.bonuses]);
     let calls = 0;
     (run as { rng: () => number }).rng = () => { calls += 1; return 0.5; };
     const first = cardReadout(run, run.cardStates[0]!);
     const second = cardReadout(run, run.cardStates[0]!);
     expect(second).toEqual(first);
     expect(calls).toBe(0);
-    expect(JSON.stringify([run.cardStates, run.bonuses, run.essence])).toBe(before);
+    expect(JSON.stringify([run.cardStates, run.bonuses])).toBe(before);
   });
 });

@@ -3,7 +3,7 @@ import { Container, Graphics } from 'pixi.js';
 import { CARD, INK, ORANGE, makeEvents } from '../../../src/core';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING,
-  CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT,
+  CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT,
   PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards, ENEMY, RENDER_LOOKS,
 } from '../../../src/content';
 import {
@@ -300,7 +300,7 @@ function hunRun(sealed: string[] = []): Run {
     character: CHARACTERS[0]!, layers: LAYERS, seed: 11, xpCurve: XP_CURVE, cards: CARDS,
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
     bossDefs: BOSSES, bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
-    pickupTuning: PICKUP_TUNING, essenceTuning: ESSENCE_TUNING, fieldTuning: FIELD_TUNING,
+    pickupTuning: PICKUP_TUNING, fieldTuning: FIELD_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING,
   });

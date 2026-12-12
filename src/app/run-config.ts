@@ -3,7 +3,7 @@
 // wiring: no behaviour lives here.
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
+  DEBUFF_TUNING, ENEMIES, FIELD_TUNING, LAYERS, LOOT, MAX_LEVEL_CAP, MERCHANT, MERCHANT_PRICES,
   OFFER_TUNING, PICKUP_TUNING, SCHOOLS, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, XP_EXTRAPOLATION, ZONE_TUNING, allCards,
 } from '../content';
 
@@ -27,7 +27,6 @@ export interface RunConfig {
   bossScaling: typeof BOSS_SCALING;
   summonTuning: typeof SUMMON_TUNING;
   pickupTuning: typeof PICKUP_TUNING;
-  essenceTuning: typeof ESSENCE_TUNING;
   zoneTuning: typeof ZONE_TUNING;
   debuffTuning: typeof DEBUFF_TUNING;
   triggerTuning: typeof TRIGGER_TUNING;
@@ -65,7 +64,6 @@ export function buildRunConfig(seed: number): RunConfig {
     bossScaling: BOSS_SCALING,
     summonTuning: SUMMON_TUNING,
     pickupTuning: PICKUP_TUNING,
-    essenceTuning: ESSENCE_TUNING,
     zoneTuning: ZONE_TUNING,
     debuffTuning: DEBUFF_TUNING,
     triggerTuning: TRIGGER_TUNING,

@@ -56,8 +56,6 @@ export interface UiText {
   readonly units: Readonly<Record<string, string>>;
   /** Suffix words such as the passive "合计" marker. */
   readonly suffixes: { readonly total: string };
-  /** Essence attribute label by stat key (e.g. `damage` → 全部伤害). */
-  readonly essence: Readonly<Record<string, string>>;
   /** Behaviour-family label by template key. */
   readonly templates: Readonly<Record<string, string>>;
   /** Death-source name by hit kind: the 11 death kinds plus the elite cut wording. */
@@ -182,7 +180,6 @@ export function readUiText(value: unknown): UiText {
     metrics: words(root.metrics, 'metrics'),
     units: words(root.units, 'units', true),
     suffixes: { total: suffixes.total },
-    essence: words(root.essence, 'essence'),
     templates: words(root.templates, 'templates'),
     deaths,
     sources,

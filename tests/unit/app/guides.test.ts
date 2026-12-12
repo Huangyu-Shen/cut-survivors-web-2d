@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AI_TUNING, BOSSES, BOSS_SCALING, BOSS_SUMMON_TUNING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING,
-  DEBUFF_TUNING, ENEMIES, ESSENCE_TUNING, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MERCHANT, PICKUP_TUNING, SUMMON_TUNING,
+  DEBUFF_TUNING, ENEMIES, FIELD_TUNING, GUIDE_IDS, LAYERS, LOOT, MERCHANT, PICKUP_TUNING, SUMMON_TUNING,
   TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, allCards,
 } from '../../../src/content';
 import { bossEnemy, createRun, enterPortal, stepRun, type Run } from '../../../src/game';
@@ -18,7 +18,7 @@ function makeRun(): Run {
     character: CHARACTERS[0]!, layers: LAYERS, seed: 23, xpCurve: XP_CURVE, cards: CARDS,
     enemies: ENEMIES, bullets: BULLETS, loot: LOOT, combat: COMBAT_TUNING, ai: AI_TUNING,
     bossDefs: BOSSES, bossScaling: BOSS_SCALING, cutMoves: CUT_MOVES, cutTuning: CUT_TUNING,
-    pickupTuning: PICKUP_TUNING, essenceTuning: ESSENCE_TUNING, fieldTuning: FIELD_TUNING,
+    pickupTuning: PICKUP_TUNING, fieldTuning: FIELD_TUNING,
     summonTuning: SUMMON_TUNING, zoneTuning: ZONE_TUNING, debuffTuning: DEBUFF_TUNING,
     triggerTuning: TRIGGER_TUNING, bossSummonTuning: BOSS_SUMMON_TUNING, merchantPlan: MERCHANT,
   });

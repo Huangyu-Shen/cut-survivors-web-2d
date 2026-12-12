@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES, BOSS_SCALING, BULLETS, CHARACTERS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, DEBUFF_TUNING, ENEMIES,
-  ESSENCE_TUNING, LAYERS, LOOT, XP_CURVE, allCards, type BossSummonTuning, type Card,
+  LAYERS, LOOT, XP_CURVE, allCards, type BossSummonTuning, type Card,
 } from '../../../src/content';
 import { buildCutActions, createRun, type CutAction, type Run } from '../../../src/game';
 import { resolveCutAction, type CutContext } from '../../../src/game/boss/cutexec';
@@ -19,7 +19,7 @@ function arena(sealed: readonly string[] = [], bossSummonTuning?: BossSummonTuni
   const run = createRun({
     character: CHARACTERS[0]!, layers: LAYERS, seed: 7, xpCurve: XP_CURVE, cards: CARDS, enemies: ENEMIES,
     bossDefs: BOSSES, bossScaling: BOSS_SCALING, bullets: BULLETS, combat: COMBAT_TUNING, loot: LOOT,
-    cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, essenceTuning: ESSENCE_TUNING, debuffTuning: DEBUFF_TUNING,
+    cutMoves: CUT_MOVES, cutTuning: CUT_TUNING, debuffTuning: DEBUFF_TUNING,
     bossSummonTuning,
   });
   run.cards.sealed.push(...sealed);

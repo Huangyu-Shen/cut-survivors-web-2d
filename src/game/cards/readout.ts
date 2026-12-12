@@ -1,10 +1,9 @@
 // Live numeric readout for one held (or sealed) card (plan U2/KTD1–KTD2).
-// Pure: it reads the same bonus/row/essence chain the settlement uses and never
+// Pure: it reads the same bonus/row chain the settlement uses and never
 // advances the RNG, mutates a CardState or pushes an event. Words are not here:
 // metrics carry keys + numbers only, and the UI resolves labels from UI_TEXT.
 import type { Row, Template } from '../../content';
 import { heroAttackClockScale } from '../combat/debuffs';
-import { essenceStatModifiers } from '../player/stats';
 import { summonDamage } from '../summons/engine';
 import type { Run } from '../world/run';
 import { isPersistentArea } from './area';
@@ -314,14 +313,11 @@ export function cardReadout(run: Run, state: CardState): CardReadout {
       break;
     }
     case 'passive': {
-      // Guard essence adds flat armour outside Bonuses; the total must match compileStats.
-      const essenceArmor = essenceStatModifiers(run.essence, run.essenceTuning)
-        .reduce((sum, mod) => sum + (mod.armor ?? 0), 0);
       for (const key of Object.keys(row)) {
         const field = PASSIVE_ROW_BONUS[key];
         if (!field) continue;
         metrics.push(metric(key, row[key]!));
-        metrics.push(metric(`${key}#total`, bonus[field] + (field === 'armorBonus' ? essenceArmor : 0)));
+        metrics.push(metric(`${key}#total`, bonus[field]));
       }
       break;
     }

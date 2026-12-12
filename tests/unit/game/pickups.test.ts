@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOSSES, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES, ESSENCE_TUNING,
+  BOSSES, BOSS_SCALING, BULLETS, COMBAT_TUNING, CUT_MOVES, CUT_TUNING, ENEMIES,
   LAYERS, LOOT, PICKUP_TUNING, XP_CURVE, allCards, characterById,
 } from '../../../src/content';
 import {
   EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP, applyOffer, collectGroundXpForBoss, createRun,
-  curveValue, effectiveLevel, enterPortal, grantEssence, grantKillRewards, pickupRadius, sealUnownedCard,
+  curveValue, effectiveLevel, enterPortal, grantKillRewards, pickupRadius, sealUnownedCard,
   spawnPickup, stepPickups, stepRun,
 } from '../../../src/game';
 import { refreshRunStats } from '../../../src/game';
@@ -31,7 +31,7 @@ function makePickupRun(held: string[] = []): Run {
     cutMoves: CUT_MOVES,
     cutTuning: CUT_TUNING,
     pickupTuning: PICKUP_TUNING,
-    essenceTuning: ESSENCE_TUNING,
+   
   });
   if (held.length > 0) {
     run.cards.owned.push(...held);
@@ -41,7 +41,7 @@ function makePickupRun(held: string[] = []): Run {
   return run;
 }
 
-describe('U2 ground pickups pool & essence', () => {
+describe('U2 ground pickups pool', () => {
   it('spawns XP orbs on kills instead of granting immediate XP, and collects them when within pickup radius', () => {
     const run = makePickupRun();
     run.enemies.killsThisStep.push({ kind: chaser.id, x: 500, y: 0 });
@@ -159,43 +159,6 @@ describe('U2 ground pickups pool & essence', () => {
     expect(evts).toContain(EVT_LEVEL_UP);
   });
 
-  it('applies school essence from applyOffer and sealUnownedCard directly into stats and bonuses, mapping functional to mainSchool', () => {
-    const run = makePickupRun();
-    const armorBefore = run.player.armor;
-    const critBefore = run.bonuses.critChance;
-    const cdrBefore = run.bonuses.cooldown;
-    const radiusBefore = run.bonuses.radius;
-    const durationBefore = run.bonuses.durationBonus;
-    const damageBefore = run.bonuses.damage;
-
-    applyOffer(run, { kind: 'essence', school: 'guard', amount: 2 }, CARDS);
-    expect(run.essence.guard).toBe(2);
-    expect(run.player.armor).toBe(armorBefore + 2 * ESSENCE_TUNING.guardArmor);
-
-    applyOffer(run, { kind: 'essence', school: 'barrage', amount: 1 }, CARDS);
-    applyOffer(run, { kind: 'essence', school: 'melee', amount: 1 }, CARDS);
-    applyOffer(run, { kind: 'essence', school: 'element', amount: 1 }, CARDS);
-    applyOffer(run, { kind: 'essence', school: 'summon', amount: 1 }, CARDS);
-    expect(run.bonuses.cooldown).toBeCloseTo(cdrBefore + ESSENCE_TUNING.barrageCooldown);
-    expect(run.bonuses.radius).toBeCloseTo(radiusBefore + ESSENCE_TUNING.meleeRadius);
-    expect(run.bonuses.durationBonus).toBeCloseTo(durationBefore + ESSENCE_TUNING.elementDuration);
-    expect(run.bonuses.damage).toBeCloseTo(damageBefore + ESSENCE_TUNING.summonDamage);
-
-    // Functional card sealed grants mainSchool ('precision') essence on sword-precision stance.
-    const functionalCard = CARDS.find(c => c.school === 'functional')!;
-    const cutRes = sealUnownedCard(run, functionalCard);
-    expect(cutRes.school).toBe('precision');
-    expect(run.essence.precision).toBe(CUT_TUNING.unownedEssence);
-    expect(run.bonuses.critChance).toBeCloseTo(critBefore + CUT_TUNING.unownedEssence * ESSENCE_TUNING.precisionCritChance);
-
-    // Stepping simulation preserves essence bonuses on run.bonuses
-    stepRun(run, { x: 0, y: 0 }, 1 / 60);
-    expect(run.bonuses.critChance).toBeCloseTo(critBefore + CUT_TUNING.unownedEssence * ESSENCE_TUNING.precisionCritChance);
-
-    // Explicit grantEssence helper handles unknown school by falling back to mainSchool
-    const resolved = grantEssence(run, 'unknown', 1);
-    expect(resolved).toBe(run.character.school);
-  });
 });
 
 describe('curveValue', () => {

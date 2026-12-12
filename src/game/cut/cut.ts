@@ -1,7 +1,7 @@
 // 剪卡（Card Sealing）core logic.
 // 剪卡把一张卡从卡池中移除（玩家不再抽到/买到），并按规则给 BOSS 和精英使用。
 import type { Card, CutTuning, School } from '../../content';
-import { grantEssence, type Run } from '../world/run';
+import type { Run } from '../world/run';
 
 /** 剪卡记录的唯一写入口：每次剪卡恰好一条（plan U7/KTD8）。 */
 function recordCut(run: Run, cardId: string, school: School, owned: boolean): void {
@@ -29,19 +29,17 @@ export function sealOwnedCard(run: Run, cardId: string): void {
   recordCut(run, cardId, schoolOf(run, cardId), true);
 }
 
-/** 剪未持有卡 → 玩家获得金币 + 流派精华（数值从数据表读取）。 */
+/** 剪未持有卡 → 玩家获得金币（数值从数据表读取）。 */
 export function sealUnownedCard(
   run: Run,
   card: Card,
-  tuning: Pick<CutTuning, 'unownedGold' | 'unownedEssence'> | null = run.cutTuning,
-): { gold: number; essence: number; school: string } {
+  tuning: Pick<CutTuning, 'unownedGold'> | null = run.cutTuning,
+): { gold: number } {
   const gold = tuning?.unownedGold ?? 0;
-  const essence = tuning?.unownedEssence ?? 0;
   run.gold += gold;
   run.cards.sealed.push(card.id);
-  const school = essence > 0 ? grantEssence(run, card.school, essence) : card.school;
   recordCut(run, card.id, card.school, false);
-  return { gold, essence, school };
+  return { gold };
 }
 
 /** 剩余剪卡次数（当前层）。剪卡跨层保留 → 累计扣减。 */

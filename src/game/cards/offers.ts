@@ -8,8 +8,7 @@ import { buildOfferPool, isPoolEmpty, type PoolResult, type SlotCapConfig } from
 export type OfferChoice =
   | { kind: 'card'; card: Card; isUpgrade: boolean }
   | { kind: 'heal'; amount: number }
-  | { kind: 'gold'; amount: number }
-  | { kind: 'essence'; school: string; amount: number };
+  | { kind: 'gold'; amount: number };
 
 export interface OfferConfig {
   slotCaps: SlotCapConfig;
@@ -71,7 +70,7 @@ function weightedPick(
  * Rules:
  *   1. Respect slot caps — if attack full, offers no new attack cards.
  *   2. Early-game guarantee: level-up count ≤ earlyGuaranteeUps always includes main-school attack.
- *   3. If pool is empty, offer heal/gold/main-school essence (R28).
+ *   3. If pool is empty, offer heal/gold (R28).
  */
 export function buildOffers(
   run: Run,
@@ -85,7 +84,7 @@ export function buildOffers(
   const offerCount = Math.min(tuning.maxCount, tuning.count + run.bonuses.offerBonus);
   const pool = buildOfferPool(run, config.slotCaps, book);
 
-  if (isPoolEmpty(pool)) return buildFallbackOffers(config.mainSchool, tuning);
+  if (isPoolEmpty(pool)) return buildFallbackOffers(tuning);
 
   const excluded = new Set<string>();
   const choices: OfferChoice[] = [];
@@ -119,22 +118,18 @@ export function buildOffers(
     choices.push({ kind: 'card', card: pick, isUpgrade: pool.availableUpgrades.includes(pick) });
   }
 
-  while (choices.length < offerCount) choices.push(buildFallbackChoice(rng, config.mainSchool, tuning));
+  while (choices.length < offerCount) choices.push(buildFallbackChoice(rng, tuning));
   return choices;
 }
 
-function buildFallbackOffers(mainSchool: string, tuning: OfferTuning): OfferChoice[] {
+function buildFallbackOffers(tuning: OfferTuning): OfferChoice[] {
   return [
     { kind: 'heal', amount: tuning.fallbackHeal },
     { kind: 'gold', amount: tuning.fallbackGold },
-    { kind: 'essence', school: mainSchool, amount: tuning.fallbackEssence },
   ];
 }
 
-function buildFallbackChoice(rng: () => number, mainSchool: string, tuning: OfferTuning): OfferChoice {
-  const [wHeal, wGold] = tuning.fallbackWeights;
-  const r = rng();
-  if (r < wHeal) return { kind: 'heal', amount: tuning.fallbackHeal };
-  if (r < wGold) return { kind: 'gold', amount: tuning.fallbackGold };
-  return { kind: 'essence', school: mainSchool, amount: tuning.fallbackEssence };
+function buildFallbackChoice(rng: () => number, tuning: OfferTuning): OfferChoice {
+  if (rng() < tuning.fallbackHealChance) return { kind: 'heal', amount: tuning.fallbackHeal };
+  return { kind: 'gold', amount: tuning.fallbackGold };
 }

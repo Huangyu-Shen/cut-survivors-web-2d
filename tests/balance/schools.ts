@@ -1,6 +1,6 @@
 // Shared sweep definition for the six playable schools. The `functional` file
-// is a utility pool, not a stance school (essence routing assigns it to the
-// main school), so the six-school matrix mirrors ESSENCE_SCHOOLS.
+// is a utility pool, not a stance school (a utility card pool is assigned to the
+// main school), so the six-school matrix mirrors the stance schools.
 import type { BotReport } from './bot';
 import { playRun } from './bot';
 import { SCHOOL_SEEDS } from './policy';
