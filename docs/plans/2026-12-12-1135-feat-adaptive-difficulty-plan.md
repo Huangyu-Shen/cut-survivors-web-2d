@@ -72,8 +72,8 @@ execution: code
 - **KTD2 系数的合成方式：乘法，四项来源各管各的。** `层基础倍率 × 层内曲线 × 狂暴 × 调节系数`。层基础倍率与狂暴沿用现有数据字段；层内曲线是新的一条随层内时间变化的倍率曲线（先紧后松再收紧）；调节系数在 `[照顾下限, 原味上限]` 内。合成函数是纯函数，单测直接覆盖。
 - **KTD3 系数只作用于新生成的敌人，已在场的敌人不变。** 刷怪时把当时的血量与伤害系数写进敌人，场上敌人的强度不会随调节忽高忽低；计数和刷怪速率每步读系数。首领战开始后调节系数锁定，首领血量与招式伤害读锁定后的值。清理阶段分裂体沿用同一入口取值，不再单独算。
 - **KTD4 玩家「吃力程度」由三个信号合成，且至少两项超过各自阈值才算吃力。** 三个信号：最近 `window` 秒承伤占血量上限的比例；最近 `window` 秒血量低于 `lowHpLine` 的时间占比；击杀落后程度，即 1 减去（窗口内击杀数 ÷ 窗口内刷出数）。「至少两项」是为了区分「打不动」和「只是被打」：只掉血但击杀跟得上，说明玩家在送人头或站桩，不放水。三项按数据里的权重加权后用指数移动平均去抖。刷出数需要新增一个累计计数（`run.enemies` 上记录每次刷出）。信号读取放在 stepRun 第 5 阶段（清理与记录），评估出的系数从下一步的刷怪起生效，遵守「生成 → 移动 → 产出 → 消费 → 清理记录」的固定顺序。
-- **KTD5 防骗放水：下降慢、回升慢、单次低谷不动。** 评估每 `interval` 秒一次，每层开头 `graceSeconds` 秒内不评估；每次系数最多变 `maxStepDown`（放水）或 `maxStepUp`（加难），且放水步长小于加难步长；两次放水之间至少隔 `cooldown` 秒；换层时只带走一半调节量（`carryOver`）；吃力程度必须超过 `easeThreshold` 并连续 `easeHold` 次评估才开始放水；回到 `relaxThreshold` 以下再连续 `relaxHold` 次才回收。数据里有这些字段，没有写死的值。
-- **KTD6 两条线是同一个系数的两端，不是两套代码。** 系数范围 `[-easeMax, +pushMax]`：负端是照顾线，正端是原味线上的小幅加难，0 是基础曲线。平衡机器人需要固定在某一端时通过 run 配置的 `pin` 字段钉死，其余代码不知道有「两条线」。
+- **KTD5 防骗放水：下降慢、回升慢、单次低谷不动。** 评估每 `interval` 秒一次，每层开头 `graceSeconds` 秒内不评估；每次系数最多变一个步长（三种步长见下），放水的步长小于收回的步长；两次放水之间至少隔 `cooldown` 秒；换层时只带走一半调节量（`carryOver`）；吃力程度必须超过 `easeThreshold` 并连续 `easeHold` 次评估才开始放水；回到 `relaxThreshold` 以下再连续 `relaxHold` 次才把已放的水收回（以 `maxStepUp` 回到 0）。**加难方向另有触发：** 吃力程度连续 `pushHold` 次评估低于 `pushThreshold`，且窗口内血量没有低于 `lowHpLine`，才以 `pushStep` 向 `+pushMax` 推进；`pushStep` 不大于 `maxStepDown`（加难最慢）。三条步长各管一件事：`maxStepDown` 只管放水，`maxStepUp` 只管收回放水，`pushStep` 只管小幅加难。数据里有这些字段，没有写死的值。
+- **KTD6 两条线是同一个系数的两端，不是两套代码。** 系数范围 `[-easeMax, +pushMax]`，再按 `scaleWeights` 分别落到 `hp`、`damage`、`count`、`rate` 四项（`hp`、`damage` 权重为 1，`count` 为 0.75，`rate` 与 `count` 同比例），使照顾端血量伤害最多降两成时刷怪数最多降一成半，符合 R4；`easeMax` 初值 0.20，`pushMax` 初值 0.08：负端是照顾线，正端是原味线上的小幅加难，0 是基础曲线。平衡机器人需要固定在某一端时通过 run 配置的 `pin` 字段钉死，其余代码不知道有「两条线」。
 - **KTD7 难度系数不进任何玩家可见文本。** 它可以进内部遥测（给平衡报告用），不进 `src/app` 的界面、战报、图鉴；用一条防护测试扫描 `src/app` 与 `data/ui_text.json` 对系数字段的引用。
 - **KTD8 难度可复现。** 难度模块不使用随机数，只读 run 状态；同种子同数据逐位一致（G8）。
 - **KTD9 敌人种类按层引入由数据控制。** 远程兵 `ranged` 改为 `fromLayer: 2` 并去掉 `layer1OnlyAfter`；第三层沿用护卫和自爆。不新增敌人。
@@ -114,7 +114,7 @@ difficultyScale(run) =
 
 - **Goal:** 难度只有一个入口；行为不变（此时调节系数恒为 0，层内曲线恒为 1）。
 - **Requirements:** R3、R9；AE3。
-- **Files:** 新增 `src/game/difficulty/scale.ts`、`src/game/difficulty/index.ts`；修改 `src/content/characters.ts`（`Layer` 类型去掉倍率字段）、`data/layers.json`（倍率字段搬走）；修改 `src/game/enemies/runtime.ts`、`src/game/world/run.ts`、`src/game/boss/actions.ts`、`src/game/boss/fight.ts`、`src/game/boss/cutexec.ts`、`src/game/boss/cut-math.ts`、`src/game/enemies/elites.ts`、`src/app/offers.ts`（卡牌预览读 `baseDamageScale(layerIndex)`，只含层基础倍率，不含调节，免得预览数字被暗中调节影响）、`src/game/index.ts`；新增测试 `tests/unit/game/difficulty-scale.test.ts`。
+- **Files:** 新增 `src/game/difficulty/scale.ts`、`src/game/difficulty/index.ts`；新增 `data/difficulty.json`（本单元只含 `base.layers` 与 `rage`）、`src/content/difficulty.ts`（解析校验，U2 在其上增加 `curve`、`adaptive`、`bossScaleCap`）、`tests/unit/content/difficulty.test.ts`；修改 `src/content/characters.ts`（`Layer` 类型去掉倍率字段）、`data/layers.json`（倍率字段搬走）、`src/content/index.ts`、`src/app/run-config.ts`（注入 `difficulty`）；修改 `src/game/enemies/runtime.ts`、`src/game/world/run.ts`、`src/game/boss/actions.ts`、`src/game/boss/fight.ts`、`src/game/boss/cutexec.ts`、`src/game/boss/cut-math.ts`、`src/game/enemies/elites.ts`、`src/app/offers.ts`（卡牌预览读 `baseDamageScale(layerIndex)`，只含层基础倍率，不含调节，免得预览数字被暗中调节影响）、`src/game/index.ts`；新增测试 `tests/unit/game/difficulty-scale.test.ts`。
 - **Approach:** `difficultyScale(run)` 先只合成「层基础 × 狂暴」，返回 `{hp, damage, count, rate}`；上述 8 处全部改为读它；`rageMultipliers` 与 `isFrenzied` 保持在 `src/game/layers/spawner.ts`（供难度模块调用），其余文件不再直接调用 `rageMultipliers`，`isFrenzied` 仅供遥测。防护靠类型：`Layer` 上不再有倍率字段，直接读它们的代码编译失败；另加一条文本扫描测试 `tests/unit/tools/difficulty-single-entry.test.ts` 兜住 `rageMultipliers(` 的外部调用。已有违规点在本单元全部清掉，已知债为 0，不留白名单。
 - **Test Scenarios:** 第一层第 100 秒的系数等于改动前的 `layer.hpMultiplier * rage.hp`；首领战里读到的伤害系数与改动前相等；分裂体血量系数与清理阶段原来一致；在临时文件里加一处 `rageMultipliers(` 外部调用，文本扫描测试会变红（先看它红再看它绿）；卡牌预览在调节系数不为 0 时数字不变。
 - **Verification:** 全量 `npx vitest run` 通过；`npm run balance` 里 G8 逐位一致；改动前后同种子机器人单局结果完全相同（行为不变）。
@@ -123,16 +123,16 @@ difficultyScale(run) =
 
 - **Goal:** 难度系数随层内时间先紧后松再收紧；评估器按玩家表现在 `[-easeMax, +pushMax]` 内缓慢滑动；首领战锁定。
 - **Requirements:** R1、R4、R5、R7；AE1、AE4、AE5、AE6。
-- **Files:** 新增 `data/difficulty.json`、`src/content/difficulty.ts`（解析校验，导出 `DIFFICULTY`）、`src/game/difficulty/adaptive.ts`（评估器）、`src/game/difficulty/curve.ts`；修改 `src/game/world/run.ts`（`run.difficulty` 状态与第 5 阶段调用）、`src/app/run-config.ts`（注入 `difficulty`）、`src/content/index.ts`；测试 `tests/unit/content/difficulty.test.ts`、`tests/unit/game/difficulty-adaptive.test.ts`、`tests/unit/game/difficulty-curve.test.ts`。
-- **Approach:** 数据文件字段：`curve`（每层一条 `[层内秒, 倍率]` 点列）、`adaptive: { interval, window, graceSeconds, cooldown, carryOver, easeMax, pushMax, maxStepDown, maxStepUp, easeThreshold, easeHold, relaxThreshold, relaxHold, lowHpLine, smoothing, signalThresholds: {taken, lowHp, killLag}, minSignals, weights: {taken, lowHp, killLag}, lockInBoss }`，`base.layers[i]: { hp, damage }`，`rage: { hpPerMinute, damagePerMinute }`，`bossScaleCap`。解析时校验范围（阈值在 0 到 1、`maxStepDown < maxStepUp` 等）并报清楚的错误。评估器按 KTD4、KTD5 实现，纯状态机。层内曲线的初值见 U6。`run.difficulty` 在 `createRun` 里初始化，由评估器单独写，其他模块只读。
-- **Test Scenarios:** AE4：喂入「持续吃力」信号，系数降到 `-easeMax` 后不再降；喂入「表现很好」，升到 `+pushMax` 后不再升；每次变化不超过对应步长；AE5：`run.phase` 变为 `'boss'` 后任何信号下系数不变；AE6：一个评估周期内受到大量伤害随后恢复，系数最多变一个步长，且不满足 `easeHold` 时完全不动；层内曲线在每层开头大于中段、首领前收紧；解析器拒绝缺字段与越界值，错误信息包含字段名与文件名。
+- **Files:** 扩展 `data/difficulty.json` 与 `src/content/difficulty.ts`（增加 `curve`、`adaptive`、`bossScaleCap`）、新增 `src/game/difficulty/adaptive.ts`（评估器）、`src/game/difficulty/curve.ts`；修改 `src/game/world/run.ts`（`run.difficulty` 状态与第 5 阶段调用）、测试 `tests/unit/content/difficulty.test.ts`（补充新字段校验）、`tests/unit/game/difficulty-adaptive.test.ts`、`tests/unit/game/difficulty-curve.test.ts`。
+- **Approach:** 数据文件字段：`curve`（每层一条 `[层内秒, 倍率]` 点列）、`adaptive: { interval, window, graceSeconds, cooldown, carryOver, easeMax, pushMax, maxStepDown, maxStepUp, pushStep, easeThreshold, easeHold, relaxThreshold, relaxHold, pushThreshold, pushHold, scaleWeights: {hp, damage, count, rate}, lowHpLine, smoothing, signalThresholds: {taken, lowHp, killLag}, minSignals, weights: {taken, lowHp, killLag}, lockInBoss }`，`base.layers[i]: { hp, damage }`，`rage: { hpPerMinute, damagePerMinute }`，`bossScaleCap`。解析时校验范围（阈值在 0 到 1、`maxStepDown < maxStepUp` 等）并报清楚的错误。评估器按 KTD4、KTD5 实现，纯状态机。层内曲线的初值见 U6。`run.difficulty` 在 `createRun` 里初始化，由评估器单独写，其他模块只读。
+- **Test Scenarios:** AE4：喂入「持续吃力」信号，系数降到 `-easeMax` 后不再降；喂入「表现很好」，升到 `+pushMax` 后不再升；每次变化不超过对应步长；AE5：`run.phase` 变为 `'boss'` 后任何信号下系数不变；AE6：一个评估周期内受到大量伤害随后恢复，系数最多变一个步长，且不满足 `easeHold` 时完全不动；各项最大降幅不超过 R4 的数字（血量伤害 20%、刷怪 15%）；加难方向：喂入「表现很好」信号满 `pushHold` 次后才开始以 `pushStep` 上升；层内曲线在每层开头大于中段、首领前收紧；解析器拒绝缺字段与越界值，错误信息包含字段名与文件名。
 - **Verification:** 新增测试全绿；`tests/unit/tools/no-hardcoded-constants.test.ts` 通过；先让评估器的「首领锁定」暂时失效，确认 AE5 的测试变红，再恢复。
 
 ### U3. 敌人种类按层引入
 
 - **Goal:** 第一层没有远程兵，第二层起出现，同屏上限保留。
 - **Requirements:** R2；AE2。
-- **Files:** 修改 `data/enemies.json`（`ranged`：`fromLayer: 2`，去掉 `layer1OnlyAfter`，第二层加 `minLayerTime` 约 30 秒，让第二层开头不叠压）；测试 `tests/unit/game/spawner.test.ts`、`tests/unit/game/enemy-behaviours.test.ts` 里依赖第一层远程兵的断言按新规则改写。
+- **Files:** 修改 `data/enemies.json`（`ranged`：`fromLayer: 2`，去掉 `layer1OnlyAfter`，不加 `minLayerTime`，保持「第二层起出现」的字面；第二层开头的压力由层内曲线控制）；测试 `tests/unit/game/spawner.test.ts`、`tests/unit/game/enemy-behaviours.test.ts` 里依赖第一层远程兵的断言按新规则改写。
 - **Approach:** 只改数据。核对 `src/game/layers/spawner.ts` 的 `pickEnemy` 对 `fromLayer` 的处理已支持，不改代码；若有测试夹具依赖第一层远程兵，改夹具到第二层。
 - **Test Scenarios:** 第一层第 100、300、600 秒各抽样 2000 次刷怪池，不出现 `ranged`；第二层同样条件下出现且尊重 `maxOnScreen`；第三层沿用护卫和自爆。
 - **Verification:** `spawner.test.ts` 等通过；`npm run balance` 里 G7 的敌人覆盖不退步。
@@ -151,8 +151,8 @@ difficultyScale(run) =
 - **Goal:** 难度系数只进内部遥测，不进玩家可见文本；平衡机器人能钉死系数。
 - **Requirements:** R6、R8；AE7、AE8。
 - **Files:** 修改 `src/game/world/contracts.ts`（遥测里增加每层各阶段的系数摘要，仅给平衡报告）、`src/game/difficulty/adaptive.ts`（`pin` 支持）、`src/app/run-config.ts`（`difficultyPin` 选项，默认不钉）、`tests/balance/bot.ts`（接受 `difficultyPin`）；新增防护测试 `tests/unit/tools/difficulty-hidden.test.ts`。
-- **Approach:** 防护测试扫描 `src/app/**` 与 `data/ui_text.json`：不得出现对难度模块导出或 `run.difficulty` 的引用。`pin` 取值 `'ease' | 'push' | 'base'`，只在配置里存在，玩家正式游戏入口不传。
-- **Test Scenarios:** 防护测试在临时文件里引用 `run.difficulty` 会变红；`pin: 'ease'` 时系数从第一步起等于 `-easeMax`；`pin` 未设时行为等于自然调节；报告 JSON 里有每层系数摘要，战报文本里没有。
+- **Approach:** 防护测试扫描玩家可见的文本与渲染：`src/app` 下的界面、战报、图鉴渲染文件，以及 `data/ui_text.json`，不得出现对 `run.difficulty` 或难度系数的引用。`src/app/offers.ts`（只允许读 `baseDamageScale`）与 `src/app/run-config.ts`（只允许注入难度配置与 `difficultyPin`）是明确列出的允许点，测试里写成白名单并说明原因。`pin` 取值 `'ease' | 'push' | 'base'`，只在配置里存在，玩家正式游戏入口不传。
+- **Test Scenarios:** 防护测试在界面文件里引用 `run.difficulty` 会变红，`offers.ts` 引用 `baseDamageScale` 不变红；`pin: 'ease'` 时系数从第一步起等于 `-easeMax`；`pin` 未设时行为等于自然调节；报告 JSON 里有每层系数摘要，战报文本里没有。
 - **Verification:** 全量测试通过；Playwright `polish`、`readability`、`playthrough` 仍通过（`npm run build:single` 后）。
 
 ### U6. 平衡检查按两端重设，调基础曲线
@@ -192,6 +192,8 @@ difficultyScale(run) =
 - **测试结果难复现：** 调节系数由 run 状态决定，机器人用 `pin` 钉死；自然调节只在专门的评估器测试里验证。
 - **首领血量叠加过难：** 首领血量同时受等级修正、已剪卡数项和调节系数影响；U4 用 `bossScaleCap` 封顶，并在 U6 用 G3 复测。
 - **分支依赖：** 本计划叠在 `feat/cut-collage-pr3` 之后；该分支的平衡检查当前是红的（G2–G7，新牌组未调），其中一部分由本计划的曲线重做解决，剩余部分（卡牌数值）若 U6 仍过不了，按 Stop Conditions 停下汇报，由负责人决定先调卡牌还是调曲线。
+- **新生成才带系数，曲线下降时场上旧敌人偏强：** 层内曲线从紧到松时，已刷出的敌人保留出生时的较高血量，松弛段手感比曲线滞后。U6 度量先紧后松时要按「出生时间」归因，必要时缩短曲线下降段的坡度。
+- **评估器字段多、只有机器人能调：** 字段约 20 个，初值靠推理；U6 之后由黄鱼试玩 1–2 局再微调，机器人只作对比。
 - **放水预算未设：** 独立方案建议每局放水总量设预算；本计划用 `cooldown` 与 `carryOver` 控制，不另设预算，U6 若发现仍被刷再加。
 
 ## Sources & Research
