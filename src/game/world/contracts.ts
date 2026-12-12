@@ -121,6 +121,10 @@ export interface LayerTelemetry {
   bossSummonedAt?: number;
   bossClearedAt?: number;
   frenzied?: boolean;
+  /** Hidden adjustment at the last evaluation on this floor; for balance reports only. */
+  difficultyLevel?: number;
+  /** Smoothed struggle reading at that evaluation; for balance reports only. */
+  difficultyStrain?: number;
 }
 
 export interface DeathSource {

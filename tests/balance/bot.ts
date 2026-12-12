@@ -33,6 +33,8 @@ export interface BotOptions {
   cutPolicy?: 'smart' | 'never';
   /** Buy, refresh and heal at the merchant. */
   shopPolicy?: 'smart' | 'never';
+  /** Hold the hidden difficulty adjustment at one end instead of letting it follow the bot. */
+  difficultyPin?: 'ease' | 'push' | 'base';
 }
 
 /** One BOSS fight observed in the run. */
@@ -544,7 +546,7 @@ function layerRecords(run: Run, end: number): LayerRecord[] {
  */
 export function playRun(options: BotOptions): BotReport {
   const character = characterById(options.character ?? 'sword-precision');
-  const run = createRun({ character, ...buildRunConfig(options.seed) });
+  const run = createRun({ character, ...buildRunConfig(options.seed), ...(options.difficultyPin ? { difficultyPin: options.difficultyPin } : {}) });
   const mainSchool = options.mainSchool ?? character.school;
   const limit = options.limit ?? 30 * 60;
   const cutPolicy = options.cutPolicy ?? 'smart';

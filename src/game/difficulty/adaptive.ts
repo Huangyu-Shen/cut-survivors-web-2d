@@ -121,4 +121,6 @@ export function stepDifficulty(run: Run, dt: number): void {
     state.level = Math.min(tuning.pushMax, state.level + tuning.pushStep);
     state.pushStreak = 0;
   }
+  const stat = run.telemetry.layerStats.find(s => s.layerIndex === run.layerIndex);
+  if (stat) { stat.difficultyLevel = state.level; stat.difficultyStrain = state.strain; }
 }

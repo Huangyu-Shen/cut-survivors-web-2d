@@ -132,3 +132,13 @@ describe('the table', () => {
     expect(A.pushStep).toBeLessThanOrEqual(A.maxStepDown);
   });
 });
+
+describe('telemetry', () => {
+  it('records the level and strain on the floor\'s own record at each evaluation', () => {
+    const run = freshRun();
+    play(run, 200, struggling);
+    const stat = run.telemetry.layerStats.find(s => s.layerIndex === 0)!;
+    expect(stat.difficultyLevel).toBe(run.difficulty.level);
+    expect(stat.difficultyStrain).toBeGreaterThan(0);
+  });
+});
