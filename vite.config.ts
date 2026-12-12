@@ -25,5 +25,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // Simulation tests step thousands of frames; a loaded machine must not turn that into a failure.
+    testTimeout: 30_000,
   },
 }));

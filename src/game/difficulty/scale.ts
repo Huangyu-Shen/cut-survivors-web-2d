@@ -3,6 +3,7 @@
 // strength, so a later change to how hard the game is lands here and nowhere else.
 // The numbers arrive as `run.difficultyTuning` (from data/difficulty.json).
 import type { DifficultyTuning } from '../../content';
+import { curveAt } from './curve';
 import { rageProgress } from '../layers/spawner';
 import { currentLayer, layerTime, type Run } from '../world/run';
 
@@ -54,10 +55,14 @@ export function difficultyScale(run: Run): Scale {
   const tuning = run.difficultyTuning;
   const base = baseScale(tuning, run.layerIndex);
   if (!tuning) return base;
-  const { minutesAfterCap } = rageProgress(currentLayer(run), layerTime(run));
+  const seconds = layerTime(run);
+  const { minutesAfterCap } = rageProgress(currentLayer(run), seconds);
+  const curve = curveAt(tuning.curve[run.layerIndex] ?? [], seconds);
+  const level = run.difficulty.level, weights = tuning.adaptive.scaleWeights;
   return {
-    ...base,
-    hp: base.hp * (1 + tuning.rage.hpPerMinute * minutesAfterCap),
-    damage: base.damage * (1 + tuning.rage.damagePerMinute * minutesAfterCap),
+    hp: base.hp * curve * (1 + tuning.rage.hpPerMinute * minutesAfterCap) * (1 + level * weights.hp),
+    damage: base.damage * curve * (1 + tuning.rage.damagePerMinute * minutesAfterCap) * (1 + level * weights.damage),
+    count: 1 + level * weights.count,
+    rate: 1 + level * weights.rate,
   };
 }

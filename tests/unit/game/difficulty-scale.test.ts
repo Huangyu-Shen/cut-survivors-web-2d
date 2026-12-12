@@ -13,12 +13,26 @@ function runOn(floor: number, tuning: DifficultyTuning | null = DIFFICULTY) {
 }
 
 describe('difficultyScale', () => {
-  it('gives each floor its base column before the crowd reaches the cap', () => {
+  it('gives each floor its base column times its opening curve value before the crowd reaches the cap', () => {
     LAYERS.forEach((_, floor) => {
       const run = runOn(floor);
       const base = DIFFICULTY.baseLayers[floor]!;
-      expect(difficultyScale(run)).toMatchObject({ hp: base.hp, damage: base.damage, count: 1, rate: 1 });
+      const open = DIFFICULTY.curve[floor]![0]![1];
+      expect(difficultyScale(run)).toMatchObject({ count: 1, rate: 1 });
+      expect(difficultyScale(run).hp).toBeCloseTo(base.hp * open);
+      expect(difficultyScale(run).damage).toBeCloseTo(base.damage * open);
     });
+  });
+
+  it('follows the adjustment level on every stat by its weight', () => {
+    const run = runOn(0);
+    const flat = difficultyScale(run);
+    const w = DIFFICULTY.adaptive.scaleWeights;
+    run.difficulty.level = -DIFFICULTY.adaptive.easeMax;
+    const eased = difficultyScale(run);
+    expect(eased.hp).toBeCloseTo(flat.hp * (1 - DIFFICULTY.adaptive.easeMax * w.hp));
+    expect(eased.count).toBeCloseTo(1 - DIFFICULTY.adaptive.easeMax * w.count);
+    expect(eased.rate).toBeCloseTo(1 - DIFFICULTY.adaptive.easeMax * w.rate);
   });
 
   it('grows hp and damage by their per-minute share once the cap has been held', () => {
@@ -26,8 +40,9 @@ describe('difficultyScale', () => {
     const base = DIFFICULTY.baseLayers[0]!;
     run.clock.elapsed = run.layerStart + timeAtTargetCap(LAYERS[0]!) + 120;
     const scale = difficultyScale(run);
-    expect(scale.hp).toBeCloseTo(base.hp * (1 + 2 * DIFFICULTY.rage.hpPerMinute));
-    expect(scale.damage).toBeCloseTo(base.damage * (1 + 2 * DIFFICULTY.rage.damagePerMinute));
+    const last = DIFFICULTY.curve[0]!.at(-1)![1];
+    expect(scale.hp).toBeCloseTo(base.hp * last * (1 + 2 * DIFFICULTY.rage.hpPerMinute));
+    expect(scale.damage).toBeCloseTo(base.damage * last * (1 + 2 * DIFFICULTY.rage.damagePerMinute));
   });
 
   it('leaves the BOSS moves on the floor base, not on the rage growth', () => {

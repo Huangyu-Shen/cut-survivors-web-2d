@@ -133,6 +133,8 @@ export interface EnemyRuntime {
   /** Caster ids of elites removed in the current Cleanup step, purged in the same step. */
   deadEliteCasters: number[];
   rageMiniElitesSpawned: number;
+  /** Every enemy the field spawner has put out; the adjustment compares it with the kills. */
+  spawned: number;
 }
 
 export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
@@ -149,6 +151,7 @@ export function createEnemyRuntime(spawnInterval = 0, cap = 0): EnemyRuntime {
     eliteWarnings: [],
     deadEliteCasters: [],
     rageMiniElitesSpawned: 0,
+    spawned: 0,
   };
 }
 
@@ -302,6 +305,7 @@ export function stepSpawn(
     e.maxHp = e.hp;
     e.damage *= scale.damage;
     counts.set(def.id, (counts.get(def.id) ?? 0) + 1);
+    runtime.spawned++;
   };
 
   if (run.phase === 'field' && layer.hordeWaves) {

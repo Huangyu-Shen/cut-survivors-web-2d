@@ -12,7 +12,7 @@ import { createEnemyRuntime, enemyTargetKind, nearestEnemy, cleanupDead, stepPen
 import { stepEnemiesMoveOnly, materializeEnemyShots, type EnemyShot } from '../enemies/ai';
 import { stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from '../enemies/elites';
 import { isFrenzied } from '../layers/spawner';
-import { difficultyScale } from '../difficulty';
+import { difficultyScale, stepDifficulty, createDifficultyState, type DifficultyPin, type DifficultyState } from '../difficulty';
 import { fillField, launch, makeField, stepBullets, type Bullet, type Field } from '../combat/bullets';
 import { materializeSpawns, type SpawnRequest } from '../combat/spawns';
 import { reapZones, stepZones } from '../combat/zones';
@@ -195,6 +195,8 @@ export interface Run {
   readonly ai: AiTuning | null;
   readonly bossScaling: BossScalingTuning | null;
   readonly difficultyTuning: DifficultyTuning | null;
+  /** The hidden adjustment; written only by src/game/difficulty. */
+  readonly difficulty: DifficultyState;
   readonly summonTuning: SummonTuning | null;
   readonly pickupTuning: PickupTuning | null;
   readonly zoneTuning?: ZoneTuning | null;
@@ -253,6 +255,8 @@ export interface RunOptions {
   bossScaling?: BossScalingTuning;
   /** How strong the enemies are on each floor and how that grows; read through src/game/difficulty. */
   difficulty?: DifficultyTuning;
+  /** Holds the hidden adjustment at one end; for balance runs only. */
+  difficultyPin?: DifficultyPin;
   /** Summon limits and defaults. */
   summonTuning?: SummonTuning;
   /** Pickup drop chances and radii. */
@@ -368,6 +372,7 @@ export function createRun(options: RunOptions): Run {
     ai: options.ai ?? null,
     bossScaling: options.bossScaling ?? null,
     difficultyTuning: options.difficulty ?? null,
+    difficulty: createDifficultyState(options.difficulty?.adaptive ?? null, options.difficultyPin ?? null),
     summonTuning: options.summonTuning ?? null,
     pickupTuning: options.pickupTuning ?? null,
     zoneTuning: options.zoneTuning ?? null,
@@ -576,6 +581,7 @@ export function stepRun(run: Run, move: Move, dt: number): void {
   run.kills += run.killEvents.length;
   for (const kill of run.killEvents) if (kill.reward) run.eliteRewards = (run.eliteRewards ?? 0) + 1;
   run.enemies.killsThisStep.length = 0;
+  stepDifficulty(run, dt);
 
   if (run.player.hp <= 0 && (run.phase === 'field' || run.phase === 'boss')) {
     if (!tryRevive(run)) {
