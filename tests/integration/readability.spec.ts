@@ -245,7 +245,7 @@ test.describe('Area C readability (M1)', () => {
     // A long card-face line wraps; the live rows must flow below it, never overlap it.
     const debt = await page.evaluate(() => {
       const g = window.game!, r = g.state as any;
-      const card = (r.boss.cards as any[]).find((node: any) => node.id === 'e_debtblade');
+      const card = (r.boss.cards as any[]).find((node: any) => node.id === 'p_resonance');
       if (!card) throw new Error('the long-text fixture card is missing');
       r.cardStates.push({ card, level: 0, source: 3, wait: 0 });
       r.cards.owned.push(card.id);
@@ -279,7 +279,7 @@ test.describe('Area C readability (M1)', () => {
     // A real summon card deploys, shows its redeploy countdown, then returns to steady state.
     const first = await page.evaluate(() => {
       const r = window.game!.state as any;
-      const duck = (r.boss.cards as any[]).find(c => c.id === 's_duck');
+      const duck = (r.boss.cards as any[]).find(c => c.id === 'w_drone');
       if (!duck) throw new Error('the summon fixture card is missing');
       r.cardStates.push({ card: duck, level: 0, source: 3, wait: 0 });
       return duck.name;
@@ -325,8 +325,11 @@ test.describe('Area C readability (M1)', () => {
       const dummy = r.enemies.enemies[0];
       for (let i = 0; i < 700; i++) {
         for (let j = r.enemies.enemies.length - 1; j >= 0; j--) if (r.enemies.enemies[j] !== dummy) r.enemies.enemies.splice(j, 1);
-        dummy.x = r.player.x + 70; dummy.y = r.player.y;
-        // Keep the deployed units alive so the per-kind cap fills and the card truly waits.
+        // Park the dummy beyond the summon seek radius: with no enemy in reach the card cannot
+        // redeploy once its clock ends, so the countdown must clear (a card at its per-kind cap
+        // behaves the same, but no summon card here reaches the cap inside the step budget).
+        const seekGap = r.summonTuning.seekRadius + 100;
+        dummy.x = r.player.x + (r.player.x < 800 ? seekGap : -seekGap); dummy.y = r.player.y;
         for (const s of r.summons) s.hp = 1_000_000_000;
         r.player.safeFor = 1_000_000;
         g.step(1, false);
@@ -507,10 +510,11 @@ test.describe('Area C readability (M1)', () => {
       const homing = book.find(c => c.id === r.startingWeapon);
       const attacks = [homing, ...book.filter(c => c.slot === 'attack' && c.id !== homing.id).slice(0, 5)];
       const supports = book.filter(c => c.slot === 'support').slice(0, 6);
+      // Seven sealed cards (more than the two summary lines hold) so the count collapse is exercised.
       const sealed = [
-        ...book.filter(c => c.slot === 'attack' && !attacks.includes(c)).slice(0, 4),
-        ...book.filter(c => c.slot === 'support' && !supports.includes(c)).slice(0, 3),
-      ];
+        ...book.filter(c => c.slot === 'attack' && !attacks.includes(c)),
+        ...book.filter(c => c.slot === 'support' && !supports.includes(c)),
+      ].slice(0, 7);
       r.cardStates = [...attacks, ...supports].map((card, i) => ({ card, level: 0, source: i, wait: 0 }));
       r.cards.owned = [...attacks, ...supports].map(c => c.id);
       r.cards.sealed = sealed.map(c => c.id);
@@ -551,7 +555,7 @@ test.describe('Area C readability (M1)', () => {
     expect(sheet.text, 'a full loadout is never clipped').not.toContain('等 6 张');
     expect(values.attack.split('\n'), 'six attack cards take two lines').toHaveLength(2);
     expect(values.attack.split('\n').join('、')).toBe(names.attack.map(name => `${name} Lv1`).join('、'));
-    expect(values.support.split('\n'), 'six support cards take two lines').toHaveLength(2);
+    expect(values.support.split('\n'), 'the support cards wrap three to a line').toHaveLength(Math.ceil(names.support.length / 3));
     expect(values.support.split('\n').join('、')).toBe(names.support.map(name => `${name} Lv1`).join('、'));
     expect(values.sealed, 'seven sealed cards still collapse to a count').toContain('等 7 张');
     expect(sheet.text, `the top-damage row names ${setup.name}`).toContain(`${setup.name} · 100%`);
@@ -583,7 +587,7 @@ test.describe('Area C readability (M1)', () => {
       const r = window.game!.state as any;
       const book: any[] = r.boss.cards;
       const homing = book.find(c => c.id === r.startingWeapon);
-      const chain = book.find(c => c.id === 'w_chain');
+      const chain = book.find(c => c.id === 'w_volley');
       if (!homing || !chain) throw new Error('the attribution fixture cards are missing');
       r.cardStates = [
         { card: homing, level: 0, source: 0, wait: 0 },
@@ -745,7 +749,7 @@ test.describe('Area C readability (M1)', () => {
     test.setTimeout(120_000);
     const errors: string[] = [];
     await open(page, 'manual=1&seed=7&scene=play', errors);
-    await page.evaluate(() => {
+    const heldCount = await page.evaluate(() => {
       const r = window.game!.state as any;
       const book: any[] = r.boss.cards;
       const attack = book.filter(c => c.slot === 'attack').slice(0, 9);
@@ -763,6 +767,7 @@ test.describe('Area C readability (M1)', () => {
       Object.assign(r.merchant, { phase: 'present', x: r.player.x - 3000, y: r.player.y });
       r.player.hp = r.player.maxHp = 1e9;
       window.game!.step(20, true);
+      return attack.length + support.length;
     });
     const float = page.locator('.dmg-float');
     const measure = () => page.evaluate(() => {
@@ -778,7 +783,7 @@ test.describe('Area C readability (M1)', () => {
       await expect(float).toHaveAttribute('data-mode', mode);
       await finishAnimations(page);
       const { panel, others, rows, view } = await measure();
-      expect(rows.length, 'every source has a row').toBeGreaterThanOrEqual(16);
+      expect(rows.length, 'every source has a row').toBeGreaterThanOrEqual(heldCount + 1);
       for (const row of rows) {
         expect(row.top).toBeGreaterThanOrEqual(0);
         expect(row.bottom).toBeLessThanOrEqual(view.h);
@@ -824,8 +829,9 @@ test.describe('Area C readability (M1)', () => {
       const book: any[] = r.boss.cards;
       const attacks = book.filter((c: any) => c.slot === 'attack');
       const supports = book.filter((c: any) => c.slot === 'support');
-      const held = [...attacks.slice(0, 6), ...supports.slice(0, 6)];
-      const sealed = [attacks[6], attacks[7], supports[6]].filter(Boolean);
+      const caps = { attack: 6, support: 6 };
+      const held = [...attacks.slice(0, caps.attack), ...supports.slice(0, caps.support)];
+      const sealed = [attacks[6], attacks[7], attacks[8]];
       r.cardStates = held.map((card: any, i: number) => ({ card, level: i % 4, source: i, wait: 0 }));
       r.cards.owned = held.map((card: any) => card.id);
       r.cards.sealed = sealed.map((card: any) => card.id);
@@ -848,9 +854,9 @@ test.describe('Area C readability (M1)', () => {
       r.player.hp = 0;
       r.player.safeFor = 0;
       g.step(1, true);
-      return { held: held.length, sealed: sealed.length, cutNames: sealed.map((card: any) => card.name) };
+      return { supportCount: supports.length, held: held.length, sealed: sealed.length, cutNames: sealed.map((card: any) => card.name) };
     });
-    expect(setup.held).toBe(12);
+    expect(setup.held, 'six attack cards plus every support card in the deck').toBe(6 + setup.supportCount);
     expect(setup.sealed).toBe(3);
     await expect.poll(() => page.evaluate(() => window.game!.scene)).toBe('settlement');
     await page.waitForTimeout(700);
@@ -912,14 +918,18 @@ test.describe('Area C readability (M1)', () => {
     await shot(page, 'c-m2-settlement.png');
 
     // Max loadout pages: the cuts move to the last page, still inside the paper.
+    // The "已剪卡" heading row may close an earlier page while its cards open the last one,
+    // so the heading is looked for on every page walked through.
+    let sawCutHeading = false;
     for (let i = 0; i < 6; i++) {
       const text = await page.evaluate(() => document.body.innerText);
+      if (text.includes('已剪卡')) sawCutHeading = true;
       const pageNo = text.match(/第 (\d+) \/ (\d+) 页/);
       if (!pageNo || pageNo[1] === pageNo[2]) break;
       await page.getByRole('button', { name: '下一页' }).click();
     }
     await finishAnimations(page);
-    expect(await page.getByText('已剪卡').count(), 'the cut list is reachable by paging').toBeGreaterThan(0);
+    expect(sawCutHeading, 'the cut list is reachable by paging').toBe(true);
     for (const name of setup.cutNames) await expect(page.getByText(name, { exact: false }).first()).toBeVisible();
     checkLayout(await layout());
 
@@ -1188,7 +1198,7 @@ test.describe('Area C readability (M1)', () => {
       }
     });
     const TABS: Record<string, string> = {
-      precision: '点杀', barrage: '弹幕', melee: '近战', element: '元素', summon: '召唤', guard: '护盾', functional: '通用',
+      shot: '投射', blast: '引爆', orbit: '环绕近战', summon: '召唤触发', functional: '通用',
     };
     await open(page, 'manual=1', errors);
     await expect(page.getByRole('button', { name: '开始游戏' })).toBeVisible();
@@ -1302,29 +1312,11 @@ test.describe('Area C readability (M1)', () => {
     expect(lockedTab.body).not.toContain(lockedCard.name);
     expect(lockedTab.only).not.toContain(lockedCard.name);
 
-    // The functional school really flips to page two, and its pager contrast flips too.
+    // The functional school is the smallest tab: every card fits one page, so no pager is drawn.
+    // (No school holds more than the 12-tile page size any more, so page flipping is covered by unit tests.)
     await page.getByRole('button', { name: '通用', exact: true }).click();
-    await expect(page.getByText('第 1 / 2 页')).toBeVisible();
-    expect(await page.locator('.codex-grid .codex-tile').count()).toBe(12);
-    const pageOneColors = await page.evaluate(() => {
-      const bg = (selector: string) => {
-        const pp = document.querySelector<HTMLElement>(`${selector} .pp-face`);
-        return pp ? getComputedStyle(pp).backgroundColor : '';
-      };
-      return { prev: bg('.codex-prev'), next: bg('.codex-next') };
-    });
-    expect(pageOneColors.prev).not.toBe(pageOneColors.next);
-    await page.getByRole('button', { name: '下一页' }).click();
-    await expect(page.getByText('第 2 / 2 页')).toBeVisible();
-    expect(await page.locator('.codex-grid .codex-tile').count()).toBe(4);
-    const pageTwoColors = await page.evaluate(() => {
-      const bg = (selector: string) => {
-        const pp = document.querySelector<HTMLElement>(`${selector} .pp-face`);
-        return pp ? getComputedStyle(pp).backgroundColor : '';
-      };
-      return { prev: bg('.codex-prev'), next: bg('.codex-next') };
-    });
-    expect(pageTwoColors.prev).not.toBe(pageTwoColors.next);
+    expect(await page.locator('.codex-grid .codex-tile').count()).toBe(book.filter((card: any) => card.school === 'functional').length);
+    await expect(page.getByRole('button', { name: '下一页' })).toHaveCount(0);
     await shot(page, 'c-m3-codex-page2.png');
 
     // The eighth tab shows the real BOSS, its moves and the data-driven critical share.
