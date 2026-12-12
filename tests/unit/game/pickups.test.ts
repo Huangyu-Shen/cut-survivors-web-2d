@@ -5,7 +5,7 @@ import {
 } from '../../../src/content';
 import {
   EVT_EXPLOSION, EVT_LEVEL_UP, EVT_PICKUP, applyOffer, collectGroundXpForBoss, createRun,
-  curveValue, effectiveLevel, enterPortal, grantKillRewards, pickupRadius, sealUnownedCard,
+  curveValue, effectiveLevel, enterPortal, grantKillRewards, pickupRadius,
   spawnPickup, stepPickups, stepRun,
 } from '../../../src/game';
 import { refreshRunStats } from '../../../src/game';

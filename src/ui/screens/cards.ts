@@ -192,7 +192,7 @@ export async function showChoice(stage: HTMLElement, view: ChoiceView): Promise<
     const done0 = view.cutDone !== undefined;
     label(strip.face, done0 ? '再挑一张' : view.title ?? '剪，还是留？', 42, 26, 'serif s64');
     label(strip.face, done0 ? view.cutDone! : view.elite ? '打倒精英的奖励：免费挑一张。' : '选一张让自己变强；', 540, 34, 'serif s21');
-    label(strip.face, done0 ? '从剩下的里面选一张带走；3 秒内可以撤销刚才的贴纸。' : '也可以先剪一张没拿过的卡，把它的词条贴到你的卡上。', 540, 74, 'serif red s21');
+    label(strip.face, done0 ? (view.undo ? `从剩下的里面选一张带走；${view.undo.seconds} 秒内可以撤销刚才的贴纸。` : '从剩下的里面选一张带走。') : '也可以先剪一张没拿过的卡，把它的词条贴到你的卡上。', 540, 74, 'serif red s21');
     label(strip.face, '碎纸', 1240, 54, 'serif mid s21');
     label(strip.face, `×${view.scraps}`, 1350, 28, 'num s58', 'center');
     const hints = [view.hints?.upgrade, view.hints?.cut, view.hints?.notice].filter((text): text is string => Boolean(text)).join('　·　');
