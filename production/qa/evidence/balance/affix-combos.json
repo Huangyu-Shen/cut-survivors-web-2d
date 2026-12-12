@@ -1,9 +1,9 @@
 {
   "level": 3,
-  "line": 5799,
-  "median": 3866,
-  "gainLine": 1.8268348623853212,
-  "combos": 203,
+  "line": 5706.164833333334,
+  "median": 3804.1098888888896,
+  "gainLine": 1.8189666718218962,
+  "combos": 189,
   "over": [],
   "all": [
     {
@@ -12,8 +12,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 4555,
-      "gain": 0.6529529816513762
+      "power": 4338.009194444444,
+      "gain": 0.6175841716369106
     },
     {
       "card": "w_homing",
@@ -21,8 +21,8 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 10148,
-      "gain": 1.4547018348623852
+      "power": 10261.340138888887,
+      "gain": 1.4608639506057723
     },
     {
       "card": "w_homing",
@@ -30,8 +30,8 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 10724,
-      "gain": 1.537270642201835
+      "power": 10786.408444444447,
+      "gain": 1.5356157226754614
     },
     {
       "card": "w_homing",
@@ -39,8 +39,8 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 10244,
-      "gain": 1.4684633027522935
+      "power": 10342.220305555555,
+      "gain": 1.4723785206524793
     },
     {
       "card": "w_homing",
@@ -48,8 +48,8 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 10724,
-      "gain": 1.537270642201835
+      "power": 10786.408444444447,
+      "gain": 1.5356157226754614
     },
     {
       "card": "w_homing",
@@ -57,8 +57,8 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 11120,
-      "gain": 1.5940366972477065
+      "power": 11153.77166666667,
+      "gain": 1.5879156835829977
     },
     {
       "card": "w_homing",
@@ -66,8 +66,8 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 10944,
-      "gain": 1.5688073394495412
+      "power": 10989.1265,
+      "gain": 1.5644758418694122
     },
     {
       "card": "w_homing",
@@ -75,8 +75,8 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 10532,
-      "gain": 1.5097477064220184
+      "power": 10593.8605,
+      "gain": 1.5082034795381247
     },
     {
       "card": "w_homing",
@@ -84,17 +84,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 10944,
-      "gain": 1.5688073394495412
-    },
-    {
-      "card": "w_homing",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 2989,
-      "gain": 0.4660746812386157
+      "power": 10989.1265,
+      "gain": 1.5644758418694122
     },
     {
       "card": "w_homing",
@@ -102,8 +93,8 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 7092,
-      "gain": 1.0166284403669725
+      "power": 7135.960305555555,
+      "gain": 1.0159167342900945
     },
     {
       "card": "w_homing",
@@ -111,8 +102,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 10188,
-      "gain": 1.4604357798165137
+      "power": 10238.665,
+      "gain": 1.4576357862013771
     },
     {
       "card": "w_homing",
@@ -120,8 +111,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 9531,
-      "gain": 1.3662557339449541
+      "power": 9593.471305555557,
+      "gain": 1.3657822664257326
     },
     {
       "card": "w_homing",
@@ -129,8 +120,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 10046,
-      "gain": 1.4400802752293578
+      "power": 9793.901805555555,
+      "gain": 1.394316715931233
     },
     {
       "card": "w_homing",
@@ -138,8 +129,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 7264,
-      "gain": 1.0412844036697249
+      "power": 7299.270333333334,
+      "gain": 1.0391664978808
     },
     {
       "card": "w_homing",
@@ -147,8 +138,8 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 7092,
-      "gain": 1.0166284403669725
+      "power": 7135.960305555555,
+      "gain": 1.0159167342900945
     },
     {
       "card": "w_homing",
@@ -156,8 +147,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 8496,
-      "gain": 1.2178899082568808
+      "power": 8539.960305555556,
+      "gain": 1.2157983246953608
     },
     {
       "card": "w_homing",
@@ -165,8 +156,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 9906,
-      "gain": 1.4200114678899083
+      "power": 9952.01113888889,
+      "gain": 1.41682607847011
     },
     {
       "card": "w_homing",
@@ -174,8 +165,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 9686,
-      "gain": 1.3884747706422018
+      "power": 9640.478666666666,
+      "gain": 1.3724745072374445
     },
     {
       "card": "w_homing",
@@ -183,8 +174,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 9884,
-      "gain": 1.4168577981651376
+      "power": 10166.706083333336,
+      "gain": 1.4473912970937042
     },
     {
       "card": "w_homing",
@@ -192,8 +183,8 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 6616,
-      "gain": 0.9954462659380692
+      "power": 6698.2530000000015,
+      "gain": 0.9951503200430436
     },
     {
       "card": "w_homing",
@@ -201,7 +192,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 6976,
+      "power": 7024.158638888889,
       "gain": 1
     },
     {
@@ -210,8 +201,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 8308,
-      "gain": 1.2049180327868851
+      "power": 8356.158638888892,
+      "gain": 1.2019142002125243
     },
     {
       "card": "w_homing",
@@ -219,8 +210,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 9924,
-      "gain": 1.422591743119266
+      "power": 9980.724805555554,
+      "gain": 1.4209139227434002
     },
     {
       "card": "w_homing",
@@ -228,17 +219,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 9906,
-      "gain": 1.4200114678899083
-    },
-    {
-      "card": "w_homing",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 11182,
-      "gain": 1.6029243119266054
+      "power": 9952.01113888889,
+      "gain": 1.41682607847011
     },
     {
       "card": "w_homing",
@@ -246,8 +228,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 9686,
-      "gain": 1.3884747706422018
+      "power": 9640.478666666666,
+      "gain": 1.3724745072374445
     },
     {
       "card": "w_homing",
@@ -255,8 +237,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 10032,
-      "gain": 1.438073394495413
+      "power": 10208.181500000002,
+      "gain": 1.4532959781806374
     },
     {
       "card": "w_homing",
@@ -264,8 +246,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 9884,
-      "gain": 1.4168577981651376
+      "power": 10166.706083333336,
+      "gain": 1.4473912970937042
     },
     {
       "card": "w_volley",
@@ -273,8 +255,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 1779,
-      "gain": 0.7970430107526881
+      "power": 1863.7893333333334,
+      "gain": 0.8209112910377246
     },
     {
       "card": "w_volley",
@@ -282,8 +264,8 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 3602,
-      "gain": 1.613799283154122
+      "power": 3637.6323333333335,
+      "gain": 1.6022054647863837
     },
     {
       "card": "w_volley",
@@ -291,8 +273,8 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 3724,
-      "gain": 1.668458781362007
+      "power": 3762.3187222222223,
+      "gain": 1.657123937945873
     },
     {
       "card": "w_volley",
@@ -300,8 +282,8 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 3810,
-      "gain": 1.706989247311828
+      "power": 3846.803138888889,
+      "gain": 1.6943353385682625
     },
     {
       "card": "w_volley",
@@ -309,8 +291,8 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 3428,
-      "gain": 1.53584229390681
+      "power": 3476.2836666666667,
+      "gain": 1.5311389875340107
     },
     {
       "card": "w_volley",
@@ -318,8 +300,8 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 4646,
-      "gain": 2.0815412186379927
+      "power": 4689.801666666666,
+      "gain": 2.0656364279157833
     },
     {
       "card": "w_volley",
@@ -327,8 +309,8 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 4420,
-      "gain": 1.9802867383512546
+      "power": 4482.832750000001,
+      "gain": 1.9744763823318523
     },
     {
       "card": "w_volley",
@@ -336,8 +318,8 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 4528,
-      "gain": 2.028673835125448
+      "power": 4575.35575,
+      "gain": 2.015228399752642
     },
     {
       "card": "w_volley",
@@ -345,17 +327,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 4448,
-      "gain": 1.992831541218638
-    },
-    {
-      "card": "w_volley",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 938,
-      "gain": 0.41084229390681004
+      "power": 4503.187472222223,
+      "gain": 1.983441677389247
     },
     {
       "card": "w_volley",
@@ -363,8 +336,8 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 2136,
-      "gain": 0.956989247311828
+      "power": 2191.045888888889,
+      "gain": 0.9650523678842154
     },
     {
       "card": "w_volley",
@@ -372,8 +345,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 3629,
-      "gain": 1.6258960573476702
+      "power": 3716.755972222222,
+      "gain": 1.6370556956521827
     },
     {
       "card": "w_volley",
@@ -381,8 +354,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 3228,
-      "gain": 1.446236559139785
+      "power": 3345.76275,
+      "gain": 1.4736506800885372
     },
     {
       "card": "w_volley",
@@ -390,8 +363,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 5175,
-      "gain": 2.318548387096774
+      "power": 4875.635361111112,
+      "gain": 2.1474874050065593
     },
     {
       "card": "w_volley",
@@ -399,8 +372,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 2074,
-      "gain": 0.9292114695340502
+      "power": 2119.1316666666667,
+      "gain": 0.9333775450098751
     },
     {
       "card": "w_volley",
@@ -408,8 +381,8 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 2208,
-      "gain": 0.989247311827957
+      "power": 2256.4145,
+      "gain": 0.9938441578042664
     },
     {
       "card": "w_volley",
@@ -417,8 +390,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 2526,
-      "gain": 1.131720430107527
+      "power": 2581.0458888888884,
+      "gain": 1.1368289725566565
     },
     {
       "card": "w_volley",
@@ -426,8 +399,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 3691,
-      "gain": 1.653673835125448
+      "power": 3778.773666666667,
+      "gain": 1.664371564834951
     },
     {
       "card": "w_volley",
@@ -435,8 +408,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 3071,
-      "gain": 1.3758960573476702
+      "power": 3055.022,
+      "gain": 1.3309845574300576
     },
     {
       "card": "w_volley",
@@ -444,8 +417,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 4645,
-      "gain": 2.081093189964158
+      "power": 5210.409222222222,
+      "gain": 2.294939500377713
     },
     {
       "card": "w_volley",
@@ -453,8 +426,8 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 2370,
-      "gain": 1.0421146953405018
+      "power": 2372.022,
+      "gain": 1.0336293078489285
     },
     {
       "card": "w_volley",
@@ -462,7 +435,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 2388,
+      "power": 2390.022,
       "gain": 1
     },
     {
@@ -471,8 +444,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 2960,
-      "gain": 1.2395309882747068
+      "power": 2962.022,
+      "gain": 1.2393283409106695
     },
     {
       "card": "w_volley",
@@ -480,8 +453,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 3842,
-      "gain": 1.721326164874552
+      "power": 3889.254999999999,
+      "gain": 1.713033381039269
     },
     {
       "card": "w_volley",
@@ -489,17 +462,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 3803,
-      "gain": 1.7038530465949822
-    },
-    {
-      "card": "w_volley",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 3683,
-      "gain": 1.650089605734767
+      "power": 3865.3521944444456,
+      "gain": 1.7025053226277855
     },
     {
       "card": "w_volley",
@@ -507,8 +471,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 3071,
-      "gain": 1.3758960573476702
+      "power": 3055.022,
+      "gain": 1.3309845574300576
     },
     {
       "card": "w_volley",
@@ -516,8 +480,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 5195,
-      "gain": 2.3275089605734767
+      "power": 4808.9065833333325,
+      "gain": 2.1180965258255116
     },
     {
       "card": "w_volley",
@@ -525,8 +489,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 4645,
-      "gain": 2.081093189964158
+      "power": 5210.409222222222,
+      "gain": 2.294939500377713
     },
     {
       "card": "w_piercethrow",
@@ -534,8 +498,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 3408,
-      "gain": 1.0209706411024566
+      "power": 3206.9208611111103,
+      "gain": 0.9587104177985261
     },
     {
       "card": "w_piercethrow",
@@ -543,7 +507,7 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -552,7 +516,7 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -561,7 +525,7 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 3214,
+      "power": 3249.2996111111106,
       "gain": 1
     },
     {
@@ -570,7 +534,7 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -579,7 +543,7 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -588,7 +552,7 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -597,7 +561,7 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 3028,
+      "power": 3057.262333333333,
       "gain": 1
     },
     {
@@ -606,17 +570,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
-    },
-    {
-      "card": "w_piercethrow",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 2932,
-      "gain": 0.8783702816057519
     },
     {
       "card": "w_piercethrow",
@@ -624,7 +579,7 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -633,8 +588,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 4430,
-      "gain": 1.3271420011983224
+      "power": 4487.772916666667,
+      "gain": 1.3416217095022793
     },
     {
       "card": "w_piercethrow",
@@ -642,8 +597,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 4186,
-      "gain": 1.2540443379269024
+      "power": 4391.915666666666,
+      "gain": 1.312965141979538
     },
     {
       "card": "w_piercethrow",
@@ -651,8 +606,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 3343,
-      "gain": 1.0014979029358897
+      "power": 3350.036,
+      "gain": 1.0014947522238924
     },
     {
       "card": "w_piercethrow",
@@ -660,8 +615,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 3348,
-      "gain": 1.0029958058717796
+      "power": 3395.9268055555553,
+      "gain": 1.015213828955968
     },
     {
       "card": "w_piercethrow",
@@ -669,7 +624,7 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -678,8 +633,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 3984,
-      "gain": 1.2121827411167512
+      "power": 3991.036,
+      "gain": 1.211171339973929
     },
     {
       "card": "w_piercethrow",
@@ -687,8 +642,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 4198,
-      "gain": 1.2576393049730377
+      "power": 4255.443472222222,
+      "gain": 1.2721667187504775
     },
     {
       "card": "w_piercethrow",
@@ -696,8 +651,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 4186,
-      "gain": 1.2540443379269024
+      "power": 4236.239416666666,
+      "gain": 1.2664256578005935
     },
     {
       "card": "w_piercethrow",
@@ -705,8 +660,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 3343,
-      "gain": 1.0014979029358897
+      "power": 3350.036,
+      "gain": 1.0014947522238924
     },
     {
       "card": "w_piercethrow",
@@ -714,7 +669,7 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 3280,
+      "power": 3323.334583333333,
       "gain": 1
     },
     {
@@ -723,7 +678,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 3338,
+      "power": 3345.036,
       "gain": 1
     },
     {
@@ -732,8 +687,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 3984,
-      "gain": 1.2121827411167512
+      "power": 3991.036,
+      "gain": 1.211171339973929
     },
     {
       "card": "w_piercethrow",
@@ -741,8 +696,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 4461,
-      "gain": 1.336428999400839
+      "power": 4484.7349722222225,
+      "gain": 1.3407135146594005
     },
     {
       "card": "w_piercethrow",
@@ -750,17 +705,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 4198,
-      "gain": 1.2576393049730377
-    },
-    {
-      "card": "w_piercethrow",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 4908,
-      "gain": 1.470341521869383
+      "power": 4255.443472222222,
+      "gain": 1.2721667187504775
     },
     {
       "card": "w_piercethrow",
@@ -768,8 +714,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 4186,
-      "gain": 1.2540443379269024
+      "power": 4236.239416666666,
+      "gain": 1.2664256578005935
     },
     {
       "card": "w_piercethrow",
@@ -777,8 +723,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 3548,
-      "gain": 1.0629119233073696
+      "power": 3441.1520833333334,
+      "gain": 1.0287339458628646
     },
     {
       "card": "w_piercethrow",
@@ -786,8 +732,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 3343,
-      "gain": 1.0014979029358897
+      "power": 3350.036,
+      "gain": 1.0014947522238924
     },
     {
       "card": "w_boomerang",
@@ -795,8 +741,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 3058,
-      "gain": 0.7808988764044944
+      "power": 3116.295944444445,
+      "gain": 0.7889137345799297
     },
     {
       "card": "w_boomerang",
@@ -804,7 +750,7 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 3869,
+      "power": 3917.920277777778,
       "gain": 1
     },
     {
@@ -813,8 +759,8 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 4133,
-      "gain": 1.0554136874361593
+      "power": 4183.417666666666,
+      "gain": 1.0590636170487406
     },
     {
       "card": "w_boomerang",
@@ -822,8 +768,8 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 4151,
-      "gain": 1.0600102145045964
+      "power": 4234.2519999999995,
+      "gain": 1.0719327105077159
     },
     {
       "card": "w_boomerang",
@@ -831,8 +777,8 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 4053,
-      "gain": 1.0349846782431051
+      "power": 4099.0607222222225,
+      "gain": 1.0377080226938271
     },
     {
       "card": "w_boomerang",
@@ -840,7 +786,7 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 3689,
+      "power": 3722.344333333334,
       "gain": 1
     },
     {
@@ -849,7 +795,7 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 3916,
+      "power": 3950.109888888889,
       "gain": 1
     },
     {
@@ -858,8 +804,8 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 4197,
-      "gain": 1.0717568947906027
+      "power": 4257.136166666666,
+      "gain": 1.0777260092539196
     },
     {
       "card": "w_boomerang",
@@ -867,17 +813,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 3770,
+      "power": 3804.109888888889,
       "gain": 1
-    },
-    {
-      "card": "w_boomerang",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 2784,
-      "gain": 0.710929519918284
     },
     {
       "card": "w_boomerang",
@@ -885,7 +822,7 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 3689,
+      "power": 3722.344333333334,
       "gain": 1
     },
     {
@@ -894,8 +831,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 5321,
-      "gain": 1.3587844739530133
+      "power": 5384.8898055555555,
+      "gain": 1.363225317022826
     },
     {
       "card": "w_boomerang",
@@ -903,8 +840,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 6018,
-      "gain": 1.5367722165474975
+      "power": 5672.361833333333,
+      "gain": 1.4360010209561258
     },
     {
       "card": "w_boomerang",
@@ -912,8 +849,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 5986,
-      "gain": 1.5286006128702758
+      "power": 6221.0109999999995,
+      "gain": 1.574895680117366
     },
     {
       "card": "w_boomerang",
@@ -921,8 +858,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 4097,
-      "gain": 1.046220633299285
+      "power": 4167.907083333333,
+      "gain": 1.0551369963294126
     },
     {
       "card": "w_boomerang",
@@ -930,7 +867,7 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 3720,
+      "power": 3747.9860000000003,
       "gain": 1
     },
     {
@@ -939,7 +876,7 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 4703,
+      "power": 4736.344333333334,
       "gain": 1.2300268096514746
     },
     {
@@ -948,8 +885,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 5433,
-      "gain": 1.387385086823289
+      "power": 5498.753138888888,
+      "gain": 1.3920506754397182
     },
     {
       "card": "w_boomerang",
@@ -957,8 +894,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 5997,
-      "gain": 1.5314096016343208
+      "power": 6072.2025277777775,
+      "gain": 1.537223697208536
     },
     {
       "card": "w_boomerang",
@@ -966,8 +903,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 6076,
-      "gain": 1.5515832482124616
+      "power": 6267.633527777777,
+      "gain": 1.5866985233519098
     },
     {
       "card": "w_boomerang",
@@ -975,8 +912,8 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 4197,
-      "gain": 1.0717568947906027
+      "power": 4257.136166666666,
+      "gain": 1.0777260092539196
     },
     {
       "card": "w_boomerang",
@@ -984,7 +921,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 3770,
+      "power": 3804.109888888889,
       "gain": 1
     },
     {
@@ -993,8 +930,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 4969,
-      "gain": 1.268896833503575
+      "power": 5003.109888888889,
+      "gain": 1.26657486237584
     },
     {
       "card": "w_boomerang",
@@ -1002,8 +939,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 5431,
-      "gain": 1.3868743615934627
+      "power": 5473.1722500000005,
+      "gain": 1.3855746811994458
     },
     {
       "card": "w_boomerang",
@@ -1011,17 +948,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 5433,
-      "gain": 1.387385086823289
-    },
-    {
-      "card": "w_boomerang",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 6572,
-      "gain": 1.6782431052093973
+      "power": 5498.753138888888,
+      "gain": 1.3920506754397182
     },
     {
       "card": "w_boomerang",
@@ -1029,8 +957,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 5997,
-      "gain": 1.5314096016343208
+      "power": 6072.2025277777775,
+      "gain": 1.537223697208536
     },
     {
       "card": "w_boomerang",
@@ -1038,8 +966,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 5742,
-      "gain": 1.4662921348314606
+      "power": 5924.954805555557,
+      "gain": 1.4999468298898804
     },
     {
       "card": "w_boomerang",
@@ -1047,8 +975,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 6034,
-      "gain": 1.5408580183861083
+      "power": 5976.045472222221,
+      "gain": 1.5128808160583096
     },
     {
       "card": "w_lightbeam",
@@ -1056,8 +984,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 3570,
-      "gain": 1.2413073713490959
+      "power": 3562.5859166666664,
+      "gain": 1.2126444478812641
     },
     {
       "card": "w_lightbeam",
@@ -1065,8 +993,8 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 2992,
-      "gain": 1.065326633165829
+      "power": 3036.0227222222225,
+      "gain": 1.0750411312521484
     },
     {
       "card": "w_lightbeam",
@@ -1074,7 +1002,7 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1083,7 +1011,7 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 2832,
+      "power": 2895.254277777778,
       "gain": 1
     },
     {
@@ -1092,7 +1020,7 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1101,8 +1029,8 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 2992,
-      "gain": 1.065326633165829
+      "power": 3036.0227222222225,
+      "gain": 1.0750411312521484
     },
     {
       "card": "w_lightbeam",
@@ -1110,7 +1038,7 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1119,7 +1047,7 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 2832,
+      "power": 2895.254277777778,
       "gain": 1
     },
     {
@@ -1128,17 +1056,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
-    },
-    {
-      "card": "w_lightbeam",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 3608,
-      "gain": 1.25452016689847
     },
     {
       "card": "w_lightbeam",
@@ -1146,8 +1065,8 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 2992,
-      "gain": 1.065326633165829
+      "power": 3036.0227222222225,
+      "gain": 1.0750411312521484
     },
     {
       "card": "w_lightbeam",
@@ -1155,8 +1074,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 3946,
-      "gain": 1.3720445062586926
+      "power": 3990.0227222222225,
+      "gain": 1.3581367619479021
     },
     {
       "card": "w_lightbeam",
@@ -1164,8 +1083,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 4249,
-      "gain": 1.4773991655076495
+      "power": 4337.677388888889,
+      "gain": 1.476472575083266
     },
     {
       "card": "w_lightbeam",
@@ -1173,8 +1092,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 2992,
-      "gain": 1.065326633165829
+      "power": 3036.0227222222225,
+      "gain": 1.0750411312521484
     },
     {
       "card": "w_lightbeam",
@@ -1182,8 +1101,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 3004,
-      "gain": 1.0445062586926286
+      "power": 3033.421666666666,
+      "gain": 1.0325258192251028
     },
     {
       "card": "w_lightbeam",
@@ -1191,8 +1110,8 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 2992,
-      "gain": 1.065326633165829
+      "power": 3036.0227222222225,
+      "gain": 1.0750411312521484
     },
     {
       "card": "w_lightbeam",
@@ -1200,8 +1119,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 3517,
-      "gain": 1.2694723618090453
+      "power": 3561.022722222222,
+      "gain": 1.277313224283204
     },
     {
       "card": "w_lightbeam",
@@ -1209,8 +1128,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 3866,
-      "gain": 1.3442280945757996
+      "power": 3927.8651944444455,
+      "gain": 1.3369793828090233
     },
     {
       "card": "w_lightbeam",
@@ -1218,8 +1137,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 3528,
-      "gain": 1.23178391959799
+      "power": 3565.0163333333335,
+      "gain": 1.2296566225491061
     },
     {
       "card": "w_lightbeam",
@@ -1227,7 +1146,7 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1236,7 +1155,7 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 2832,
+      "power": 2895.254277777778,
       "gain": 1
     },
     {
@@ -1245,7 +1164,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1254,8 +1173,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 3326,
-      "gain": 1.204145728643216
+      "power": 3387.8651944444446,
+      "gain": 1.2022720930310555
     },
     {
       "card": "w_lightbeam",
@@ -1263,8 +1182,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 4080,
-      "gain": 1.4186369958275382
+      "power": 4174.4357222222225,
+      "gain": 1.4209078517680642
     },
     {
       "card": "w_lightbeam",
@@ -1272,17 +1191,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 3756,
-      "gain": 1.305980528511822
-    },
-    {
-      "card": "w_lightbeam",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 4544,
-      "gain": 1.5799721835883171
+      "power": 3793.7581111111117,
+      "gain": 1.2913315826353011
     },
     {
       "card": "w_lightbeam",
@@ -1290,8 +1200,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 3528,
-      "gain": 1.23178391959799
+      "power": 3565.0163333333335,
+      "gain": 1.2296566225491061
     },
     {
       "card": "w_lightbeam",
@@ -1299,7 +1209,7 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 2832,
+      "power": 2895.254277777778,
       "gain": 1
     },
     {
@@ -1308,7 +1218,7 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 2876,
+      "power": 2937.865194444445,
       "gain": 1
     },
     {
@@ -1317,8 +1227,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 1904,
-      "gain": 0.5849462365591398
+      "power": 1956.4894444444446,
+      "gain": 0.5960029794047935
     },
     {
       "card": "w_backhammer",
@@ -1326,8 +1236,8 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 3879,
-      "gain": 1.191705069124424
+      "power": 3900.39025,
+      "gain": 1.1881710971875457
     },
     {
       "card": "w_backhammer",
@@ -1335,8 +1245,8 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 3879,
-      "gain": 1.191705069124424
+      "power": 3900.39025,
+      "gain": 1.1881710971875457
     },
     {
       "card": "w_backhammer",
@@ -1344,8 +1254,8 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 3990,
-      "gain": 1.2258064516129032
+      "power": 4020.653,
+      "gain": 1.224806591191842
     },
     {
       "card": "w_backhammer",
@@ -1353,8 +1263,8 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 3879,
-      "gain": 1.191705069124424
+      "power": 3900.39025,
+      "gain": 1.1881710971875457
     },
     {
       "card": "w_backhammer",
@@ -1362,8 +1272,8 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 4927,
-      "gain": 1.5136712749615975
+      "power": 4957.560027777778,
+      "gain": 1.5102154297452264
     },
     {
       "card": "w_backhammer",
@@ -1371,8 +1281,8 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 4698,
-      "gain": 1.4433179723502305
+      "power": 4730.179472222222,
+      "gain": 1.4409487700376349
     },
     {
       "card": "w_backhammer",
@@ -1380,8 +1290,8 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 4564,
-      "gain": 1.4021505376344086
+      "power": 4605.783333333334,
+      "gain": 1.4030541268466092
     },
     {
       "card": "w_backhammer",
@@ -1389,17 +1299,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 4698,
-      "gain": 1.4433179723502305
-    },
-    {
-      "card": "w_backhammer",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 1747,
-      "gain": 0.5367127496159754
+      "power": 4730.179472222222,
+      "gain": 1.4409487700376349
     },
     {
       "card": "w_backhammer",
@@ -1407,8 +1308,8 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 3594,
-      "gain": 1.104147465437788
+      "power": 3612.4874999999993,
+      "gain": 1.1004676356298688
     },
     {
       "card": "w_backhammer",
@@ -1416,8 +1317,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 5023,
-      "gain": 1.5431643625192013
+      "power": 5061.005333333333,
+      "gain": 1.5417278462786348
     },
     {
       "card": "w_backhammer",
@@ -1425,8 +1326,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 4647,
-      "gain": 1.4276497695852535
+      "power": 4915.166333333334,
+      "gain": 1.497301090611626
     },
     {
       "card": "w_backhammer",
@@ -1434,8 +1335,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 5386,
-      "gain": 1.6546850998463902
+      "power": 5319.3375277777795,
+      "gain": 1.6204232657720878
     },
     {
       "card": "w_backhammer",
@@ -1443,8 +1344,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 3322,
-      "gain": 1.0205837173579109
+      "power": 3348.263833333334,
+      "gain": 1.0199775041805226
     },
     {
       "card": "w_backhammer",
@@ -1452,8 +1353,8 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 3594,
-      "gain": 1.104147465437788
+      "power": 3612.4874999999993,
+      "gain": 1.1004676356298688
     },
     {
       "card": "w_backhammer",
@@ -1461,8 +1362,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 4116,
-      "gain": 1.264516129032258
+      "power": 4134.487499999999,
+      "gain": 1.2594838552842735
     },
     {
       "card": "w_backhammer",
@@ -1470,8 +1371,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 4738,
-      "gain": 1.4556067588325652
+      "power": 4798.328833333334,
+      "gain": 1.4617090263130217
     },
     {
       "card": "w_backhammer",
@@ -1479,8 +1380,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 5086,
-      "gain": 1.5625192012288787
+      "power": 4909.859944444444,
+      "gain": 1.4956846118738343
     },
     {
       "card": "w_backhammer",
@@ -1488,8 +1389,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 5409,
-      "gain": 1.6617511520737327
+      "power": 5498.674250000001,
+      "gain": 1.6750543914674705
     },
     {
       "card": "w_backhammer",
@@ -1497,7 +1398,7 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 3212,
+      "power": 3246.5435,
       "gain": 1
     },
     {
@@ -1506,7 +1407,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 3255,
+      "power": 3282.6839999999993,
       "gain": 1
     },
     {
@@ -1515,8 +1416,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 3719,
-      "gain": 1.2316910785619175
+      "power": 3746.6839999999993,
+      "gain": 1.2314833292092051
     },
     {
       "card": "w_backhammer",
@@ -1524,8 +1425,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 5123,
-      "gain": 1.5738863287250384
+      "power": 5139.0616666666665,
+      "gain": 1.5655060513490386
     },
     {
       "card": "w_backhammer",
@@ -1533,17 +1434,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 4738,
-      "gain": 1.4556067588325652
-    },
-    {
-      "card": "w_backhammer",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 5456,
-      "gain": 1.6761904761904762
+      "power": 4798.328833333334,
+      "gain": 1.4617090263130217
     },
     {
       "card": "w_backhammer",
@@ -1551,8 +1443,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 5086,
-      "gain": 1.5625192012288787
+      "power": 4909.859944444444,
+      "gain": 1.4956846118738343
     },
     {
       "card": "w_backhammer",
@@ -1560,8 +1452,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 4669,
-      "gain": 1.4344086021505376
+      "power": 4894.683416666668,
+      "gain": 1.491061404834175
     },
     {
       "card": "w_backhammer",
@@ -1569,8 +1461,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 5409,
-      "gain": 1.6617511520737327
+      "power": 5498.674250000001,
+      "gain": 1.6750543914674705
     },
     {
       "card": "w_fireball",
@@ -1578,8 +1470,8 @@
         "a_pierce",
         "a_homing"
       ],
-      "power": 5726,
-      "gain": 1.6606728538283062
+      "power": 5197.883944444442,
+      "gain": 2.222508988227368
     },
     {
       "card": "w_fireball",
@@ -1587,8 +1479,8 @@
         "a_pierce",
         "a_wide"
       ],
-      "power": 2992,
-      "gain": 0.8677494199535963
+      "power": 2361.0852777777777,
+      "gain": 1.0095518306908422
     },
     {
       "card": "w_fireball",
@@ -1596,7 +1488,7 @@
         "a_pierce",
         "a_armorbreak"
       ],
-      "power": 2992,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1605,7 +1497,7 @@
         "a_pierce",
         "a_knockback"
       ],
-      "power": 2992,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1614,7 +1506,7 @@
         "a_pierce",
         "a_slow"
       ],
-      "power": 2992,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1623,8 +1515,8 @@
         "a_bounce",
         "a_wide"
       ],
-      "power": 2828,
-      "gain": 0.820185614849188
+      "power": 2361.0852777777777,
+      "gain": 1.0095518306908422
     },
     {
       "card": "w_fireball",
@@ -1632,7 +1524,7 @@
         "a_bounce",
         "a_armorbreak"
       ],
-      "power": 2864,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1641,7 +1533,7 @@
         "a_bounce",
         "a_knockback"
       ],
-      "power": 2808,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1650,17 +1542,8 @@
         "a_bounce",
         "a_slow"
       ],
-      "power": 2864,
+      "power": 2338.745972222222,
       "gain": 1
-    },
-    {
-      "card": "w_fireball",
-      "affixes": [
-        "a_homing",
-        "a_knockback"
-      ],
-      "power": 5485,
-      "gain": 1.5907772621809744
     },
     {
       "card": "w_fireball",
@@ -1668,8 +1551,8 @@
         "a_wide",
         "a_armorbreak"
       ],
-      "power": 3460,
-      "gain": 1.0034802784222738
+      "power": 2361.0852777777777,
+      "gain": 1.0095518306908422
     },
     {
       "card": "w_fireball",
@@ -1677,8 +1560,8 @@
         "a_wide",
         "a_split"
       ],
-      "power": 4370,
-      "gain": 1.267401392111369
+      "power": 3098.785972222222,
+      "gain": 1.3249775773115828
     },
     {
       "card": "w_fireball",
@@ -1686,8 +1569,8 @@
         "a_wide",
         "a_hitburst"
       ],
-      "power": 4096,
-      "gain": 1.1879350348027842
+      "power": 2777.0852777777777,
+      "gain": 1.1874249323192019
     },
     {
       "card": "w_fireball",
@@ -1695,8 +1578,8 @@
         "a_wide",
         "a_trail"
       ],
-      "power": 1919,
-      "gain": 0.556554524361949
+      "power": 1924.085277777778,
+      "gain": 0.8226995580668203
     },
     {
       "card": "w_fireball",
@@ -1704,8 +1587,8 @@
         "a_wide",
         "a_knockback"
       ],
-      "power": 3712,
-      "gain": 1.0765661252900232
+      "power": 2374.745972222222,
+      "gain": 1.0153928645639927
     },
     {
       "card": "w_fireball",
@@ -1713,8 +1596,8 @@
         "a_wide",
         "a_slow"
       ],
-      "power": 3460,
-      "gain": 1.0034802784222738
+      "power": 2361.0852777777777,
+      "gain": 1.0095518306908422
     },
     {
       "card": "w_fireball",
@@ -1722,8 +1605,8 @@
         "a_wide",
         "a_mark"
       ],
-      "power": 3820,
-      "gain": 1.1078886310904872
+      "power": 2613.0852777777777,
+      "gain": 1.1173018826387908
     },
     {
       "card": "w_fireball",
@@ -1731,8 +1614,8 @@
         "a_armorbreak",
         "a_split"
       ],
-      "power": 4358,
-      "gain": 1.263921113689095
+      "power": 3124.785972222222,
+      "gain": 1.3360946461633552
     },
     {
       "card": "w_fireball",
@@ -1740,8 +1623,8 @@
         "a_armorbreak",
         "a_hitburst"
       ],
-      "power": 4149,
-      "gain": 1.20330626450116
+      "power": 2728.745972222222,
+      "gain": 1.1964340250465006
     },
     {
       "card": "w_fireball",
@@ -1749,8 +1632,8 @@
         "a_armorbreak",
         "a_trail"
       ],
-      "power": 1892,
-      "gain": 1.4872093023255815
+      "power": 1894.7459722222222,
+      "gain": 1.4897312369909679
     },
     {
       "card": "w_fireball",
@@ -1758,7 +1641,7 @@
         "a_armorbreak",
         "a_knockback"
       ],
-      "power": 2988,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1767,7 +1650,7 @@
         "a_armorbreak",
         "a_slow"
       ],
-      "power": 3448,
+      "power": 2338.745972222222,
       "gain": 1
     },
     {
@@ -1776,8 +1659,8 @@
         "a_armorbreak",
         "a_mark"
       ],
-      "power": 3808,
-      "gain": 1.1674418604651162
+      "power": 2554.745972222222,
+      "gain": 1.1673757373177283
     },
     {
       "card": "w_fireball",
@@ -1785,8 +1668,8 @@
         "a_split",
         "a_knockback"
       ],
-      "power": 3500,
-      "gain": 1.1348837209302325
+      "power": 3118.785972222222,
+      "gain": 1.3335291687360231
     },
     {
       "card": "w_fireball",
@@ -1794,17 +1677,8 @@
         "a_split",
         "a_slow"
       ],
-      "power": 4358,
-      "gain": 1.263921113689095
-    },
-    {
-      "card": "w_fireball",
-      "affixes": [
-        "a_hitburst",
-        "a_knockback"
-      ],
-      "power": 3820,
-      "gain": 1.1965116279069767
+      "power": 3124.785972222222,
+      "gain": 1.3360946461633552
     },
     {
       "card": "w_fireball",
@@ -1812,8 +1686,8 @@
         "a_hitburst",
         "a_slow"
       ],
-      "power": 4149,
-      "gain": 1.20330626450116
+      "power": 2728.745972222222,
+      "gain": 1.1964340250465006
     },
     {
       "card": "w_fireball",
@@ -1821,8 +1695,8 @@
         "a_trail",
         "a_knockback"
       ],
-      "power": 1892,
-      "gain": 1.4813953488372094
+      "power": 1894.7459722222222,
+      "gain": 1.4839195794452134
     },
     {
       "card": "w_fireball",
@@ -1830,8 +1704,8 @@
         "a_trail",
         "a_slow"
       ],
-      "power": 1892,
-      "gain": 1.4872093023255815
+      "power": 1894.7459722222222,
+      "gain": 1.4897312369909679
     }
   ]
 }

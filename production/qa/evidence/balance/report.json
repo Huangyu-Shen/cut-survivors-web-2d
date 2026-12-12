@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T19:56:33.476Z",
-  "fingerprint": "8b3f2b34e85e75a14e97277478e0d053856ff52cbf7f5d090c93582a4d7185a7",
+  "generatedAt": "2026-12-12T23:47:40.254Z",
+  "fingerprint": "e250efc5d083898a89b7c19b43f30ec276908a8bba8780acd09e9207c037d2cc",
   "gates": [
     {
       "id": "G1",
@@ -14,35 +14,35 @@
       "id": "G2",
       "label": "双姿态与单流派通关率",
       "pass": false,
-      "value": "sword-precision 58% / sword-barrage 25%；差 33%；流派 shot 50% blast 17% orbit 17% summon 83%；前两层通过 92%；后期败局 93%；原味端 0%",
+      "value": "sword-precision 42% / sword-barrage 33%；差 8%；流派 shot 50% blast 17% orbit 0% summon 83%；前两层通过 88%；后期败局 80%；原味端 17%",
       "bound": "每姿态 55.00000000000001-95%，差 ≤ 15%，每流派 ≥ 50%，前两层 ≥ 90%，后期败局 ≥ 60%（以上在照顾端测）；原味端通关率 15-95%"
     },
     {
       "id": "G3",
       "label": "BOSS 战时长与单步爆发",
       "pass": false,
-      "value": "hunter 中位 73s/P90 125s/最短 47s (24 场)；prism 中位 84s/P90 125s/最短 56s (22 场)；core 中位 100s/P90 131s/最短 57s (10 场)；单步最大掉血 17%",
+      "value": "hunter 中位 73s/P90 125s/最短 47s (24 场)；prism 中位 88s/P90 117s/最短 58s (21 场)；core 中位 103s/P90 131s/最短 57s (9 场)；单步最大掉血 17%",
       "bound": "每 BOSS 中位 50-90s，P90 ≤ 120s，最短 ≥ 10s，单步 ≤ 40%"
     },
     {
       "id": "G4",
       "label": "通关时长",
       "pass": true,
-      "value": "10 胜；中位 1446s，P10 1380s，P90 1537s",
+      "value": "9 胜；中位 1471s，P10 1379s，P90 1537s",
       "bound": "中位 1200-1500s，P10 ≥ 1020s，P90 ≤ 1680s"
     },
     {
       "id": "G5",
       "label": "商店经济张力",
       "pass": false,
-      "value": "210 次到访，平均购买 0.3 件；最高结余 5622 金；买空货架 8%；刷新价 120/150/180/210/240；前两访收入达标 58%/79%（门槛 303/828 金）",
+      "value": "207 次到访，平均购买 0.3 件；最高结余 5622 金；买空货架 6%；刷新价 120/150/180/210/240；前两访收入达标 58%/79%（门槛 303/828 金）",
       "bound": "每访 ≤ 2 件，买空货架的到访 ≤ 10%（取代原“结余 ≤ 240 金”：后期恢复掉金后满级局会剩钱），刷新价严格递增；到访1收入 ≥ 303 金、到访2 ≥ 828 金的局 ≥ 80%"
     },
     {
       "id": "G6",
       "label": "剪卡决策张力",
       "pass": false,
-      "value": "平均每局剪 8.9 次；有剪卡胜率 42%，从不剪卡 100%；计数一致",
+      "value": "平均每局剪 8.3 次；有剪卡胜率 38%，从不剪卡 100%；计数一致",
       "bound": "平均每局 ≥ 5 次，胜率不退步超过 15%，遥测一致"
     },
     {
@@ -64,14 +64,14 @@
     {
       "stance": "sword-precision",
       "runs": 12,
-      "wins": 7,
-      "winRate": 0.5833333333333334
+      "wins": 5,
+      "winRate": 0.4166666666666667
     },
     {
       "stance": "sword-barrage",
       "runs": 12,
-      "wins": 3,
-      "winRate": 0.25
+      "wins": 4,
+      "winRate": 0.3333333333333333
     }
   ],
   "schools": [
@@ -80,11 +80,11 @@
       "school": "shot",
       "seed": 1,
       "result": "victory",
-      "t": 1493.0166666656376,
+      "t": 1495.6166666656352,
       "floor": 3,
-      "level": 25,
-      "kills": 8740,
-      "gold": 1866,
+      "level": 24,
+      "kills": 8681,
+      "gold": 2152,
       "cuts": 9,
       "buys": 3
     },
@@ -93,26 +93,26 @@
       "school": "shot",
       "seed": 2,
       "result": "victory",
-      "t": 1433.8999999990247,
+      "t": 1475.9999999989864,
       "floor": 3,
       "level": 24,
-      "kills": 8382,
-      "gold": 2114,
-      "cuts": 14,
-      "buys": 3
+      "kills": 8615,
+      "gold": 2992,
+      "cuts": 10,
+      "buys": 2
     },
     {
       "stance": "sword-precision",
       "school": "shot",
       "seed": 3,
-      "result": "victory",
-      "t": 1433.4833333323584,
+      "result": "defeat",
+      "t": 1424.2499999990334,
       "floor": 3,
-      "level": 24,
-      "kills": 8510,
-      "gold": 1671,
+      "level": 25,
+      "kills": 8559,
+      "gold": 1613,
       "cuts": 7,
-      "buys": 3
+      "buys": 2
     },
     {
       "stance": "sword-barrage",
@@ -132,52 +132,52 @@
       "school": "shot",
       "seed": 2,
       "result": "defeat",
-      "t": 1439.433333332353,
+      "t": 1455.3833333323385,
       "floor": 3,
-      "level": 24,
-      "kills": 8249,
-      "gold": 893,
+      "level": 25,
+      "kills": 8539,
+      "gold": 1737,
       "cuts": 13,
-      "buys": 1
+      "buys": 2
     },
     {
       "stance": "sword-barrage",
       "school": "shot",
       "seed": 3,
-      "result": "defeat",
-      "t": 1465.5166666656626,
+      "result": "victory",
+      "t": 1460.899999999,
       "floor": 3,
       "level": 24,
-      "kills": 8550,
-      "gold": 2727,
-      "cuts": 14,
-      "buys": 3
+      "kills": 8551,
+      "gold": 1990,
+      "cuts": 9,
+      "buys": 2
     },
     {
       "stance": "sword-precision",
       "school": "blast",
       "seed": 11,
       "result": "defeat",
-      "t": 1417.9999999990391,
+      "t": 1373.766666665746,
       "floor": 3,
-      "level": 25,
-      "kills": 8829,
-      "gold": 2300,
-      "cuts": 11,
-      "buys": 1
+      "level": 24,
+      "kills": 8393,
+      "gold": 1819,
+      "cuts": 10,
+      "buys": 2
     },
     {
       "stance": "sword-precision",
       "school": "blast",
       "seed": 12,
       "result": "defeat",
-      "t": 1458.083333332336,
+      "t": 1448.799999999011,
       "floor": 3,
-      "level": 25,
-      "kills": 8690,
-      "gold": 2552,
-      "cuts": 12,
-      "buys": 3
+      "level": 24,
+      "kills": 8467,
+      "gold": 1937,
+      "cuts": 10,
+      "buys": 2
     },
     {
       "stance": "sword-precision",
@@ -223,11 +223,11 @@
       "school": "blast",
       "seed": 13,
       "result": "defeat",
-      "t": 1544.933333332257,
-      "floor": 3,
-      "level": 25,
-      "kills": 9115,
-      "gold": 2841,
+      "t": 1014.5166666660726,
+      "floor": 2,
+      "level": 18,
+      "kills": 3548,
+      "gold": 2093,
       "cuts": 11,
       "buys": 2
     },
@@ -248,13 +248,13 @@
       "stance": "sword-precision",
       "school": "orbit",
       "seed": 22,
-      "result": "victory",
-      "t": 1503.2666666656282,
+      "result": "defeat",
+      "t": 1404.9833333323843,
       "floor": 3,
       "level": 24,
-      "kills": 8205,
-      "gold": 3356,
-      "cuts": 11,
+      "kills": 8184,
+      "gold": 2072,
+      "cuts": 10,
       "buys": 1
     },
     {
@@ -262,13 +262,13 @@
       "school": "orbit",
       "seed": 23,
       "result": "defeat",
-      "t": 1466.9999999989946,
+      "t": 1460.0999999990008,
       "floor": 3,
       "level": 24,
-      "kills": 8594,
-      "gold": 2994,
+      "kills": 8663,
+      "gold": 3144,
       "cuts": 11,
-      "buys": 3
+      "buys": 2
     },
     {
       "stance": "sword-barrage",
@@ -288,13 +288,13 @@
       "school": "orbit",
       "seed": 22,
       "result": "defeat",
-      "t": 1096.1666666659985,
+      "t": 1064.049999999361,
       "floor": 2,
       "level": 18,
-      "kills": 3732,
-      "gold": 2239,
-      "cuts": 9,
-      "buys": 0
+      "kills": 3453,
+      "gold": 1940,
+      "cuts": 8,
+      "buys": 1
     },
     {
       "stance": "sword-barrage",
@@ -379,35 +379,35 @@
       "school": "summon",
       "seed": 33,
       "result": "victory",
-      "t": 1458.0499999990027,
+      "t": 1471.383333332324,
       "floor": 3,
       "level": 25,
-      "kills": 8585,
-      "gold": 978,
+      "kills": 8776,
+      "gold": 416,
       "cuts": 10,
-      "buys": 2
+      "buys": 3
     }
   ],
   "bosses": [
     {
       "boss": "hunter",
       "fights": 24,
-      "median": 72.74166666660051,
+      "median": 73.09999999993352,
       "p90": 125.4016666665526,
       "min": 46.74999999995748
     },
     {
       "boss": "prism",
-      "fights": 22,
-      "median": 84.21666666659007,
-      "p90": 124.89833333321985,
-      "min": 56.066666666615674
+      "fights": 21,
+      "median": 87.86666666658675,
+      "p90": 116.93333333322698,
+      "min": 58.066666666613855
     },
     {
       "boss": "core",
-      "fights": 10,
-      "median": 99.9833333332424,
-      "p90": 130.88666666654763,
+      "fights": 9,
+      "median": 102.98333333323967,
+      "p90": 131.32666666654723,
       "min": 56.93333333328155
     }
   ],
@@ -416,36 +416,36 @@
       "floor": 1,
       "samples": 6,
       "front": 0.03856109259259274,
-      "middle": 0.04174772727272727,
-      "last": 0.04193138562710467,
+      "middle": 0.060477525252525255,
+      "last": 0.10431114046717238,
       "tightThenLoose": false
     },
     {
       "floor": 2,
-      "samples": 6,
-      "front": 0.010337893518519839,
-      "middle": 0.022748737373737393,
-      "last": 0.06475015246210879,
+      "samples": 5,
+      "front": 0,
+      "middle": 0.004363636363636357,
+      "last": 0.02887720833332813,
       "tightThenLoose": false
     },
     {
       "floor": 3,
-      "samples": 6,
-      "front": 0.03670838133944103,
-      "middle": 0.16303076138994257,
-      "last": 0.29928051031135544,
+      "samples": 4,
+      "front": 0.02956564880577138,
+      "middle": 0.15265450599747618,
+      "last": 0.253724345217742,
       "tightThenLoose": false
     }
   ],
   "economy": {
-    "arrivals": 210,
-    "purchases": 55,
+    "arrivals": 207,
+    "purchases": 54,
     "refreshes": 14,
     "heals": 40,
-    "goldSpent": 169941,
-    "avgBuysPerVisit": 0.2619047619047619,
-    "lateGoldPerMinute": 537.1608832812454,
-    "rangedShare": 0.018999655435181343,
+    "goldSpent": 166612,
+    "avgBuysPerVisit": 0.2608695652173913,
+    "lateGoldPerMinute": 526.0960334034012,
+    "rangedShare": 0.021637265999753384,
     "maxGoldLeft": 5622,
     "refreshPrices": [
       120,
@@ -460,7 +460,7 @@
       3.438448275862069,
       3.438
     ],
-    "leftoverShare": 0.20689403463238573,
+    "leftoverShare": 0.20436673846023903,
     "visitIncome": [
       {
         "visit": 1,
@@ -479,8 +479,8 @@
     ]
   },
   "cuts": {
-    "average": 8.916666666666666,
-    "cutWinRate": 0.4166666666666667,
+    "average": 8.333333333333334,
+    "cutWinRate": 0.375,
     "neverCutWinRate": 1
   },
   "cards": [
@@ -1277,16 +1277,16 @@
       "mainSchool": "shot",
       "subSchool": "summon",
       "result": "victory",
-      "t": 1493.0166666656376,
+      "t": 1495.6166666656352,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
-      "level": 25,
-      "kills": 8740,
-      "gold": 1866,
-      "earned": 10710,
-      "damageTaken": 513.0253309999949,
+      "level": 24,
+      "kills": 8681,
+      "gold": 2152,
+      "earned": 10980,
+      "damageTaken": 490.64358416666414,
       "cards": [
         "w_homing:5",
         "w_lightbeam:5",
@@ -1299,19 +1299,19 @@
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 70.2166666666028,
+          "seconds": 70.03333333326964,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 110.84999999989918,
+          "seconds": 114.71666666656233,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 116.73333333322716,
+          "seconds": 114.08333333322958,
           "cleared": true
         }
       ],
@@ -1319,21 +1319,21 @@
         {
           "floor": 1,
           "field": 368.8499999999932,
-          "boss": 70.2166666666028,
+          "boss": 70.03333333326964,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 398.0833333329713,
-          "boss": 110.84999999989918,
+          "field": 396.51666666630604,
+          "boss": 114.71666666656233,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 428.2833333329439,
-          "boss": 116.73333333322716,
+          "field": 431.4166666662744,
+          "boss": 114.08333333322958,
           "cleared": true,
           "frenzied": true
         }
@@ -1344,41 +1344,41 @@
         "refreshes": 1,
         "heals": 1,
         "deletes": 0,
-        "goldSpent": 6924,
+        "goldSpent": 6902,
         "visitIncome": [
           280,
           970,
           1650,
-          2670,
-          3440,
-          5330,
-          7230,
-          8940,
-          10070
+          2590,
+          3910,
+          4750,
+          6500,
+          9030,
+          10080
         ],
-        "soldOut": 1
+        "soldOut": 2
       },
       "cuts": 9,
       "cutEvents": 9,
-      "bossMaxStepLoss": 0.12896969696969698,
+      "bossMaxStepLoss": 0.08727272727272731,
       "goldAtLayerEnd": [
-        1226,
-        3227
+        1186,
+        1063
       ],
       "damage": {
-        "w_homing": 134110.8782075008,
-        "w_lightbeam": 83382.65924405893,
-        "w_volley": 50227.5949853374,
-        "w_piercethrow": 46428.07204241314,
-        "w_boomerang": 30270.55429166509,
-        "w_backhammer": 19240.775999998616
+        "w_homing": 126011.27010023347,
+        "w_lightbeam": 84275.42337685512,
+        "w_volley": 48790.221182282134,
+        "w_piercethrow": 48687.27793032744,
+        "w_boomerang": 32583.31717083197,
+        "w_backhammer": 21252.539237498142
       },
       "damageByKind": {
-        "boss_cut": 61.736000000000004,
-        "boss_retaliate": 186.57760000000002,
-        "boss_hazard": 217.27999999999997,
-        "enemy_contact": 17.43173099999488,
-        "boss_contact": 30
+        "boss_cut": 75.67999999999999,
+        "boss_retaliate": 173.35999999999999,
+        "boss_hazard": 199.03999999999996,
+        "enemy_contact": 33.599417499996555,
+        "enemy_shot": 8.964166666667701
       },
       "fieldDamageThirds": [
         {
@@ -1393,20 +1393,20 @@
           "floor": 2,
           "thirds": [
             0,
-            0,
-            0
+            0.05454545454545454,
+            0.01277784848484534
           ]
         },
         {
           "floor": 3,
           "thirds": [
+            0.012618686868690034,
             0,
-            0.011353939393939416,
-            0.021855699999996966
+            0.006933416666663389
           ]
         }
       ],
-      "lateGoldPerMinute": 527.3233234462457
+      "lateGoldPerMinute": 603.8496791939497
     },
     {
       "version": 2,
@@ -1415,107 +1415,108 @@
       "mainSchool": "shot",
       "subSchool": "summon",
       "result": "victory",
-      "t": 1433.8999999990247,
+      "t": 1475.9999999989864,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
       "level": 24,
-      "kills": 8382,
-      "gold": 2114,
-      "earned": 10370,
-      "damageTaken": 438.3729379999973,
+      "kills": 8615,
+      "gold": 2992,
+      "earned": 11050,
+      "damageTaken": 514.5706803833137,
       "cards": [
         "w_homing:5",
         "w_lightbeam:5",
         "w_volley:5",
         "w_piercethrow:5",
-        "w_verdict:5",
+        "w_backhammer:5",
         "w_boomerang:5"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 70.48333333326923,
+          "seconds": 68.03333333327146,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 60.2499999999452,
+          "seconds": 97.61666666657788,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 97.2333333332449,
+          "seconds": 114.43333333322926,
           "cleared": true
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 379.6499999999834,
-          "boss": 70.48333333326923,
+          "field": 366.899999999995,
+          "boss": 68.03333333327146,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 395.1833333329739,
-          "boss": 60.2499999999452,
+          "field": 398.09999999963793,
+          "boss": 97.61666666657788,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 431.09999999960803,
-          "boss": 97.2333333332449,
+          "field": 430.91666666627486,
+          "boss": 114.43333333322926,
           "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 1,
-        "heals": 1,
+        "purchases": 2,
+        "refreshes": 0,
+        "heals": 2,
         "deletes": 0,
-        "goldSpent": 8256,
+        "goldSpent": 6128,
         "visitIncome": [
           230,
           820,
-          1650,
-          2700,
-          4020,
-          5070,
-          6750,
-          8490,
+          1300,
+          2220,
+          4130,
+          4750,
+          6040,
+          6840,
           9720
         ],
         "soldOut": 1
       },
-      "cuts": 14,
-      "cutEvents": 14,
+      "cuts": 10,
+      "cutEvents": 10,
       "bossMaxStepLoss": 0.12896969696969698,
       "goldAtLayerEnd": [
-        1705,
-        1700
+        1295,
+        1505
       ],
       "damage": {
-        "w_homing": 159439.972302702,
-        "w_lightbeam": 70732.17256509035,
-        "w_volley": 50439.48139785857,
-        "w_piercethrow": 50328.191404163335,
-        "w_verdict": 15607.146549998637,
-        "w_boomerang": 11040.131119015241
+        "w_homing": 112942.42732850341,
+        "w_lightbeam": 89433.89051062918,
+        "w_volley": 60697.75906896362,
+        "w_piercethrow": 47316.72106357888,
+        "w_boomerang": 24846.468019477288,
+        "w_backhammer": 19000.78952916514
       },
       "damageByKind": {
-        "boss_cut": 119.36000000000003,
-        "boss_hazard": 220.47999999999996,
-        "enemy_shot": 8.53293799999728,
-        "boss_contact": 90
+        "enemy_contact": 97.19794038331571,
+        "boss_cut": 112.32000000000004,
+        "boss_hazard": 192.95999999999998,
+        "boss_retaliate": 92.39999999999999,
+        "enemy_shot": 19.692739999998008
       },
       "fieldDamageThirds": [
         {
@@ -1530,7 +1531,7 @@
           "floor": 2,
           "thirds": [
             0,
-            0,
+            0.01195151515151516,
             0
           ]
         },
@@ -1538,12 +1539,12 @@
           "floor": 3,
           "thirds": [
             0,
-            0,
-            0.011914727272721934
+            0.14106242424242424,
+            0.08671598560601936
           ]
         }
       ],
-      "lateGoldPerMinute": 537.1608832812454
+      "lateGoldPerMinute": 611.7172458060023
     },
     {
       "version": 2,
@@ -1551,17 +1552,17 @@
       "stance": "sword-precision",
       "mainSchool": "shot",
       "subSchool": "summon",
-      "result": "victory",
-      "t": 1433.4833333323584,
+      "result": "defeat",
+      "t": 1424.2499999990334,
       "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
+      "diedFloor": 3,
+      "diedPhase": "boss",
       "frenzied": true,
-      "level": 24,
-      "kills": 8510,
-      "gold": 1671,
-      "earned": 10060,
-      "damageTaken": 637.034685933319,
+      "level": 25,
+      "kills": 8559,
+      "gold": 1613,
+      "earned": 7540,
+      "damageTaken": 672.2301739166609,
       "cards": [
         "w_homing:5",
         "w_lightbeam:5",
@@ -1580,14 +1581,14 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 73.73333333326627,
+          "seconds": 74.88333333326523,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 102.7333333332399,
-          "cleared": true
+          "seconds": 87.14999999992074,
+          "cleared": false
         }
       ],
       "layerSeconds": [
@@ -1601,25 +1602,25 @@
         {
           "floor": 2,
           "field": 394.2333333329748,
-          "boss": 73.73333333326627,
+          "boss": 74.88333333326523,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 427.99999999961085,
-          "boss": 102.7333333332399,
-          "cleared": true,
+          "field": 433.1999999996061,
+          "boss": 87.14999999992074,
+          "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
+        "purchases": 2,
+        "refreshes": 1,
         "heals": 1,
         "deletes": 0,
-        "goldSpent": 6453,
+        "goldSpent": 5927,
         "visitIncome": [
           240,
           910,
@@ -1627,33 +1628,34 @@
           2390,
           3260,
           3990,
-          6890,
-          7640,
-          8210
+          5380,
+          6490,
+          6920
         ],
-        "soldOut": 1
+        "soldOut": 0
       },
       "cuts": 7,
       "cutEvents": 7,
-      "bossMaxStepLoss": 0.12896969696969698,
+      "bossMaxStepLoss": 0.09090909090909091,
       "goldAtLayerEnd": [
         1578,
-        2322
+        2362
       ],
       "damage": {
-        "w_homing": 160594.60755028445,
-        "w_lightbeam": 69177.54238011903,
-        "w_volley": 53586.02127220109,
-        "w_piercethrow": 33633.90695766291,
-        "w_boomerang": 19390.214847934527,
-        "w_backhammer": 15286.916312644476
+        "w_homing": 159528.43776336202,
+        "w_lightbeam": 72100.26113987804,
+        "w_volley": 53329.91154110956,
+        "w_piercethrow": 28255.11630780803,
+        "w_boomerang": 17775.318333330946,
+        "w_backhammer": 12971.62420544814
       },
       "damageByKind": {
-        "boss_cut": 52.272,
-        "boss_retaliate": 239.18400000000008,
-        "boss_hazard": 240,
-        "enemy_contact": 93.68953093332293,
-        "enemy_shot": 11.889154999996343
+        "boss_cut": 83.26079999999996,
+        "boss_retaliate": 246.13599999999997,
+        "boss_hazard": 152.207681000012,
+        "enemy_contact": 74.94502058332192,
+        "enemy_shot": 25.680672333326996,
+        "boss_contact": 90
       },
       "fieldDamageThirds": [
         {
@@ -1668,20 +1670,20 @@
           "floor": 2,
           "thirds": [
             0,
-            0,
-            0.008727272727272757
+            0.00523636363636362,
+            0.005236363636363662
           ]
         },
         {
           "floor": 3,
           "thirds": [
+            0.01415547979798155,
             0,
-            0.07235151515151499,
-            0.22975440757573007
+            0.2973159462120692
           ]
         }
       ],
-      "lateGoldPerMinute": 618.3896495420771
+      "lateGoldPerMinute": 335.54338426089896
     },
     {
       "version": 2,
@@ -1829,16 +1831,16 @@
       "mainSchool": "shot",
       "subSchool": "summon",
       "result": "defeat",
-      "t": 1439.433333332353,
+      "t": 1455.3833333323385,
       "floor": 3,
       "diedFloor": 3,
       "diedPhase": "boss",
       "frenzied": true,
-      "level": 24,
-      "kills": 8249,
-      "gold": 893,
-      "earned": 9210,
-      "damageTaken": 616.9755019999996,
+      "level": 25,
+      "kills": 8539,
+      "gold": 1737,
+      "earned": 10340,
+      "damageTaken": 637.7479299999986,
       "cards": [
         "w_volley:5",
         "w_boomerang:5",
@@ -1863,7 +1865,7 @@
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 80.33333333326027,
+          "seconds": 87.13333333325409,
           "cleared": false
         }
       ],
@@ -1884,19 +1886,19 @@
         },
         {
           "floor": 3,
-          "field": 428.09999999961076,
-          "boss": 80.33333333326027,
+          "field": 437.24999999960244,
+          "boss": 87.13333333325409,
           "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 1,
-        "refreshes": 1,
+        "purchases": 2,
+        "refreshes": 0,
         "heals": 3,
         "deletes": 0,
-        "goldSpent": 8317,
+        "goldSpent": 8603,
         "visitIncome": [
           390,
           840,
@@ -1905,32 +1907,32 @@
           3580,
           4490,
           6970,
-          7610,
-          8650
+          8590,
+          9900
         ],
-        "soldOut": 0
+        "soldOut": 1
       },
       "cuts": 13,
       "cutEvents": 13,
-      "bossMaxStepLoss": 0.10666666666666667,
+      "bossMaxStepLoss": 0.14186666666666667,
       "goldAtLayerEnd": [
         1522,
         2301
       ],
       "damage": {
-        "w_homing": 98793.8657738303,
-        "w_volley": 95177.18637976391,
-        "w_piercethrow": 54386.97199417703,
-        "w_lightbeam": 35772.680306444134,
-        "w_boomerang": 34814.809177777104,
-        "w_backhammer": 5233.2270249994
+        "w_homing": 102261.28312558535,
+        "w_volley": 95536.66693462561,
+        "w_piercethrow": 56341.30296544695,
+        "w_lightbeam": 37195.975701273295,
+        "w_boomerang": 37108.352136110334,
+        "w_backhammer": 6917.540841665653
       },
       "damageByKind": {
-        "enemy_contact": 84.44383533333192,
+        "enemy_contact": 90.41215333333115,
         "boss_cut": 124.64000000000001,
-        "boss_hazard": 205.148440000003,
-        "boss_contact": 138,
-        "enemy_shot": 13.52722666666448,
+        "boss_hazard": 186.62508000000383,
+        "boss_contact": 168,
+        "enemy_shot": 16.854696666663568,
         "boss_retaliate": 51.215999999999994
       },
       "fieldDamageThirds": [
@@ -1954,12 +1956,12 @@
           "floor": 3,
           "thirds": [
             0,
-            0.055733333333333426,
-            0.021632006666656406
+            0.06865333333333334,
+            0.027890099999986734
           ]
         }
       ],
-      "lateGoldPerMinute": 342.22775847405404
+      "lateGoldPerMinute": 461.1130534282551
     },
     {
       "version": 2,
@@ -1967,23 +1969,23 @@
       "stance": "sword-barrage",
       "mainSchool": "shot",
       "subSchool": "summon",
-      "result": "defeat",
-      "t": 1465.5166666656626,
+      "result": "victory",
+      "t": 1460.899999999,
       "floor": 3,
-      "diedFloor": 3,
-      "diedPhase": "boss",
+      "diedFloor": null,
+      "diedPhase": null,
       "frenzied": true,
       "level": 24,
-      "kills": 8550,
-      "gold": 2727,
-      "earned": 11010,
-      "damageTaken": 594.1990769722105,
+      "kills": 8551,
+      "gold": 1990,
+      "earned": 10370,
+      "damageTaken": 569.9263838888827,
       "cards": [
         "w_volley:5",
         "w_homing:5",
         "w_backhammer:5",
         "w_lightbeam:5",
-        "w_piercethrow:5",
+        "w_erase:5",
         "w_boomerang:5"
       ],
       "bossFights": [
@@ -1996,14 +1998,14 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 76.08333333326414,
+          "seconds": 78.59999999992851,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 130.93333333321425,
-          "cleared": false
+          "seconds": 130.11666666654833,
+          "cleared": true
         }
       ],
       "layerSeconds": [
@@ -2016,61 +2018,61 @@
         },
         {
           "floor": 2,
-          "field": 396.899999999639,
-          "boss": 76.08333333326414,
+          "field": 396.68333333297255,
+          "boss": 78.59999999992851,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 433.69999999960567,
-          "boss": 130.93333333321425,
-          "cleared": false,
+          "field": 427.5999999996112,
+          "boss": 130.11666666654833,
+          "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
+        "purchases": 2,
+        "refreshes": 1,
         "heals": 1,
         "deletes": 0,
-        "goldSpent": 6388,
+        "goldSpent": 6464,
         "visitIncome": [
           300,
           990,
           1520,
           2480,
-          3670,
-          4480,
-          6430,
-          8460,
-          9490
+          3220,
+          5170,
+          6350,
+          7120,
+          9310
         ],
         "soldOut": 1
       },
-      "cuts": 14,
-      "cutEvents": 14,
-      "bossMaxStepLoss": 0.10666666666666667,
+      "cuts": 9,
+      "cutEvents": 9,
+      "bossMaxStepLoss": 0.14186666666666667,
       "goldAtLayerEnd": [
         1553,
-        1786
+        1101
       ],
       "damage": {
-        "w_homing": 117414.48212351301,
-        "w_volley": 87477.11471792715,
-        "w_lightbeam": 59946.88965683228,
-        "w_piercethrow": 45896.1210002413,
-        "w_backhammer": 20644.99029166503,
-        "w_boomerang": 17206.211008331113
+        "w_homing": 151790.57562811315,
+        "w_volley": 80404.89553305613,
+        "w_lightbeam": 61911.58087367229,
+        "w_boomerang": 21470.636787497937,
+        "w_backhammer": 19540.260955597354,
+        "w_erase": 13269.701135023437
       },
       "damageByKind": {
-        "enemy_contact": 64.02250297220678,
-        "boss_hazard": 209.5177640000054,
+        "enemy_contact": 11.347713888884943,
+        "boss_hazard": 194.23999999999998,
         "boss_contact": 62,
-        "boss_cut": 119.94400000000005,
-        "boss_retaliate": 130.944,
-        "enemy_shot": 7.770809999998273
+        "boss_cut": 167.23200000000006,
+        "boss_retaliate": 123.02399999999999,
+        "enemy_shot": 12.082669999997877
       },
       "fieldDamageThirds": [
         {
@@ -2085,7 +2087,7 @@
           "floor": 2,
           "thirds": [
             0,
-            0,
+            0.009599999999999985,
             0
           ]
         },
@@ -2093,12 +2095,12 @@
           "floor": 3,
           "thirds": [
             0,
-            0.012920000000000017,
-            0.19373660194439352
+            0.044079999999999966,
+            0.014435566666659554
           ]
         }
       ],
-      "lateGoldPerMinute": 554.6962630620783
+      "lateGoldPerMinute": 501.32982697353066
     },
     {
       "version": 2,
@@ -2107,16 +2109,16 @@
       "mainSchool": "blast",
       "subSchool": "summon",
       "result": "defeat",
-      "t": 1417.9999999990391,
+      "t": 1373.766666665746,
       "floor": 3,
       "diedFloor": 3,
       "diedPhase": "boss",
       "frenzied": true,
-      "level": 25,
-      "kills": 8829,
-      "gold": 2300,
-      "earned": 10670,
-      "damageTaken": 713.7159049999696,
+      "level": 24,
+      "kills": 8393,
+      "gold": 1819,
+      "earned": 9860,
+      "damageTaken": 763.6595379999783,
       "cards": [
         "w_homing:5",
         "w_retaliate:5",
@@ -2135,13 +2137,13 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 56.066666666615674,
+          "seconds": 61.96666666661031,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 88.63333333325272,
+          "seconds": 45.11666666662563,
           "cleared": false
         }
       ],
@@ -2156,25 +2158,25 @@
         {
           "floor": 2,
           "field": 403.4333333329664,
-          "boss": 56.066666666615674,
+          "boss": 61.96666666661031,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 443.2166666662637,
-          "boss": 88.63333333325272,
+          "field": 436.599999999603,
+          "boss": 45.11666666662563,
           "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 1,
+        "purchases": 2,
         "refreshes": 1,
-        "heals": 3,
+        "heals": 2,
         "deletes": 0,
-        "goldSpent": 8370,
+        "goldSpent": 8041,
         "visitIncome": [
           270,
           740,
@@ -2182,34 +2184,34 @@
           2180,
           3090,
           4020,
-          6420,
-          8060,
-          9500
+          6370,
+          7390,
+          8920
         ],
-        "soldOut": 1
+        "soldOut": 0
       },
-      "cuts": 11,
-      "cutEvents": 11,
+      "cuts": 10,
+      "cutEvents": 10,
       "bossMaxStepLoss": 0.12896969696969698,
       "goldAtLayerEnd": [
         1212,
-        1869
+        1889
       ],
       "damage": {
-        "w_homing": 176484.54253287526,
-        "w_firepool": 85010.49122934147,
-        "w_strike": 37709.38401527458,
-        "w_retaliate": 26176.00048333188,
-        "w_singularity": 15086.868484022933,
-        "w_icearray": 11515.420783331614
+        "w_homing": 163355.8665452405,
+        "w_firepool": 70201.277218047,
+        "w_strike": 34352.29787360885,
+        "w_singularity": 18345.356525023326,
+        "w_retaliate": 15914.471616664905,
+        "w_icearray": 9820.55161666481
       },
       "damageByKind": {
-        "boss_hazard": 309.30744600000656,
-        "enemy_contact": 167.53737399996626,
-        "enemy_shot": 21.641324999996446,
-        "boss_retaliate": 191.59360000000004,
-        "boss_contact": 18,
-        "boss_cut": 5.63616
+        "boss_hazard": 384.51787125001766,
+        "enemy_contact": 151.7781517499617,
+        "enemy_shot": 24.643514999998953,
+        "boss_retaliate": 138.16,
+        "boss_contact": 60,
+        "boss_cut": 4.5600000000000005
       },
       "fieldDamageThirds": [
         {
@@ -2231,13 +2233,13 @@
         {
           "floor": 3,
           "thirds": [
-            0,
-            0.12241757575757564,
-            0.32757110606051143
+            0.007608708333334459,
+            0.09611696969696973,
+            0.3824380393938168
           ]
         }
       ],
-      "lateGoldPerMinute": 565.1969540289053
+      "lateGoldPerMinute": 520.6379960562462
     },
     {
       "version": 2,
@@ -2246,16 +2248,16 @@
       "mainSchool": "blast",
       "subSchool": "orbit",
       "result": "defeat",
-      "t": 1458.083333332336,
+      "t": 1448.799999999011,
       "floor": 3,
       "diedFloor": 3,
       "diedPhase": "boss",
       "frenzied": true,
-      "level": 25,
-      "kills": 8690,
-      "gold": 2552,
-      "earned": 10860,
-      "damageTaken": 631.8728208333292,
+      "level": 24,
+      "kills": 8467,
+      "gold": 1937,
+      "earned": 10590,
+      "damageTaken": 973.1281295833032,
       "cards": [
         "w_homing:5",
         "w_icearray:5",
@@ -2268,19 +2270,19 @@
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 74.88333333326523,
+          "seconds": 75.59999999993124,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 70.03333333326964,
+          "seconds": 108.28333333323485,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 87.31666666658725,
+          "seconds": 43.66666666662695,
           "cleared": false
         }
       ],
@@ -2288,66 +2290,66 @@
         {
           "floor": 1,
           "field": 388.56666666664194,
-          "boss": 74.88333333326523,
+          "boss": 75.59999999993124,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 398.09999999963793,
-          "boss": 70.03333333326964,
+          "field": 396.0166666663065,
+          "boss": 108.28333333323485,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 439.183333332934,
-          "boss": 87.31666666658725,
+          "field": 436.66666666626963,
+          "boss": 43.66666666662695,
           "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 3,
+        "purchases": 2,
         "refreshes": 0,
-        "heals": 1,
+        "heals": 3,
         "deletes": 0,
-        "goldSpent": 6407,
+        "goldSpent": 8653,
         "visitIncome": [
           290,
           820,
           1700,
-          2870,
-          4400,
-          5450,
-          6830,
-          8010,
-          9760
+          2800,
+          3430,
+          4330,
+          6290,
+          9060,
+          10230
         ],
-        "soldOut": 1
+        "soldOut": 0
       },
-      "cuts": 12,
-      "cutEvents": 12,
+      "cuts": 10,
+      "cutEvents": 10,
       "bossMaxStepLoss": 0.12896969696969698,
       "goldAtLayerEnd": [
-        1764,
-        2330
+        1784,
+        1035
       ],
       "damage": {
-        "w_homing": 186710.42738418764,
-        "w_firepool": 74335.20192980494,
-        "w_strike": 32076.820833330505,
-        "w_singularity": 26069.140760305145,
-        "w_icearray": 14787.076697978522,
-        "w_erase": 10241.84153333149
+        "w_homing": 123163.2417373791,
+        "w_firepool": 91874.70094337425,
+        "w_strike": 31745.669955552294,
+        "w_singularity": 28016.572397559943,
+        "w_icearray": 18092.95616156497,
+        "w_erase": 11262.056091665281
       },
       "damageByKind": {
-        "enemy_contact": 160.0624993999817,
-        "boss_retaliate": 99.68639999999999,
-        "boss_hazard": 299.52997310001587,
-        "boss_cut": 59.216,
-        "enemy_shot": 13.377948333331581
+        "enemy_contact": 351.44079208330015,
+        "boss_hazard": 450.36592050000854,
+        "boss_retaliate": 139.04,
+        "boss_cut": 10.483199999999998,
+        "enemy_shot": 21.798216999994924
       },
       "fieldDamageThirds": [
         {
@@ -2361,21 +2363,21 @@
         {
           "floor": 2,
           "thirds": [
-            0.01597828282828366,
-            0.06327272727272726,
-            0.015527272727272712
+            0,
+            0.10223030303030299,
+            0.15003571717169253
           ]
         },
         {
           "floor": 3,
           "thirds": [
-            0.01846958333333844,
-            0.15644848484848492,
-            0.19505154696965094
+            0.12158265530304486,
+            0.30198253535353864,
+            0.3159806742423412
           ]
         }
       ],
-      "lateGoldPerMinute": 515.0997151001835
+      "lateGoldPerMinute": 693.2685634982015
     },
     {
       "version": 2,
@@ -2773,23 +2775,22 @@
       "mainSchool": "blast",
       "subSchool": "summon",
       "result": "defeat",
-      "t": 1544.933333332257,
-      "floor": 3,
-      "diedFloor": 3,
+      "t": 1014.5166666660726,
+      "floor": 2,
+      "diedFloor": 2,
       "diedPhase": "boss",
-      "frenzied": true,
-      "level": 25,
-      "kills": 9115,
-      "gold": 2841,
-      "earned": 11930,
-      "damageTaken": 1335.3065446110668,
+      "frenzied": false,
+      "level": 18,
+      "kills": 3548,
+      "gold": 2093,
+      "earned": 6750,
+      "damageTaken": 800.0534744444428,
       "cards": [
         "w_volley:5",
         "w_singularity:5",
-        "w_icearray:5",
+        "w_icearray:4",
         "w_fireball:5",
-        "w_firepool:5",
-        "w_erase:5"
+        "w_firepool:5"
       ],
       "bossFights": [
         {
@@ -2801,13 +2802,7 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 125.78333333321905,
-          "cleared": true
-        },
-        {
-          "floor": 3,
-          "boss": "core",
-          "seconds": 52.649999999952115,
+          "seconds": 98.78333333324349,
           "cleared": false
         }
       ],
@@ -2821,60 +2816,48 @@
         },
         {
           "floor": 2,
-          "field": 400.76666666630217,
-          "boss": 125.78333333321905,
-          "cleared": true,
-          "frenzied": false
-        },
-        {
-          "floor": 3,
-          "field": 449.16666666625815,
-          "boss": 52.649999999952115,
+          "field": 399.1666666663036,
+          "boss": 98.78333333324349,
           "cleared": false,
-          "frenzied": true
+          "frenzied": false
         }
       ],
       "merchant": {
-        "arrivals": 9,
+        "arrivals": 6,
         "purchases": 2,
         "refreshes": 0,
-        "heals": 3,
+        "heals": 2,
         "deletes": 0,
-        "goldSpent": 7102,
+        "goldSpent": 4657,
         "visitIncome": [
           460,
           970,
           1460,
           3330,
           4310,
-          5890,
-          7950,
-          8710,
-          8780
+          5650
         ],
-        "soldOut": 1
+        "soldOut": 0
       },
       "cuts": 11,
       "cutEvents": 11,
-      "bossMaxStepLoss": 0.14186666666666667,
+      "bossMaxStepLoss": 0.10666666666666667,
       "goldAtLayerEnd": [
-        1920,
-        2162
+        1920
       ],
       "damage": {
-        "w_volley": 98457.41049091231,
-        "w_firepool": 88535.72110822679,
-        "w_fireball": 56588.72066344607,
-        "w_singularity": 43805.359435346785,
-        "w_icearray": 22892.823483990367,
-        "w_erase": 7325.619841906212
+        "w_volley": 49527.634284721295,
+        "w_firepool": 29488.174144442517,
+        "w_fireball": 27220.97588055531,
+        "w_singularity": 13695.914394443724,
+        "w_icearray": 9294.627763888468
       },
       "damageByKind": {
-        "enemy_contact": 666.6625446110672,
-        "boss_cut": 171.6,
-        "boss_hazard": 412.6336,
-        "enemy_shot": 7.956,
-        "boss_retaliate": 76.45439999999999
+        "enemy_contact": 420.34243444442984,
+        "boss_cut": 134.08,
+        "boss_hazard": 211.20000000000002,
+        "enemy_shot": 4.08,
+        "boss_retaliate": 30.351040000013246
       },
       "fieldDamageThirds": [
         {
@@ -2889,20 +2872,12 @@
           "floor": 2,
           "thirds": [
             0.04983666666667223,
-            0.2356000000000001,
-            0.27009316666663497
-          ]
-        },
-        {
-          "floor": 3,
-          "thirds": [
-            0.19657989000003073,
-            0.18366587500000536,
-            0.2562828022221554
+            0.21520000000000006,
+            0.21187466666663757
           ]
         }
       ],
-      "lateGoldPerMinute": 573.9147763132524
+      "lateGoldPerMinute": null
     },
     {
       "version": 2,
@@ -3049,65 +3024,65 @@
       "stance": "sword-precision",
       "mainSchool": "orbit",
       "subSchool": "summon",
-      "result": "victory",
-      "t": 1503.2666666656282,
+      "result": "defeat",
+      "t": 1404.9833333323843,
       "floor": 3,
-      "diedFloor": null,
-      "diedPhase": null,
+      "diedFloor": 3,
+      "diedPhase": "boss",
       "frenzied": true,
       "level": 24,
-      "kills": 8205,
-      "gold": 3356,
-      "earned": 11660,
-      "damageTaken": 865.8814500833237,
+      "kills": 8184,
+      "gold": 2072,
+      "earned": 10420,
+      "damageTaken": 705.487985916654,
       "cards": [
         "w_homing:5",
         "w_tornado:5",
         "w_fist:5",
+        "w_orbitburst:4",
         "w_verdict:5",
-        "w_frenzy:5",
         "w_sweep:5"
       ],
       "bossFights": [
         {
           "floor": 1,
           "boss": "hunter",
-          "seconds": 67.71666666660508,
+          "seconds": 53.28333333328487,
           "cleared": true
         },
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 107.56666666656884,
+          "seconds": 74.18333333326586,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 130.2999999998815,
-          "cleared": true
+          "seconds": 86.41666666658807,
+          "cleared": false
         }
       ],
       "layerSeconds": [
         {
           "floor": 1,
-          "field": 372.84999999998956,
-          "boss": 67.71666666660508,
+          "field": 366.849999999995,
+          "boss": 53.28333333328487,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 2,
-          "field": 397.7333333329716,
-          "boss": 107.56666666656884,
+          "field": 398.6666666663041,
+          "boss": 74.18333333326586,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 427.09999999961167,
-          "boss": 130.2999999998815,
-          "cleared": true,
+          "field": 425.5833333329464,
+          "boss": 86.41666666658807,
+          "cleared": false,
           "frenzied": true
         }
       ],
@@ -3117,42 +3092,42 @@
         "refreshes": 1,
         "heals": 3,
         "deletes": 0,
-        "goldSpent": 8304,
+        "goldSpent": 8348,
         "visitIncome": [
           300,
           900,
-          1440,
-          2400,
-          4080,
-          5260,
-          7130,
-          8070,
-          9950
+          1330,
+          2520,
+          3280,
+          4060,
+          5280,
+          8490,
+          8840
         ],
         "soldOut": 0
       },
-      "cuts": 11,
-      "cutEvents": 11,
-      "bossMaxStepLoss": 0.15476363636363638,
+      "cuts": 10,
+      "cutEvents": 10,
+      "bossMaxStepLoss": 0.12896969696969698,
       "goldAtLayerEnd": [
-        1475,
-        2637
+        1645,
+        859
       ],
       "damage": {
-        "w_homing": 152962.8362627148,
-        "w_fist": 52598.12405927558,
-        "w_verdict": 50371.022966663004,
-        "w_tornado": 43125.22996388723,
-        "w_sweep": 19711.130884719296,
-        "w_frenzy": 8171.104762498187
+        "w_homing": 179234.55074390318,
+        "w_fist": 38352.312620831406,
+        "w_verdict": 31688.14475832969,
+        "w_tornado": 31159.4199166642,
+        "w_orbitburst": 28604.87463333034,
+        "w_sweep": 13855.42380833116
       },
       "damageByKind": {
-        "boss_hazard": 335.376,
-        "boss_cut": 143.05599999999998,
-        "boss_retaliate": 265.408,
-        "enemy_shot": 25.534594999991754,
-        "boss_contact": 18,
-        "enemy_contact": 78.50685508333137
+        "boss_hazard": 239.208,
+        "boss_cut": 140.41216000000003,
+        "enemy_contact": 64.5584559166569,
+        "boss_retaliate": 137.28,
+        "boss_contact": 96,
+        "enemy_shot": 28.029369999997066
       },
       "fieldDamageThirds": [
         {
@@ -3160,7 +3135,7 @@
           "thirds": [
             0,
             0,
-            0.07757575757575758
+            0.09491323737373758
           ]
         },
         {
@@ -3168,19 +3143,19 @@
           "thirds": [
             0,
             0,
-            0.024970606060594966
+            0.022300303030292862
           ]
         },
         {
           "floor": 3,
           "thirds": [
-            0,
-            0.20124326388889555,
-            0.12331500909089056
+            0.01303659090909367,
+            0.07249939393939396,
+            0.15550308661613718
           ]
         }
       ],
-      "lateGoldPerMinute": 575.8880516689844
+      "lateGoldPerMinute": 686.7187500006244
     },
     {
       "version": 2,
@@ -3189,16 +3164,16 @@
       "mainSchool": "orbit",
       "subSchool": "blast",
       "result": "defeat",
-      "t": 1466.9999999989946,
+      "t": 1460.0999999990008,
       "floor": 3,
       "diedFloor": 3,
       "diedPhase": "boss",
       "frenzied": true,
       "level": 24,
-      "kills": 8594,
-      "gold": 2994,
-      "earned": 11300,
-      "damageTaken": 756.6629449999981,
+      "kills": 8663,
+      "gold": 3144,
+      "earned": 10870,
+      "damageTaken": 564.1268416666679,
       "cards": [
         "w_homing:5",
         "w_frenzy:5",
@@ -3217,13 +3192,13 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 91.89999999991642,
+          "seconds": 91.96666666658302,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 103.88333333323885,
+          "seconds": 86.6833333332545,
           "cleared": false
         }
       ],
@@ -3237,61 +3212,61 @@
         },
         {
           "floor": 2,
-          "field": 400.6499999996356,
-          "boss": 91.89999999991642,
+          "field": 401.0333333329686,
+          "boss": 91.96666666658302,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 428.13333333294406,
-          "boss": 103.88333333323885,
+          "field": 437.9833333329351,
+          "boss": 86.6833333332545,
           "cleared": false,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 3,
-        "refreshes": 0,
+        "purchases": 2,
+        "refreshes": 1,
         "heals": 1,
         "deletes": 0,
-        "goldSpent": 6385,
+        "goldSpent": 5804,
         "visitIncome": [
           370,
           1060,
           1490,
           2540,
           4220,
-          5060,
-          6830,
-          8000,
-          10030
+          4920,
+          7580,
+          7880,
+          9960
         ],
-        "soldOut": 1
+        "soldOut": 0
       },
       "cuts": 11,
       "cutEvents": 11,
       "bossMaxStepLoss": 0.12896969696969698,
       "goldAtLayerEnd": [
         1473,
-        2204
+        1578
       ],
       "damage": {
-        "w_homing": 227240.92819816826,
-        "w_orbitburst": 27808.688258526032,
-        "w_fist": 24528.745256680886,
-        "w_sweep": 22676.253088887162,
-        "w_tornado": 17274.51426249768,
-        "w_frenzy": 7024.57738291731
+        "w_homing": 226073.8243010125,
+        "w_fist": 25747.14472916355,
+        "w_sweep": 22882.852255553466,
+        "w_orbitburst": 21009.544108328253,
+        "w_tornado": 20898.678989905115,
+        "w_frenzy": 7046.902236110157
       },
       "damageByKind": {
-        "boss_hazard": 412.1119999999999,
+        "boss_hazard": 357.264,
         "enemy_contact": 16,
-        "boss_cut": 114.56,
-        "boss_contact": 138,
-        "boss_retaliate": 71.80799999999999,
-        "enemy_shot": 4.182944999998011
+        "boss_cut": 95.04000000000002,
+        "boss_retaliate": 61.775999999999996,
+        "enemy_shot": 4.046841666667806,
+        "boss_contact": 30
       },
       "fieldDamageThirds": [
         {
@@ -3314,12 +3289,12 @@
           "floor": 3,
           "thirds": [
             0,
-            0,
-            0.012675590909084935
+            0.012263156565660007,
+            0
           ]
         }
       ],
-      "lateGoldPerMinute": 576.2977350338876
+      "lateGoldPerMinute": 607.2426937743769
     },
     {
       "version": 2,
@@ -3465,23 +3440,22 @@
       "mainSchool": "orbit",
       "subSchool": "summon",
       "result": "defeat",
-      "t": 1096.1666666659985,
+      "t": 1064.049999999361,
       "floor": 2,
       "diedFloor": 2,
       "diedPhase": "boss",
-      "frenzied": true,
+      "frenzied": false,
       "level": 18,
-      "kills": 3732,
-      "gold": 2239,
-      "earned": 6840,
-      "damageTaken": 636.5652500000001,
+      "kills": 3453,
+      "gold": 1940,
+      "earned": 5980,
+      "damageTaken": 629.6052500000003,
       "cards": [
         "w_volley:5",
-        "w_sweep:4",
-        "w_frenzy:5",
-        "w_tornado:2",
-        "w_orbitburst:2",
-        "w_verdict:2"
+        "w_sweep:5",
+        "w_frenzy:4",
+        "w_tornado:3",
+        "w_orbitburst:4"
       ],
       "bossFights": [
         {
@@ -3493,7 +3467,7 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 159.16666666652202,
+          "seconds": 154.24999999985982,
           "cleared": false
         }
       ],
@@ -3507,50 +3481,49 @@
         },
         {
           "floor": 2,
-          "field": 423.4666666662815,
-          "boss": 159.16666666652202,
+          "field": 396.26666666630626,
+          "boss": 154.24999999985982,
           "cleared": false,
-          "frenzied": true
+          "frenzied": false
         }
       ],
       "merchant": {
         "arrivals": 6,
-        "purchases": 0,
+        "purchases": 1,
         "refreshes": 0,
-        "heals": 3,
+        "heals": 2,
         "deletes": 0,
-        "goldSpent": 4601,
+        "goldSpent": 4040,
         "visitIncome": [
           440,
           1050,
           1490,
           3210,
           4180,
-          5890
+          5160
         ],
         "soldOut": 0
       },
-      "cuts": 9,
-      "cutEvents": 9,
+      "cuts": 8,
+      "cutEvents": 8,
       "bossMaxStepLoss": 0.05973333333333334,
       "goldAtLayerEnd": [
         1911
       ],
       "damage": {
-        "w_volley": 81808.9125486082,
-        "w_sweep": 15802.551131943072,
-        "w_orbitburst": 9615.11733333193,
-        "w_tornado": 8052.79326111079,
-        "w_frenzy": 7220.043095831786,
-        "w_verdict": 3423.4726249995288
+        "w_volley": 80510.24056249757,
+        "w_sweep": 15030.14898611043,
+        "w_orbitburst": 13052.565590276105,
+        "w_tornado": 8493.248024999602,
+        "w_frenzy": 5584.676859721686
       },
       "damageByKind": {
-        "enemy_contact": 57.97896499999225,
+        "enemy_contact": 49.30369999999301,
         "boss_hazard": 39.168000000000006,
-        "boss_cut": 89.28,
-        "boss_retaliate": 404.6265058000156,
+        "boss_cut": 104.54400000000001,
+        "boss_retaliate": 413.29355000000726,
         "boss_contact": 17.92,
-        "enemy_shot": 27.591779199992374
+        "enemy_shot": 5.376000000000001
       },
       "fieldDamageThirds": [
         {
@@ -3566,7 +3539,7 @@
           "thirds": [
             0,
             0.03397599999999992,
-            0.13212971666661946
+            0.07254808333332259
           ]
         }
       ],
@@ -4406,16 +4379,16 @@
       "mainSchool": "summon",
       "subSchool": "summon",
       "result": "victory",
-      "t": 1458.0499999990027,
+      "t": 1471.383333332324,
       "floor": 3,
       "diedFloor": null,
       "diedPhase": null,
       "frenzied": true,
       "level": 25,
-      "kills": 8585,
-      "gold": 978,
-      "earned": 10930,
-      "damageTaken": 719.6851194444432,
+      "kills": 8776,
+      "gold": 416,
+      "earned": 11000,
+      "damageTaken": 682.1601374444424,
       "cards": [
         "w_volley:5",
         "s_bull:5",
@@ -4434,13 +4407,13 @@
         {
           "floor": 2,
           "boss": "prism",
-          "seconds": 68.86666666660403,
+          "seconds": 74.6166666665988,
           "cleared": true
         },
         {
           "floor": 3,
           "boss": "core",
-          "seconds": 67.71666666660508,
+          "seconds": 65.98333333327332,
           "cleared": true
         }
       ],
@@ -4455,25 +4428,25 @@
         {
           "floor": 2,
           "field": 399.149999999637,
-          "boss": 68.86666666660403,
+          "boss": 74.6166666665988,
           "cleared": true,
           "frenzied": false
         },
         {
           "floor": 3,
-          "field": 428.183333332944,
-          "boss": 67.71666666660508,
+          "field": 437.4999999996022,
+          "boss": 65.98333333327332,
           "cleared": true,
           "frenzied": true
         }
       ],
       "merchant": {
         "arrivals": 9,
-        "purchases": 2,
-        "refreshes": 1,
+        "purchases": 3,
+        "refreshes": 0,
         "heals": 2,
         "deletes": 0,
-        "goldSpent": 8009,
+        "goldSpent": 8620,
         "visitIncome": [
           410,
           920,
@@ -4481,33 +4454,34 @@
           3120,
           3840,
           4650,
-          7500,
-          8320,
-          9940
+          6170,
+          8810,
+          9860
         ],
         "soldOut": 1
       },
       "cuts": 10,
       "cutEvents": 10,
-      "bossMaxStepLoss": 0.14186666666666667,
+      "bossMaxStepLoss": 0.10666666666666667,
       "goldAtLayerEnd": [
         1527,
-        1375
+        1415
       ],
       "damage": {
-        "w_drone": 109138.23886276623,
-        "w_volley": 75097.80624409491,
-        "s_hopper": 70039.55754127559,
-        "s_bull": 56098.09818793284,
-        "s_boar": 39820.44903619064,
-        "s_imp": 15230.735308331035
+        "w_drone": 116292.06709999028,
+        "w_volley": 74900.88328901112,
+        "s_hopper": 74332.0204569375,
+        "s_bull": 57887.005710752,
+        "s_boar": 32902.05276805526,
+        "s_imp": 18869.782804147035
       },
       "damageByKind": {
         "enemy_contact": 86.45311944444312,
-        "boss_hazard": 296.31999999999994,
-        "boss_retaliate": 261.35999999999996,
-        "boss_cut": 57.552,
-        "boss_contact": 18
+        "boss_hazard": 243.19999999999996,
+        "boss_retaliate": 262.23999999999995,
+        "boss_cut": 37.68,
+        "boss_contact": 48,
+        "enemy_shot": 4.5870179999990555
       },
       "fieldDamageThirds": [
         {
@@ -4531,11 +4505,11 @@
           "thirds": [
             0,
             0,
-            0
+            0.009119999999999967
           ]
         }
       ],
-      "lateGoldPerMinute": 667.8765880223858
+      "lateGoldPerMinute": 661.3923003084566
     }
   ]
 }

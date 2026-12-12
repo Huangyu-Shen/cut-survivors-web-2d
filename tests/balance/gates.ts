@@ -120,6 +120,10 @@ export const GATE_BOUNDS = {
   soldOutShareMax: 0.1,
   /** G5: share of runs whose first/second visit income must clear the early prices (KTD9). */
   earlyBuyShareMin: 0.8,
+  /** Level-ups per run the bot must reach on average: every level-up is a chance to cut. */
+  levelUpsPerRunMin: 15,
+  /** The first level-up must come inside this many seconds of play. */
+  firstLevelUpWithin: 300,
   /** G6: cuts per run the bot must reach on average, and win-rate tolerance. */
   cutsPerRunMin: 5,
   cutWinRateTolerance: 0.15,

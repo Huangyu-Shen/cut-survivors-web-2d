@@ -9,6 +9,7 @@ import {
   BASELINE_PATH, EVIDENCE_DIR, REPORT_PATH, SUMMARY_PATH, buildReport, readPart, readPartFingerprint,
   summaryMarkdown, type BalanceParts, type BalanceReport,
 } from './report';
+import { GATE_BOUNDS } from './gates';
 import { PLAY_SCHOOLS } from './schools';
 
 function required<T>(name: string): T {
@@ -53,6 +54,10 @@ describe('balance report', () => {
     expect(summary).toMatch(/- 局末结余占比：\d+%（[^）]*）/);
     expect(report.economy.leftoverShare).toBeGreaterThanOrEqual(0);
     expect(report.economy.powerMinutes).toHaveLength(3);
+    // Cutting needs level-ups: the bot must level often enough, and early enough to cut in the first minutes.
+    const levelUps = report.runs.reduce((sum, run) => sum + run.level - 1, 0) / report.runs.length;
+    expect(levelUps, 'average level-ups per run').toBeGreaterThanOrEqual(GATE_BOUNDS.levelUpsPerRunMin);
+    expect(playRun({ seed: 1, character: 'sword-precision', mainSchool: 'shot', limit: GATE_BOUNDS.firstLevelUpWithin }).level, 'level reached in the first minutes').toBeGreaterThanOrEqual(2);
     const baseline = existsSync(BASELINE_PATH)
       ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as BalanceReport
       : null;
