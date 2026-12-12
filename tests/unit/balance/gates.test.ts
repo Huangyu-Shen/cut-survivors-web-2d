@@ -155,17 +155,17 @@ describe('G5 economy', () => {
 
 describe('G6 cuts', () => {
   it('passes used scissors with no win-rate retreat and matching telemetry', () => {
-    const cut = [run({ cuts: 4, cutEvents: 4 }), run({ cuts: 3, cutEvents: 3 })];
+    const cut = [run({ cuts: 6, cutEvents: 6 }), run({ cuts: 5, cutEvents: 5 })];
     const never = [run({ cuts: 0, cutEvents: 0, result: 'defeat', diedFloor: 2 })];
-    expect(gateCuts(cut, never, 6).pass).toBe(true);
+    expect(gateCuts(cut, never).pass).toBe(true);
   });
 
   it('fails when cutting is unused, miscounted, or a trap', () => {
-    expect(gateCuts([run({ cuts: 1, cutEvents: 1 })], [run()], 6).pass).toBe(false);
-    expect(gateCuts([run({ cuts: 4, cutEvents: 3 })], [run()], 6).pass).toBe(false);
-    const trap = [run({ result: 'defeat', diedFloor: 2, cuts: 4, cutEvents: 4 })];
+    expect(gateCuts([run({ cuts: 1, cutEvents: 1 })], [run()]).pass).toBe(false);
+    expect(gateCuts([run({ cuts: 6, cutEvents: 5 })], [run()]).pass).toBe(false);
+    const trap = [run({ result: 'defeat', diedFloor: 2, cuts: 6, cutEvents: 6 })];
     const never = [run({ result: 'victory' })];
-    expect(gateCuts(trap, never, 6).pass).toBe(false);
+    expect(gateCuts(trap, never).pass).toBe(false);
   });
 });
 

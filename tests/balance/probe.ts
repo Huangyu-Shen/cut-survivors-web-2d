@@ -3,7 +3,7 @@
 // are judged on their own effective damage; support cards are judged on the
 // dimension their family is supposed to move. Conditional cards that cannot
 // fire in a 45-second field window live in EXEMPTIONS, with a reason.
-import { allCards, characterById, type Card, type EnemyDef, type School } from '../../src/content';
+import { allCards, characterById, type Affix, type Card, type EnemyDef, type School } from '../../src/content';
 import {
   applyOffer, createRun, placeEnemy, refreshRunStats, stepRun, type EnemyInstance, type Run,
 } from '../../src/game';
@@ -406,4 +406,17 @@ export function auditProbes(rows: readonly ProbeRow[], cards: readonly Card[] = 
       values, dominance, strength, exempted: EXEMPTIONS[card.id] ?? null,
     };
   });
+}
+
+/** One attack card's own damage in a window, with `affixes` pasted on it (the combo probe). */
+export function comboDamage(card: Card, level: number, affixes: readonly Affix[], scene: AttackScene): number {
+  const scenario = scenarioFor(card);
+  const run = probeRun(card, level, { ...scenario, withRing: scene === 'single' });
+  const state = run.cardStates.find(s => s.card.id === card.id);
+  if (state && affixes.length > 0) state.affixes = [...affixes];
+  if (scene === 'crowd') {
+    const bodies = CROWD_RINGS.reduce((sum, [count]) => sum + count, 0);
+    for (let i = 0; i < bodies; i++) placeEnemy(run.enemies, DUMMY, run.player.x + RING_RADIUS, run.player.y, 1);
+  }
+  return probeWindow(run, PROBE_WINDOW, card.id, true, scene).cardDamage;
 }

@@ -61,7 +61,7 @@ describe('pasting affixes', () => {
     const plain = resolveRow(state, currentBonuses(arena([]), [state]));
     attachAffix(state, AFFIX('a_pierce'));
     const pasted = resolveRow(state, currentBonuses(arena([]), [state]));
-    expect(pasted.pierce).toBe(plain.pierce! + 2);
+    expect(pasted.pierce).toBe(plain.pierce! + AFFIX('a_pierce').row.pierce!.add!);
     expect(JSON.stringify(state.card)).toBe(before);
     expect(detachAffix(state, 'a_pierce')).toBe(true);
     expect(resolveRow(state, currentBonuses(arena([]), [state]))).toEqual(plain);
@@ -69,7 +69,7 @@ describe('pasting affixes', () => {
 
   it('computes a share-of-damage patch from the row damage', () => {
     const row = applyAffixes({ damage: 50 }, [AFFIX('a_trail')]);
-    expect(row.burnDamage).toBe(50 * 0.4);
+    expect(row.burnDamage).toBe(50 * AFFIX('a_trail').row.burnDamage!.ofDamage!);
   });
 });
 

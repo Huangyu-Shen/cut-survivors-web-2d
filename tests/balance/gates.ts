@@ -22,7 +22,8 @@
 //       gold at a floor end / run end stays within a few new-card prices,
 //       refresh prices strictly increase (data assertion), and the first two
 //       visits can afford the plan's early purchases (KTD9 folded in).
-//   G6  Cutting is a real decision: it is used at least half the quota, it
+//   G6  Cutting is a real decision: a run cuts at least five times on average (the
+//       per-layer quota is gone, so the bound is a plain count), it
 //       never costs a meaningful win-rate compared to never cutting, and the
 //       bot's own cut counter matches the game's cuts telemetry.
 //   G7  Every roster card is probed: attacks cannot produce zero damage, cannot
@@ -115,8 +116,8 @@ export const GATE_BOUNDS = {
   soldOutShareMax: 0.1,
   /** G5: share of runs whose first/second visit income must clear the early prices (KTD9). */
   earlyBuyShareMin: 0.8,
-  /** G6: share of the total cut quota the bot must use, and win-rate tolerance. */
-  cutQuotaShareMin: 0.5,
+  /** G6: cuts per run the bot must reach on average, and win-rate tolerance. */
+  cutsPerRunMin: 5,
   cutWinRateTolerance: 0.15,
   /** G7: dominance multiple and exemption table size. */
   dominanceMax: 2.5,
@@ -281,7 +282,7 @@ export function gateEconomy(
 
 /** G6: cutting is used, is not a trap, and matches the game's telemetry. */
 export function gateCuts(
-  cutRuns: readonly RunSummary[], neverCutRuns: readonly RunSummary[], totalQuota: number,
+  cutRuns: readonly RunSummary[], neverCutRuns: readonly RunSummary[],
 ): GateResult {
   const avgCuts = mean(cutRuns.map(r => r.cuts));
   const consistent = cutRuns.every(r => r.cuts === r.cutEvents);
@@ -290,10 +291,10 @@ export function gateCuts(
     id: 'G6',
     label: '剪卡决策张力',
     pass: cutRuns.length > 0 && neverCutRuns.length > 0 && consistent
-      && avgCuts >= totalQuota * GATE_BOUNDS.cutQuotaShareMin
+      && avgCuts >= GATE_BOUNDS.cutsPerRunMin
       && cutRate >= neverRate - GATE_BOUNDS.cutWinRateTolerance,
-    value: `平均剪 ${avgCuts.toFixed(1)}/${totalQuota}；有剪卡胜率 ${(cutRate * 100).toFixed(0)}%，从不剪卡 ${(neverRate * 100).toFixed(0)}%；计数${consistent ? '一致' : '不一致'}`,
-    bound: `平均 ≥ ${totalQuota * GATE_BOUNDS.cutQuotaShareMin} 次，胜率不退步超过 ${GATE_BOUNDS.cutWinRateTolerance * 100}%，遥测一致`,
+    value: `平均每局剪 ${avgCuts.toFixed(1)} 次；有剪卡胜率 ${(cutRate * 100).toFixed(0)}%，从不剪卡 ${(neverRate * 100).toFixed(0)}%；计数${consistent ? '一致' : '不一致'}`,
+    bound: `平均每局 ≥ ${GATE_BOUNDS.cutsPerRunMin} 次，胜率不退步超过 ${GATE_BOUNDS.cutWinRateTolerance * 100}%，遥测一致`,
   };
 }
 

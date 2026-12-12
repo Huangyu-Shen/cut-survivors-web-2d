@@ -8,10 +8,10 @@
       "templates": [
         "projectile"
       ],
-      "text": "子弹多穿透 2 个敌人",
+      "text": "子弹多穿透 1 个敌人",
       "row": {
         "pierce": {
-          "add": 2
+          "add": 1
         }
       },
       "move": "穿云裁纸",
@@ -36,10 +36,10 @@
       "templates": [
         "projectile"
       ],
-      "text": "命中后弹向附近下一个敌人，最多弹 3 次",
+      "text": "命中后弹向附近下一个敌人，弹 1 次",
       "row": {
         "bounce": {
-          "set": 3
+          "set": 1
         },
         "bounceRange": {
           "set": 260
@@ -67,13 +67,16 @@
       "templates": [
         "projectile"
       ],
-      "text": "飞到头折返回你身边，回程伤害为七成",
+      "text": "飞到头折返回你身边，来回都打，但每下只有四成伤害",
       "row": {
         "returning": {
           "set": 1
         },
         "returnDamageScale": {
-          "set": 0.7
+          "set": 0.25
+        },
+        "damage": {
+          "ofDamage": 0.4
         }
       },
       "move": "回旋长刃",
@@ -87,7 +90,16 @@
           "speed": 300,
           "range": 420
         }
-      }
+      },
+      "excludes": [
+        "a_armorbreak",
+        "a_hitburst",
+        "a_knockback",
+        "a_mark",
+        "a_slow",
+        "a_trail",
+        "a_wide"
+      ]
     },
     {
       "id": "a_homing",
@@ -97,10 +109,13 @@
       "templates": [
         "projectile"
       ],
-      "text": "子弹会自己转向附近的敌人",
+      "text": "子弹会自己转向附近的敌人，但每发只有四成伤害",
       "row": {
         "homing": {
           "set": 1
+        },
+        "damage": {
+          "ofDamage": 0.4
         }
       },
       "move": "追影纸鸟",
@@ -117,7 +132,17 @@
           "fireRate": 1,
           "range": 320
         }
-      }
+      },
+      "excludes": [
+        "a_armorbreak",
+        "a_boomerang",
+        "a_bounce",
+        "a_hitburst",
+        "a_mark",
+        "a_slow",
+        "a_split",
+        "a_trail"
+      ]
     },
     {
       "id": "a_wide",
@@ -130,7 +155,7 @@
       "text": "子弹变宽，擦边也能打中",
       "row": {
         "width": {
-          "add": 24
+          "add": 14
         }
       },
       "move": "阔幅铺纸",
@@ -181,7 +206,10 @@
         "projectile"
       ],
       "excludes": [
-        "a_boomerang"
+        "a_boomerang",
+        "a_bounce",
+        "a_mark",
+        "a_pierce"
       ],
       "text": "第一次命中后分出 2 发小子弹，各打一半伤害",
       "row": {
@@ -229,7 +257,7 @@
           "set": 70
         },
         "hitBurstScale": {
-          "set": 0.6
+          "set": 0.25
         }
       },
       "move": "碎纸爆竹",
@@ -242,7 +270,13 @@
           "damage": 10,
           "radius": 120
         }
-      }
+      },
+      "excludes": [
+        "a_boomerang",
+        "a_bounce",
+        "a_mark",
+        "a_pierce"
+      ]
     },
     {
       "id": "a_trail",
@@ -261,7 +295,7 @@
           "set": 0
         },
         "burnDamage": {
-          "ofDamage": 0.4
+          "ofDamage": 0.1
         },
         "burnDuration": {
           "set": 3
@@ -281,7 +315,14 @@
           "damage": 7,
           "radius": 150
         }
-      }
+      },
+      "excludes": [
+        "a_bounce",
+        "a_hitburst",
+        "a_mark",
+        "a_pierce",
+        "a_split"
+      ]
     },
     {
       "id": "a_knockback",
@@ -358,7 +399,7 @@
           "set": 3
         },
         "stackDamage": {
-          "ofDamage": 2
+          "ofDamage": 0.7
         }
       },
       "move": "盯梢朱印",
@@ -372,7 +413,11 @@
           "punishStillFor": 1.2,
           "duration": 3
         }
-      }
+      },
+      "excludes": [
+        "a_bounce",
+        "a_pierce"
+      ]
     }
   ]
 }

@@ -256,7 +256,7 @@ export function buildReport(
       priceScaleAt(MERCHANT.visits[0]!, MERCHANT_PRICES),
       priceScaleAt(MERCHANT.visits[1]!, MERCHANT_PRICES),
     ]),
-    gateCuts(runs, parts.noCut, 6),
+    gateCuts(runs, parts.noCut),
     gateCards(gateRows, allCards().length),
     gateDeterminism(determinism.first, determinism.second),
   ];

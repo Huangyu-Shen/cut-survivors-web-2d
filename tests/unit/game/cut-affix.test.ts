@@ -79,16 +79,16 @@ describe('pasting an affix', () => {
 
   it('asks which affix to push off when both slots are full, and keeps the pushed one as a scrap', () => {
     const run = runHolding('w_volley');
-    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_piercethrow', 'a_pierce']] as const) {
+    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_lightbeam', 'a_wide']] as const) {
       cutCandidate(run, card(cut));
       pasteAffix(run, pick, 'w_volley');
       finishChoice(run);
     }
-    cutCandidate(run, card('w_homing'));
-    expect(pasteAffix(run, 'a_homing', 'w_volley')).toBe('needs_replace');
-    expect(pasteAffix(run, 'a_homing', 'w_volley', 'a_pierce')).toBeNull();
-    expect(affixIds(run, 'w_volley')).toEqual(['a_hitburst', 'a_homing']);
-    expect(run.scraps.map(a => a.id)).toEqual(['a_pierce']);
+    cutCandidate(run, card('w_icearray'));
+    expect(pasteAffix(run, 'a_slow', 'w_volley')).toBe('needs_replace');
+    expect(pasteAffix(run, 'a_slow', 'w_volley', 'a_wide')).toBeNull();
+    expect(affixIds(run, 'w_volley')).toEqual(['a_hitburst', 'a_slow']);
+    expect(run.scraps.map(a => a.id)).toEqual(['a_wide']);
   });
 
   it('treats a card with a free slot but a clashing category or exclusion as needing a replacement', () => {
@@ -131,32 +131,32 @@ describe('pasting an affix', () => {
     cutCandidate(run, card('w_fireball'));
     pasteAffix(run, 'a_hitburst', 'w_volley');
     finishChoice(run);
-    cutCandidate(run, card('w_piercethrow'));
-    pasteAffix(run, 'a_pierce', 'w_volley');
+    cutCandidate(run, card('w_lightbeam'));
+    pasteAffix(run, 'a_wide', 'w_volley');
     finishChoice(run);
-    // Three pushes in a row: hitburst, homing, then pierce.
-    for (const [cut, pick, push] of [['w_homing', 'a_homing', 'a_hitburst'], ['w_lightbeam', 'a_wide', 'a_homing'], ['w_backhammer', 'a_knockback', 'a_pierce']] as const) {
+    // Three pushes in a row: wide, slow, then hitburst.
+    for (const [cut, pick, push] of [['w_icearray', 'a_slow', 'a_wide'], ['w_backhammer', 'a_knockback', 'a_slow'], ['w_homing', 'a_homing', 'a_hitburst']] as const) {
       cutCandidate(run, card(cut));
       expect(pasteAffix(run, pick, 'w_volley', push)).toBeNull();
       finishChoice(run);
     }
-    expect(run.scraps.map(a => a.id)).toEqual(['a_homing', 'a_pierce']);
+    expect(run.scraps.map(a => a.id)).toEqual(['a_slow', 'a_hitburst']);
   });
 
   it('offers a scrap at the next cut, and pasting it uses it up', () => {
     const run = runHolding('w_volley', 'w_firepool');
-    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_piercethrow', 'a_pierce']] as const) {
+    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_lightbeam', 'a_wide']] as const) {
       cutCandidate(run, card(cut));
       pasteAffix(run, pick, 'w_volley');
       finishChoice(run);
     }
-    cutCandidate(run, card('w_homing'));
-    pasteAffix(run, 'a_homing', 'w_volley', 'a_pierce');
+    cutCandidate(run, card('w_icearray'));
+    pasteAffix(run, 'a_slow', 'w_volley', 'a_wide');
     finishChoice(run);
-    const cut = cutCandidate(run, card('w_lightbeam'));
-    expect(cut).toEqual({ offered: [affix('a_wide'), affix('a_slow'), affix('a_pierce')] });
-    expect(pasteAffix(run, 'a_pierce', 'w_volley', 'a_homing')).toBeNull();
-    expect(run.scraps.map(a => a.id)).toEqual(['a_homing']);
+    const cut = cutCandidate(run, card('w_backhammer'));
+    expect(cut).toEqual({ offered: [affix('a_knockback'), affix('a_armorbreak'), affix('a_wide')] });
+    expect(pasteAffix(run, 'a_wide', 'w_volley', 'a_slow')).toBeNull();
+    expect(run.scraps.map(a => a.id)).toEqual(['a_slow']);
   });
 
   it('allows one paste per cut until it is undone', () => {
@@ -196,15 +196,15 @@ describe('undoing a paste', () => {
 
   it('puts a pushed-off affix back on the card and a used scrap back among the scraps', () => {
     const run = runHolding('w_volley');
-    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_piercethrow', 'a_pierce']] as const) {
+    for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_lightbeam', 'a_wide']] as const) {
       cutCandidate(run, card(cut));
       pasteAffix(run, pick, 'w_volley');
       finishChoice(run);
     }
-    cutCandidate(run, card('w_homing'));
-    pasteAffix(run, 'a_homing', 'w_volley', 'a_pierce');
+    cutCandidate(run, card('w_icearray'));
+    pasteAffix(run, 'a_slow', 'w_volley', 'a_wide');
     undoPaste(run);
-    expect(affixIds(run, 'w_volley')).toEqual(['a_hitburst', 'a_pierce']);
+    expect(affixIds(run, 'w_volley')).toEqual(['a_hitburst', 'a_wide']);
     expect(run.scraps).toEqual([]);
   });
 
