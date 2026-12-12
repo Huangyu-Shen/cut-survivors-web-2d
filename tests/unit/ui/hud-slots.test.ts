@@ -10,7 +10,7 @@ const slot = (overrides: Partial<SlotView> = {}): SlotView => ({
 });
 
 function viewWith(attack: SlotView[], support: SlotView[] = [], debuffs: HudView['debuffs'] = []): HudView {
-  return { clock: '00:12', layerName: '青竹坞', level: 1, xp: 0.4, hp: 80, maxHp: 100, shield: 0, gold: 10, cuts: 3, attack, support, debuffs };
+  return { clock: '00:12', layerName: '青竹坞', level: 1, xp: 0.4, hp: 80, maxHp: 100, shield: 0, gold: 10, scraps: 1, attack, support, debuffs };
 }
 
 function walk(node: FakeElement, out: FakeElement[] = []): FakeElement[] {

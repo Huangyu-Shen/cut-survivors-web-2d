@@ -152,7 +152,7 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
   }
 
   const slots = el('hud-slots', root), bossLayer = el('boss', root), tip = el('hud-tip', root);
-  const affixSeen = new Map<string, number>();
+  const affixSeen = new Map<string, readonly string[]>();
   let slotKey = '', bossKey = '', bossName = '', last: HudView | undefined;
   let bossBar: HTMLElement | undefined, bossNotice: HTMLDivElement | undefined;
   let bossSlots: HTMLDivElement[] = [];
@@ -247,14 +247,14 @@ export function makeHud(stage: HTMLElement): { root: HTMLDivElement; update(view
     coolTrack.append(coolFill);
     // Each affix is a small taped paper tab on the icon's lower right; one newly pasted slaps down.
     const seen = affixSeen.get(slot.name);
-    slot.affixes.slice(0, 2).forEach((affix, i) => {
+    slot.affixes.forEach((affix, i) => {
       const tab = paper(card.face, 26, 16 + i * 13, 17, 12, { color: '#F4E7B8', lift: 1, jag: 0.4, rotate: i === 0 ? -0.1 : 0.08 });
       const mark = label(tab.face, affix.short, 8.5, 1, 'serif', 'center');
       Object.assign(mark.style, { fontSize: '10px', lineHeight: '10px', fontWeight: '700' });
       tape(tab.box, 3, -3, 10, -0.05);
-      if (seen !== undefined && slot.affixes.length > seen && i === slot.affixes.length - 1) void slap(tab.box);
+      if (seen !== undefined && !seen.includes(affix.short)) void slap(tab.box);
     });
-    affixSeen.set(slot.name, slot.affixes.length);
+    affixSeen.set(slot.name, slot.affixes.map(a => a.short));
     const hover = button(slots, x, y, 44, 52, '');
     hover.tabIndex = 0;
     hover.setAttribute('aria-label', slot.name);

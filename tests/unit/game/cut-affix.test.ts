@@ -108,7 +108,7 @@ describe('pasting an affix', () => {
     expect(run.scraps.map(a => a.id)).toEqual(['a_homing', 'a_pierce']);
   });
 
-  it('offers a scrap at the next cut, and pasting it uses it up (AE3)', () => {
+  it('offers a scrap at the next cut, and pasting it uses it up', () => {
     const run = runHolding('w_volley', 'w_firepool');
     for (const [cut, pick] of [['w_fireball', 'a_hitburst'], ['w_piercethrow', 'a_pierce']] as const) {
       cutCandidate(run, card(cut));
