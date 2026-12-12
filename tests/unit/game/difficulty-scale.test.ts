@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DIFFICULTY, LAYERS, type DifficultyTuning } from '../../../src/content';
 import { buildRunConfig } from '../../../src/app/run-config';
-import { baseDamageScale, createRun, difficultyScale, moveDamageScale, timeAtTargetCap } from '../../../src/game';
+import { baseDamageScale, createRun, difficultyScale, foeHp, moveDamageScale, spawnElite, stepSpawn, timeAtTargetCap } from '../../../src/game';
+import { cutScale } from '../../../src/game/boss/cut-math';
 import { characterById } from '../../../src/content';
 
 function runOn(floor: number, tuning: DifficultyTuning | null = DIFFICULTY) {
@@ -56,5 +57,61 @@ describe('difficultyScale', () => {
   it('uses the enemy\'s own numbers when a run is built without a difficulty table', () => {
     const run = runOn(2, null);
     expect(difficultyScale(run)).toEqual({ hp: 1, damage: 1, count: 1, rate: 1 });
+  });
+});
+
+describe('the hidden adjustment reaches what it should and nothing else', () => {
+  const ends = [-DIFFICULTY.adaptive.easeMax, 0, DIFFICULTY.adaptive.pushMax];
+
+  it('puts BOSS and elite move damage on base x (1 + level x weight), also long after the cap', () => {
+    const run = runOn(1);
+    run.clock.elapsed = run.layerStart + timeAtTargetCap(LAYERS[1]!) + 600;
+    for (const level of ends) {
+      run.difficulty.level = level;
+      expect(moveDamageScale(run)).toBeCloseTo(DIFFICULTY.baseLayers[1]!.damage * (1 + level * DIFFICULTY.adaptive.scaleWeights.damage));
+    }
+  });
+
+  it('keeps what a card preview shows at the floor base at every level and every pace', () => {
+    LAYERS.forEach((_, floor) => {
+      const run = runOn(floor);
+      for (const level of ends) {
+        for (const late of [0, timeAtTargetCap(LAYERS[floor]!) + 600]) {
+          run.difficulty.level = level;
+          run.clock.elapsed = run.layerStart + late;
+          expect(cutScale(run).damageScale).toBe(DIFFICULTY.baseLayers[floor]!.damage);
+        }
+      }
+    });
+  });
+
+  it('scales a newly spawned enemy, the crowd cap and the spawn count by the current factors', () => {
+    const spawnAt = (level: number) => {
+      const run = runOn(0);
+      run.phase = 'field';
+      run.difficulty.level = level;
+      run.clock.elapsed = run.layerStart + 20;
+      stepSpawn(run.enemies, run, run.enemyDefs, run.fieldW, run.fieldH, 100);
+      return { run, scale: difficultyScale(run) };
+    };
+    const flat = spawnAt(0), eased = spawnAt(-DIFFICULTY.adaptive.easeMax);
+    expect(eased.run.enemies.enemies[0]!.kind).toBe(flat.run.enemies.enemies[0]!.kind);
+    expect(eased.run.enemies.enemies[0]!.hp / flat.run.enemies.enemies[0]!.hp).toBeCloseTo(eased.scale.hp / flat.scale.hp);
+    expect(eased.run.enemies.enemies[0]!.damage / flat.run.enemies.enemies[0]!.damage).toBeCloseTo(eased.scale.damage / flat.scale.damage);
+    expect(eased.run.enemies.cap).toBeLessThan(flat.run.enemies.cap);
+    expect(flat.run.enemies.spawned).toBe(flat.run.enemies.enemies.length);
+    expect(eased.run.enemies.spawned).toBe(eased.run.enemies.enemies.length);
+  });
+
+  it('builds an elite from foeHp, so the frozen adjustment lands on its hit points', () => {
+    const hpAt = (level: number) => {
+      const run = runOn(0);
+      run.difficulty.level = level;
+      return spawnElite(run, 'hunter', 0, 0)!.hp;
+    };
+    const w = DIFFICULTY.adaptive.scaleWeights.hp, push = DIFFICULTY.adaptive.pushMax;
+    expect(hpAt(push) / hpAt(0)).toBeCloseTo(1 + push * w, 1);
+    const run = runOn(0);
+    expect(foeHp(run, { hp: 100, playerLevel: 1, foeLevel: 1 })).toBeGreaterThan(0);
   });
 });

@@ -54,7 +54,8 @@ export interface AdaptiveTuning {
   minSignals: number;
   weights: { taken: number; lowHp: number; killLag: number };
   /** Freeze the adjustment while a BOSS fight runs. */
-  lockInBoss: boolean;
+  /** The share of the window that must be filled before a reading counts. */
+  minHistoryShare: number;
 }
 
 export interface DifficultyTuning {
@@ -124,7 +125,7 @@ function readAdaptive(raw: unknown): AdaptiveTuning {
     signalThresholds: group('signalThresholds', ['taken', 'lowHp', 'killLag'], share),
     minSignals: count(row, 'minSignals', w),
     weights: group('weights', ['taken', 'lowHp', 'killLag'], positive),
-    lockInBoss: typeof row.lockInBoss === 'boolean' ? row.lockInBoss : (() => { throw new Error(`${FILE}: ${w}.lockInBoss must be true or false`); })(),
+    minHistoryShare: share(row, 'minHistoryShare', w),
   };
   if (tuning.maxStepDown >= tuning.maxStepUp) throw new Error(`${FILE}: ${w}.maxStepDown must be below maxStepUp (easing is slower than winning back)`);
   if (tuning.pushStep > tuning.maxStepDown) throw new Error(`${FILE}: ${w}.pushStep must not exceed maxStepDown (harder is the slowest move)`);

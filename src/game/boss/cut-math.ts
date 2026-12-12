@@ -7,7 +7,7 @@ import type { Run } from '../world/run';
 import { currentLayer } from '../world/run';
 import { baseDamageScale } from '../difficulty';
 
-/** Settled damage: action damage × the layer's damage multiplier. */
+/** Settled damage: action damage × a damage factor. The copy shown to the player passes the floor's base factor (`baseDamageScale`); the real settlement passes the same with the hidden adjustment on top (`moveDamageScale`). */
 export function settledDamage(baseDamage: number, damageScale: number): number {
   return baseDamage * damageScale;
 }

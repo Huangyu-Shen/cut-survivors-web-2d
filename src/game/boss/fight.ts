@@ -461,7 +461,6 @@ export function stepBossConsume(run: Run, dt: number): void {
   const enemy = bossEnemy(run);
   // A caster that died this step never lands another warned attack (KTD10).
   if (!enemy) { boss.warnings = []; return; }
-  const layer = currentLayer(run);
   boss.noticeLeft = Math.max(0, boss.noticeLeft - dt);
   stepOwnActionsConsume(run, dt);
   for (const warning of boss.warnings) {

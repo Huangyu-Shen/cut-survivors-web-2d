@@ -10,7 +10,7 @@ import { queueHeroHit } from '../combat/hero';
 import { EVT_HAZARD_IMPACT, EVT_PULL } from '../combat/events';
 import { enqueueEnemyShot } from '../enemies/ai';
 import { enqueueSpawn } from '../combat/spawns';
-import { currentLayer, type Run } from '../world/run';
+import type { Run } from '../world/run';
 import { moveDamageScale } from '../difficulty';
 import type { ActiveWarning } from './fight';
 import type { BossMove } from './boss1';

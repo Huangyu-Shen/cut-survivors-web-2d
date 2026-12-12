@@ -123,7 +123,7 @@
       "lowHp": 0.3,
       "killLag": 0.3
     },
-    "lockInBoss": true
+    "minHistoryShare": 0.5
   },
   "bossScaleCap": 3
 }

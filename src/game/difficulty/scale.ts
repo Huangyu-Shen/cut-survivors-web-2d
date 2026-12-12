@@ -8,6 +8,14 @@ import { curveAt } from './curve';
 import { rageProgress } from '../layers/spawner';
 import { currentLayer, layerTime, type Run } from '../world/run';
 
+/** The hidden adjustment as factors: 1 + level × weight, per stat. All 1 when the run has no tuning. */
+function adjustment(run: Run): Scale {
+  const tuning = run.difficultyTuning;
+  if (!tuning) return PLAIN;
+  const level = run.difficulty.level, w = tuning.adaptive.scaleWeights;
+  return { hp: 1 + level * w.hp, damage: 1 + level * w.damage, count: 1 + level * w.count, rate: 1 + level * w.rate };
+}
+
 /** What to multiply enemy stats and the crowd by. 1 means the enemy's own numbers. */
 export interface Scale {
   /** Hit points of a newly spawned enemy. */
@@ -43,9 +51,7 @@ export function baseDamageScale(run: Run): number {
  * moves with how the player is doing; the crowd's rage growth and the floor curve do not reach it.
  */
 export function moveDamageScale(run: Run): number {
-  const tuning = run.difficultyTuning;
-  const base = baseScale(tuning, run.layerIndex).damage;
-  return tuning ? base * (1 + run.difficulty.level * tuning.adaptive.scaleWeights.damage) : base;
+  return baseScale(run.difficultyTuning, run.layerIndex).damage * adjustment(run).damage;
 }
 
 /** What a BOSS or elite is made of before the adjustment: the stats it starts from and who it faces. */
@@ -70,8 +76,7 @@ export function foeHp(run: Run, build: FoeBuild): number {
   const correction = run.bossScaling ? levelCorrection(build.playerLevel, build.foeLevel, run.bossScaling) : 1;
   const grown = correction * (1 + (build.perCut ?? 0) * (build.cuts ?? 0));
   const capped = tuning ? Math.min(grown, tuning.bossScaleCap) : grown;
-  const adjusted = tuning ? 1 + run.difficulty.level * tuning.adaptive.scaleWeights.hp : 1;
-  return Math.round(build.hp * capped * adjusted);
+  return Math.round(build.hp * capped * adjustment(run).hp);
 }
 
 /**
@@ -88,11 +93,11 @@ export function difficultyScale(run: Run): Scale {
   const seconds = layerTime(run);
   const { minutesAfterCap } = rageProgress(currentLayer(run), seconds);
   const curve = curveAt(tuning.curve[run.layerIndex] ?? [], seconds);
-  const level = run.difficulty.level, weights = tuning.adaptive.scaleWeights;
+  const adjust = adjustment(run);
   return {
-    hp: base.hp * curve * (1 + tuning.rage.hpPerMinute * minutesAfterCap) * (1 + level * weights.hp),
-    damage: base.damage * curve * (1 + tuning.rage.damagePerMinute * minutesAfterCap) * (1 + level * weights.damage),
-    count: 1 + level * weights.count,
-    rate: 1 + level * weights.rate,
+    hp: base.hp * curve * (1 + tuning.rage.hpPerMinute * minutesAfterCap) * adjust.hp,
+    damage: base.damage * curve * (1 + tuning.rage.damagePerMinute * minutesAfterCap) * adjust.damage,
+    count: adjust.count,
+    rate: adjust.rate,
   };
 }

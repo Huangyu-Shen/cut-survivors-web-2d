@@ -3,7 +3,6 @@
 import type { HazardShapeData } from '../combat/hazard';
 import type { Run } from '../world/run';
 import type { EnemyInstance } from '../enemies/runtime';
-import { currentLayer } from '../world/run';
 import { moveDamageScale } from '../difficulty';
 import { enqueueEnemyShot } from '../enemies/ai';
 import { enqueueSpawn } from '../combat/spawns';
@@ -41,10 +40,6 @@ function heroInsideAny(run: Run, hazards: readonly HazardShapeData[]): boolean {
   return hazards.some(h => isInside(h, run.player.x, run.player.y));
 }
 
-function layerDamage(run: Run): number {
-  return moveDamageScale(run);
-}
-
 /** Settles one compiled cut when its warning expires. */
 export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void {
   const a = cast.action;
@@ -57,7 +52,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
           x: ctx.origin.x, y: ctx.origin.y,
           dx: Math.cos(angle), dy: Math.sin(angle),
           speed: a.speed, range: a.range, radius: a.radius,
-          damage: settledDamage(a.damage, layerDamage(run)),
+          damage: settledDamage(a.damage, moveDamageScale(run)),
           castId: ctx.castId, casterId: ctx.casterId, fromCut: true,
         });
       }
@@ -70,14 +65,14 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
         distance: a.distance, speed: a.speed,
         // The corridor is drawn and judged with the caster's body edge included (KTD11).
         halfWidth: settledDashWidth(a.halfWidth, ctx.caster.radius).halfWidth,
-        damage: settledDamage(a.damage, layerDamage(run)),
+        damage: settledDamage(a.damage, moveDamageScale(run)),
         segments: ctx.dashLeft ?? a.count, warning: cast.warning, cast,
       });
       return;
     }
     case 'burst': {
       if (heroInsideAny(run, ctx.hazards)) {
-        const dmg = settledDamage(a.damage, layerDamage(run));
+        const dmg = settledDamage(a.damage, moveDamageScale(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
@@ -89,7 +84,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
         enqueueSpawn(run, {
           kind: 'zone', owner: 'boss', cardId: cast.cardId, source: 0,
           x: h.cx, y: h.cy, radius: h.radius,
-          damage: settledDamage(a.damage, layerDamage(run)),
+          damage: settledDamage(a.damage, moveDamageScale(run)),
           tickInterval: a.tickInterval,
           duration: a.duration,
           castId: ctx.castId, casterId: ctx.casterId,
@@ -104,7 +99,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
       if (!area || area.shape !== 'circle') return;
       const struck = a.chip ? strike : area;
       if (a.damage > 0 && struck && isInside(struck, run.player.x, run.player.y)) {
-        const dmg = settledDamage(a.damage, layerDamage(run));
+        const dmg = settledDamage(a.damage, moveDamageScale(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
@@ -114,11 +109,11 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
     case 'trigger': {
       const strike = ctx.hazards[1];
       if (strike && a.strike > 0 && isInside(strike, run.player.x, run.player.y)) {
-        const dmg = settledDamage(a.strike, layerDamage(run));
+        const dmg = settledDamage(a.strike, moveDamageScale(run));
         queueHeroHit(run, dmg, 'boss_cut', 0, ctx.castId);
         run.events.push(EVT_HAZARD_IMPACT, run.player.x, run.player.y, Math.round(dmg));
       }
-      openTriggerWindow(run, cast, ctx.castId, ctx.casterId, ctx.caster, ctx.origin, settledDamage(a.damage, layerDamage(run)));
+      openTriggerWindow(run, cast, ctx.castId, ctx.casterId, ctx.caster, ctx.origin, settledDamage(a.damage, moveDamageScale(run)));
       return;
     }
     case 'summon': {
@@ -130,7 +125,7 @@ export function resolveCutAction(run: Run, cast: CutCast, ctx: CutContext): void
           kind: 'summon', owner: 'boss', cardId: cast.cardId, source: 0,
           x: h.cx, y: h.cy, facing: Math.atan2(run.player.y - h.cy, run.player.x - h.cx),
           hp: settledSummonHp(a.hp, tune?.hpByLayer ?? [], run.layerIndex), radius, maxTime: a.life,
-          damage: settledDamage(a.damage, layerDamage(run)), speed: a.speed, armor: 0,
+          damage: settledDamage(a.damage, moveDamageScale(run)), speed: a.speed, armor: 0,
           row: {}, archetype: a.archetype, fireRate: a.fireRate, range: a.range,
           castId: ctx.castId, casterId: ctx.casterId,
         });

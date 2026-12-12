@@ -5,7 +5,7 @@ import {
   PICKUP_TUNING, SUMMON_TUNING, TRIGGER_TUNING, XP_CURVE, ZONE_TUNING, 
 } from '../../../src/content';
 import {
-  cleanupDead, moveDamageScale, createRun, enemyTargetKind, enterPortal, grantKillRewards, nearestEnemy,
+  cleanupDead, createRun, enemyTargetKind, enterPortal, grantKillRewards, nearestEnemy,
   placeEnemy, spawnElite, spawnPickup, stepEnemiesMoveOnly, stepPickups, stepRun, stepSpawn, type Run,
 } from '../../../src/game';
 import { existingHazards, hasSafeSpot } from '../../../src/game/boss/safety';
@@ -56,7 +56,8 @@ function stepUntil(run: Run, done: () => boolean, seconds: number, move = { x: 0
 }
 
 function bossDamageScale(run: Run): number {
-  return moveDamageScale(run);
+  // What the table says, not what the code under test returns.
+  return DIFFICULTY.baseLayers[run.layerIndex]!.damage * (1 + run.difficulty.level * DIFFICULTY.adaptive.scaleWeights.damage);
 }
 
 describe('U3 elites, time gates, caps & target classification', () => {

@@ -79,8 +79,7 @@ export function stepDifficulty(run: Run, dt: number): void {
   const tuning = run.difficultyTuning?.adaptive;
   const state = run.difficulty;
   if (!tuning || state.pin) return;
-  if (run.phase === 'boss') return; // locked for the whole fight
-  if (run.phase !== 'field') return;
+  if (run.phase !== 'field') return; // frozen for the whole BOSS fight and between floors
 
   if (state.layerIndex !== run.layerIndex) {
     state.layerIndex = run.layerIndex;
@@ -101,7 +100,7 @@ export function stepDifficulty(run: Run, dt: number): void {
   state.snaps.push(now);
   while (state.snaps.length > 2 && state.snaps[1]!.t <= run.t - tuning.window) state.snaps.shift();
   const oldest = state.snaps[0]!;
-  if (now.t - oldest.t < tuning.window / 2) return; // not enough history to judge
+  if (now.t - oldest.t < tuning.window * tuning.minHistoryShare) return; // not enough history to judge
 
   const signals = readSignals(oldest, now, run.player.maxHp);
   state.strain += tuning.smoothing * (strainOf(signals, tuning) - state.strain);

@@ -71,12 +71,25 @@ describe('stepDifficulty', () => {
     expect(run.difficulty.level).toBe(before);
   });
 
-  it('ignores one bad window followed by recovery: nothing moves until the struggle holds', () => {
+  it('ignores one bad window: strain rises, but the level waits for the struggle to hold', () => {
     const run = freshRun();
     play(run, A.graceSeconds + A.window, thriving);
-    play(run, A.interval, struggling);
+    play(run, A.window, struggling);
+    expect(run.difficulty.strain).toBeGreaterThan(0);
+    expect(run.difficulty.easeStreak).toBeLessThan(A.easeHold);
+    expect(run.difficulty.level).toBeGreaterThanOrEqual(0);
     play(run, A.window * 2, thriving);
     expect(run.difficulty.level).toBeGreaterThanOrEqual(0);
+  });
+
+  it('does not judge before a share of the window has been seen', () => {
+    const run = freshRun();
+    play(run, A.graceSeconds + A.window * A.minHistoryShare * 0.5, struggling);
+    expect(run.difficulty.strain).toBe(0);
+  });
+
+  it('gives the ease back faster than it gave it', () => {
+    expect(A.maxStepUp).toBeGreaterThan(A.maxStepDown);
   });
 
   it('takes back the ease once the player recovers, faster than it was given', () => {
@@ -95,6 +108,9 @@ describe('stepDifficulty', () => {
     run.layerStart = run.t;
     play(run, 1, thriving);
     expect(run.difficulty.level).toBeCloseTo(before * A.carryOver);
+    expect(run.difficulty.layerIndex).toBe(1);
+    expect(run.difficulty.strain).toBe(0);
+    expect(run.difficulty.snaps.length).toBeLessThanOrEqual(1);
   });
 
   it('holds a pinned run at its end from the first step and never moves it', () => {
