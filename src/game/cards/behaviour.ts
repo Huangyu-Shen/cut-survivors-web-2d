@@ -1,7 +1,7 @@
 // What a card may do to the world. The real run implements CardWorld; the effect
 // check implements it too and writes down what happened (plan KTD8). A new kind
 // of effect is a new method here, so the check can see it.
-import type { Card, Row, Template } from '../../content';
+import type { Affix, Card, Row, Template } from '../../content';
 import type { EnemyInstance } from '../enemies/runtime';
 
 export interface Point { x: number; y: number; kind?: 'elite' | 'ranged' | 'boss' | 'normal' }
@@ -49,6 +49,12 @@ export interface Shot extends HitEffects {
   returning?: boolean;
   /** Flying shots only: share of the damage dealt on the way home (w_boomerang). */
   returnDamageScale?: number;
+  /** Flying shots only: hits bounce on to the next enemy within `range`, at most `count` times. */
+  bounce?: { count: number; range: number };
+  /** Flying shots only: the first hit splits off `count` smaller blades, chaining at most `depth` times. */
+  split?: { count: number; scale: number; depth: number; spread: number; range: number };
+  /** Flying shots only: every hit also bursts for `damage` inside `radius`. */
+  hitBurst?: { radius: number; damage: number };
   /** Flying shots only: burst on ending, with an optional burn zone (w_fireball). */
   burst?: { radius: number; damage: number; burn?: { damage: number; duration: number; tick: number } };
   /** Area shots only: bonus damage per hit = gold before the swing × this share; a whiff spends nothing (e_debtblade). */
@@ -149,6 +155,8 @@ export interface CardState {
   source: number;
   /** Seconds until it acts again. */
   wait: number;
+  /** Affixes pasted onto this card by cutting candidates; they change how the card plays, never its data. */
+  affixes?: readonly Affix[];
   /** Orbit cards: how far the blades have turned, and seconds since the card began. */
   angle?: number;
   clock?: number;

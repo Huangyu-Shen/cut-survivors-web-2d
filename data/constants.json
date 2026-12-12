@@ -132,7 +132,10 @@
     "cooldownCap": 0.6,
     "spread": 0.14,
     "returnRadius": 48,
-    "returnMaxSeconds": 3
+    "returnMaxSeconds": 3,
+    "maxAlive": 600,
+    "maxNewPerStep": 40,
+    "splitDepthCap": 2
   },
   "ai": {
     "ranged_retreat_factor": 0.85,

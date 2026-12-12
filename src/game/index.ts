@@ -7,7 +7,7 @@ export { createPlayer, movePlayer, type Move, type Player } from './player';
 export { createEnemyRuntime, enemyTargetKind, isAttachment, nearestEnemy, spawnEnemy, placeEnemy, cleanupDead, stepPendingSplits, stepSpawn, type EliteWarning, type EnemyInstance, type EnemyRuntime, type KillEvent, type PendingSplit } from './enemies/runtime';
 export { spawnElite, stepElitesConsume, stepElitesMove, stepElitesProduce, stepElitesSpawn } from './enemies/elites';
 export { damageEnemy } from './combat/routing';
-export { enqueueSpawn, materializeSpawns, type SpawnOwner, type SpawnRequest, type ZoneSpawnRequest } from './combat/spawns';
+export { enqueueSpawn, materializeSpawns, type SpawnOwner, type BulletSpawnRequest, type SpawnRequest, type ZoneSpawnRequest } from './combat/spawns';
 export { blockEnemyShot, reapZones, stepZones } from './combat/zones';
 export { hpReaction, shieldReaction, reactionOf, reactionShot, type ReactionKind } from './combat/reactions';
 export type { Bullet } from './combat/bullets';

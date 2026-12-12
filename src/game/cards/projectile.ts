@@ -39,6 +39,12 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
         : undefined,
     }
     : undefined;
+  // Affix behaviours are data-driven row fields; a row without them fires a plain blade.
+  const bounce = (row.bounce ?? 0) > 0 ? { count: row.bounce!, range: row.bounceRange ?? 0 } : undefined;
+  const split = (row.splitCount ?? 0) > 0
+    ? { count: row.splitCount!, scale: row.splitScale ?? 0, depth: row.splitDepth ?? 1, spread: row.splitSpread ?? 0, range: row.splitRange ?? 0 }
+    : undefined;
+  const hitBurst = row.hitBurstRadius !== undefined ? { radius: row.hitBurstRadius, scale: row.hitBurstScale ?? 0 } : undefined;
   for (let i = 0; i < count; i++) {
     const angle = aim + (i - (count - 1) / 2) * gap;
     world.shoot({
@@ -46,6 +52,9 @@ export const projectile = (pref?: TargetPreference): Behaviour => (state, row, w
       speed: row.speed!, range: row.range!, damage: row.damage!, pierce: row.pierce!, homing: row.homing! > 0, source: state.source,
       width: row.width, armorPen: row.armorPen, cardId: state.card.id,
       returning: (row.returning ?? 0) > 0, returnDamageScale: row.returnDamageScale, burst,
+      push: row.knockback, slow: row.slow, slowFor: row.slowDuration,
+      mark: row.stackMax !== undefined ? { max: row.stackMax, damage: row.stackDamage! } : undefined,
+      bounce, split, hitBurst: hitBurst ? { radius: hitBurst.radius, damage: row.damage! * hitBurst.scale } : undefined,
     });
   }
 };

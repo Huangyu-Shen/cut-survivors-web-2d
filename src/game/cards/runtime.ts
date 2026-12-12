@@ -7,6 +7,7 @@ import { summonRequests } from '../summons/deploy';
 import { ringPoints, summonRoom } from '../summons/credits';
 import { currentBonuses, shotDamage, type Bonuses } from './bonuses';
 import { heroAttackClockScale } from '../combat/debuffs';
+import { applyAffixes } from './affixes';
 
 /**
  * The card row with the passive count / radius / range shares applied.
@@ -14,7 +15,7 @@ import { heroAttackClockScale } from '../combat/debuffs';
  * so a reaction burst reads exactly the same numbers the card would fire.
  */
 export function resolveRow(state: CardState, bonus: Bonuses): Row {
-  let row = state.card.levels[state.level]!;
+  let row = applyAffixes(state.card.levels[state.level]!, state.affixes);
   if (bonus.count > 0 && state.card.template === 'projectile') row = { ...row, count: row.count! + bonus.count };
   if (bonus.radius > 0 && row.radius !== undefined) row = { ...row, radius: row.radius * (1 + bonus.radius) };
   if (bonus.rangeBonus > 0 && row.range !== undefined) row = { ...row, range: row.range * (1 + bonus.rangeBonus) };
@@ -41,6 +42,7 @@ export function makeShooter(
     const crit = bonus.critChance > 0 && rng() < bonus.critChance;
     const damage = shotDamage(shot.damage, state.card.template, bonus, stacks, crit, critBase);
     const out: Shot = { ...shot, damage, speed: shot.speed * (1 + bonus.projSpeed), crit };
+    if (shot.hitBurst) out.hitBurst = { radius: shot.hitBurst.radius, damage: shotDamage(shot.hitBurst.damage, state.card.template, bonus, stacks, false, critBase) };
     if (shot.mark) out.mark = { max: shot.mark.max, damage: shotDamage(shot.mark.damage, state.card.template, bonus, stacks, crit, critBase) };
     // A flying shot's burst and burn follow the shot's own damage passives; the
     // burn lifetime stretches with p_duration like a ground zone (U17).

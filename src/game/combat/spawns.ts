@@ -5,6 +5,7 @@
 // The owner folds to the frozen flags: hero leaves them unset, enemy/boss set fromEnemy / fromCut.
 import type { ActiveZone, SummonInstance } from '../world/contracts';
 import type { Run } from '../world/run';
+import type { Bullet } from './bullets';
 
 /** Who asked for the spawn; enemy and boss both land as hostile (Area B tells them apart). */
 export type SpawnOwner = 'hero' | 'enemy' | 'boss';
@@ -59,7 +60,17 @@ export interface SummonSpawnRequest {
   ownMove?: boolean;
 }
 
-export type SpawnRequest = ZoneSpawnRequest | SummonSpawnRequest;
+/** A blade born mid-flight (a split); it joins the flight next step, within the blade caps. */
+export interface BulletSpawnRequest {
+  kind: 'bullet';
+  owner: SpawnOwner;
+  bullet: Bullet;
+  /** Hostile-cast bookkeeping the shared queue filters on; a hero blade has none. */
+  castId?: string;
+  casterId?: number;
+}
+
+export type SpawnRequest = ZoneSpawnRequest | SummonSpawnRequest | BulletSpawnRequest;
 
 /** Queues one spawn request; nothing lands until materializeSpawns runs in Phase 1. */
 export function enqueueSpawn(run: Run, request: SpawnRequest): void {
@@ -180,7 +191,15 @@ function materializeSummon(run: Run, req: SummonSpawnRequest): void {
 export function materializeSpawns(run: Run): void {
   const queue = run.pendingSpawns ?? [];
   if (queue.length > 0) {
+    let newBullets = 0;
     for (const req of queue) {
+      if (req.kind === 'bullet') {
+        const cap = run.bulletTuning;
+        if (cap && (newBullets >= cap.maxNewPerStep || run.bullets.length >= cap.maxAlive)) continue;
+        newBullets += 1;
+        run.bullets.push(req.bullet);
+        continue;
+      }
       if (req.kind === 'summon') {
         materializeSummon(run, req);
         continue;

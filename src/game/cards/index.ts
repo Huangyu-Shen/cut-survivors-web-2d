@@ -10,6 +10,7 @@ import { passive } from './passive';
 import { trigger } from './trigger';
 import { economy } from './economy';
 
+export { applyAffixes, attachAffix, attachRefusal, detachAffix, type AttachRefusal } from './affixes';
 export type { AimSector, Behaviour, Behaviours, CardState, CardWorld, HitEffects, Point, Shot, TargetPreference, ZoneSpec } from './behaviour';
 export { cardBonuses, currentBonuses, shotDamage, statModifiers, PASSIVE_ROW_BONUS, type Bonuses } from './bonuses';
 export { buildCardStates, stepRunCards, addOwnedCard, resolveRow, resonanceStacks, makeShooter } from './runtime';

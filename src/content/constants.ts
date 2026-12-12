@@ -73,6 +73,12 @@ export interface BulletTuning {
   returnRadius: number;
   /** A returning blade that cannot catch the hero is removed after this many seconds. */
   returnMaxSeconds: number;
+  /** Most blades flying at once; extra ones from splitting are dropped. */
+  maxAlive: number;
+  /** Most blades one step may add by splitting. */
+  maxNewPerStep: number;
+  /** Deepest a split may chain, whatever a card asks for. */
+  splitDepthCap: number;
 }
 export const BULLETS: BulletTuning = { ...constants.bullets, armorPenCap: constants.combat.armor_pen_cap };
 

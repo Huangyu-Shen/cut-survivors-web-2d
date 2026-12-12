@@ -54,6 +54,17 @@ export interface Bullet {
   burst?: ShotBurst;
   /** What each hit does besides damage; absent for a plain blade. */
   effects?: HitEffects;
+  /** Bounces still owed, and how far the next enemy may be (affix 弹射). */
+  bounceLeft?: number;
+  bounceRange?: number;
+  /** The first hit splits off smaller blades (affix 分裂); `depth` is how many more times the children may split. */
+  split?: { count: number; scale: number; depth: number; spread: number; range: number };
+  /** True once this blade has split. */
+  splitDone?: boolean;
+  /** Every hit also bursts for this much inside the radius (affix 命中爆炸). */
+  hitBurst?: { radius: number; damage: number };
+  /** Set when a bounce found nobody to go to; swept out after the hit loop. */
+  spent?: boolean;
 }
 
 /** The enemies of this step in a grid around the hero, with their array positions as ids. */
@@ -149,6 +160,8 @@ export function launch(run: Run, field: Field, shots: readonly Shot[]): void {
         width: shot.width, armorPen: shot.armorPen, hit: new Set(),
         returning: shot.returning === true, pierceMax: Math.max(1, shot.pierce), returnScale: shot.returnDamageScale,
         burst: shot.burst, effects: effectsOf(shot),
+        bounceLeft: shot.bounce?.count, bounceRange: shot.bounce?.range,
+        split: shot.split, hitBurst: shot.hitBurst,
       });
     }
   }
@@ -200,6 +213,8 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
   const reachPad = run.combat?.bulletReachPad ?? 0;
   const hero = run.player;
   const owed: PendingBurst[] = [];
+  const splitting: Bullet[] = [];
+  const bouncing: Bullet[] = [];
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i]!;
     if (b.homeward) {
@@ -235,6 +250,10 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
       const damage = b.homeward ? b.damage * (b.returnScale ?? 1) : b.damage;
       damageEnemy(run, e, damage, b.source, b.armorPen ?? 0, b.crit);
       if (b.effects) applyHitEffects(run, [e], b.effects, b.x, b.y, b.source);
+      // Both follow-ups wait: the burst is settled and the children land after the hit loop,
+      // never while the grid walk is still reading the shared buffer.
+      if (b.hitBurst) owed.push({ x: e.x, y: e.y, source: b.source, cardId: b.cardId, burst: { radius: b.hitBurst.radius, damage: b.hitBurst.damage } });
+      if (b.split && !b.splitDone) { b.splitDone = true; splitting.push(b); }
       b.pierce -= 1;
     }
     // Outbound range or pierce running out turns a returning blade for home; it
@@ -247,6 +266,8 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
       b.left = 0;
       continue;
     }
+    // A bouncing blade that ran out of pierce looks for its next enemy instead of ending.
+    if ((b.bounceLeft ?? 0) > 0 && b.pierce <= 0 && b.homeward !== true) { bouncing.push(b); continue; }
     const done = b.homeward === true
       ? Math.hypot(hero.x - b.x, hero.y - b.y) <= tuning.returnRadius || (b.homeTime ?? 0) >= tuning.returnMaxSeconds
       : b.pierce <= 0 || b.left <= 0;
@@ -255,5 +276,45 @@ export function stepBullets(run: Run, field: Field, tuning: BulletTuning, dt: nu
     bullets[i] = bullets[bullets.length - 1]!;
     bullets.pop();
   }
+  for (const b of bouncing) settleBounce(run, field, b);
+  if (bouncing.length > 0) sweepSpent(bullets);
+  for (const b of splitting) splitBullet(run, b, tuning);
   for (const burst of owed) settleBurst(run, field, burst);
+}
+
+/** Sends a bouncing blade at the nearest enemy it has not hit; with none in reach it is spent. */
+function settleBounce(run: Run, field: Field, b: Bullet): void {
+  const target = seek(b, run.enemies.enemies, field, b.bounceRange ?? 0);
+  if (!target) { b.spent = true; return; }
+  const dx = target.x - b.x, dy = target.y - b.y, d = Math.hypot(dx, dy) || 1;
+  b.dx = dx / d; b.dy = dy / d;
+  b.bounceLeft = (b.bounceLeft ?? 0) - 1;
+  b.pierce = 1;
+  b.left = Math.max(b.left, d + (b.bounceRange ?? 0));
+}
+
+/** Removes the blades a bounce found nothing for. */
+function sweepSpent(bullets: Bullet[]): void {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    if (!bullets[i]!.spent) continue;
+    bullets[i] = bullets[bullets.length - 1]!;
+    bullets.pop();
+  }
+}
+
+/** Queues the smaller blades a split owes; they appear next step (plan KTD5). */
+function splitBullet(run: Run, b: Bullet, tuning: BulletTuning): void {
+  const split = b.split!;
+  const depth = Math.min(split.depth, tuning.splitDepthCap);
+  const base = Math.atan2(b.dy, b.dx);
+  for (let i = 0; i < split.count; i++) {
+    const angle = split.count > 1 ? base + (i / (split.count - 1) - 0.5) * split.spread : base;
+    const child: Bullet = {
+      x: b.x, y: b.y, dx: Math.cos(angle), dy: Math.sin(angle), speed: b.speed, left: split.range,
+      damage: b.damage * split.scale, pierce: 1, homing: false, source: b.source, cardId: b.cardId, crit: b.crit,
+      armorPen: b.armorPen, hit: new Set(b.hit), effects: b.effects,
+      split: depth > 1 ? { ...split, depth: depth - 1 } : undefined,
+    };
+    enqueueSpawn(run, { kind: 'bullet', owner: 'hero', bullet: child });
+  }
 }
