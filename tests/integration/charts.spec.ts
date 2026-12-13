@@ -31,6 +31,9 @@ async function fight(page: Page, seconds: number): Promise<void> {
 }
 
 async function endRun(page: Page): Promise<void> {
+  // The travelling merchant may be open by now; leave it so the pause menu can show.
+  const leave = page.getByRole('button', { name: '离开', exact: true });
+  if (await leave.isVisible()) { await click(page, '离开'); await settleInterface(page); }
   await page.evaluate(() => { window.game!.press('KeyP'); window.game!.step(1); });
   await click(page, '结束这一局');
   await expect(page.getByRole('button', { name: '保存数据发给黄鱼' })).toBeVisible();

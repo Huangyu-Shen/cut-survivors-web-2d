@@ -34,6 +34,8 @@ const battle = (page: Page): Promise<Battle> => page.evaluate(() => window.game!
 test('Covers D-AE1. 2000 ordinary enemies, pickups and enemy shots are drawn by the batch layers with no stray sprites', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { window.game!.step(120, false); window.game!.step(1, true); });
+  // A damage number lives a fraction of a second, so look at several frames instead of one.
+  await expect.poll(() => page.evaluate(() => { window.game!.step(10, false); window.game!.step(1, true); return (window.game!.stats!() as Stats).numbers; }), { timeout: 20000 }).toBeGreaterThan(0);
   const now = await battle(page);
   const live = await stats(page);
   expect(now.onField.normals).toBeGreaterThanOrEqual(2000);
