@@ -54,7 +54,8 @@ const CARDS = allCards();
  * not reliably produce. Each entry must say why; the table has a hard cap (G7).
  */
 /** Cards whose single-target ceiling is the all-attack median, never their school's (R24). */
-const ALL_ATTACK_CEILING: ReadonlySet<string> = new Set(['w_fist']);
+/** w_strike: its blast school-mates are crowd and utility cards, so a single-target spike is judged against every attack. */
+const ALL_ATTACK_CEILING: ReadonlySet<string> = new Set(['w_fist', 'w_strike']);
 
 export const EXEMPTIONS: Readonly<Record<string, string>> = {
   e_gamble: 'economy: pays per kill streak, which the fixed window does not measure',

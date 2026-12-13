@@ -31,7 +31,7 @@
           "arc": 1.5
         },
         {
-          "damage": 51,
+          "damage": 64,
           "cooldown": 1.1,
           "radius": 180,
           "arc": 1.6
@@ -169,7 +169,7 @@
       "text": "龙卷环：数把剑刃绕着主角旋转，碰到的敌人持续受伤",
       "levels": [
         {
-          "damage": 8,
+          "damage": 12,
           "count": 3,
           "radius": 55,
           "distance": 110,
@@ -177,7 +177,7 @@
           "hit_interval": 0.4
         },
         {
-          "damage": 10,
+          "damage": 15,
           "count": 3,
           "radius": 55,
           "distance": 115,
@@ -185,7 +185,7 @@
           "hit_interval": 0.4
         },
         {
-          "damage": 13,
+          "damage": 20,
           "count": 4,
           "radius": 55,
           "distance": 120,
@@ -193,7 +193,7 @@
           "hit_interval": 0.4
         },
         {
-          "damage": 16,
+          "damage": 24,
           "count": 4,
           "radius": 55,
           "distance": 125,
@@ -201,7 +201,7 @@
           "hit_interval": 0.4
         },
         {
-          "damage": 17,
+          "damage": 26,
           "count": 5,
           "radius": 55,
           "distance": 130,

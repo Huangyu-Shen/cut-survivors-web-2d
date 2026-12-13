@@ -100,35 +100,35 @@
       "text": "火池：在主角周围形成火焰区域，持续灼烧",
       "levels": [
         {
-          "damage": 11,
+          "damage": 16,
           "cooldown": 2,
           "radius": 150,
           "duration": 3,
           "tick": 0.5
         },
         {
-          "damage": 13,
+          "damage": 20,
           "cooldown": 1.95,
           "radius": 155,
           "duration": 3.5,
           "tick": 0.45
         },
         {
-          "damage": 17,
+          "damage": 25,
           "cooldown": 1.9,
           "radius": 160,
           "duration": 4,
           "tick": 0.4
         },
         {
-          "damage": 20,
+          "damage": 30,
           "cooldown": 1.85,
           "radius": 165,
           "duration": 4.5,
           "tick": 0.4
         },
         {
-          "damage": 24,
+          "damage": 36,
           "cooldown": 1.8,
           "radius": 170,
           "duration": 5,
@@ -158,7 +158,7 @@
       "text": "冰阵：以主角为中心生成整圆冰柱阵列，造成伤害并大幅减速",
       "levels": [
         {
-          "damage": 26,
+          "damage": 47,
           "cooldown": 2.5,
           "radius": 170,
           "duration": 0.1,
@@ -167,7 +167,7 @@
           "slowDuration": 2
         },
         {
-          "damage": 31,
+          "damage": 56,
           "cooldown": 2.4,
           "radius": 180,
           "duration": 0.1,
@@ -176,7 +176,7 @@
           "slowDuration": 2.2
         },
         {
-          "damage": 36,
+          "damage": 66,
           "cooldown": 2.3,
           "radius": 190,
           "duration": 0.1,
@@ -185,7 +185,7 @@
           "slowDuration": 2.5
         },
         {
-          "damage": 42,
+          "damage": 78,
           "cooldown": 2.2,
           "radius": 200,
           "duration": 0.1,
@@ -194,7 +194,7 @@
           "slowDuration": 2.8
         },
         {
-          "damage": 48,
+          "damage": 89,
           "cooldown": 2.1,
           "radius": 210,
           "duration": 0.1,
@@ -241,7 +241,7 @@
           "pull": 130
         },
         {
-          "damage": 22,
+          "damage": 26,
           "cooldown": 4.6,
           "radius": 300,
           "duration": 0.3,
@@ -257,7 +257,7 @@
           "pull": 150
         },
         {
-          "damage": 49,
+          "damage": 63,
           "cooldown": 4.2,
           "radius": 320,
           "duration": 0.3,
@@ -288,7 +288,7 @@
       "text": "抹除：清除身周的敌方弹幕，并对范围内敌人造成伤害",
       "levels": [
         {
-          "damage": 14,
+          "damage": 16,
           "cooldown": 6,
           "radius": 200,
           "duration": 0.1,
@@ -304,7 +304,7 @@
           "clearMax": 16
         },
         {
-          "damage": 23,
+          "damage": 28,
           "cooldown": 5.2,
           "radius": 240,
           "duration": 0.1,
@@ -320,7 +320,7 @@
           "clearMax": 28
         },
         {
-          "damage": 50,
+          "damage": 65,
           "cooldown": 4.4,
           "radius": 280,
           "duration": 0.1,

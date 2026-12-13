@@ -7,7 +7,7 @@
       "text": "无人机：召唤一架自动追击敌人的无人机",
       "levels": [
         {
-          "damage": 11,
+          "damage": 15,
           "cooldown": 4.5,
           "count": 1,
           "duration": 8,
@@ -17,7 +17,7 @@
           "moveSpeed": 180
         },
         {
-          "damage": 14,
+          "damage": 22,
           "cooldown": 4.3,
           "count": 1,
           "duration": 9,
@@ -27,7 +27,7 @@
           "moveSpeed": 190
         },
         {
-          "damage": 20,
+          "damage": 32,
           "cooldown": 4.1,
           "count": 2,
           "duration": 10,
@@ -83,7 +83,7 @@
       "text": "冲锋牛：召唤一只直线冲锋的壮牛",
       "levels": [
         {
-          "damage": 30,
+          "damage": 36,
           "cooldown": 6,
           "count": 1,
           "duration": 10,

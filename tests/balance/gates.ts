@@ -297,7 +297,9 @@ export function gateCuts(
 ): GateResult {
   const avgCuts = mean(cutRuns.map(r => r.cuts));
   const consistent = cutRuns.every(r => r.cuts === r.cutEvents);
-  const cutRate = winRate(cutRuns), neverRate = winRate(neverCutRuns);
+  // The never-cut runs play one school, so the win rate is compared against the cut runs of that same school.
+  const neverSchools = new Set(neverCutRuns.map(r => r.mainSchool));
+  const cutRate = winRate(cutRuns.filter(r => neverSchools.has(r.mainSchool))), neverRate = winRate(neverCutRuns);
   return {
     id: 'G6',
     label: '剪卡决策张力',

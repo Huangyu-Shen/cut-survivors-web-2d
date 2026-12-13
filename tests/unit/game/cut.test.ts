@@ -51,8 +51,8 @@ describe('BOSS / elite move sets', () => {
     expect(eliteCutMoves(run)).toEqual(['d', 'e']);
   });
 
-  it('elite × 0.3 scale from CUT_TUNING', () => {
-    expect(CUT_TUNING.eliteMoveScale).toBeCloseTo(0.3, 3);
+  it('elite × 0.2 scale from CUT_TUNING', () => {
+    expect(CUT_TUNING.eliteMoveScale).toBeCloseTo(0.2, 3);
   });
 });
 

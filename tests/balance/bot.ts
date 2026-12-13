@@ -376,9 +376,16 @@ function offerWorth(run: Run, choice: OfferChoice, mainSchool: string): number {
 /** The bot's answer to one choice: at most one card cut, then one of the others taken. */
 interface LevelAnswer { cut?: Card; choice?: OfferChoice }
 
-/** The bot pastes the first affix that fits any card, onto the first card that takes it (smarter picks come with the tuning pass). */
+/** The bot cuts supports only once it holds this many; before that every support offered is worth taking. */
+const SUPPORTS_BEFORE_CUTTING = 1;
+
+/** Affix families the bot never pastes: they change how enemies move, which the bot's steering is not built to use. */
+const UNUSED_AFFIX_CATEGORIES: readonly string[] = ['control'];
+
+/** The bot pastes the first damage affix that fits any card, onto the first card that takes it. */
 function pasteFirstFit(run: Run): void {
   for (const affix of run.cutOffer!.affixes) {
+    if (UNUSED_AFFIX_CATEGORIES.includes(affix.category)) continue;
     const target = pasteTargets(run, affix)[0];
     if (!target) continue;
     pasteAffix(run, affix.id, target.cardId, target.replaceable[0]?.id);
@@ -403,9 +410,11 @@ function answerLevel(run: Run, mainSchool: string, cutPolicy: 'smart' | 'never')
     choices = offers();
   }
   if (cutPolicy === 'smart' && run.phase !== 'boss') {
-    const victim = choices.find(c => c.kind === 'card' && !owns(run, c.card.id)
-      && c.card.school !== mainSchool && !alreadySealed(run, c.card.id));
-    // Cutting no longer costs the pick: cut the off-school newcomer, then take the best of the rest.
+    const heldSupports = run.cardStates.filter(s => s.card.slot === 'support').length;
+    const attacksFull = run.cardStates.filter(s => s.card.slot === 'attack').length >= SLOT_CAPS.attack;
+    const victim = choices.find(c => c.kind === 'card' && !owns(run, c.card.id) && !alreadySealed(run, c.card.id)
+      && (c.card.slot === 'attack' ? c.card.school !== mainSchool || attacksFull : heldSupports >= SUPPORTS_BEFORE_CUTTING || run.cardStates.some(s => s.card.family === c.card.family)));
+    // Cutting no longer costs the pick: cut an attack newcomer from another school (any attack once the attack slots are full), or a support once enough are held (or one of the same family), then take the best of the rest.
     if (victim && victim.kind === 'card') {
       const rest = choices.filter(c => c !== victim);
       return { cut: victim.card, ...(rest.length > 0 ? { choice: bestOffer(run, rest, mainSchool) } : {}) };

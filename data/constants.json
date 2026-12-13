@@ -50,7 +50,7 @@
     "attenuation_floor": 0.15,
     "max_cuts_in_boss": 6,
     "elite_recent": 2,
-    "elite_move_scale": 0.3,
+    "elite_move_scale": 0.2,
     "elite_max_summons": 1,
     "elite_max_shots": 3,
     "elite_max_zones": 1,
@@ -73,8 +73,8 @@
     "premium_cap_count": 2,
     "income_reference": [
       [0, 60],
-      [90, 170],
-      [210, 180],
+      [90, 140],
+      [210, 160],
       [450, 800],
       [1500, 1000]
     ],
