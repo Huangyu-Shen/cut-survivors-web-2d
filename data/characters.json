@@ -18,14 +18,14 @@
         }
       },
       "startingWeapon": "w_homing",
-      "maxHp": 330,
+      "maxHp": 400,
       "speed": 215,
       "armor": 0,
       "shape": "star",
       "lines": [
         "追踪剑起手",
         "优先打精英和远程",
-        "生命 330 · 移速 215"
+        "生命 400 · 移速 215"
       ],
       "tag": "点杀剑击"
     },
@@ -43,14 +43,14 @@
         }
       },
       "startingWeapon": "w_volley",
-      "maxHp": 300,
+      "maxHp": 270,
       "speed": 215,
       "armor": 0,
       "shape": "arrow",
       "lines": [
         "飞剑连射起手",
         "不挨打就多射一发",
-        "生命 300 · 移速 215"
+        "生命 270 · 移速 215"
       ],
       "tag": "弹幕射击"
     }

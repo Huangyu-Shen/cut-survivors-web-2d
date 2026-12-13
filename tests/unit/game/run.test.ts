@@ -31,8 +31,8 @@ function advance(run: Run, seconds: number, input: InputState = { x: 0, y: 0 }):
 
 describe('createRun', () => {
   it.each([
-    ['precision', 330, 215, 'w_homing'],
-    ['barrage', 300, 215, 'w_volley'],
+    ['precision', 400, 215, 'w_homing'],
+    ['barrage', 270, 215, 'w_volley'],
   ] as const)('starts %s with its authored health, speed and weapon', (id, hp, speed, weapon) => {
     const run = start(id);
     expect(run.phase).toBe('field');
